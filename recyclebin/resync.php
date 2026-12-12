@@ -77,7 +77,7 @@ final class resync
 
 		if ($forums)
 		{
-			sync('forum', 'forum_id', array_map('intval', $forums));
+			sync('forum', 'forum_id', array_map('intval', $forums), false, true);
 		}
 		$this->folders($done['privmsgs_to']);
 		$this->index($done['posts']);

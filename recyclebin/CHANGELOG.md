@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Restauration : nombres de sujets et de messages des forums recalculés (`sync()` avec `$sync_extra`), l’index et la liste des forums affichent de nouveau les bons totaux.
+
 ## 1.0.2
 
 - ACP : page au design des autres extensions bryxfr : légendes avec icône, liste dans le cadre de tableau commun, actions Restaurer et Effacer en icônes (titre et nom accessible), bouton d’envoi avec icône.
