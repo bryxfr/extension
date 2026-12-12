@@ -1,0 +1,2 @@
+{# Empty state: table row (colspan) or paragraph. #}
+{% if colspan %}<tr><td class="row1" colspan="{{ colspan }}">{{ message }}</td></tr>{% else %}<p>{{ message }}</p>{% endif %}

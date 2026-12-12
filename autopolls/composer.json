@@ -1,0 +1,31 @@
+{
+    "name": "bryxfr/autopolls",
+    "type": "phpbb-extension",
+    "description": "Pre-filled poll for new topics in the chosen forums.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.1",
+    "time": "2026-11-25",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0",
+        "phpbb/phpbb": ">=3.3.19,<4.0.0@dev",
+        "composer/installers": "~1.0"
+    },
+    "extra": {
+        "display-name": "Automatic Polls",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.19,<4.0.0@dev"
+        },
+        "version-check": {
+            "host": "www.phpbb.com",
+            "directory": "/customise/db/extension/seo_urls",
+            "filename": "version_check",
+            "ssl": true
+        }
+    }
+}

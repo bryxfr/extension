@@ -1,0 +1,472 @@
+<?php
+
+/**
+ * Corbeille : remise en base d'un élément avec ses numéros d'origine, dans une transaction, après contrôle ; tables
+ * d'extensions écrites ensuite, au mieux, hors transaction.
+ * Refus (rien n'est écrit) : ligne déjà présente (forum, sujet, message, pièce jointe), sujet ou forum parent absent
+ * (à restaurer d'abord), membre destinataire d'un message privé supprimé. Auteur dont le compte n'existe plus : repris
+ * en Invité sous son pseudo ; lignes propres à un membre ou groupe disparu (votes, signets, abonnements,
+ * permissions) écartées ; forum dont le parent n'existe plus : remis à la racine. Les compteurs (sujets, forums,
+ * membres, statistiques) sont recalculés ensuite par resync, hors de cette classe.
+ */
+namespace bryxfr\recyclebin;
+
+if (!defined('IN_PHPBB'))
+{
+	exit;
+}
+
+final class restorer
+{
+	/** Ordre d'écriture des tables connues, dans la transaction ; les autres (tables d'extensions) suivent sa validation. */
+	private const ORDER = array('forums', 'acl_groups', 'acl_users', 'forums_access', 'forums_watch', 'topics', 'posts', 'poll_options',
+		'poll_votes', 'topics_posted', 'topics_watch', 'bookmarks', 'reports', 'privmsgs', 'privmsgs_to', 'attachments');
+	/** Clé unique des tables dont une ligne déjà présente interdit la restauration. */
+	private const UNIQUE = array('forums' => 'forum_id', 'topics' => 'topic_id', 'posts' => 'post_id', 'attachments' => 'attach_id');
+	/** Colonnes d'auteur reprises en Invité quand le compte n'existe plus. */
+	private const AUTHORS = array('topics' => array('topic_poster', 'topic_last_poster_id'), 'posts' => array('poster_id'),
+		'attachments' => array('poster_id'), 'privmsgs' => array('author_id'));
+	/** Lignes écartées quand le membre (colonne) n'existe plus. */
+	private const MEMBER_ROWS = array('acl_users' => 'user_id', 'forums_access' => 'user_id', 'forums_watch' => 'user_id', 'poll_votes' => 'vote_user_id',
+		'topics_posted' => 'user_id', 'topics_watch' => 'user_id', 'bookmarks' => 'user_id', 'reports' => 'user_id');
+
+	/** Clés des autres tables connues : ligne déjà présente écartée sans bloquer la restauration. */
+	private const KEYS = array('reports' => array('report_id'), 'poll_options' => array('topic_id', 'poll_option_id'),
+		'poll_votes' => array('topic_id', 'poll_option_id', 'vote_user_id'), 'bookmarks' => array('topic_id', 'user_id'),
+		'topics_watch' => array('topic_id', 'user_id'), 'topics_posted' => array('user_id', 'topic_id'), 'forums_watch' => array('forum_id', 'user_id'),
+		'forums_access' => array('forum_id', 'user_id', 'session_id'), 'acl_groups' => array('group_id', 'forum_id', 'auth_option_id', 'auth_role_id'),
+		'acl_users' => array('user_id', 'forum_id', 'auth_option_id', 'auth_role_id'));
+
+	/** Membres existants (user_id → bool), lus au besoin. */
+	private $users = array();
+
+	private $db;
+	private $store;
+	private $prefix;
+
+	public function __construct(
+		\phpbb\db\driver\driver_interface $db,
+		store $store,
+		string $prefix
+	)
+	{
+		$this->db = $db;
+		$this->store = $store;
+		$this->prefix = $prefix;
+	}
+
+	/**
+	 * Contrôle de l'élément : liste des refus (clés de langue et valeur), vide si la restauration est possible.
+	 */
+	public function check(int $item): array
+	{
+		$errors = array();
+		$own = array();
+
+		foreach (array('forums' => 'forum_id', 'topics' => 'topic_id', 'posts' => 'post_id', 'privmsgs' => 'msg_id') as $short => $column)
+		{
+			$own[$short] = array_flip($this->store->column($item, $short, $column));
+		}
+
+		foreach (self::UNIQUE as $short => $column)
+		{
+			$ids = $short === 'attachments' ? $this->attachment_ids($item) : $this->store->column($item, $short, $column);
+
+			if ($ids && $this->existing($short, $column, $ids))
+			{
+				$errors[] = array('RECYCLEBIN_ERROR_PRESENT');
+				break;
+			}
+		}
+		$parents = array(
+			'topics' => array('forum_id' => array('forums', 'forum_id')),
+			'posts' => array('topic_id' => array('topics', 'topic_id'), 'forum_id' => array('forums', 'forum_id')),
+		);
+
+		foreach ($parents as $short => $links)
+		{
+			foreach ($links as $column => $parent)
+			{
+				$missing = array_diff($this->store->column($item, $short, $column), array_keys($own[$parent[0]]));
+
+				if ($missing && count($this->existing($parent[0], $parent[1], $missing)) < count($missing))
+				{
+					$errors[] = array($parent[0] === 'topics' ? 'RECYCLEBIN_ERROR_TOPIC' : 'RECYCLEBIN_ERROR_FORUM');
+				}
+			}
+		}
+
+		foreach ($this->store->rows($item, 'attachments') as $batch)
+		{
+			foreach ($batch as $row)
+			{
+				$parent = (int) $row['in_message'] ? 'privmsgs' : 'posts';
+				$id = (int) $row['post_msg_id'];
+
+				if (!isset($own[$parent][$id]) && !$this->existing($parent, $parent === 'posts' ? 'post_id' : 'msg_id', array($id)))
+				{
+					$errors[] = array('RECYCLEBIN_ERROR_PARENT');
+					break 2;
+				}
+			}
+		}
+		$owners = $this->store->column($item, 'privmsgs_to', 'user_id');
+
+		if ($owners && count($this->members($owners)) < count($owners))
+		{
+			$errors[] = array('RECYCLEBIN_ERROR_RECIPIENT');
+		}
+
+		return array_values(array_unique($errors, SORT_REGULAR));
+	}
+
+	/**
+	 * Restaure l'élément (après check()) ; retour : numéros restaurés par table (forums, sujets, messages,
+	 * messages privés), messages remis (pour les compteurs et l'index de recherche) et pièces jointes remises.
+	 * Tables de phpBB écrites dans une transaction : écriture ou validation refusée, transaction annulée puis exception.
+	 * Tables d'extensions écrites après la validation, au mieux (extension_insert()).
+	 */
+	public function restore(int $item): array
+	{
+		$names = array();
+
+		foreach ($this->store->rows($item, '_names') as $batch)
+		{
+			foreach ($batch as $row)
+			{
+				$names[(int) $row['user_id']] = (string) $row['username'];
+			}
+		}
+		$tables = $this->store->tables($item);
+		$order = array_values(array_intersect(self::ORDER, $tables));
+		// Avant la transaction : sql_table_exists() passe en return_on_error, et une erreur y annulerait tout.
+		$extensions = $this->extension_columns(array_values(array_diff($tables, self::ORDER, array('_names'))));
+		$done = array('forums' => array(), 'topics' => array(), 'posts' => array(), 'privmsgs' => array(), 'attachments' => array(), 'privmsgs_to' => array());
+		$forums = array_flip($this->store->column($item, 'forums', 'forum_id'));
+		$this->db->sql_transaction('begin');
+
+		try
+		{
+			foreach ($order as $short)
+			{
+				foreach ($this->store->rows($item, $short) as $batch)
+				{
+					$rows = $this->prepare($short, $batch, $names, $forums);
+
+					if (!$rows)
+					{
+						continue;
+					}
+
+					if (!$this->db->sql_multi_insert($this->store->table($short), $rows))
+					{
+						throw new \RuntimeException('recyclebin_insert');
+					}
+
+					if (isset($done[$short]))
+					{
+						array_push($done[$short], ...$rows);
+					}
+				}
+			}
+
+			if (!$this->db->sql_transaction('commit'))
+			{
+				throw new \RuntimeException('recyclebin_commit');
+			}
+		}
+		catch (\Throwable $error)
+		{
+			$this->db->sql_transaction('rollback');
+
+			throw $error;
+		}
+
+		foreach ($extensions as $short => $columns)
+		{
+			foreach ($this->store->rows($item, $short) as $batch)
+			{
+				$this->extension_insert($short, $batch, $columns);
+			}
+		}
+
+		return $done;
+	}
+
+	/**
+	 * Colonnes (en minuscules) des tables d'extensions $tables encore présentes, par nom court ; table absente (données
+	 * effacées, extension retirée) écartée.
+	 */
+	private function extension_columns(array $tables): array
+	{
+		if (!$tables)
+		{
+			return array();
+		}
+		$tools = (new \phpbb\db\tools\factory())->get($this->db);
+		$columns = array();
+
+		foreach ($tables as $short)
+		{
+			$table = $this->store->table($short);
+
+			if ($tools->sql_table_exists($table))
+			{
+				$columns[$short] = array_values((array) $tools->sql_list_columns($table));
+			}
+		}
+
+		return $columns;
+	}
+
+	/**
+	 * Écriture d'un lot d'une table d'extension, après la validation et hors transaction, au mieux : colonnes absentes de
+	 * la table retirées, ligne refusée par la base (déjà présente) écartée, le reste écrit.
+	 */
+	private function extension_insert(string $short, array $rows, array $columns): void
+	{
+		$table = $this->store->table($short);
+		$columns = array_flip($columns);
+		$ready = array();
+
+		foreach ($rows as $row)
+		{
+			$row = array_intersect_key(array_change_key_case($row, CASE_LOWER), $columns);
+
+			if ($row)
+			{
+				$ready[] = $row;
+			}
+		}
+
+		if (!$ready)
+		{
+			return;
+		}
+		$this->db->sql_return_on_error(true);
+
+		try
+		{
+			if (!$this->db->sql_multi_insert($table, $ready))
+			{
+				foreach ($ready as $row)
+				{
+					$this->db->sql_query('INSERT INTO ' . $table . ' ' . $this->db->sql_build_array('INSERT', $row));
+				}
+			}
+		}
+		finally
+		{
+			// État laissé par sql_table_exists() (extension_columns()).
+			$this->db->sql_return_on_error(false);
+		}
+	}
+
+	/** Lignes prêtes à écrire : auteurs disparus en Invité, lignes orphelines écartées, ajustements par table. */
+	private function prepare(string $short, array $rows, array $names, array $forums): array
+	{
+		// Membres lus en une fois pour le lot.
+		$columns = array_merge(self::AUTHORS[$short] ?? array(), isset(self::MEMBER_ROWS[$short]) ? array(self::MEMBER_ROWS[$short]) : array());
+		$ids = array();
+
+		foreach ($rows as $row)
+		{
+			foreach ($columns as $column)
+			{
+				$ids[] = (int) ($row[$column] ?? 0);
+			}
+		}
+		$this->members($ids);
+		$ready = array();
+
+		foreach ($rows as $row)
+		{
+			if (isset(self::MEMBER_ROWS[$short]) && !$this->member((int) ($row[self::MEMBER_ROWS[$short]] ?? 0)))
+			{
+				continue;
+			}
+
+			foreach (self::AUTHORS[$short] ?? array() as $column)
+			{
+				$id = (int) ($row[$column] ?? ANONYMOUS);
+
+				if ($id !== ANONYMOUS && !$this->member($id))
+				{
+					$row[$column] = ANONYMOUS;
+
+					if ($short === 'posts' && (string) ($row['post_username'] ?? '') === '')
+					{
+						$row['post_username'] = $names[$id] ?? '';
+					}
+				}
+			}
+
+			if (isset(self::KEYS[$short]) && $this->present($short, $row))
+			{
+				continue;
+			}
+
+			switch ($short)
+			{
+				case 'acl_groups':
+					if (!$this->existing('groups', 'group_id', array((int) $row['group_id'])))
+					{
+						continue 2;
+					}
+				break;
+
+				case 'forums':
+					$parent = (int) $row['parent_id'];
+
+					if ($parent && !isset($forums[$parent]) && !$this->existing('forums', 'forum_id', array($parent)))
+					{
+						$row['parent_id'] = 0;
+						$row['forum_parents'] = '';
+					}
+				break;
+
+				case 'privmsgs':
+					if ($this->existing('privmsgs', 'msg_id', array((int) $row['msg_id'])))
+					{
+						continue 2;
+					}
+				break;
+
+				case 'attachments':
+					// Pièce jointe d'un message privé encore gardé par un autre membre : laissée en place (attachment_ids()).
+					if ((int) $row['in_message'] && $this->existing('attachments', 'attach_id', array((int) $row['attach_id'])))
+					{
+						continue 2;
+					}
+				break;
+
+				case 'privmsgs_to':
+					if ($this->existing_pair((int) $row['msg_id'], (int) $row['user_id']))
+					{
+						continue 2;
+					}
+					// Remis comme lu : les compteurs de messages non lus du membre restent justes.
+					$row['pm_new'] = 0;
+					$row['pm_unread'] = 0;
+				break;
+			}
+			$ready[] = $row;
+		}
+
+		return $ready;
+	}
+
+	/** Membres existants parmi $ids (lus et gardés). */
+	private function members(array $ids): array
+	{
+		$ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+		$unknown = array_values(array_filter($ids, function ($id)
+		{
+			return !isset($this->users[$id]);
+		}));
+
+		foreach (array_chunk($unknown, 500) as $chunk)
+		{
+			foreach ($chunk as $id)
+			{
+				$this->users[$id] = false;
+			}
+
+			foreach ($this->existing('users', 'user_id', $chunk) as $id)
+			{
+				$this->users[$id] = true;
+			}
+		}
+
+		return array_values(array_filter($ids, function ($id)
+		{
+			return $this->users[$id] ?? false;
+		}));
+	}
+
+	private function member(int $id): bool
+	{
+		if (!isset($this->users[$id]))
+		{
+			$this->members(array($id));
+		}
+
+		return $this->users[$id] ?? false;
+	}
+
+	/** Numéros de $ids déjà présents dans la table $short. */
+	private function existing(string $short, string $column, array $ids): array
+	{
+		$found = array();
+
+		foreach (array_chunk(array_values(array_unique(array_map('intval', $ids))), 500) as $chunk)
+		{
+			$result = $this->db->sql_query('SELECT ' . $column . ' AS id FROM ' . $this->store->table($short) . ' WHERE ' . $this->db->sql_in_set($column, $chunk));
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$found[] = (int) $row['id'];
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		return $found;
+	}
+
+	/**
+	 * Pièces jointes contrôlées avant la restauration. Celle d'un message privé encore gardé par l'expéditeur ou un autre
+	 * destinataire (ligne privmsgs présente) n'en fait pas partie : phpBB garde le message et sa pièce jointe, laissés en
+	 * place (prepare()), seul l'exemplaire du membre est remis.
+	 */
+	private function attachment_ids(int $item): array
+	{
+		$ids = array();
+
+		foreach ($this->store->rows($item, 'attachments') as $batch)
+		{
+			foreach ($batch as $row)
+			{
+				if (!(int) $row['in_message'] || !$this->existing('privmsgs', 'msg_id', array((int) $row['post_msg_id'])))
+				{
+					$ids[] = (int) $row['attach_id'];
+				}
+			}
+		}
+
+		return $ids;
+	}
+
+	/** Vrai si une ligne de même clé (self::KEYS, colonnes présentes dans la ligne) existe déjà. */
+	private function present(string $short, array $row): bool
+	{
+		$where = array();
+
+		foreach (self::KEYS[$short] as $column)
+		{
+			if (array_key_exists($column, $row))
+			{
+				$where[] = $column . " = '" . $this->db->sql_escape((string) $row[$column]) . "'";
+			}
+		}
+
+		if (!$where)
+		{
+			return false;
+		}
+		$result = $this->db->sql_query_limit('SELECT 1 AS found FROM ' . $this->store->table($short) . ' WHERE ' . implode(' AND ', $where), 1);
+		$found = (bool) $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $found;
+	}
+
+	private function existing_pair(int $msg_id, int $user_id): bool
+	{
+		$result = $this->db->sql_query_limit('SELECT msg_id FROM ' . $this->store->table('privmsgs_to') . '
+			WHERE msg_id = ' . (int) $msg_id . ' AND user_id = ' . (int) $user_id, 1);
+		$found = (bool) $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $found;
+	}
+}
