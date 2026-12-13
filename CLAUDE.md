@@ -9,6 +9,11 @@ Principes communs
 * Considérer chaque discussion comme indépendante
 * Tous les plans, passent par une issues
 
+### Gestion des plans
+* Créer une issue obligatoirement
+* Modifier et faire un suivi sur les issues obligatoirement
+* Fermer les issues une fois finalisée obligatoirement
+
 ## 1. Discussions Code — intervention sur le projet GitHub
 Les règles suivantes s’appliquent uniquement aux discussions Code
 
