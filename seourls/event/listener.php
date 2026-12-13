@@ -8,6 +8,7 @@
  */
 namespace bryxfr\seourls\event;
 
+use bryxfr\seourls\htaccess;
 use bryxfr\seourls\url;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -499,11 +500,15 @@ class listener implements EventSubscriberInterface
 		return $group > 0 && $this->names->group_public($group) ? $group : null;
 	}
 
-	/** Seules les pages lues (GET, HEAD) hors AJAX sont redirigées. */
+	/**
+	 * Seules les pages lues (GET, HEAD) hors AJAX sont redirigées, sauf celles atteintes par une redirection de
+	 * l'extension désactivée (htaccess::KEPT_PARAM) : un navigateur l'a peut-être gardée en cache, retour en boucle.
+	 */
 	protected function redirectable(): bool
 	{
 		return in_array($this->request->server('REQUEST_METHOD', 'GET'), array('GET', 'HEAD'), true) && !$this->request->is_ajax()
-			&& !$this->request->is_set_post('submit');
+			&& !$this->request->is_set_post('submit')
+			&& !$this->request->is_set(htaccess::KEPT_PARAM, \phpbb\request\request_interface::GET);
 	}
 
 	/** Paramètres reçus tels quels. */

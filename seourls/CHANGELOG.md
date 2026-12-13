@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Désactivation et suppression des données : les adresses lisibles sont redirigées en 301 vers leur adresse phpBB (/f6-truc vers viewforum.php?f=6&seourls=0), entre les marqueurs `# BEGIN/END bryxfr/seourls readable addresses redirected`.
+- Le paramètre `seourls=0` évite une boucle avec les 301 de l’extension gardées en cache par les navigateurs ; extension réactivée, une page qui le porte n’est pas redirigée.
+- Les redirections partent du chemin du forum (`script_path`), forum en sous-dossier compris. Le bloc de la 1.0.2 est remplacé.
+
 ## 1.0.2
 
 - Désactivation et suppression des données : les règles restent dans le fichier .htaccess du forum, entre les marqueurs `# BEGIN/END bryxfr/seourls readable addresses kept`, pour que les adresses lisibles déjà partagées ou indexées ouvrent toujours leur page (réécriture interne, sans redirection qu’un navigateur aurait pu garder en cache dans l’autre sens). phpBB donne l’adresse classique comme lien canonique. Une nouvelle activation remet le bloc habituel, sans doublon.

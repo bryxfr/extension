@@ -13,9 +13,9 @@ if (!defined('IN_PHPBB'))
 
 /**
  * Readable URLs. The web server rules (contrib/htaccess.txt) are added to the .htaccess file of the board when the
- * extension is enabled; when it is disabled or its data deleted, they stay under other markers so the readable
- * addresses already shared or indexed still open their page. Without them (file not writable, nginx), links stay
- * phpBB links until the rules are added by hand and the extension is enabled again.
+ * extension is enabled; when it is disabled or its data deleted, they become 301 redirections to the phpBB addresses
+ * so the readable addresses already shared or indexed keep working. Without them (file not writable, nginx), links
+ * stay phpBB links until the rules are added by hand and the extension is enabled again.
  */
 class ext extends \phpbb\extension\base
 {
@@ -67,16 +67,17 @@ class ext extends \phpbb\extension\base
 		{
 			return;
 		}
-		$rules = new htaccess($this->container->getParameter('core.root_path'), $this->extension_path);
+		$config = $this->container->get('config');
+		$rules = new htaccess($this->container->getParameter('core.root_path'), $this->extension_path, (string) $config['script_path']);
 
 		if (!$add)
 		{
 			$rules->keep();
-			$this->container->get('config')->set(event\listener::RULES, 0);
+			$config->set(event\listener::RULES, 0);
 		}
 		else
 		{
-			$this->container->get('config')->set(event\listener::RULES, $rules->add() !== htaccess::FAILED ? 1 : 0);
+			$config->set(event\listener::RULES, $rules->add() !== htaccess::FAILED ? 1 : 0);
 		}
 	}
 }
