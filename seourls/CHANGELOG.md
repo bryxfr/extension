@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Désactivation et suppression des données : les règles restent dans le fichier .htaccess du forum, entre les marqueurs `# BEGIN/END bryxfr/seourls readable addresses kept`, pour que les adresses lisibles déjà partagées ou indexées ouvrent toujours leur page (réécriture interne, sans redirection qu’un navigateur aurait pu garder en cache dans l’autre sens). phpBB donne l’adresse classique comme lien canonique. Une nouvelle activation remet le bloc habituel, sans doublon.
+
 ## 1.0.1
 
 - Nom affiché de l’extension : « SEO Urls ».
