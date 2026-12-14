@@ -12,11 +12,15 @@ namespace bryxfr\seourls;
  * sans effet de bord. Le numéro fait foi, le titre n'est qu'indicatif :
  * /f3-forum-name, /f3p25-forum-name, /t12-topic-title, /t12p20-topic-title, /p45, /u5, /g7-group-name, puis des mots fixes
  * pour les autres pages (/memberlist, /staff, /viewonline, /search, /login, /register, /terms, /privacy, /profile,
- * /privmsg, /post, /report, /modcp, /download, /contact). Aucun fichier du cœur de phpBB n'est modifié.
+ * /privmsg, /post, /report, /modcp, /contact). Aucun fichier du cœur de phpBB n'est modifié.
+ *
+ * Pièces jointes : download/file.php garde son adresse. « download » est un vrai dossier de phpBB ; le serveur web
+ * ajoute la barre finale à /download (301 vers /download/) avant toute réécriture, et la page repartait vers /download :
+ * boucle, images et fichiers joints jamais affichés. /download/ reste reçu pour les liens déjà donnés (1.0.0 à 1.0.3).
  */
 class url
 {
-	/** Mots fixes reçus : page de phpBB et paramètres imposés. */
+	/** Mots fixes reçus : page de phpBB et paramètres imposés (download : anciens liens seulement, jamais écrit). */
 	public static function words(): array
 	{
 		return array(
@@ -55,7 +59,7 @@ class url
 	public static function scripts(): array
 	{
 		return array('viewforum.php', 'viewtopic.php', 'memberlist.php', 'viewonline.php', 'search.php', 'ucp.php',
-			'posting.php', 'report.php', 'mcp.php', 'download/file.php');
+			'posting.php', 'report.php', 'mcp.php');
 	}
 
 	/**
@@ -256,9 +260,6 @@ class url
 				}
 
 				return array('path' => 'profile', 'rest' => $params);
-
-			case 'download/file.php':
-				return self::param($params, 'avatar') !== null ? null : array('path' => 'download', 'rest' => $params);
 
 			case 'viewonline.php':
 				return array('path' => 'viewonline', 'rest' => $params);

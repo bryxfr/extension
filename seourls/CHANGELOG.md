@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Pièces jointes de nouveau affichées : les liens vers `download/file.php` ne sont plus réécrits en `/download`. « download » étant un vrai dossier de phpBB, le serveur web renvoyait /download vers /download/, que l’extension renvoyait vers /download : boucle de redirections, images et fichiers joints jamais chargés.
+- Les adresses /download/?id=… déjà données ouvrent toujours la pièce jointe, sans redirection.
+
 ## 1.0.3
 
 - Désactivation et suppression des données : les adresses lisibles sont redirigées en 301 vers leur adresse phpBB (/f6-truc vers viewforum.php?f=6&seourls=0), entre les marqueurs `# BEGIN/END bryxfr/seourls readable addresses redirected`.
