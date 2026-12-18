@@ -30,4 +30,5 @@ $lang = array_merge($lang, array(
 	'AUTOPOLLS_FORUM_INVALID' => 'La sélection contient un forum dans lequel les sujets ne peuvent pas être publiés.',
 	'AUTOPOLLS_SETTINGS_SAVED' => 'La configuration des sondages automatiques a été enregistrée.',
 	'AUTOPOLLS_NO_FORUM_DISABLED' => 'Aucun forum n’est sélectionné : les sondages automatiques ont été désactivés.',
+	'AUTOPOLLS_POLL_REFUSED' => 'Le sondage automatique de ce forum est refusé par phpBB : le sujet ne peut pas être publié. Prévenez un administrateur.',
 ));

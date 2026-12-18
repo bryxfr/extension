@@ -70,22 +70,45 @@ class main_module
 				redirect($this->u_action . '&amp;start=' . $start);
 			}
 
+			$back = adm_back_link($this->u_action . '&amp;start=' . $start);
+
+			// Prise en charge exclusive : une autre restauration, un effacement ou la purge ne peuvent plus le traiter.
+			if (!$store->claim($item_id))
+			{
+				trigger_error($user->lang('ACP_RECYCLEBIN_BUSY') . $back, E_USER_WARNING);
+			}
+
 			if ($action === 'delete')
 			{
-				$store->delete($item_id);
+				$complete = $store->delete($item_id);
 				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_DELETED', false, array($label));
-				trigger_error($user->lang('ACP_RECYCLEBIN_DELETED') . adm_back_link($this->u_action . '&amp;start=' . $start));
+
+				if (!$complete)
+				{
+					$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_FILES_LEFT', false, array($label));
+					trigger_error($user->lang('ACP_RECYCLEBIN_DELETED_FILES_LEFT') . $back, E_USER_WARNING);
+				}
+				trigger_error($user->lang('ACP_RECYCLEBIN_DELETED') . $back);
 			}
 			/** @var \bryxfr\recyclebin\restorer $restorer */
 			$restorer = $phpbb_container->get('bryxfr.recyclebin.restorer');
-			$errors = $restorer->check($item_id);
+
+			try
+			{
+				$errors = $restorer->check($item_id);
+			}
+			catch (\RuntimeException $error)
+			{
+				$errors = array(array('ACP_RECYCLEBIN_DATA_INVALID'));
+			}
 
 			if ($errors)
 			{
+				$store->release($item_id);
 				trigger_error(implode('<br />', array_map(function ($error) use ($user)
 				{
 					return $user->lang(...$error);
-				}, $errors)) . adm_back_link($this->u_action . '&amp;start=' . $start), E_USER_WARNING);
+				}, $errors)) . $back, E_USER_WARNING);
 			}
 
 			try
@@ -94,14 +117,36 @@ class main_module
 			}
 			catch (\Throwable $error)
 			{
-				// Restauration annulée : l'élément reste dans la corbeille ; ni fichiers remis, ni recalcul, ni journal.
-				trigger_error($user->lang('ACP_RECYCLEBIN_RESTORE_FAILED') . adm_back_link($this->u_action . '&amp;start=' . $start), E_USER_WARNING);
+				// Restauration annulée (base et fichiers) : l'élément redevient restaurable ; ni recalcul, ni journal.
+				$store->release($item_id);
+				trigger_error($user->lang($error->getMessage() === 'recyclebin_files' ? 'ACP_RECYCLEBIN_RESTORE_FILES_FAILED' : 'ACP_RECYCLEBIN_RESTORE_FAILED') . $back, E_USER_WARNING);
 			}
-			$size = $store->restore_files($item_id, $done['attachments']);
-			$phpbb_container->get('bryxfr.recyclebin.resync')->run($done, $size);
+			$warnings = array();
+
+			try
+			{
+				$phpbb_container->get('bryxfr.recyclebin.resync')->run($done, $done['size']);
+			}
+			catch (\Throwable $error)
+			{
+				$warnings[] = $user->lang('ACP_RECYCLEBIN_RESYNC_FAILED');
+			}
+
+			if ($done['skipped'])
+			{
+				$warnings[] = $user->lang('ACP_RECYCLEBIN_EXTENSION_ROWS_SKIPPED', $done['skipped']);
+			}
+
+			// Contenu remis en base et fichiers en place : la sauvegarde n'est plus nécessaire.
 			$store->delete($item_id);
 			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_RESTORED', false, array($label));
-			trigger_error($user->lang('ACP_RECYCLEBIN_RESTORED') . adm_back_link($this->u_action . '&amp;start=' . $start));
+
+			if ($warnings)
+			{
+				$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_RESTORE_INCOMPLETE', false, array($label));
+				trigger_error($user->lang('ACP_RECYCLEBIN_RESTORED') . '<br />' . implode('<br />', $warnings) . $back, E_USER_WARNING);
+			}
+			trigger_error($user->lang('ACP_RECYCLEBIN_RESTORED') . $back);
 		}
 		[$rows, $total] = $store->items($start, self::PER_PAGE, $founder);
 

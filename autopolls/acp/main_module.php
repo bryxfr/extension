@@ -61,7 +61,13 @@ class main_module
 				{
 					$errors[] = $user->lang('AUTOPOLLS_OPTIONS_COUNT', (int) $config['max_poll_options']);
 				}
+				// Même règle que le modèle global : pas plus de votes par membre que de choix.
+				if ($enabled && $poll_max_options > count($choices))
+				{
+					$errors[] = $user->lang['AUTOPOLLS_MAX_OPTIONS_INVALID'];
+				}
 			}
+			$errors = array_values(array_unique($errors));
 
 			if (!check_form_key('hs_autopolls'))
 			{

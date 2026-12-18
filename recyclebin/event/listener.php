@@ -31,12 +31,17 @@ class listener implements EventSubscriberInterface
 	private $forum_item = 0;
 	/** Sujet → élément des messages supprimés pendant cette page. */
 	private $topics = array();
+	/** Fichiers de pièces jointes qui n'ont pas pu être sauvegardés pendant la copie en cours. */
+	private $failed = array();
+	/** Suppression de forum annulée faute de sauvegarde complète des fichiers. */
+	private $forum_failed = array();
 
 	private $store;
 	private $db;
 	private $auth;
 	private $request;
 	private $user;
+	private $log;
 	private $table_prefix;
 
 	public function __construct(
@@ -45,6 +50,7 @@ class listener implements EventSubscriberInterface
 		\phpbb\auth\auth $auth,
 		\phpbb\request\request_interface $request,
 		\phpbb\user $user,
+		\phpbb\log\log_interface $log,
 		string $table_prefix
 	)
 	{
@@ -53,6 +59,7 @@ class listener implements EventSubscriberInterface
 		$this->auth = $auth;
 		$this->request = $request;
 		$this->user = $user;
+		$this->log = $log;
 		$this->table_prefix = $table_prefix;
 	}
 
@@ -114,6 +121,7 @@ class listener implements EventSubscriberInterface
 		}
 		$this->names($item, 'SELECT DISTINCT poster_id AS user_id FROM ' . $this->table_prefix . 'posts WHERE ' . $in);
 		$this->attachments_where($item, 'in_message = 0 AND ' . $this->db->sql_in_set('post_msg_id', $post_ids));
+		$this->abort_on_failure($item);
 		$this->store->set($item, array('item_count' => count($post_ids)));
 
 		foreach ($topic_ids as $topic_id)
@@ -190,7 +198,9 @@ class listener implements EventSubscriberInterface
 		}
 		$forum_id = (int) $this->field('posts', 'forum_id', 'post_id = ' . (int) $this->field('attachments', 'post_msg_id', $where . ' AND in_message = 0'));
 		$item = $this->store->create('attachment', $label, $forum_id, 0, $this->actor(), time());
-		$this->store->set($item, array('item_count' => $this->attachments_where($item, $where)));
+		$count = $this->attachments_where($item, $where);
+		$this->abort_on_failure($item);
+		$this->store->set($item, array('item_count' => $count));
 	}
 
 	/** Messages privés retirés du dossier d'un membre. */
@@ -216,6 +226,7 @@ class listener implements EventSubscriberInterface
 		$this->store->snapshot($item, 'privmsgs', $in);
 		$this->names($item, 'SELECT DISTINCT author_id AS user_id FROM ' . $this->table_prefix . 'privmsgs WHERE ' . $in);
 		$this->attachments_where($item, 'in_message = 1 AND ' . $this->db->sql_in_set('post_msg_id', $msg_ids));
+		$this->abort_on_failure($item);
 		$this->store->set($item, array('item_count' => $count));
 	}
 
@@ -262,12 +273,31 @@ class listener implements EventSubscriberInterface
 		$content = $this->request->variable('action_posts', '') === 'delete' ? $forums : $children;
 		$item = $this->store->create('forum', (string) $forum['forum_name'], $forum_id, 0, $this->actor(), time(), store::PENDING);
 		$this->capture_forums($item, $forums, $content);
+
+		if ($this->failed)
+		{
+			// Sauvegarde incomplète : phpBB ne reçoit pas la confirmation, rien n'est supprimé ; erreur en fin de page.
+			$this->forum_failed = $this->failed;
+			$this->failed = array();
+			$this->store->delete($item);
+			$this->request->overwrite('update', null, \phpbb\request\request_interface::POST);
+			$this->request->overwrite('update', null, \phpbb\request\request_interface::REQUEST);
+
+			return;
+		}
 		$this->forum_item = $item;
 	}
 
 	/** Fin de la page de suppression : élément gardé si les forums ont disparu, effacé sinon. */
 	public function forum_delete_end(): void
 	{
+		if ($this->forum_failed)
+		{
+			$failed = $this->forum_failed;
+			$this->forum_failed = array();
+			$this->report_failure($failed);
+		}
+
 		if ($this->forum_item)
 		{
 			self::settle($this->store, $this->db, $this->table_prefix, $this->forum_item);
@@ -355,10 +385,40 @@ class listener implements EventSubscriberInterface
 		if ($rows)
 		{
 			$this->store->add($item, 'attachments', $rows);
-			$this->store->keep_files($item, $rows);
+			$this->failed = array_merge($this->failed, $this->store->keep_files($item, $rows));
 		}
 
 		return count($rows);
+	}
+
+	/**
+	 * Sauvegarde des fichiers incomplète : la suppression est annulée avant que phpBB n'efface quoi que ce soit
+	 * (transaction de phpBB annulée si elle est ouverte), l'élément est retiré, l'échec journalisé et signalé.
+	 */
+	private function abort_on_failure(int $item): void
+	{
+		if (!$this->failed)
+		{
+			return;
+		}
+		$failed = $this->failed;
+		$this->failed = array();
+
+		if ($this->db->get_transaction())
+		{
+			$this->db->sql_transaction('rollback');
+		}
+		$this->store->delete($item);
+		$this->report_failure($failed);
+	}
+
+	/** Journal critique et message d'erreur : fichiers de pièces jointes non sauvegardés, suppression annulée. */
+	private function report_failure(array $failed): void
+	{
+		$this->log->add('critical', (int) ($this->user->data['user_id'] ?? ANONYMOUS), (string) ($this->user->ip ?? ''), 'LOG_RECYCLEBIN_FILES_FAILED', false,
+			array(implode(', ', array_slice($failed, 0, 20))));
+		$this->user->add_lang_ext('bryxfr/recyclebin', 'recyclebin_common');
+		trigger_error($this->user->lang('RECYCLEBIN_FILES_FAILED'), E_USER_WARNING);
 	}
 
 	/** Pseudos des auteurs (table de travail _names), repris en Invité si leur compte n'existe plus à la restauration. */

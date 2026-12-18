@@ -40,4 +40,10 @@ $lang = array_merge($lang, array(
 	'RECYCLEBIN_ERROR_FORUM'		=> 'The forum of this item no longer exists: restore the forum first.',
 	'RECYCLEBIN_ERROR_PARENT'		=> 'The post of this attachment no longer exists: restore the post first.',
 	'RECYCLEBIN_ERROR_RECIPIENT'	=> 'The member of these private messages no longer exists.',
+	'ACP_RECYCLEBIN_BUSY'			=> 'This item is already being processed (restoration, erasure or purge).',
+	'ACP_RECYCLEBIN_DATA_INVALID'	=> 'The saved data of this item cannot be read: it cannot be restored.',
+	'ACP_RECYCLEBIN_RESTORE_FILES_FAILED'	=> 'The attached files could not be put back: nothing was restored, the item stays in the recycle bin.',
+	'ACP_RECYCLEBIN_RESYNC_FAILED'	=> 'Recounting failed: run the statistics resynchronisation in the ACP.',
+	'ACP_RECYCLEBIN_EXTENSION_ROWS_SKIPPED'	=> array(1 => '%d extension table row was not restored.', 2 => '%d extension table rows were not restored.'),
+	'ACP_RECYCLEBIN_DELETED_FILES_LEFT'	=> 'The item was erased, but some kept files could not be removed from the recycle bin folder.',
 ));

@@ -4,7 +4,8 @@
  * Corbeille : éléments supprimés (table recyclebin) et lignes gardées de chacun (recyclebin_rows : une ligne de table
  * par ligne, en JSON, sous le nom court de sa table, sans préfixe). Fichiers des pièces jointes copiés dans
  * <upload_path>/recyclebin/<élément>/ avant leur effacement par phpBB, remis en place à la restauration.
- * État d'un élément : 0 en attente (suppression d'un forum en cours, confirmée par settle()), 1 restaurable.
+ * État d'un élément : 0 en attente (suppression d'un forum en cours, confirmée par settle()), 1 restaurable,
+ * 2 pris en charge (restauration, effacement ou purge en cours, date de prise en charge dans item_lock).
  */
 namespace bryxfr\recyclebin;
 
@@ -23,6 +24,7 @@ final class store
 	public const PENDING_DELAY = 3600;
 	public const PENDING = 0;
 	public const READY = 1;
+	public const BUSY = 2;
 	/** Lignes lues ou écrites par passage. */
 	private const BATCH = 500;
 	/** Clé des tables de phpBB copiées qui en ont une (tri des lots) ; autres tables : toutes leurs colonnes. */
@@ -190,7 +192,11 @@ final class store
 		return $tables;
 	}
 
-	/** Lignes gardées de la table $short, par lots, dans l'ordre de la copie. */
+	/**
+	 * Lignes gardées de la table $short, par lots, dans l'ordre de la copie.
+	 * Une ligne JSON illisible interrompt la lecture par une exception : rien n'est restauré à partir de données
+	 * incomplètes.
+	 */
 	public function rows(int $item, string $short): \Generator
 	{
 		$last = 0;
@@ -203,16 +209,21 @@ final class store
 					AND row_id > " . $last . '
 				ORDER BY row_id', self::BATCH);
 			$batch = array();
+			$read = 0;
 
 			while ($row = $this->db->sql_fetchrow($result))
 			{
+				$read++;
 				$last = (int) $row['row_id'];
 				$data = json_decode((string) $row['row_data'], true);
 
-				if (is_array($data))
+				if (!is_array($data))
 				{
-					$batch[] = $data;
+					$this->db->sql_freeresult($result);
+
+					throw new \RuntimeException('recyclebin_json');
 				}
+				$batch[] = $data;
 			}
 			$this->db->sql_freeresult($result);
 
@@ -221,7 +232,7 @@ final class store
 				yield $batch;
 			}
 		}
-		while ($last > 0 && $batch);
+		while ($read === self::BATCH);
 	}
 
 	/** Valeurs d'une colonne des lignes gardées de la table $short (entiers, sans doublon). */
@@ -249,73 +260,156 @@ final class store
 		return $this->upload_dir() . '/recyclebin/' . $item;
 	}
 
-	/** Copie les fichiers (et miniatures) des pièces jointes $rows dans le dossier de l'élément. */
-	public function keep_files(int $item, array $rows): void
+	/**
+	 * Copie les fichiers (et miniatures) des pièces jointes $rows dans le dossier de l'élément.
+	 * Chaque copie est vérifiée (présence et taille). Retour : noms des fichiers présents sur le forum qui n'ont pas
+	 * pu être gardés (vide si tout est sauvegardé ; un fichier déjà absent du forum n'est pas un échec).
+	 */
+	public function keep_files(int $item, array $rows): array
 	{
 		$source = $this->upload_dir();
+		$names = $this->file_names($rows);
+
+		if (!$names)
+		{
+			return array();
+		}
 
 		if ($source === '' || !is_dir($source))
 		{
-			return;
+			return array();
 		}
 		$target = $this->files_dir($item);
+		$failed = array();
 
-		foreach ($this->file_names($rows) as $name)
+		foreach ($names as $name)
 		{
-			if (!is_file($source . '/' . $name) || is_link($source . '/' . $name))
+			$file = $source . '/' . $name;
+
+			if (!is_file($file) || is_link($file))
 			{
 				continue;
 			}
 
-			if (!is_dir($target) && !@mkdir($target, 0750, true) && !is_dir($target))
+			if ((!is_dir($target) && !@mkdir($target, 0750, true) && !is_dir($target))
+				|| !$this->copy_file($file, $target . '/' . $name))
 			{
-				return;
+				$failed[] = $name;
 			}
-			@copy($source . '/' . $name, $target . '/' . $name);
 		}
+
+		return $failed;
 	}
 
-	/** Remet en place les fichiers gardés de l'élément (sans écraser un fichier présent) ; taille totale remise. */
-	public function restore_files(int $item, array $rows): int
+	/**
+	 * Remet en place les fichiers gardés de l'élément (sans écraser un fichier présent).
+	 * Retour : array(taille totale remise, fichiers copiés, fichiers en échec). Un fichier absent de la sauvegarde
+	 * (déjà manquant au moment de la suppression) n'est pas un échec.
+	 */
+	public function restore_files(int $item, array $rows): array
 	{
 		$source = $this->files_dir($item);
 		$target = $this->upload_dir();
 		$size = 0;
+		$copied = array();
+		$failed = array();
 
 		if ($target === '' || !is_dir($source))
 		{
-			return 0;
+			return array(0, $copied, $failed);
 		}
 
 		foreach ($this->file_names($rows) as $name)
 		{
-			if (is_file($source . '/' . $name) && !file_exists($target . '/' . $name) && @copy($source . '/' . $name, $target . '/' . $name))
+			if (!is_file($source . '/' . $name) || file_exists($target . '/' . $name))
 			{
-				$size += (int) @filesize($target . '/' . $name);
+				continue;
+			}
+
+			if ($this->copy_file($source . '/' . $name, $target . '/' . $name))
+			{
+				$copied[] = $name;
+				$size += (int) filesize($target . '/' . $name);
+			}
+			else
+			{
+				$failed[] = $name;
 			}
 		}
 
-		return $size;
+		return array($size, $copied, $failed);
 	}
 
-	/** Efface l'élément, ses lignes et ses fichiers. */
-	public function delete(int $item): void
+	/** Retire du dossier des pièces jointes du forum des fichiers remis par restore_files() (restauration annulée). */
+	public function unrestore_files(array $names): void
+	{
+		$target = $this->upload_dir();
+
+		foreach ($names as $name)
+		{
+			if ($target !== '' && preg_match(self::FILE_PATTERN, $name) && is_file($target . '/' . $name))
+			{
+				@unlink($target . '/' . $name);
+			}
+		}
+	}
+
+	/**
+	 * Efface l'élément : ses lignes, ses fichiers, puis l'élément lui-même (une interruption laisse un élément vide,
+	 * jamais des fichiers orphelins). Retour : vrai si tous les fichiers gardés ont été effacés.
+	 */
+	public function delete(int $item): bool
 	{
 		$this->db->sql_query('DELETE FROM ' . $this->table('recyclebin_rows') . ' WHERE item_id = ' . (int) $item);
+		$complete = $this->delete_files($item);
 		$this->db->sql_query('DELETE FROM ' . $this->table('recyclebin') . ' WHERE item_id = ' . (int) $item);
+
+		return $complete;
+	}
+
+	/** Efface le dossier des fichiers gardés de l'élément ; vrai s'il n'existe plus. */
+	public function delete_files(int $item): bool
+	{
 		$directory = $this->files_dir($item);
 
-		if ($this->upload_dir() !== '' && is_dir($directory) && !is_link($directory))
+		if ($this->upload_dir() === '' || !is_dir($directory) || is_link($directory))
 		{
-			foreach ((array) @scandir($directory) as $name)
-			{
-				if (is_string($name) && preg_match(self::FILE_PATTERN, $name) && is_file($directory . '/' . $name))
-				{
-					@unlink($directory . '/' . $name);
-				}
-			}
-			@rmdir($directory);
+			return true;
 		}
+
+		foreach ((array) @scandir($directory) as $name)
+		{
+			if (is_string($name) && preg_match(self::FILE_PATTERN, $name) && is_file($directory . '/' . $name))
+			{
+				@unlink($directory . '/' . $name);
+			}
+		}
+		@rmdir($directory);
+
+		return !is_dir($directory);
+	}
+
+	/**
+	 * Prise en charge exclusive d'un élément (restauration, effacement, purge) : passage atomique de l'état $from à
+	 * BUSY. Faux si l'élément n'est plus dans cet état (déjà pris par une autre action).
+	 */
+	public function claim(int $item, int $from = self::READY): bool
+	{
+		$this->db->sql_query('UPDATE ' . $this->table('recyclebin') . '
+			SET item_state = ' . self::BUSY . ', item_lock = ' . time() . '
+			WHERE item_id = ' . (int) $item . '
+				AND item_state = ' . (int) $from);
+
+		return $this->db->sql_affectedrows() === 1;
+	}
+
+	/** Rend un élément pris en charge (action annulée) : de nouveau restaurable. */
+	public function release(int $item): void
+	{
+		$this->db->sql_query('UPDATE ' . $this->table('recyclebin') . '
+			SET item_state = ' . self::READY . ', item_lock = 0
+			WHERE item_id = ' . (int) $item . '
+				AND item_state = ' . self::BUSY);
 	}
 
 	/**
@@ -336,12 +430,16 @@ final class store
 		return array($rows, $total);
 	}
 
-	/** Numéros des éléments à purger : restaurables plus vieux que $before, en attente plus vieux que $pending. */
+	/**
+	 * Numéros des éléments à purger : restaurables plus vieux que $before, en attente plus vieux que $pending, pris en
+	 * charge depuis avant $pending (action interrompue, à reprendre).
+	 */
 	public function expired(int $before, int $pending): array
 	{
 		$result = $this->db->sql_query_limit('SELECT item_id, item_state FROM ' . $this->table('recyclebin') . '
 			WHERE (item_state = ' . self::READY . ' AND item_time < ' . (int) $before . ')
 				OR (item_state = ' . self::PENDING . ' AND item_time < ' . (int) $pending . ')
+				OR (item_state = ' . self::BUSY . ' AND item_lock < ' . (int) $pending . ')
 			ORDER BY item_id', 200);
 		$rows = array();
 
@@ -352,6 +450,22 @@ final class store
 		$this->db->sql_freeresult($result);
 
 		return $rows;
+	}
+
+	/** Copie vérifiée : fichier cible présent et de même taille que la source ; copie partielle retirée. */
+	private function copy_file(string $source, string $target): bool
+	{
+		if (@copy($source, $target) && is_file($target) && filesize($target) === filesize($source))
+		{
+			return true;
+		}
+
+		if (is_file($target))
+		{
+			@unlink($target);
+		}
+
+		return false;
 	}
 
 	/** Noms de fichiers valides des pièces jointes $rows (fichier et miniature). */

@@ -158,8 +158,8 @@ class url
 	}
 
 	/**
-	 * Adresse lisible d'un lien de phpBB : array('path' => chemin sans préfixe, 'rest' => paramètres restants), ou null pour
-	 * garder l'adresse de phpBB. $names(type, id) donne le titre brut d'un forum, d'un sujet ou d'un groupe ('forum',
+	 * Adresse lisible d'un lien de phpBB : array('path' => chemin sans préfixe, 'rest' => paramètres restants, et
+	 * 'anchor' => ancre par défaut pour un message mené à la page de son sujet), ou null pour garder l'adresse de phpBB. $names(type, id) donne le titre brut d'un forum, d'un sujet ou d'un groupe ('forum',
 	 * 'topic', 'group'), ou pour un message array('topic' => id, 'start' => décalage) s'il est connu ('post'), sinon ''/null.
 	 */
 	public static function build(string $script, array $params, callable $names): ?array
@@ -192,6 +192,11 @@ class url
 					{
 						return null;
 					}
+					// « Afficher ce message » d'un membre ignoré : phpBB ne le montre que si p est son numéro.
+					if (self::param($params, 'view') === 'show')
+					{
+						return array('path' => 'p' . $post, 'rest' => self::without($params, array('f', 't', 'p', 'start')));
+					}
 					$known = $names('post', $post);
 					$rest = self::without($params, array('f', 't', 'p', 'start'));
 
@@ -199,7 +204,9 @@ class url
 					{
 						$known_page = (int) ($known['start'] ?? 0) > 0 ? 'p' . (int) $known['start'] : '';
 
-						return array('path' => self::named('t' . (int) $known['topic'] . $known_page, (string) $names('topic', (int) $known['topic'])), 'rest' => $rest);
+						// Page du sujet : l'ancre du message garde la destination exacte (sans ancre fournie par le lien).
+						return array('path' => self::named('t' . (int) $known['topic'] . $known_page, (string) $names('topic', (int) $known['topic'])), 'rest' => $rest,
+							'anchor' => '#p' . $post);
 					}
 
 					return array('path' => 'p' . $post, 'rest' => $rest);

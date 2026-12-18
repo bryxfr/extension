@@ -48,6 +48,7 @@ class listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.posting_modify_post_data' => 'protect_poll_request',
+			'core.posting_modify_submission_errors' => 'validate_automatic_poll',
 			'core.modify_submit_post_data' => 'protect_automatic_poll',
 			'core.posting_modify_template_vars' => 'hide_poll_editor',
 		);
@@ -126,10 +127,56 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$options = $this->options((int) $data['forum_id']);
-		if (count($options) < 2)
+		[$poll, $warnings] = $this->build_poll((int) $data['forum_id'], (string) $event['subject'], $data);
+		// Sondage refusé par phpBB : la publication est déjà bloquée par validate_automatic_poll() ; jamais de
+		// données invalides enregistrées.
+		if ($poll === null || $warnings)
 		{
 			return;
+		}
+		$event['poll'] = $poll;
+	}
+
+	/**
+	 * Nouveau sujet d'un forum à sondage automatique : un sondage que phpBB refuserait (titre, nombre de choix…)
+	 * bloque la publication avec un message explicite, au lieu d'un sujet publié silencieusement sans sondage.
+	 */
+	public function validate_automatic_poll($event)
+	{
+		if (empty($this->config['hs_feature_autopolls_enabled']) || $event['mode'] !== 'post'
+			|| !$this->is_enabled_for_forum((int) $event['forum_id']))
+		{
+			return;
+		}
+
+		$post_data = $event['post_data'];
+		[$poll, $warnings] = $this->build_poll((int) $event['forum_id'], (string) ($post_data['post_subject'] ?? ''), $post_data);
+		if ($poll === null || !$warnings)
+		{
+			return;
+		}
+
+		global $language;
+		if ($language instanceof \phpbb\language\language)
+		{
+			$language->add_lang('acp_autopolls', 'bryxfr/autopolls');
+		}
+
+		$error = $event['error'];
+		$error[] = ($language instanceof \phpbb\language\language) ? $language->lang('AUTOPOLLS_POLL_REFUSED') : 'AUTOPOLLS_POLL_REFUSED';
+		$event['error'] = array_merge($error, $warnings);
+	}
+
+	/**
+	 * Sondage automatique d'un forum, analysé par phpBB (parse_poll) : array(sondage, messages de refus), ou
+	 * array(null, array()) si le forum n'a pas au moins deux choix.
+	 */
+	protected function build_poll(int $forum_id, string $subject, array $data): array
+	{
+		$options = $this->options($forum_id);
+		if (count($options) < 2)
+		{
+			return array(null, array());
 		}
 
 		if (!class_exists('parse_message'))
@@ -146,7 +193,7 @@ class listener implements EventSubscriberInterface
 		}
 
 		$poll = array(
-			'poll_title' => self::poll_title((string) $event['subject']),
+			'poll_title' => self::poll_title($subject),
 			'poll_length' => max(0, (int) ($this->config['hs_feature_autopolls_poll_length'] ?? 0)),
 			'poll_max_options' => max(1, min(count($options), (int) ($this->config['hs_feature_autopolls_poll_max_options'] ?? 1))),
 			'poll_option_text' => implode("\n", $options),
@@ -159,13 +206,8 @@ class listener implements EventSubscriberInterface
 			'img_status' => false,
 		);
 		$parser->parse_poll($poll);
-		// Un sondage refusé par phpBB (titre, nombre de choix…) n'est pas créé :
-		// le sujet est publié sans sondage plutôt qu'avec des données invalides.
-		if (!empty($parser->warn_msg))
-		{
-			return;
-		}
-		$event['poll'] = $poll;
+
+		return array($poll, (array) $parser->warn_msg);
 	}
 
 	/**

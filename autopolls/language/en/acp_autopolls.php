@@ -30,4 +30,5 @@ $lang = array_merge($lang, array(
 	'AUTOPOLLS_FORUM_INVALID' => 'The selection contains a forum in which topics cannot be posted.',
 	'AUTOPOLLS_SETTINGS_SAVED' => 'The automatic poll configuration has been saved.',
 	'AUTOPOLLS_NO_FORUM_DISABLED' => 'No forum is selected: automatic polls have been disabled.',
+	'AUTOPOLLS_POLL_REFUSED' => 'This forum’s automatic poll is refused by phpBB: the topic cannot be posted. Please contact an administrator.',
 ));

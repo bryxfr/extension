@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.0.7
+
+- Contrôle de version de composer.json vers l’ancien serveur www.phpbbhost.com (arrêté) retiré, en attendant un point d’accès bryx.fr validé.
+
+## 1.0.6
+
+- Lien « Afficher ce message » d’un membre ignoré (`view=show`) : le numéro du message est gardé (/p45?view=show), sinon phpBB ne montrait pas le message.
+
+## 1.0.5
+
+- Lien vers un message précis mené à la page de son sujet : l’ancre `#p…` est ajoutée quand le lien n’en a pas, la destination exacte est conservée ; une ancre existante reste inchangée.
+
 ## 1.0.4
 
 - Pièces jointes de nouveau affichées : les liens vers `download/file.php` ne sont plus réécrits en `/download`. « download » étant un vrai dossier de phpBB, le serveur web renvoyait /download vers /download/, que l’extension renvoyait vers /download : boucle de redirections, images et fichiers joints jamais chargés.

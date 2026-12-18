@@ -116,7 +116,8 @@ class listener implements EventSubscriberInterface
 
 		try
 		{
-			$event['append_sid_overwrite'] = append_sid($parts['prefix'] . $pretty['path'] . $parts['anchor'], $rest === '' ? false : $rest,
+			$anchor = $parts['anchor'] !== '' ? $parts['anchor'] : ($pretty['anchor'] ?? '');
+			$event['append_sid_overwrite'] = append_sid($parts['prefix'] . $pretty['path'] . $anchor, $rest === '' ? false : $rest,
 				$event['is_amp'], $event['session_id']);
 		}
 		finally

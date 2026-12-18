@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Pre-filled poll for new topics in the chosen forums.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.2",
-    "time": "2026-12-12",
+    "version": "1.0.5",
+    "time": "2026-12-18",
     "license": "GPL-2.0-only",
     "authors": [
         {
@@ -18,12 +18,6 @@
         "display-name": "Automatic Polls",
         "soft-require": {
             "phpbb/phpbb": ">=3.3.19,<4.0.0@dev"
-        },
-        "version-check": {
-            "host": "www.phpbbhost.com",
-            "directory": "/extension-versions",
-            "filename": "bryxfr-autopolls.json",
-            "ssl": true
         }
     }
 }

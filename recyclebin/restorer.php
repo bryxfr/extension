@@ -122,9 +122,11 @@ final class restorer
 
 	/**
 	 * Restaure l'élément (après check()) ; retour : numéros restaurés par table (forums, sujets, messages,
-	 * messages privés), messages remis (pour les compteurs et l'index de recherche) et pièces jointes remises.
-	 * Tables de phpBB écrites dans une transaction : écriture ou validation refusée, transaction annulée puis exception.
-	 * Tables d'extensions écrites après la validation, au mieux (extension_insert()).
+	 * messages privés), messages remis (pour les compteurs et l'index de recherche) et pièces jointes remises, plus
+	 * 'size' (taille des fichiers remis) et 'skipped' (lignes de tables d'extensions non remises).
+	 * Tables de phpBB écrites dans une transaction ; les fichiers des pièces jointes sont remis avant la validation :
+	 * écriture, copie ou validation refusée, fichiers remis retirés, transaction annulée puis exception.
+	 * Tables d'extensions écrites après la validation, au mieux (extension_insert()), lignes refusées comptées.
 	 */
 	public function restore(int $item): array
 	{
@@ -143,6 +145,7 @@ final class restorer
 		$extensions = $this->extension_columns(array_values(array_diff($tables, self::ORDER, array('_names'))));
 		$done = array('forums' => array(), 'topics' => array(), 'posts' => array(), 'privmsgs' => array(), 'attachments' => array(), 'privmsgs_to' => array());
 		$forums = array_flip($this->store->column($item, 'forums', 'forum_id'));
+		$copied = array();
 		$this->db->sql_transaction('begin');
 
 		try
@@ -170,6 +173,13 @@ final class restorer
 				}
 			}
 
+			[$size, $copied, $failed] = $this->store->restore_files($item, $done['attachments']);
+
+			if ($failed)
+			{
+				throw new \RuntimeException('recyclebin_files');
+			}
+
 			if (!$this->db->sql_transaction('commit'))
 			{
 				throw new \RuntimeException('recyclebin_commit');
@@ -178,15 +188,18 @@ final class restorer
 		catch (\Throwable $error)
 		{
 			$this->db->sql_transaction('rollback');
+			$this->store->unrestore_files($copied);
 
 			throw $error;
 		}
+		$done['size'] = $size;
+		$done['skipped'] = 0;
 
 		foreach ($extensions as $short => $columns)
 		{
 			foreach ($this->store->rows($item, $short) as $batch)
 			{
-				$this->extension_insert($short, $batch, $columns);
+				$done['skipped'] += $this->extension_insert($short, $batch, $columns);
 			}
 		}
 
@@ -221,9 +234,9 @@ final class restorer
 
 	/**
 	 * Écriture d'un lot d'une table d'extension, après la validation et hors transaction, au mieux : colonnes absentes de
-	 * la table retirées, ligne refusée par la base (déjà présente) écartée, le reste écrit.
+	 * la table retirées, ligne refusée par la base (déjà présente) écartée, le reste écrit. Retour : lignes non écrites.
 	 */
-	private function extension_insert(string $short, array $rows, array $columns): void
+	private function extension_insert(string $short, array $rows, array $columns): int
 	{
 		$table = $this->store->table($short);
 		$columns = array_flip($columns);
@@ -239,9 +252,11 @@ final class restorer
 			}
 		}
 
+		$skipped = count($rows) - count($ready);
+
 		if (!$ready)
 		{
-			return;
+			return $skipped;
 		}
 		$this->db->sql_return_on_error(true);
 
@@ -251,7 +266,10 @@ final class restorer
 			{
 				foreach ($ready as $row)
 				{
-					$this->db->sql_query('INSERT INTO ' . $table . ' ' . $this->db->sql_build_array('INSERT', $row));
+					if (!$this->db->sql_query('INSERT INTO ' . $table . ' ' . $this->db->sql_build_array('INSERT', $row)))
+					{
+						$skipped++;
+					}
 				}
 			}
 		}
@@ -260,6 +278,8 @@ final class restorer
 			// État laissé par sql_table_exists() (extension_columns()).
 			$this->db->sql_return_on_error(false);
 		}
+
+		return $skipped;
 	}
 
 	/** Lignes prêtes à écrire : auteurs disparus en Invité, lignes orphelines écartées, ajustements par table. */

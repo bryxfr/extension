@@ -40,4 +40,10 @@ $lang = array_merge($lang, array(
 	'RECYCLEBIN_ERROR_FORUM'		=> 'Le forum de cet élément n’existe plus : restaurez d’abord le forum.',
 	'RECYCLEBIN_ERROR_PARENT'		=> 'Le message de cette pièce jointe n’existe plus : restaurez d’abord le message.',
 	'RECYCLEBIN_ERROR_RECIPIENT'	=> 'Le membre de ces messages privés n’existe plus.',
+	'ACP_RECYCLEBIN_BUSY'			=> 'Cet élément est déjà en cours de traitement (restauration, effacement ou purge).',
+	'ACP_RECYCLEBIN_DATA_INVALID'	=> 'Les données gardées de cet élément sont illisibles : restauration impossible.',
+	'ACP_RECYCLEBIN_RESTORE_FILES_FAILED'	=> 'Les fichiers joints n’ont pas pu être remis en place : rien n’a été restauré, l’élément reste dans la corbeille.',
+	'ACP_RECYCLEBIN_RESYNC_FAILED'	=> 'Le recalcul des compteurs a échoué : lancez la resynchronisation des statistiques dans l’ACP.',
+	'ACP_RECYCLEBIN_EXTENSION_ROWS_SKIPPED'	=> array(1 => '%d ligne de table d’extension n’a pas été remise.', 2 => '%d lignes de tables d’extensions n’ont pas été remises.'),
+	'ACP_RECYCLEBIN_DELETED_FILES_LEFT'	=> 'L’élément a été effacé, mais des fichiers gardés n’ont pas pu être supprimés du dossier de la corbeille.',
 ));
