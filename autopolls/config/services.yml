@@ -1,5 +1,15 @@
 services:
     bryxfr.autopolls.listener:
         class: bryxfr\autopolls\event\listener
-        arguments: ['@config', '@config_text', '@dbal.conn', '%core.root_path%', '%core.php_ext%', '@request']
-        tags: [{ name: event.listener }]
+        arguments:
+            - '@config'
+            - '@config_text'
+            - '@dbal.conn'
+            - '@language'
+            - '@log'
+            - '@request'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }

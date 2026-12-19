@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.0.17
+
+- Documentation: `README.md` states three behaviours of the design: guests and members without "Can create polls" still get the poll; nobody, moderators included, can change or delete a poll in a selected forum, polls created by hand before the forum was selected included; the poll question keeps its text when the topic title is edited later.
+
+## 1.0.16
+
+- Minimum phpBB lowered to 3.3.0 (`composer.json` and `depends_on()` of `v100`): the events used exist since 3.1/3.2. `ext::is_enableable()` refuses older boards with phpBB's message instead of a migration error.
+
+## 1.0.15
+
+- The listener receives the `language`, `log` and `user` services instead of `global $language`. The two strings of the posting page have their own language file (`posting.php`); the ACP file is no longer loaded there. Code comments in English, phpBB file headers.
+
+## 1.0.14
+
+- Migrations use phpBB's standard `module.add` tool, which core reverts by itself: the `db\modules` trait and the custom steps are removed, as is `revert_data()` of `v100` (it removed `hs_feature_autopolls_options_translations`, a key the extension never created).
+
+## 1.0.13
+
+- Correction: an emoji in "Available choices" ended in an SQL error on MySQL. The shared list and the lists per forum are encoded with `utf8_encode_ucr()`, like phpBB does for posts.
+
+## 1.0.12
+
+- An entry is written to the admin log (`LOG_BRYXFR_AUTOPOLLS_REFUSED`, forum and phpBB's reasons) when phpBB refuses the automatic poll of a new topic, for example after the board's maximum number of poll options was lowered below the saved list.
+
+## 1.0.11
+
+- Correction: the poll question is also bounded in bytes (phpBB refuses a compiled title over 255 bytes): topic titles of 83 Japanese or 100 Thai characters now get their poll (82 characters kept).
+
+## 1.0.10
+
+- Vendor prefix on every name (phpBB.com validation notes): settings `bryxfr_autopolls_*`, ACP module `ACP_BRYXFR_AUTOPOLLS_*`, language keys `BRYXFR_AUTOPOLLS_*`, form key, admin log `LOG_BRYXFR_AUTOPOLLS_SAVED`, ACP template `acp_bryxfr_autopolls.html`. Migration `v1_0_10` takes over the values of the former `hs_*` settings, removes them and renames the ACP module. The settings are no longer shared with the autopolls module of the bryxfr/phpbb platform.
+- Correction: the list of forums is stored in `config_text` (`bryxfr_autopolls_forum_ids`): a config value holds 255 characters and saving about 70 forums ended in an SQL error.
+
 ## 1.0.9
 
 - Documentation: `README.md` (requirements, installation, behaviour, permissions, disabling and data deletion, limits). Shared helpers (ACP module trait, ACP header) stay copied in each extension on purpose, so that no bryxfr extension depends on another.

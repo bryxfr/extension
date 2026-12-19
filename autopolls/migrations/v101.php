@@ -1,16 +1,19 @@
 <?php
-
 /**
- * Sondages automatiques : modèle global (hs_feature_autopolls_options) déclaré par migration. Il était seulement créé par
- * l'ACP ; une installation déjà réglée garde son modèle (config_text.add ne remplace pas une valeur existante).
+ *
+ * Automatic Polls. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\autopolls\migrations;
 
-if (!defined('IN_PHPBB'))
-{
-	exit;
-}
-
+/**
+ * Automatic Polls 1.0.8: the shared template is declared by a migration; it was only created by the ACP. A board that
+ * already saved it keeps it (config_text.add does not replace an existing value).
+ */
 class v101 extends \phpbb\db\migration\migration
 {
 	public static function depends_on()

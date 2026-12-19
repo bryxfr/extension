@@ -1,43 +1,111 @@
 <?php
+/**
+ *
+ * Automatic Polls. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace bryxfr\autopolls\event;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Sondage automatique des nouveaux sujets des forums choisis.
+ * Automatic poll for the new topics of the chosen forums.
  *
- * Permissions (issue #6) : le sondage est une propriété du forum, réglée par un administrateur (a_board) ; il est créé
- * pour tout nouveau sujet de ces forums, que l'auteur ait ou non la permission f_poll. f_poll ne régit que les sondages
- * manuels, dont la saisie est retirée dans ces forums (protect_poll_request()). Le vote (f_vote), le changement de vote
- * (f_votechg et l'option du modèle) et la modération restent ceux de phpBB. À l'édition du premier message, le sondage
- * enregistré, automatique ou manuel antérieur à l'activation, est remis tel quel : votes conservés, aucun ajout,
- * changement ni suppression par la requête.
- *
- * Les clés de configuration hs_feature_autopolls_* et hs_autopolls_forum_options sont gardées : elles sont partagées
- * avec le module autopolls de la plateforme bryxfr/phpbb, et les renommer obligerait à une migration sur chaque forum.
+ * The poll is a setting of the forum, chosen by an administrator (a_board): it is created for every new topic of these
+ * forums, guests included and whatever the author's f_poll permission, which only applies to manual polls. The poll
+ * fields of the posting form are removed in these forums (protect_poll_request()), so nobody, moderators included, can
+ * add, change or delete a poll there. Voting (f_vote), changing a vote (f_votechg and the template option) and
+ * moderation of the topic stay phpBB's. Editing the first post keeps the stored poll as it is, votes included.
  */
 class listener implements EventSubscriberInterface
 {
-	public const FORUM_OPTIONS = 'hs_autopolls_forum_options';
+	/** Prefix of the configuration keys of the extension. */
+	public const CONFIG_PREFIX = 'bryxfr_autopolls_';
+
+	/** Largest compiled poll title phpBB accepts (message_parser::parse_poll), with a margin for the parser. */
+	public const TITLE_MAX_BYTES = 248;
+
+	/** Largest poll title phpBB accepts, in characters. */
+	public const TITLE_MAX_CHARS = 100;
+
+	/** @var \phpbb\config\config */
 	protected $config;
+
+	/** @var \phpbb\config\db_text */
 	protected $config_text;
+
+	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
-	protected $root_path;
-	protected $php_ext;
+
+	/** @var \phpbb\language\language */
+	protected $language;
+
+	/** @var \phpbb\log\log_interface */
+	protected $log;
+
+	/** @var \phpbb\request\request_interface */
 	protected $request;
 
-	public function __construct(\phpbb\config\config $config, \phpbb\config\db_text $config_text, \phpbb\db\driver\driver_interface $db, $root_path, $php_ext, \phpbb\request\request_interface $request)
+	/** @var \phpbb\user */
+	protected $user;
+
+	/** @var string */
+	protected $root_path;
+
+	/** @var string */
+	protected $php_ext;
+
+	/** @var int[]|null Forums with an automatic poll, read once per request */
+	protected $forum_ids;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\config\config              $config
+	 * @param \phpbb\config\db_text             $config_text
+	 * @param \phpbb\db\driver\driver_interface $db
+	 * @param \phpbb\language\language          $language
+	 * @param \phpbb\log\log_interface          $log
+	 * @param \phpbb\request\request_interface  $request
+	 * @param \phpbb\user                       $user
+	 * @param string                            $root_path
+	 * @param string                            $php_ext
+	 */
+	public function __construct(\phpbb\config\config $config, \phpbb\config\db_text $config_text, \phpbb\db\driver\driver_interface $db,
+		\phpbb\language\language $language, \phpbb\log\log_interface $log, \phpbb\request\request_interface $request, \phpbb\user $user,
+		$root_path, $php_ext)
 	{
 		$this->config = $config;
 		$this->config_text = $config_text;
 		$this->db = $db;
+		$this->language = $language;
+		$this->log = $log;
+		$this->request = $request;
+		$this->user = $user;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
-		$this->request = $request;
 	}
 
-	/** Choix d'un texte : un par ligne, lignes vides ignorées. */
+	public static function getSubscribedEvents()
+	{
+		return array(
+			'core.posting_modify_post_data'				=> 'protect_poll_request',
+			'core.posting_modify_submission_errors'		=> 'validate_automatic_poll',
+			'core.modify_submit_post_data'				=> 'protect_automatic_poll',
+			'core.posting_modify_template_vars'			=> 'hide_poll_editor',
+		);
+	}
+
+	/**
+	 * Choices of a text: one per line, empty lines ignored.
+	 *
+	 * @param string $text
+	 * @return array
+	 */
 	public static function lines(string $text): array
 	{
 		return array_values(array_filter(array_map('trim', preg_split('/\R/u', trim($text))), static function (string $line): bool
@@ -46,38 +114,43 @@ class listener implements EventSubscriberInterface
 		}));
 	}
 
+	/**
+	 * Choices per forum, as saved by the ACP: forum id => choices, one per line.
+	 *
+	 * @param \phpbb\config\db_text $config_text
+	 * @return array
+	 */
 	public static function forum_options(\phpbb\config\db_text $config_text): array
 	{
-		return (array) json_decode((string) $config_text->get(self::FORUM_OPTIONS), true);
+		return (array) json_decode((string) $config_text->get(self::CONFIG_PREFIX . 'forum_options'), true);
 	}
 
-	protected function options(int $forum_id): array
+	/**
+	 * Forums with an automatic poll, as saved by the ACP.
+	 *
+	 * @param \phpbb\config\db_text $config_text
+	 * @return int[]
+	 */
+	public static function forum_ids(\phpbb\config\db_text $config_text): array
 	{
-		$options = self::forum_options($this->config_text);
-		return self::lines((string) ($options[$forum_id] ?? $this->config_text->get('hs_feature_autopolls_options')));
+		return array_values(array_filter(array_map('intval', explode(',', (string) $config_text->get(self::CONFIG_PREFIX . 'forum_ids')))));
 	}
 
-	public static function getSubscribedEvents()
-	{
-		return array(
-			'core.posting_modify_post_data' => 'protect_poll_request',
-			'core.posting_modify_submission_errors' => 'validate_automatic_poll',
-			'core.modify_submit_post_data' => 'protect_automatic_poll',
-			'core.posting_modify_template_vars' => 'hide_poll_editor',
-		);
-	}
-
+	/**
+	 * Remove the poll input of the posting form in the forums with an automatic poll.
+	 *
+	 * posting.php can delete a poll and its votes before submit_post() runs: the poll input is discarded before that
+	 * deletion and before phpBB's own poll checks.
+	 *
+	 * @param \phpbb\event\data $event
+	 */
 	public function protect_poll_request($event)
 	{
-		if (empty($this->config['hs_feature_autopolls_enabled'])
-			|| !$this->is_enabled_for_forum((int) $event['forum_id'])
-			|| !in_array($event['mode'], array('post', 'edit'), true))
+		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_enabled_for_forum((int) $event['forum_id']))
 		{
 			return;
 		}
 
-		// posting.php can delete a poll and its votes before submit_post() runs.
-		// Discard poll input before that deletion and native poll validation.
 		foreach (array('poll_delete', 'poll_title', 'poll_option_text', 'poll_length', 'poll_max_options', 'poll_vote_change') as $field)
 		{
 			$this->request->overwrite($field, null, \phpbb\request\request_interface::POST);
@@ -85,126 +158,135 @@ class listener implements EventSubscriberInterface
 		}
 	}
 
+	/**
+	 * Hide the poll editor and show the automatic poll's choices on the posting page.
+	 *
+	 * @param \phpbb\event\data $event
+	 */
 	public function hide_poll_editor($event)
 	{
-		if (empty($this->config['hs_feature_autopolls_enabled']) || !$this->is_enabled_for_forum((int) $event['forum_id']))
+		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_enabled_for_forum((int) $event['forum_id']))
 		{
 			return;
 		}
 
-		if ($event['mode'] === 'post' || $event['mode'] === 'edit')
+		$page_data = $event['page_data'];
+		$page_data['S_SHOW_POLL_BOX'] = false;
+		$page_data['S_POLL_DELETE'] = false;
+
+		if ($event['mode'] === 'post')
 		{
-			$page_data = $event['page_data'];
-			$page_data['S_SHOW_POLL_BOX'] = false;
-			$page_data['S_POLL_DELETE'] = false;
-			if ($event['mode'] === 'post')
+			$this->language->add_lang('posting', 'bryxfr/autopolls');
+
+			$page_data['BRYXFR_AUTOPOLLS_CHOICES'] = array_map(static function (string $choice): string
 			{
-				global $language;
-				if ($language instanceof \phpbb\language\language)
-				{
-					$language->add_lang('acp_autopolls', 'bryxfr/autopolls');
-				}
-				$page_data['AUTOPOLLS_CHOICES'] = array_map(static function (string $choice): string
-				{
-					return html_entity_decode($choice, ENT_QUOTES, 'UTF-8');
-				}, $this->options((int) $event['forum_id']));
-			}
-			$event['page_data'] = $page_data;
-		}
-	}
-
-	public function protect_automatic_poll($event)
-	{
-		if (empty($this->config['hs_feature_autopolls_enabled']))
-		{
-			return;
+				return html_entity_decode($choice, ENT_QUOTES, 'UTF-8');
+			}, $this->options((int) $event['forum_id']));
 		}
 
-		$data = $event['data'];
-		if (!$this->is_enabled_for_forum((int) $data['forum_id']))
-		{
-			return;
-		}
-
-		if ($event['mode'] === 'edit')
-		{
-			$poll = $this->get_stored_poll($data);
-			// Restore the persisted poll (or enforce the absence of one) so a
-			// forged request cannot add, change or delete poll data.
-			$event['poll'] = $poll !== null ? $poll : array();
-			return;
-		}
-
-		if ($event['mode'] !== 'post')
-		{
-			return;
-		}
-
-		[$poll, $warnings] = $this->build_poll((int) $data['forum_id'], (string) $event['subject'], $data);
-		// Sondage refusé par phpBB : la publication est déjà bloquée par validate_automatic_poll() ; jamais de
-		// données invalides enregistrées.
-		if ($poll === null || $warnings)
-		{
-			return;
-		}
-		$event['poll'] = $poll;
+		$event['page_data'] = $page_data;
 	}
 
 	/**
-	 * Nouveau sujet d'un forum à sondage automatique : un sondage que phpBB refuserait (titre, nombre de choix…)
-	 * bloque la publication avec un message explicite, au lieu d'un sujet publié silencieusement sans sondage.
+	 * New topic of a forum with an automatic poll: a poll phpBB would refuse (title, number of choices...) stops the
+	 * posting with an explicit message, instead of a topic posted without its poll. Each refused submission is written
+	 * to the admin log, so that administrators notice a template that no longer fits the board's settings.
+	 *
+	 * @param \phpbb\event\data $event
 	 */
 	public function validate_automatic_poll($event)
 	{
-		if (empty($this->config['hs_feature_autopolls_enabled']) || $event['mode'] !== 'post'
-			|| !$this->is_enabled_for_forum((int) $event['forum_id']))
+		if ($event['mode'] !== 'post' || !$this->is_enabled_for_forum((int) $event['forum_id']))
 		{
 			return;
 		}
 
 		$post_data = $event['post_data'];
 		[$poll, $warnings] = $this->build_poll((int) $event['forum_id'], (string) ($post_data['post_subject'] ?? ''), $post_data);
+
 		if ($poll === null || !$warnings)
 		{
 			return;
 		}
 
-		global $language;
-		if ($language instanceof \phpbb\language\language)
+		$this->language->add_lang('posting', 'bryxfr/autopolls');
+
+		if ($event['submit'])
 		{
-			$language->add_lang('acp_autopolls', 'bryxfr/autopolls');
+			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_BRYXFR_AUTOPOLLS_REFUSED', false, array(
+				(string) ($post_data['forum_name'] ?? $event['forum_id']),
+				strip_tags(implode(' ', $warnings)),
+			));
 		}
 
-		$error = $event['error'];
-		$error[] = ($language instanceof \phpbb\language\language) ? $language->lang('AUTOPOLLS_POLL_REFUSED') : 'AUTOPOLLS_POLL_REFUSED';
-		$event['error'] = array_merge($error, $warnings);
+		$event['error'] = array_merge($event['error'], array($this->language->lang('BRYXFR_AUTOPOLLS_POLL_REFUSED')), $warnings);
 	}
 
 	/**
-	 * Sondage automatique d'un forum, analysé par phpBB (parse_poll) : array(sondage, messages de refus), ou
-	 * array(null, array()) si le forum n'a pas au moins deux choix.
+	 * Give the poll to submit_post(): the automatic poll for a new topic, the stored poll when the first post is edited.
+	 *
+	 * @param \phpbb\event\data $event
 	 */
-	protected function build_poll(int $forum_id, string $subject, array $data): array
+	public function protect_automatic_poll($event)
 	{
-		$options = $this->options($forum_id);
-		if (count($options) < 2)
+		$data = $event['data'];
+
+		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_enabled_for_forum((int) $data['forum_id']))
 		{
-			return array(null, array());
+			return;
 		}
 
-		if (!function_exists('truncate_string'))
+		if ($event['mode'] === 'edit')
 		{
-			include_once $this->root_path . 'includes/functions_content.' . $this->php_ext;
+			// Restore the stored poll (or the absence of one), so that a forged request cannot add, change or delete it.
+			$poll = $this->get_stored_poll($data);
+			$event['poll'] = $poll !== null ? $poll : array();
+
+			return;
 		}
 
-		return self::parse_poll($options, self::poll_title($subject), max(0, (int) ($this->config['hs_feature_autopolls_poll_length'] ?? 0)),
-			max(1, min(count($options), (int) ($this->config['hs_feature_autopolls_poll_max_options'] ?? 1))),
-			!empty($this->config['hs_feature_autopolls_poll_vote_change']), $this->root_path, $this->php_ext, $data);
+		[$poll, $warnings] = $this->build_poll((int) $data['forum_id'], (string) $event['subject'], $data);
+
+		// A poll refused by phpBB has already stopped the posting (validate_automatic_poll()): never store it.
+		if ($poll === null || $warnings)
+		{
+			return;
+		}
+
+		$event['poll'] = $poll;
 	}
 
 	/**
-	 * Sondage analysé par phpBB (parse_message::parse_poll), règle unique de la publication et de l'ACP (modèle global
-	 * et modèles par forum) : array(sondage, messages de refus de phpBB).
+	 * Poll question: the topic title, cut to phpBB's limits (100 characters, 255 bytes once compiled).
+	 *
+	 * @param string $subject Topic title, as escaped by phpBB
+	 * @return string
+	 */
+	public static function poll_title(string $subject): string
+	{
+		$title = $subject;
+
+		for ($max = self::TITLE_MAX_CHARS; $max > 0 && (utf8_strlen($title) > self::TITLE_MAX_CHARS || strlen($title) > self::TITLE_MAX_BYTES); $max--)
+		{
+			$title = truncate_string($subject, $max, 255, false, '');
+		}
+
+		return $title;
+	}
+
+	/**
+	 * Poll checked by phpBB (parse_message::parse_poll), the single rule of the posting page and of the ACP (shared
+	 * template and per-forum templates).
+	 *
+	 * @param array  $options      Choices
+	 * @param string $title        Poll question
+	 * @param int    $length       Duration in days, 0 for unlimited
+	 * @param int    $max_options  Choices per voter
+	 * @param bool   $vote_change  Whether voters can change their vote
+	 * @param string $root_path
+	 * @param string $php_ext
+	 * @param array  $data         Post data (BBCode uid and bitfield)
+	 * @return array array(poll, phpBB's warnings)
 	 */
 	public static function parse_poll(array $options, string $title, int $length, int $max_options, bool $vote_change, string $root_path,
 		string $php_ext, array $data = array()): array
@@ -219,17 +301,17 @@ class listener implements EventSubscriberInterface
 		$parser->bbcode_bitfield = $data['bbcode_bitfield'] ?? '';
 
 		$poll = array(
-			'poll_title' => $title,
-			'poll_length' => $length,
-			'poll_max_options' => $max_options,
-			'poll_option_text' => implode("\n", $options),
-			'poll_start' => 0,
-			'poll_last_vote' => 0,
-			'poll_vote_change' => $vote_change,
-			'enable_bbcode' => false,
-			'enable_urls' => false,
-			'enable_smilies' => false,
-			'img_status' => false,
+			'poll_title'		=> $title,
+			'poll_length'		=> $length,
+			'poll_max_options'	=> $max_options,
+			'poll_option_text'	=> implode("\n", $options),
+			'poll_start'		=> 0,
+			'poll_last_vote'	=> 0,
+			'poll_vote_change'	=> $vote_change,
+			'enable_bbcode'		=> false,
+			'enable_urls'		=> false,
+			'enable_smilies'	=> false,
+			'img_status'		=> false,
 		);
 		$parser->parse_poll($poll);
 
@@ -237,19 +319,58 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Question du sondage : titre du sujet coupé à 100 caractères, la limite
-	 * de phpBB (parse_poll), comptée sur le texte échappé comme dans phpBB.
+	 * Choices of a forum: its own template, or the shared one.
+	 *
+	 * @param int $forum_id
+	 * @return array
 	 */
-	public static function poll_title(string $subject): string
+	protected function options(int $forum_id): array
 	{
-		$title = $subject;
-		for ($max = 100; $max > 0 && utf8_strlen($title) > 100; $max--)
-		{
-			$title = truncate_string($subject, $max, 255, false, '');
-		}
-		return $title;
+		$options = self::forum_options($this->config_text);
+
+		return self::lines((string) ($options[$forum_id] ?? $this->config_text->get(self::CONFIG_PREFIX . 'options')));
 	}
 
+	/**
+	 * Automatic poll of a forum, checked by phpBB.
+	 *
+	 * @param int    $forum_id
+	 * @param string $subject  Topic title
+	 * @param array  $data     Post data
+	 * @return array array(poll, phpBB's warnings), or array(null, array()) when the forum has fewer than two choices
+	 */
+	protected function build_poll(int $forum_id, string $subject, array $data): array
+	{
+		$options = $this->options($forum_id);
+
+		if (count($options) < 2)
+		{
+			return array(null, array());
+		}
+
+		if (!function_exists('truncate_string'))
+		{
+			include_once $this->root_path . 'includes/functions_content.' . $this->php_ext;
+		}
+
+		return self::parse_poll(
+			$options,
+			self::poll_title($subject),
+			max(0, (int) $this->config[self::CONFIG_PREFIX . 'poll_length']),
+			max(1, min(count($options), (int) $this->config[self::CONFIG_PREFIX . 'poll_max_options'])),
+			!empty($this->config[self::CONFIG_PREFIX . 'poll_vote_change']),
+			$this->root_path,
+			$this->php_ext,
+			$data
+		);
+	}
+
+	/**
+	 * Stored poll of the topic, in the format of submit_post(), when the edited post is the first one.
+	 *
+	 * @param array $data Post data
+	 * @return array|null
+	 */
 	protected function get_stored_poll(array $data)
 	{
 		if (empty($data['topic_id']) || empty($data['post_id']) || empty($data['topic_first_post_id'])
@@ -264,6 +385,7 @@ class listener implements EventSubscriberInterface
 		$result = $this->db->sql_query($sql);
 		$topic = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
+
 		if (!$topic || $topic['poll_title'] === '')
 		{
 			return null;
@@ -275,6 +397,7 @@ class listener implements EventSubscriberInterface
 			WHERE topic_id = ' . (int) $data['topic_id'] . '
 			ORDER BY poll_option_id ASC';
 		$result = $this->db->sql_query($sql);
+
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$options[] = $row['poll_option_text'];
@@ -282,19 +405,33 @@ class listener implements EventSubscriberInterface
 		$this->db->sql_freeresult($result);
 
 		return array(
-			'poll_title' => $topic['poll_title'],
-			'poll_start' => (int) $topic['poll_start'],
-			'poll_length' => $topic['poll_length'] ? (int) $topic['poll_length'] / 86400 : 0,
-			'poll_max_options' => (int) $topic['poll_max_options'],
-			'poll_vote_change' => !empty($topic['poll_vote_change']),
-			'poll_options' => $options,
+			'poll_title'		=> $topic['poll_title'],
+			'poll_start'		=> (int) $topic['poll_start'],
+			'poll_length'		=> $topic['poll_length'] ? (int) $topic['poll_length'] / 86400 : 0,
+			'poll_max_options'	=> (int) $topic['poll_max_options'],
+			'poll_vote_change'	=> !empty($topic['poll_vote_change']),
+			'poll_options'		=> $options,
 		);
 	}
 
-	protected function is_enabled_for_forum($forum_id)
+	/**
+	 * Whether the automatic poll is enabled in a forum.
+	 *
+	 * @param int $forum_id
+	 * @return bool
+	 */
+	protected function is_enabled_for_forum(int $forum_id): bool
 	{
-		$configured = $this->config['hs_feature_autopolls_forum_ids'] ?? '';
-		$forum_ids = array_values(array_filter(array_map('intval', explode(',', $configured))));
-		return $forum_ids && in_array($forum_id, $forum_ids, true);
+		if (empty($this->config[self::CONFIG_PREFIX . 'enabled']))
+		{
+			return false;
+		}
+
+		if ($this->forum_ids === null)
+		{
+			$this->forum_ids = self::forum_ids($this->config_text);
+		}
+
+		return in_array($forum_id, $this->forum_ids, true);
 	}
 }
