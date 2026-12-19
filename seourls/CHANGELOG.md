@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 1.0.11
+
+- Documentation : `README.md` (prérequis, installation, fonctionnement, permissions, désactivation et suppression des données, limites). Les aides communes (trait du module ACP, en-tête ACP) restent copiées dans chaque extension, volontairement, pour qu'aucune extension bryxfr ne dépende d'une autre.
+
+## 1.0.10
+
+- Les noms des adresses lisibles suivent la visibilité de phpBB : un groupe caché ne donne jamais son nom (numéro seul), un sujet non approuvé ou supprimé en douceur ne donne son titre qu'aux lecteurs ayant `m_approve`, et un sujet-trace d'une liste ne donne plus le titre du sujet visé (lu avec le contrôle des permissions).
+
+## 1.0.9
+
+- Un échec d'écriture du `.htaccess` n'est plus silencieux : activation, désactivation ou suppression des données écrivent une entrée au journal critique (`LOG_SEOURLS_HTACCESS_ADD_FAILED`, `LOG_SEOURLS_HTACCESS_KEEP_FAILED`, `language/*/info_acp_seourls.php`).
+
+## 1.0.8
+
+- Écriture sûre du `.htaccess` : fichier lu, modifié et écrit sous un seul verrou exclusif (aucune modification concurrente perdue), copié d'abord dans `.htaccess.bryxfr-seourls.bak` (jamais servi par Apache), puis relu ; une écriture non vérifiée remet le fichier tel qu'il était. Les règles personnalisées sont gardées. Contrôlé : `parse()`, `build()` et les règles Apache de `contrib/htaccess.txt` donnent les mêmes pages et paramètres pour 24 sortes de liens (session, pagination, tris, connexion/déconnexion, profil, groupe, messages privés).
+
 ## 1.0.7
 
 - Contrôle de version de composer.json vers l’ancien serveur www.phpbbhost.com (arrêté) retiré, en attendant un point d’accès bryx.fr validé.

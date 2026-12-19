@@ -4,7 +4,7 @@
  * Titres des adresses lisibles pendant la requête : forums et groupes lus en une fois, sujets fournis par les listes
  * (forum, recherche, sujet) ou lus un par un (50 au plus, ensuite numéro seul, redirigé vers le titre), messages de la page
  * du sujet (sujet et décalage). Nom d'un forum ou titre d'un sujet lu ici donnés seulement au lecteur qui y a droit
- * (f_list, f_read), sinon numéro seul.
+ * (f_list, f_read, et m_approve pour un sujet non approuvé), sinon numéro seul ; nom d'un groupe caché jamais écrit.
  */
 namespace bryxfr\seourls;
 
@@ -54,7 +54,8 @@ class names
 				return $this->auth->acl_get('f_list', $id) ? ($this->forums()[$id] ?? '') : '';
 
 			case 'group':
-				return $this->groups()[$id][0] ?? '';
+				// Groupe caché : numéro seul, son nom n'est jamais écrit dans une adresse.
+				return $this->group_public($id) ? ($this->groups()[$id][0] ?? '') : '';
 
 			case 'topic':
 				return $this->topic($id);
@@ -83,11 +84,11 @@ class names
 			{
 				continue;
 			}
-			$this->topics[(int) $row['topic_id']] = (string) $row['topic_title'];
-
-			if (!empty($row['topic_moved_id']))
+			// Sujet d'une liste montrée au lecteur. Un sujet déplacé (trace) n'apporte pas le titre du sujet visé, dont le
+			// forum peut lui être interdit : celui-ci est lu avec contrôle des permissions (topic()).
+			if (empty($row['topic_moved_id']))
 			{
-				$this->topics[(int) $row['topic_moved_id']] = (string) $row['topic_title'];
+				$this->topics[(int) $row['topic_id']] = (string) $row['topic_title'];
 			}
 		}
 	}
@@ -110,13 +111,19 @@ class names
 				return '';
 			}
 			$this->lookups++;
-			$result = $this->db->sql_query('SELECT topic_title, forum_id
+			$result = $this->db->sql_query('SELECT topic_title, forum_id, topic_visibility
 				FROM ' . TOPICS_TABLE . '
 				WHERE topic_id = ' . (int) $id);
 			$row = $this->db->sql_fetchrow($result);
 			$this->db->sql_freeresult($result);
 			$this->topics[$id] = $row === false ? '' : (string) $row['topic_title'];
 			$this->topic_forums[$id] = $row === false ? 0 : (int) $row['forum_id'];
+
+			// Sujet en attente d'approbation ou supprimé en douceur : titre réservé à ceux qui peuvent le voir (m_approve).
+			if ($row !== false && (int) $row['topic_visibility'] !== ITEM_APPROVED && !$this->auth->acl_get('m_approve', (int) $row['forum_id']))
+			{
+				$this->topics[$id] = '';
+			}
 		}
 
 		if (isset($this->topic_forums[$id]) && !$this->auth->acl_get('f_read', $this->topic_forums[$id]))

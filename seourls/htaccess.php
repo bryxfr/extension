@@ -21,7 +21,8 @@ if (!defined('IN_PHPBB'))
  * one, which would bring them back here in a loop.
  *
  * Writing also takes out what is left of earlier rules: a marker alone, or lines of contrib/htaccess.txt pasted
- * by hand. Nothing happens when the file is missing or cannot be written.
+ * by hand. The file is read and written under an exclusive lock, copied first to BACKUP, then read again: a write that
+ * cannot be checked puts the file back as it was. Nothing happens when the file is missing or cannot be written.
  */
 class htaccess
 {
@@ -37,7 +38,10 @@ class htaccess
 	const OLD_BEGIN = '# BEGIN bryxfr/seourls readable addresses kept';
 	const OLD_END = '# END bryxfr/seourls readable addresses kept';
 
-	/** Result of add(). */
+	/** Copy of the .htaccess file before the last change, in the board root. */
+	const BACKUP = '.htaccess.bryxfr-seourls.bak';
+
+	/** Result of add() and keep(). */
 	const FAILED = 0;
 	const PRESENT = 1;
 	const WRITTEN = 2;
@@ -64,10 +68,10 @@ class htaccess
 		return $this->write(self::BEGIN, self::END, false);
 	}
 
-	/** Redirections of the readable addresses of the disabled or removed extension. */
-	public function keep(): void
+	/** Redirections of the readable addresses of the disabled or removed extension: FAILED, PRESENT or WRITTEN. */
+	public function keep(): int
 	{
-		$this->write(self::KEPT_BEGIN, self::KEPT_END, true);
+		return $this->write(self::KEPT_BEGIN, self::KEPT_END, true);
 	}
 
 	/**
@@ -82,39 +86,88 @@ class htaccess
 	{
 		$file = $this->root_path . '.htaccess';
 
-		if (!is_file($file) || !is_readable($file))
+		if (!is_file($file) || !is_readable($file) || is_link($file))
 		{
 			return self::FAILED;
 		}
-		$content = (string) file_get_contents($file);
-		$eol = strpos($content, "\r\n") !== false ? "\r\n" : "\n";
 		$lines = $this->lines();
 		$rules = array_values(array_filter($lines, static function ($line)
 		{
 			return strpos($line, 'Rewrite') === 0;
 		}));
-		$cleaned = $this->clean($content, $lines);
 		$written = $redirect ? array_map(array($this, 'redirection'), $rules) : $rules;
+		$handle = is_writable($file) ? @fopen($file, 'r+') : false;
 
-		if ($rules === array() || !preg_match('~^[ \t]*RewriteEngine[ \t]+on[ \t]*\R~mi', $cleaned, $match, PREG_OFFSET_CAPTURE))
-		{
-			return self::FAILED;
-		}
-		$at = $match[0][1] + strlen($match[0][0]);
-		$cleaned = substr($cleaned, 0, $at) . $begin . $eol . implode($eol, $written) . $eol . $end . $eol . substr($cleaned, $at);
-
-		if ($cleaned === $content)
-		{
-			return self::PRESENT;
-		}
-
-		if (!is_writable($file) || file_put_contents($file, $cleaned, LOCK_EX) === false)
+		if ($handle === false)
 		{
 			// Rules pasted by hand in a file that cannot be written are still in use.
-			return $this->present($content, $written) ? self::PRESENT : self::FAILED;
+			return $this->present((string) file_get_contents($file), $written) ? self::PRESENT : self::FAILED;
 		}
 
-		return self::WRITTEN;
+		// Read, change and write under one lock: a concurrent writer (another extension, the host) cannot be overwritten.
+		if (!flock($handle, LOCK_EX))
+		{
+			fclose($handle);
+
+			return self::FAILED;
+		}
+
+		try
+		{
+			$content = (string) stream_get_contents($handle);
+			$eol = strpos($content, "\r\n") !== false ? "\r\n" : "\n";
+			$cleaned = $this->clean($content, $lines);
+
+			if ($rules === array() || !preg_match('~^[ \t]*RewriteEngine[ \t]+on[ \t]*\R~mi', $cleaned, $match, PREG_OFFSET_CAPTURE))
+			{
+				return self::FAILED;
+			}
+			$at = $match[0][1] + strlen($match[0][0]);
+			$cleaned = substr($cleaned, 0, $at) . $begin . $eol . implode($eol, $written) . $eol . $end . $eol . substr($cleaned, $at);
+
+			if ($cleaned === $content)
+			{
+				return self::PRESENT;
+			}
+
+			// Copy of the file as it was, kept next to it (.ht* files are never served by Apache).
+			if (@file_put_contents($this->root_path . self::BACKUP, $content) !== strlen($content))
+			{
+				return self::FAILED;
+			}
+
+			if (!$this->replace($handle, $cleaned))
+			{
+				// Partial write: the file as it was is put back.
+				$this->replace($handle, $content);
+
+				return self::FAILED;
+			}
+
+			return self::WRITTEN;
+		}
+		finally
+		{
+			flock($handle, LOCK_UN);
+			fclose($handle);
+		}
+	}
+
+	/**
+	 * Content of the open file replaced by $content, then read again to check it.
+	 *
+	 * @param resource $handle	File opened in r+ mode and locked
+	 * @param string $content	New content
+	 * @return bool
+	 */
+	private function replace($handle, string $content): bool
+	{
+		if (!rewind($handle) || !ftruncate($handle, 0) || fwrite($handle, $content) !== strlen($content) || !fflush($handle) || !rewind($handle))
+		{
+			return false;
+		}
+
+		return stream_get_contents($handle) === $content;
 	}
 
 	/**

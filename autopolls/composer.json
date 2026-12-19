@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Pre-filled poll for new topics in the chosen forums.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.5",
-    "time": "2026-12-18",
+    "version": "1.0.9",
+    "time": "2026-12-19",
     "license": "GPL-2.0-only",
     "authors": [
         {

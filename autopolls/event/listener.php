@@ -4,6 +4,19 @@ namespace bryxfr\autopolls\event;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
+/**
+ * Sondage automatique des nouveaux sujets des forums choisis.
+ *
+ * Permissions (issue #6) : le sondage est une propriété du forum, réglée par un administrateur (a_board) ; il est créé
+ * pour tout nouveau sujet de ces forums, que l'auteur ait ou non la permission f_poll. f_poll ne régit que les sondages
+ * manuels, dont la saisie est retirée dans ces forums (protect_poll_request()). Le vote (f_vote), le changement de vote
+ * (f_votechg et l'option du modèle) et la modération restent ceux de phpBB. À l'édition du premier message, le sondage
+ * enregistré, automatique ou manuel antérieur à l'activation, est remis tel quel : votes conservés, aucun ajout,
+ * changement ni suppression par la requête.
+ *
+ * Les clés de configuration hs_feature_autopolls_* et hs_autopolls_forum_options sont gardées : elles sont partagées
+ * avec le module autopolls de la plateforme bryxfr/phpbb, et les renommer obligerait à une migration sur chaque forum.
+ */
 class listener implements EventSubscriberInterface
 {
 	public const FORUM_OPTIONS = 'hs_autopolls_forum_options';
@@ -179,27 +192,40 @@ class listener implements EventSubscriberInterface
 			return array(null, array());
 		}
 
-		if (!class_exists('parse_message'))
-		{
-			include_once $this->root_path . 'includes/message_parser.' . $this->php_ext;
-		}
-
-		$parser = new \parse_message(implode("\n", $options));
-		$parser->bbcode_uid = $data['bbcode_uid'] ?? '';
-		$parser->bbcode_bitfield = $data['bbcode_bitfield'] ?? '';
 		if (!function_exists('truncate_string'))
 		{
 			include_once $this->root_path . 'includes/functions_content.' . $this->php_ext;
 		}
 
+		return self::parse_poll($options, self::poll_title($subject), max(0, (int) ($this->config['hs_feature_autopolls_poll_length'] ?? 0)),
+			max(1, min(count($options), (int) ($this->config['hs_feature_autopolls_poll_max_options'] ?? 1))),
+			!empty($this->config['hs_feature_autopolls_poll_vote_change']), $this->root_path, $this->php_ext, $data);
+	}
+
+	/**
+	 * Sondage analysé par phpBB (parse_message::parse_poll), règle unique de la publication et de l'ACP (modèle global
+	 * et modèles par forum) : array(sondage, messages de refus de phpBB).
+	 */
+	public static function parse_poll(array $options, string $title, int $length, int $max_options, bool $vote_change, string $root_path,
+		string $php_ext, array $data = array()): array
+	{
+		if (!class_exists('parse_message'))
+		{
+			include_once $root_path . 'includes/message_parser.' . $php_ext;
+		}
+
+		$parser = new \parse_message(implode("\n", $options));
+		$parser->bbcode_uid = $data['bbcode_uid'] ?? '';
+		$parser->bbcode_bitfield = $data['bbcode_bitfield'] ?? '';
+
 		$poll = array(
-			'poll_title' => self::poll_title($subject),
-			'poll_length' => max(0, (int) ($this->config['hs_feature_autopolls_poll_length'] ?? 0)),
-			'poll_max_options' => max(1, min(count($options), (int) ($this->config['hs_feature_autopolls_poll_max_options'] ?? 1))),
+			'poll_title' => $title,
+			'poll_length' => $length,
+			'poll_max_options' => $max_options,
 			'poll_option_text' => implode("\n", $options),
 			'poll_start' => 0,
 			'poll_last_vote' => 0,
-			'poll_vote_change' => !empty($this->config['hs_feature_autopolls_poll_vote_change']),
+			'poll_vote_change' => $vote_change,
 			'enable_bbcode' => false,
 			'enable_urls' => false,
 			'enable_smilies' => false,

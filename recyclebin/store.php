@@ -137,8 +137,30 @@ final class store
 	{
 		$table = $this->table($short);
 		$key = self::KEYS[$short] ?? array_values((array) (new \phpbb\db\tools\factory())->get($this->db)->sql_list_columns($table));
-		$order = $key ? ' ORDER BY ' . implode(', ', $key) : '';
 		$copied = 0;
+
+		if (count($key) === 1)
+		{
+			// Clé numérique simple : lots lus à partir de la dernière clé, sans OFFSET (coût constant par lot).
+			$column = $key[0];
+			$last = -1;
+
+			do
+			{
+				$result = $this->db->sql_query_limit('SELECT * FROM ' . $table . '
+					WHERE (' . $where . ') AND ' . $column . ' > ' . $last . '
+					ORDER BY ' . $column, self::BATCH);
+				$rows = $this->db->sql_fetchrowset($result);
+				$this->db->sql_freeresult($result);
+				$this->add($item, $short, $rows);
+				$copied += count($rows);
+				$last = $rows ? (int) end($rows)[$column] : $last;
+			}
+			while (count($rows) === self::BATCH);
+
+			return $copied;
+		}
+		$order = $key ? ' ORDER BY ' . implode(', ', $key) : '';
 		$offset = 0;
 
 		do
@@ -153,6 +175,104 @@ final class store
 		while (count($rows) === self::BATCH);
 
 		return $copied;
+	}
+
+	/**
+	 * Retire de l'élément les lignes gardées de la table $short dont la colonne $column vaut l'une des valeurs $ids
+	 * (lignes encore présentes sur le forum après une suppression partielle). Retour : lignes retirées.
+	 */
+	public function discard(int $item, string $short, string $column, array $ids): array
+	{
+		$ids = array_fill_keys(array_map('intval', $ids), true);
+		$removed = array();
+
+		if (!$ids)
+		{
+			return $removed;
+		}
+		$last = 0;
+
+		do
+		{
+			$result = $this->db->sql_query_limit('SELECT row_id, row_data FROM ' . $this->table('recyclebin_rows') . '
+				WHERE item_id = ' . (int) $item . "
+					AND row_table = '" . $this->db->sql_escape($short) . "'
+					AND row_id > " . $last . '
+				ORDER BY row_id', self::BATCH);
+			$drop = array();
+			$read = 0;
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$read++;
+				$last = (int) $row['row_id'];
+				$data = json_decode((string) $row['row_data'], true);
+
+				if (!is_array($data))
+				{
+					$this->db->sql_freeresult($result);
+
+					throw new \RuntimeException('recyclebin_json');
+				}
+
+				if (isset($data[$column]) && isset($ids[(int) $data[$column]]))
+				{
+					$drop[] = $last;
+					$removed[] = $data;
+				}
+			}
+			$this->db->sql_freeresult($result);
+
+			if ($drop)
+			{
+				$this->db->sql_query('DELETE FROM ' . $this->table('recyclebin_rows') . ' WHERE ' . $this->db->sql_in_set('row_id', $drop));
+			}
+		}
+		while ($read === self::BATCH);
+
+		return $removed;
+	}
+
+	/** Efface du dossier de l'élément les fichiers gardés des pièces jointes $rows (encore présentes sur le forum). */
+	public function discard_files(int $item, array $rows): void
+	{
+		$directory = $this->files_dir($item);
+
+		if ($this->upload_dir() === '' || !is_dir($directory) || is_link($directory))
+		{
+			return;
+		}
+
+		foreach ($this->file_names($rows) as $name)
+		{
+			if (is_file($directory . '/' . $name))
+			{
+				@unlink($directory . '/' . $name);
+			}
+		}
+	}
+
+	/** Éléments de messages privés des membres $user_ids (comptes supprimés). */
+	public function owned_by(array $user_ids): array
+	{
+		$user_ids = array_values(array_filter(array_map('intval', $user_ids)));
+
+		if (!$user_ids)
+		{
+			return array();
+		}
+		$result = $this->db->sql_query('SELECT item_id FROM ' . $this->table('recyclebin') . "
+			WHERE item_type = 'pm'
+				AND " . $this->db->sql_in_set('item_owner', $user_ids));
+		$items = array();
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$items[] = (int) $row['item_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		return $items;
 	}
 
 	/** Ajoute à l'élément des lignes de la table $short. */
@@ -291,7 +411,7 @@ final class store
 				continue;
 			}
 
-			if ((!is_dir($target) && !@mkdir($target, 0750, true) && !is_dir($target))
+			if ((!is_dir($target) && !$this->make_dir($target))
 				|| !$this->copy_file($file, $target . '/' . $name))
 			{
 				$failed[] = $name;
@@ -450,6 +570,31 @@ final class store
 		$this->db->sql_freeresult($result);
 
 		return $rows;
+	}
+
+	/**
+	 * Crée le dossier des fichiers d'un élément. Le dossier recyclebin reçoit un .htaccess qui refuse tout accès HTTP et un
+	 * index.htm vide, en plus de la protection du dossier des pièces jointes de phpBB (files/.htaccess).
+	 */
+	private function make_dir(string $target): bool
+	{
+		if (!@mkdir($target, 0750, true) && !is_dir($target))
+		{
+			return false;
+		}
+		$root = dirname($target);
+
+		if (!is_file($root . '/.htaccess'))
+		{
+			@file_put_contents($root . '/.htaccess', "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder Allow,Deny\n\tDeny from All\n</IfModule>\n");
+		}
+
+		if (!is_file($root . '/index.htm'))
+		{
+			@file_put_contents($root . '/index.htm', '');
+		}
+
+		return true;
 	}
 
 	/** Copie vérifiée : fichier cible présent et de même taille que la source ; copie partielle retirée. */

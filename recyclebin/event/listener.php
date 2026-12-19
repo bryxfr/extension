@@ -83,9 +83,26 @@ class listener implements EventSubscriberInterface
 		$this->users++;
 	}
 
-	public function users_end(): void
+	/**
+	 * Fin de la suppression de comptes : les messages privés gardés pour ces membres (éléments pm dont ils sont le
+	 * propriétaire) sont effacés avec leurs fichiers, comme le fait phpBB pour leurs dossiers.
+	 */
+	public function users_end($event = null): void
 	{
 		$this->users = max(0, $this->users - 1);
+
+		if ($event === null)
+		{
+			return;
+		}
+
+		foreach ($this->store->owned_by((array) $event['user_ids']) as $item)
+		{
+			if ($this->store->claim($item))
+			{
+				$this->store->delete($item);
+			}
+		}
 	}
 
 	private function active(): bool
@@ -367,12 +384,60 @@ class listener implements EventSubscriberInterface
 
 		if ($gone)
 		{
+			// Suppression partielle (interrompue) : seules les lignes réellement supprimées restent restaurables.
+			self::prune($store, $db, $prefix, $item);
 			$store->set($item, array('item_state' => store::READY, 'item_time' => time()));
 		}
 		else
 		{
 			$store->delete($item);
 		}
+	}
+
+	/**
+	 * Retire d'un élément de forum les lignes encore présentes sur le forum : forums restés en place (leurs lignes de
+	 * forum, de permissions et d'abonnements), sujets restés en place (et leur contenu), messages restés en place (et
+	 * leurs rapports et pièces jointes, fichiers compris).
+	 */
+	private static function prune(store $store, \phpbb\db\driver\driver_interface $db, string $prefix, int $item): void
+	{
+		$present = static function (string $short, string $column) use ($store, $db, $prefix, $item): array
+		{
+			$ids = array();
+
+			foreach (array_chunk($store->column($item, $short, $column), 500) as $chunk)
+			{
+				$result = $db->sql_query('SELECT ' . $column . ' AS id FROM ' . $prefix . $short . ' WHERE ' . $db->sql_in_set($column, $chunk));
+
+				while ($row = $db->sql_fetchrow($result))
+				{
+					$ids[] = (int) $row['id'];
+				}
+				$db->sql_freeresult($result);
+			}
+
+			return $ids;
+		};
+		$forums = $present('forums', 'forum_id');
+		$topics = $present('topics', 'topic_id');
+		$posts = $present('posts', 'post_id');
+
+		foreach (array('forums', 'acl_groups', 'acl_users', 'forums_access', 'forums_watch') as $short)
+		{
+			$store->discard($item, $short, 'forum_id', $forums);
+		}
+
+		foreach (array('topics', 'poll_options', 'poll_votes', 'bookmarks', 'topics_watch', 'topics_posted') as $short)
+		{
+			$store->discard($item, $short, 'topic_id', $topics);
+		}
+
+		foreach (array('posts', 'reports') as $short)
+		{
+			$store->discard($item, $short, 'post_id', $posts);
+		}
+		$store->discard_files($item, $store->discard($item, 'attachments', 'post_msg_id', $posts));
+		$store->set($item, array('item_count' => count($store->column($item, 'posts', 'post_id'))));
 	}
 
 	/** Pièces jointes répondant à $where et leurs fichiers ; nombre gardé. */

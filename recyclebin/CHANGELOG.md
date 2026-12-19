@@ -1,5 +1,29 @@
 # Journal des modifications
 
+## 1.0.16
+
+- Documentation : `README.md` (prérequis, installation, fonctionnement, permissions, désactivation et suppression des données, limites). Les aides communes (trait du module ACP, en-tête ACP) restent copiées dans chaque extension, volontairement, pour qu'aucune extension bryxfr ne dépende d'une autre.
+
+## 1.0.15
+
+- Coût de la restauration : lignes déjà présentes, groupes existants, messages privés et pièces jointes contrôlés par une requête par lot de 500 lignes, et non une requête par ligne (1 204 messages restaurés en 12 requêtes sur phpBB 3.3.20).
+
+## 1.0.14
+
+- Coût de la sauvegarde : les lignes des tables à clé numérique simple (forums, sujets, messages, rapports, messages privés) sont copiées par lots lus à partir de la dernière clé, sans `OFFSET`.
+
+## 1.0.13
+
+- Fichiers gardés : le dossier `<upload_path>/recyclebin` reçoit un `.htaccess` qui refuse tout accès HTTP et un `index.htm` vide, en plus de la protection du dossier des pièces jointes de phpBB (migration `v102` ; les deux fichiers sont retirés à la suppression des données).
+
+## 1.0.12
+
+- Confidentialité : à la suppression d'un compte, les messages privés gardés pour ce membre (éléments `pm` dont il est le propriétaire) sont effacés avec leurs fichiers, comme phpBB efface ses dossiers.
+
+## 1.0.11
+
+- Suppression de forum interrompue : un élément en attente dont les forums ou sujets ne sont que partiellement supprimés ne garde que ce qui l'a vraiment été. Forums, sujets et messages encore présents (avec leurs permissions, abonnements, sondages, rapports, pièces jointes et fichiers gardés) sont retirés de l'élément ; sa restauration ne heurte plus des lignes existantes.
+
 ## 1.0.10
 
 - Contrôle de version de composer.json vers l’ancien serveur www.phpbbhost.com (arrêté) retiré, en attendant un point d’accès bryx.fr validé.

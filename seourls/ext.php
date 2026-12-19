@@ -70,14 +70,15 @@ class ext extends \phpbb\extension\base
 		$config = $this->container->get('config');
 		$rules = new htaccess($this->container->getParameter('core.root_path'), $this->extension_path, (string) $config['script_path']);
 
-		if (!$add)
+		$result = $add ? $rules->add() : $rules->keep();
+		$config->set(event\listener::RULES, $add && $result !== htaccess::FAILED ? 1 : 0);
+
+		if ($result === htaccess::FAILED)
 		{
-			$rules->keep();
-			$config->set(event\listener::RULES, 0);
-		}
-		else
-		{
-			$config->set(event\listener::RULES, $rules->add() !== htaccess::FAILED ? 1 : 0);
+			// Not reported silently: readable links stay off (enable) or old readable addresses are not redirected (disable).
+			$user = $this->container->get('user');
+			$this->container->get('log')->add('critical', (int) ($user->data['user_id'] ?? ANONYMOUS), (string) ($user->ip ?? ''),
+				$add ? 'LOG_SEOURLS_HTACCESS_ADD_FAILED' : 'LOG_SEOURLS_HTACCESS_KEEP_FAILED');
 		}
 	}
 }

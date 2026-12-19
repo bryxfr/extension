@@ -297,6 +297,13 @@ final class restorer
 			}
 		}
 		$this->members($ids);
+		// Lignes déjà présentes lues en une requête par lot (et non une par ligne).
+		$present = isset(self::KEYS[$short]) ? $this->present_keys($short, self::KEYS[$short], $rows) : array();
+		$groups = $short === 'acl_groups' ? array_flip($this->existing('groups', 'group_id', array_column($rows, 'group_id'))) : array();
+		$messages = in_array($short, array('privmsgs', 'attachments'), true)
+			? array_flip($this->existing($short, $short === 'privmsgs' ? 'msg_id' : 'attach_id', array_column($rows, $short === 'privmsgs' ? 'msg_id' : 'attach_id')))
+			: array();
+		$pairs = $short === 'privmsgs_to' ? $this->present_keys('privmsgs_to', array('msg_id', 'user_id'), $rows) : array();
 		$ready = array();
 
 		foreach ($rows as $row)
@@ -321,7 +328,7 @@ final class restorer
 				}
 			}
 
-			if (isset(self::KEYS[$short]) && $this->present($short, $row))
+			if (isset(self::KEYS[$short]) && isset($present[$this->key(self::KEYS[$short], $row)]))
 			{
 				continue;
 			}
@@ -329,7 +336,7 @@ final class restorer
 			switch ($short)
 			{
 				case 'acl_groups':
-					if (!$this->existing('groups', 'group_id', array((int) $row['group_id'])))
+					if (!isset($groups[(int) $row['group_id']]))
 					{
 						continue 2;
 					}
@@ -346,7 +353,7 @@ final class restorer
 				break;
 
 				case 'privmsgs':
-					if ($this->existing('privmsgs', 'msg_id', array((int) $row['msg_id'])))
+					if (isset($messages[(int) $row['msg_id']]))
 					{
 						continue 2;
 					}
@@ -354,14 +361,14 @@ final class restorer
 
 				case 'attachments':
 					// Pièce jointe d'un message privé encore gardé par un autre membre : laissée en place (attachment_ids()).
-					if ((int) $row['in_message'] && $this->existing('attachments', 'attach_id', array((int) $row['attach_id'])))
+					if ((int) $row['in_message'] && isset($messages[(int) $row['attach_id']]))
 					{
 						continue 2;
 					}
 				break;
 
 				case 'privmsgs_to':
-					if ($this->existing_pair((int) $row['msg_id'], (int) $row['user_id']))
+					if (isset($pairs[$this->key(array('msg_id', 'user_id'), $row)]))
 					{
 						continue 2;
 					}
@@ -374,6 +381,53 @@ final class restorer
 		}
 
 		return $ready;
+	}
+
+	/** Clé composée d'une ligne (colonnes $columns). */
+	private function key(array $columns, array $row): string
+	{
+		$values = array();
+
+		foreach ($columns as $column)
+		{
+			$values[] = (string) ($row[$column] ?? '');
+		}
+
+		return implode("\x1f", $values);
+	}
+
+	/**
+	 * Clés ($columns) des lignes de $rows déjà présentes dans la table $short, lues par lots de 500 sur la colonne la
+	 * plus sélective (forum, sujet ou message, sinon la première).
+	 */
+	private function present_keys(string $short, array $columns, array $rows): array
+	{
+		$filter = $columns[0];
+
+		foreach (array('forum_id', 'topic_id', 'msg_id') as $column)
+		{
+			if (in_array($column, $columns, true))
+			{
+				$filter = $column;
+				break;
+			}
+		}
+		$values = array_values(array_unique(array_map('strval', array_column($rows, $filter))));
+		$present = array();
+
+		foreach (array_chunk($values, 500) as $chunk)
+		{
+			$result = $this->db->sql_query('SELECT ' . implode(', ', $columns) . ' FROM ' . $this->store->table($short) . '
+				WHERE ' . $this->db->sql_in_set($filter, $chunk));
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$present[$this->key($columns, $row)] = true;
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		return $present;
 	}
 
 	/** Membres existants parmi $ids (lus et gardés). */
@@ -454,39 +508,5 @@ final class restorer
 		}
 
 		return $ids;
-	}
-
-	/** Vrai si une ligne de même clé (self::KEYS, colonnes présentes dans la ligne) existe déjà. */
-	private function present(string $short, array $row): bool
-	{
-		$where = array();
-
-		foreach (self::KEYS[$short] as $column)
-		{
-			if (array_key_exists($column, $row))
-			{
-				$where[] = $column . " = '" . $this->db->sql_escape((string) $row[$column]) . "'";
-			}
-		}
-
-		if (!$where)
-		{
-			return false;
-		}
-		$result = $this->db->sql_query_limit('SELECT 1 AS found FROM ' . $this->store->table($short) . ' WHERE ' . implode(' AND ', $where), 1);
-		$found = (bool) $this->db->sql_fetchrow($result);
-		$this->db->sql_freeresult($result);
-
-		return $found;
-	}
-
-	private function existing_pair(int $msg_id, int $user_id): bool
-	{
-		$result = $this->db->sql_query_limit('SELECT msg_id FROM ' . $this->store->table('privmsgs_to') . '
-			WHERE msg_id = ' . (int) $msg_id . ' AND user_id = ' . (int) $user_id, 1);
-		$found = (bool) $this->db->sql_fetchrow($result);
-		$this->db->sql_freeresult($result);
-
-		return $found;
 	}
 }

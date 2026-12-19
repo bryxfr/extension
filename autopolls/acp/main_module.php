@@ -20,6 +20,8 @@ class main_module
 		}
 
 		include_once $phpbb_root_path . 'includes/functions_admin.' . $phpEx;
+		// Messages de refus de phpBB (parse_poll) pour les modèles de sondage.
+		$user->add_lang('posting');
 		$user->add_lang_ext('bryxfr/autopolls', 'acp_autopolls');
 		$this->tpl_name = 'acp_autopolls';
 		$this->page_title = 'ACP_AUTOPOLLS_TITLE';
@@ -65,6 +67,22 @@ class main_module
 				if ($enabled && $poll_max_options > count($choices))
 				{
 					$errors[] = $user->lang['AUTOPOLLS_MAX_OPTIONS_INVALID'];
+				}
+			}
+			// Même analyse que la publication (listener::parse_poll()) : longueur, encodage et limites de phpBB.
+			$templates = $forum_options;
+			if ($enabled)
+			{
+				$templates[0] = $options;
+			}
+			foreach ($templates as $text)
+			{
+				$choices = listener::lines((string) $text);
+				if (count($choices) >= 2)
+				{
+					[, $warnings] = listener::parse_poll($choices, $user->lang('ACP_AUTOPOLLS_TITLE'), max(0, $poll_length),
+						max(1, min(count($choices), $poll_max_options)), $poll_vote_change, $phpbb_root_path, $phpEx);
+					$errors = array_merge($errors, $warnings);
 				}
 			}
 			$errors = array_values(array_unique($errors));
