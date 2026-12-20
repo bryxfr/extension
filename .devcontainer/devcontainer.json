@@ -9,7 +9,7 @@
 		"memory": "4gb"
 	},
 	"postCreateCommand": "docker compose build",
-	"postStartCommand": "docker compose up -d",
+	"postStartCommand": "docker compose up -d --build",
 	"forwardPorts": [8080, 8081, 8025],
 	"portsAttributes": {
 		"8080": {

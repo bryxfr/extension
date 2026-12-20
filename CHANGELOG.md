@@ -4,6 +4,29 @@ All notable changes to the test environment of the `bryxfr/phpbb_ext`
 repository are recorded here.
 Version format: `major.minor.patch`.
 
+## [0.0.8] - 2026-12-20
+
+### Fixed
+- In GitHub Codespaces, the board used `localhost` for its absolute URLs
+  (redirections after login or logout, e-mails, feeds): phpBB builds them from
+  the `server_name` stored in the board, and the installation always wrote
+  `localhost`, `http://` and port 8080. The phpBB container now works out the
+  public URL of the board (`PHPBB_PUBLIC_URL`, else the Codespaces forwarded
+  URL from `CODESPACE_NAME` and `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`,
+  else `http://localhost:<PHPBB_PORT>/`), installs phpBB with it and writes it
+  into the server and cookie settings of the board on every start, so an
+  existing board follows a new Codespace or a return to a local computer
+  (issue #12).
+
+### Changed
+- `docker-compose.yml` passes `PHPBB_PUBLIC_URL`, `CODESPACE_NAME` and
+  `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` to the phpBB container;
+  `.env.example` documents `PHPBB_PUBLIC_URL`.
+- The Codespace rebuilds the phpBB image on start (`docker compose up -d
+  --build`), so a change to the image is applied without a manual rebuild.
+- `README.md` describes the board URL and points to `CLAUDE.md`, the new
+  name of the working rules.
+
 ## [0.0.7] - 2026-12-20
 
 ### Changed

@@ -51,10 +51,34 @@ and starts the environment automatically. Ports 8080 (phpBB), 8081
 (phpMyAdmin) and 8025 (Mailpit) are forwarded and reachable from the "Ports"
 tab.
 
+The board uses the forwarded address of the Codespace,
+`https://<CODESPACE_NAME>-8080.<GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN>/`,
+built from the variables GitHub sets in every Codespace.
+
+### Board URL
+
+phpBB builds its absolute URLs (redirections after login, e-mails, feeds)
+from the server settings stored in the board, not from the request. On every
+start, the phpBB container works out the public URL of the board and writes it
+into these settings (`server_protocol`, `server_name`, `server_port`,
+`script_path`, `cookie_domain`, `cookie_secure`):
+
+1. `PHPBB_PUBLIC_URL`, when set (tunnel, reverse proxy...);
+2. otherwise the GitHub Codespaces forwarded URL;
+3. otherwise `http://localhost:<PHPBB_PORT>/`.
+
+The same board can therefore move between a Codespace and a local computer:
+restart the container (`docker compose up -d`) and the address follows. The
+URL in use is shown in the logs:
+
+```sh
+docker compose logs phpbb | grep "Board URL"
+```
+
 ### Customisation
 
-Copy `.env.example` to `.env` to change the versions, the ports or the
-credentials. Example to test the next phpBB release:
+Copy `.env.example` to `.env` to change the versions, the ports, the board URL
+or the credentials. Example to test the next phpBB release:
 
 ```sh
 PHPBB_VERSION=3.3.21 docker compose up -d --build
@@ -75,7 +99,7 @@ docker compose exec -u www-data phpbb php bin/phpbbcli.php cache:purge
 ```
 
 A change to an extension is visible immediately (run `cache:purge` if
-needed). The working rules are in `AGENTS.md`.
+needed). The working rules are in `CLAUDE.md`.
 
 Apache has `mod_rewrite` enabled and reads `.htaccess` files, like a shared
 host: the phpBB protections (`config.php`, `store/`, `cache/`...) and the

@@ -62,6 +62,11 @@ services:
       PHPBB_BOARD_NAME: ${PHPBB_BOARD_NAME:-phpBB extensions test}
       PHPBB_BOARD_DESCRIPTION: ${PHPBB_BOARD_DESCRIPTION:-Test board for the bryxfr phpBB extensions}
       PHPBB_SERVER_PORT: ${PHPBB_PORT:-8080}
+      # Public URL of the board: PHPBB_PUBLIC_URL when set, else the GitHub
+      # Codespaces forwarded URL, else http://localhost:<PHPBB_PORT>/
+      PHPBB_PUBLIC_URL: ${PHPBB_PUBLIC_URL:-}
+      CODESPACE_NAME: ${CODESPACE_NAME:-}
+      GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: ${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}
       PHPBB_SMTP_HOST: mailpit
       PHPBB_SMTP_PORT: 1025
     volumes:
