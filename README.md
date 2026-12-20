@@ -41,8 +41,8 @@ verification), then installed automatically:
 - every e-mail sent by phpBB arrives in Mailpit
 - phpBB environment: `development` (errors displayed, no container cache)
 
-The Docker Compose project is named `phpbb_ext`, so its volumes are
-`phpbb_ext_mariadb_data` and `phpbb_ext_phpbb_data`.
+The Docker Compose project is named `extension`, so its volumes are
+`extension_mariadb_data` and `extension_phpbb_data`.
 
 ### GitHub Codespaces
 

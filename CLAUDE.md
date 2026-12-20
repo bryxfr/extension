@@ -1,4 +1,4 @@
-# Working rules for `bryxfr/phpbb_ext`
+# Working rules for `bryxfr/extension`
 
 These rules apply to every agent or person changing this repository.
 
@@ -12,7 +12,7 @@ These rules apply to every agent or person changing this repository.
 
 ## GitHub
 
-* Use the GitHub plugin to work on the `bryxfr/phpbb_ext` repository.
+* Use the GitHub plugin to work on the `bryxfr/extension` repository.
 * Work only on `master`, without creating a branch or a worktree.
 * Read the applicable `README.md` and `AGENTS.md` files before any change.
 * Run the checks in the cloud with the tools of the repository `Tools`

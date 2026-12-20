@@ -11,7 +11,7 @@
 #
 # Every value can be overridden by a .env file (see .env.example).
 
-name: phpbb_ext
+name: extension
 
 services:
   mariadb:

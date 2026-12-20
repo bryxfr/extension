@@ -1,8 +1,19 @@
 # Changelog
 
-All notable changes to the test environment of the `bryxfr/phpbb_ext`
+All notable changes to the test environment of the `bryxfr/extension`
 repository are recorded here.
 Version format: `major.minor.patch`.
+
+## [0.0.10] - 2026-12-20
+
+### Changed
+- The repository is renamed from `bryxfr/phpbb_ext` to `bryxfr/extension`
+  (issue #14): `CLAUDE.md`, `README.md` and this changelog use the new name.
+- The Docker Compose project `phpbb_ext` becomes `extension`, so its volumes
+  are now `extension_mariadb_data` and `extension_phpbb_data`. The old
+  `phpbb_ext_*` volumes are no longer used: a fresh board is installed, and
+  the old volumes can be removed with `docker volume rm
+  phpbb_ext_mariadb_data phpbb_ext_phpbb_data`.
 
 ## [0.0.9] - 2026-12-20
 
