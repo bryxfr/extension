@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.12
+
+- Préfixe du vendor `bryxfr` sur les clés du journal critique : `LOG_BRYXFR_SEOURLS_HTACCESS_ADD_FAILED` et `LOG_BRYXFR_SEOURLS_HTACCESS_KEEP_FAILED`. Les anciennes clés `LOG_SEOURLS_*` restent traduites pour les entrées déjà inscrites.
+
 ## 1.0.11
 
 - Documentation : `README.md` (prérequis, installation, fonctionnement, permissions, désactivation et suppression des données, limites). Les aides communes (trait du module ACP, en-tête ACP) restent copiées dans chaque extension, volontairement, pour qu'aucune extension bryxfr ne dépende d'une autre.

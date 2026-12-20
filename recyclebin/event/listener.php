@@ -480,10 +480,10 @@ class listener implements EventSubscriberInterface
 	/** Journal critique et message d'erreur : fichiers de pièces jointes non sauvegardés, suppression annulée. */
 	private function report_failure(array $failed): void
 	{
-		$this->log->add('critical', (int) ($this->user->data['user_id'] ?? ANONYMOUS), (string) ($this->user->ip ?? ''), 'LOG_RECYCLEBIN_FILES_FAILED', false,
+		$this->log->add('critical', (int) ($this->user->data['user_id'] ?? ANONYMOUS), (string) ($this->user->ip ?? ''), 'LOG_BRYXFR_RECYCLEBIN_FILES_FAILED', false,
 			array(implode(', ', array_slice($failed, 0, 20))));
 		$this->user->add_lang_ext('bryxfr/recyclebin', 'recyclebin_common');
-		trigger_error($this->user->lang('RECYCLEBIN_FILES_FAILED'), E_USER_WARNING);
+		trigger_error($this->user->lang('BRYXFR_RECYCLEBIN_FILES_FAILED'), E_USER_WARNING);
 	}
 
 	/** Pseudos des auteurs (table de travail _names), repris en Invité si leur compte n'existe plus à la restauration. */

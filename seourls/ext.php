@@ -78,7 +78,7 @@ class ext extends \phpbb\extension\base
 			// Not reported silently: readable links stay off (enable) or old readable addresses are not redirected (disable).
 			$user = $this->container->get('user');
 			$this->container->get('log')->add('critical', (int) ($user->data['user_id'] ?? ANONYMOUS), (string) ($user->ip ?? ''),
-				$add ? 'LOG_SEOURLS_HTACCESS_ADD_FAILED' : 'LOG_SEOURLS_HTACCESS_KEEP_FAILED');
+				$add ? 'LOG_BRYXFR_SEOURLS_HTACCESS_ADD_FAILED' : 'LOG_BRYXFR_SEOURLS_HTACCESS_KEEP_FAILED');
 		}
 	}
 }

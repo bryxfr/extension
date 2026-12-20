@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.17
+
+- Préfixe du vendor `bryxfr` sur tous les noms (plus aucun `hs`) : tables `bryxfr_recyclebin` et `bryxfr_recyclebin_rows`, réglages `bryxfr_recyclebin_days` et `bryxfr_recyclebin_purge_last`, module de l'ACP `ACP_BRYXFR_RECYCLEBIN`, clés de langue `ACP_BRYXFR_RECYCLEBIN_*`, `BRYXFR_RECYCLEBIN_*` et `LOG_BRYXFR_RECYCLEBIN_*`, clé de formulaire `bryxfr_recyclebin`, template `acp_bryxfr_recyclebin.html`.
+- Migration `v103` : tables renommées sans perte du contenu, valeurs des anciens réglages `hs_recyclebin_*` reprises puis ces réglages retirés, module de l'ACP renommé. Le retour arrière remet les anciens noms avant que `v100` ne retire tout.
+- Classes CSS `hs-*` de la plateforme remplacées par des classes `bryxfr-recyclebin-*` déclarées dans `adm/style/bryxfr_recyclebin.css` : l'écran de l'ACP ne dépend plus de la feuille de style de l'hébergement.
+- Les anciennes clés `ACP_RECYCLEBIN` et `LOG_RECYCLEBIN_*` restent traduites pour les entrées déjà inscrites au journal.
+
 ## 1.0.16
 
 - Documentation : `README.md` (prérequis, installation, fonctionnement, permissions, désactivation et suppression des données, limites). Les aides communes (trait du module ACP, en-tête ACP) restent copiées dans chaque extension, volontairement, pour qu'aucune extension bryxfr ne dépende d'une autre.

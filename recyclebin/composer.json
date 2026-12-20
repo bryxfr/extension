@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Corbeille : sujets, messages, pièces jointes, messages privés et forums supprimés définitivement sont gardés 30 jours (durée réglable) et restaurables depuis l’ACP. Les membres supprimés n’y passent jamais.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.16",
-    "time": "2026-12-19",
+    "version": "1.0.17",
+    "time": "2026-12-20",
     "license": "GPL-2.0-only",
     "authors": [
         {

@@ -27,6 +27,11 @@ Keeps permanently deleted topics, posts, attachments, private messages and forum
 - When a member account is deleted, the private messages kept for them are erased.
 - The kept files are never served over HTTP: phpBB's `files/.htaccess`, plus a `.htaccess` denying all access and an empty `index.htm` in `<upload_path>/recyclebin`.
 
+## Names
+
+- Every name carries the `bryxfr` vendor prefix: tables `phpbb_bryxfr_recyclebin` and `phpbb_bryxfr_recyclebin_rows`, settings `bryxfr_recyclebin_*`, ACP module `ACP_BRYXFR_RECYCLEBIN`.
+- Version 1.0.17 renamed the tables, the settings (formerly `hs_recyclebin_*`) and the ACP module; the update keeps the kept items and the saved values.
+
 ## Disable and delete data
 
 - Disabling stops the copies; kept items stay until the data is deleted.

@@ -74,7 +74,7 @@ final class restorer
 
 			if ($ids && $this->existing($short, $column, $ids))
 			{
-				$errors[] = array('RECYCLEBIN_ERROR_PRESENT');
+				$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_PRESENT');
 				break;
 			}
 		}
@@ -91,7 +91,7 @@ final class restorer
 
 				if ($missing && count($this->existing($parent[0], $parent[1], $missing)) < count($missing))
 				{
-					$errors[] = array($parent[0] === 'topics' ? 'RECYCLEBIN_ERROR_TOPIC' : 'RECYCLEBIN_ERROR_FORUM');
+					$errors[] = array($parent[0] === 'topics' ? 'BRYXFR_RECYCLEBIN_ERROR_TOPIC' : 'BRYXFR_RECYCLEBIN_ERROR_FORUM');
 				}
 			}
 		}
@@ -105,7 +105,7 @@ final class restorer
 
 				if (!isset($own[$parent][$id]) && !$this->existing($parent, $parent === 'posts' ? 'post_id' : 'msg_id', array($id)))
 				{
-					$errors[] = array('RECYCLEBIN_ERROR_PARENT');
+					$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_PARENT');
 					break 2;
 				}
 			}
@@ -114,7 +114,7 @@ final class restorer
 
 		if ($owners && count($this->members($owners)) < count($owners))
 		{
-			$errors[] = array('RECYCLEBIN_ERROR_RECIPIENT');
+			$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_RECIPIENT');
 		}
 
 		return array_values(array_unique($errors, SORT_REGULAR));

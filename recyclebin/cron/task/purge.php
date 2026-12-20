@@ -42,7 +42,7 @@ final class purge extends \phpbb\cron\task\base
 	public function run()
 	{
 		$now = time();
-		$this->config->set('hs_recyclebin_purge_last', $now, false);
+		$this->config->set(store::PURGE_CONFIG, $now, false);
 		$days = min(max(1, (int) ($this->config[store::DAYS_CONFIG] ?? store::DEFAULT_DAYS)), store::MAX_DAYS);
 
 		foreach ($this->store->expired($now - $days * 86400, $now - store::PENDING_DELAY) as $item => $state)
@@ -79,7 +79,7 @@ final class purge extends \phpbb\cron\task\base
 			$errors = array();
 		}
 
-		if (in_array(array('RECYCLEBIN_ERROR_PRESENT'), $errors, true) || !$this->store->tables($item))
+		if (in_array(array('BRYXFR_RECYCLEBIN_ERROR_PRESENT'), $errors, true) || !$this->store->tables($item))
 		{
 			$this->store->delete($item);
 		}
@@ -91,11 +91,11 @@ final class purge extends \phpbb\cron\task\base
 
 	public function is_runnable()
 	{
-		return isset($this->config['hs_recyclebin_purge_last']);
+		return isset($this->config[store::PURGE_CONFIG]);
 	}
 
 	public function should_run()
 	{
-		return time() - (int) $this->config['hs_recyclebin_purge_last'] >= self::INTERVAL;
+		return time() - (int) $this->config[store::PURGE_CONFIG] >= self::INTERVAL;
 	}
 }

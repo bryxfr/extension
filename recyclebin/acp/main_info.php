@@ -16,9 +16,9 @@ class main_info
 	{
 		return array(
 			'filename' => '\\bryxfr\\recyclebin\\acp\\main_module',
-			'title'		=> 'ACP_RECYCLEBIN',
+			'title'		=> 'ACP_BRYXFR_RECYCLEBIN',
 			'modes'		=> array(
-				'manage'	=> array('title' => 'ACP_RECYCLEBIN', 'auth' => 'ext_bryxfr/recyclebin && acl_a_board', 'cat' => array('ACP_RECYCLEBIN')),
+				'manage'	=> array('title' => 'ACP_BRYXFR_RECYCLEBIN', 'auth' => 'ext_bryxfr/recyclebin && acl_a_board', 'cat' => array('ACP_BRYXFR_RECYCLEBIN')),
 			),
 		);
 	}

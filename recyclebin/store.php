@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Corbeille : éléments supprimés (table recyclebin) et lignes gardées de chacun (recyclebin_rows : une ligne de table
+ * Corbeille : éléments supprimés (table bryxfr_recyclebin) et lignes gardées de chacun (bryxfr_recyclebin_rows : une ligne de table
  * par ligne, en JSON, sous le nom court de sa table, sans préfixe). Fichiers des pièces jointes copiés dans
  * <upload_path>/recyclebin/<élément>/ avant leur effacement par phpBB, remis en place à la restauration.
  * État d'un élément : 0 en attente (suppression d'un forum en cours, confirmée par settle()), 1 restaurable,
@@ -17,7 +17,12 @@ if (!defined('IN_PHPBB'))
 final class store
 {
 	/** Réglage : durée de conservation en jours. */
-	public const DAYS_CONFIG = 'hs_recyclebin_days';
+	public const DAYS_CONFIG = 'bryxfr_recyclebin_days';
+	/** Réglage : date de la dernière purge. */
+	public const PURGE_CONFIG = 'bryxfr_recyclebin_purge_last';
+	/** Tables des éléments supprimés et de leurs lignes gardées (noms courts, sans le préfixe du forum). */
+	public const ITEMS_TABLE = 'bryxfr_recyclebin';
+	public const ROWS_TABLE = 'bryxfr_recyclebin_rows';
 	public const DEFAULT_DAYS = 30;
 	public const MAX_DAYS = 90;
 	/** Élément en attente plus vieux qu'une heure : suppression interrompue, réglé par la purge. */
@@ -95,7 +100,7 @@ final class store
 	/** Nouvel élément ; $user : user_id et username de l'auteur de la suppression. */
 	public function create(string $type, string $label, int $forum, int $owner, array $user, int $time, int $state = self::READY): int
 	{
-		$this->db->sql_query('INSERT INTO ' . $this->table('recyclebin') . ' ' . $this->db->sql_build_array('INSERT', array(
+		$this->db->sql_query('INSERT INTO ' . $this->table(self::ITEMS_TABLE) . ' ' . $this->db->sql_build_array('INSERT', array(
 			'item_type' => $type,
 			'item_state' => $state,
 			'item_label' => utf8_substr($label, 0, 255),
@@ -116,13 +121,13 @@ final class store
 		{
 			$fields['item_label'] = utf8_substr((string) $fields['item_label'], 0, 255);
 		}
-		$this->db->sql_query('UPDATE ' . $this->table('recyclebin') . ' SET ' . $this->db->sql_build_array('UPDATE', $fields)
+		$this->db->sql_query('UPDATE ' . $this->table(self::ITEMS_TABLE) . ' SET ' . $this->db->sql_build_array('UPDATE', $fields)
 			. ' WHERE item_id = ' . (int) $item);
 	}
 
 	public function item(int $item): ?array
 	{
-		$result = $this->db->sql_query('SELECT * FROM ' . $this->table('recyclebin') . ' WHERE item_id = ' . (int) $item);
+		$result = $this->db->sql_query('SELECT * FROM ' . $this->table(self::ITEMS_TABLE) . ' WHERE item_id = ' . (int) $item);
 		$row = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
@@ -194,7 +199,7 @@ final class store
 
 		do
 		{
-			$result = $this->db->sql_query_limit('SELECT row_id, row_data FROM ' . $this->table('recyclebin_rows') . '
+			$result = $this->db->sql_query_limit('SELECT row_id, row_data FROM ' . $this->table(self::ROWS_TABLE) . '
 				WHERE item_id = ' . (int) $item . "
 					AND row_table = '" . $this->db->sql_escape($short) . "'
 					AND row_id > " . $last . '
@@ -225,7 +230,7 @@ final class store
 
 			if ($drop)
 			{
-				$this->db->sql_query('DELETE FROM ' . $this->table('recyclebin_rows') . ' WHERE ' . $this->db->sql_in_set('row_id', $drop));
+				$this->db->sql_query('DELETE FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE ' . $this->db->sql_in_set('row_id', $drop));
 			}
 		}
 		while ($read === self::BATCH);
@@ -261,7 +266,7 @@ final class store
 		{
 			return array();
 		}
-		$result = $this->db->sql_query('SELECT item_id FROM ' . $this->table('recyclebin') . "
+		$result = $this->db->sql_query('SELECT item_id FROM ' . $this->table(self::ITEMS_TABLE) . "
 			WHERE item_type = 'pm'
 				AND " . $this->db->sql_in_set('item_owner', $user_ids));
 		$items = array();
@@ -292,14 +297,14 @@ final class store
 					'row_data' => json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
 				);
 			}
-			$this->db->sql_multi_insert($this->table('recyclebin_rows'), $insert);
+			$this->db->sql_multi_insert($this->table(self::ROWS_TABLE), $insert);
 		}
 	}
 
 	/** Tables gardées dans l'élément. */
 	public function tables(int $item): array
 	{
-		$result = $this->db->sql_query('SELECT DISTINCT row_table FROM ' . $this->table('recyclebin_rows') . ' WHERE item_id = ' . (int) $item);
+		$result = $this->db->sql_query('SELECT DISTINCT row_table FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE item_id = ' . (int) $item);
 		$tables = array();
 
 		while ($row = $this->db->sql_fetchrow($result))
@@ -323,7 +328,7 @@ final class store
 
 		do
 		{
-			$result = $this->db->sql_query_limit('SELECT row_id, row_data FROM ' . $this->table('recyclebin_rows') . '
+			$result = $this->db->sql_query_limit('SELECT row_id, row_data FROM ' . $this->table(self::ROWS_TABLE) . '
 				WHERE item_id = ' . (int) $item . "
 					AND row_table = '" . $this->db->sql_escape($short) . "'
 					AND row_id > " . $last . '
@@ -480,9 +485,9 @@ final class store
 	 */
 	public function delete(int $item): bool
 	{
-		$this->db->sql_query('DELETE FROM ' . $this->table('recyclebin_rows') . ' WHERE item_id = ' . (int) $item);
+		$this->db->sql_query('DELETE FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE item_id = ' . (int) $item);
 		$complete = $this->delete_files($item);
-		$this->db->sql_query('DELETE FROM ' . $this->table('recyclebin') . ' WHERE item_id = ' . (int) $item);
+		$this->db->sql_query('DELETE FROM ' . $this->table(self::ITEMS_TABLE) . ' WHERE item_id = ' . (int) $item);
 
 		return $complete;
 	}
@@ -515,7 +520,7 @@ final class store
 	 */
 	public function claim(int $item, int $from = self::READY): bool
 	{
-		$this->db->sql_query('UPDATE ' . $this->table('recyclebin') . '
+		$this->db->sql_query('UPDATE ' . $this->table(self::ITEMS_TABLE) . '
 			SET item_state = ' . self::BUSY . ', item_lock = ' . time() . '
 			WHERE item_id = ' . (int) $item . '
 				AND item_state = ' . (int) $from);
@@ -526,7 +531,7 @@ final class store
 	/** Rend un élément pris en charge (action annulée) : de nouveau restaurable. */
 	public function release(int $item): void
 	{
-		$this->db->sql_query('UPDATE ' . $this->table('recyclebin') . '
+		$this->db->sql_query('UPDATE ' . $this->table(self::ITEMS_TABLE) . '
 			SET item_state = ' . self::READY . ', item_lock = 0
 			WHERE item_id = ' . (int) $item . '
 				AND item_state = ' . self::BUSY);
@@ -539,10 +544,10 @@ final class store
 	public function items(int $start, int $limit, bool $private): array
 	{
 		$where = 'item_state = ' . self::READY . ($private ? '' : " AND item_type <> 'pm'");
-		$result = $this->db->sql_query('SELECT COUNT(item_id) AS total FROM ' . $this->table('recyclebin') . ' WHERE ' . $where);
+		$result = $this->db->sql_query('SELECT COUNT(item_id) AS total FROM ' . $this->table(self::ITEMS_TABLE) . ' WHERE ' . $where);
 		$total = (int) $this->db->sql_fetchfield('total');
 		$this->db->sql_freeresult($result);
-		$result = $this->db->sql_query_limit('SELECT * FROM ' . $this->table('recyclebin') . ' WHERE ' . $where . '
+		$result = $this->db->sql_query_limit('SELECT * FROM ' . $this->table(self::ITEMS_TABLE) . ' WHERE ' . $where . '
 			ORDER BY item_time DESC, item_id DESC', $limit, $start);
 		$rows = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
@@ -556,7 +561,7 @@ final class store
 	 */
 	public function expired(int $before, int $pending): array
 	{
-		$result = $this->db->sql_query_limit('SELECT item_id, item_state FROM ' . $this->table('recyclebin') . '
+		$result = $this->db->sql_query_limit('SELECT item_id, item_state FROM ' . $this->table(self::ITEMS_TABLE) . '
 			WHERE (item_state = ' . self::READY . ' AND item_time < ' . (int) $before . ')
 				OR (item_state = ' . self::PENDING . ' AND item_time < ' . (int) $pending . ')
 				OR (item_state = ' . self::BUSY . ' AND item_lock < ' . (int) $pending . ')

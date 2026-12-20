@@ -32,19 +32,19 @@ class main_module
 			trigger_error('NOT_AUTHORISED', E_USER_WARNING);
 		}
 		$user->add_lang_ext('bryxfr/recyclebin', 'recyclebin_acp');
-		$this->tpl_name = 'acp_recyclebin';
-		$this->page_title = 'ACP_RECYCLEBIN';
+		$this->tpl_name = 'acp_bryxfr_recyclebin';
+		$this->page_title = 'ACP_BRYXFR_RECYCLEBIN';
 		/** @var store $store */
 		$store = $phpbb_container->get('bryxfr.recyclebin.store');
 		$founder = (int) $user->data['user_type'] === USER_FOUNDER;
 		$start = max(0, $request->variable('start', 0));
 		$action = $request->variable('action', '');
 		$item_id = $request->variable('item', 0);
-		add_form_key('hs_recyclebin');
+		add_form_key('bryxfr_recyclebin');
 
 		if ($request->is_set_post('save_days'))
 		{
-			if (!check_form_key('hs_recyclebin'))
+			if (!check_form_key('bryxfr_recyclebin'))
 			{
 				trigger_error($user->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
@@ -59,13 +59,13 @@ class main_module
 
 			if (!$item || (int) $item['item_state'] !== store::READY || ($item['item_type'] === 'pm' && !$founder))
 			{
-				trigger_error($user->lang('ACP_RECYCLEBIN_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
+				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 			$label = $this->label($item, $user);
 
 			if (!confirm_box(true))
 			{
-				confirm_box(false, $user->lang($action === 'restore' ? 'ACP_RECYCLEBIN_RESTORE_CONFIRM' : 'ACP_RECYCLEBIN_DELETE_CONFIRM', $label),
+				confirm_box(false, $user->lang($action === 'restore' ? 'ACP_BRYXFR_RECYCLEBIN_RESTORE_CONFIRM' : 'ACP_BRYXFR_RECYCLEBIN_DELETE_CONFIRM', $label),
 					build_hidden_fields(array('item' => $item_id, 'action' => $action, 'start' => $start)));
 				redirect($this->u_action . '&amp;start=' . $start);
 			}
@@ -75,20 +75,20 @@ class main_module
 			// Prise en charge exclusive : une autre restauration, un effacement ou la purge ne peuvent plus le traiter.
 			if (!$store->claim($item_id))
 			{
-				trigger_error($user->lang('ACP_RECYCLEBIN_BUSY') . $back, E_USER_WARNING);
+				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_BUSY') . $back, E_USER_WARNING);
 			}
 
 			if ($action === 'delete')
 			{
 				$complete = $store->delete($item_id);
-				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_DELETED', false, array($label));
+				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_DELETED', false, array($label));
 
 				if (!$complete)
 				{
-					$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_FILES_LEFT', false, array($label));
-					trigger_error($user->lang('ACP_RECYCLEBIN_DELETED_FILES_LEFT') . $back, E_USER_WARNING);
+					$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_FILES_LEFT', false, array($label));
+					trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_DELETED_FILES_LEFT') . $back, E_USER_WARNING);
 				}
-				trigger_error($user->lang('ACP_RECYCLEBIN_DELETED') . $back);
+				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_DELETED') . $back);
 			}
 			/** @var \bryxfr\recyclebin\restorer $restorer */
 			$restorer = $phpbb_container->get('bryxfr.recyclebin.restorer');
@@ -99,7 +99,7 @@ class main_module
 			}
 			catch (\RuntimeException $error)
 			{
-				$errors = array(array('ACP_RECYCLEBIN_DATA_INVALID'));
+				$errors = array(array('ACP_BRYXFR_RECYCLEBIN_DATA_INVALID'));
 			}
 
 			if ($errors)
@@ -119,7 +119,7 @@ class main_module
 			{
 				// Restauration annulée (base et fichiers) : l'élément redevient restaurable ; ni recalcul, ni journal.
 				$store->release($item_id);
-				trigger_error($user->lang($error->getMessage() === 'recyclebin_files' ? 'ACP_RECYCLEBIN_RESTORE_FILES_FAILED' : 'ACP_RECYCLEBIN_RESTORE_FAILED') . $back, E_USER_WARNING);
+				trigger_error($user->lang($error->getMessage() === 'recyclebin_files' ? 'ACP_BRYXFR_RECYCLEBIN_RESTORE_FILES_FAILED' : 'ACP_BRYXFR_RECYCLEBIN_RESTORE_FAILED') . $back, E_USER_WARNING);
 			}
 			$warnings = array();
 
@@ -129,24 +129,24 @@ class main_module
 			}
 			catch (\Throwable $error)
 			{
-				$warnings[] = $user->lang('ACP_RECYCLEBIN_RESYNC_FAILED');
+				$warnings[] = $user->lang('ACP_BRYXFR_RECYCLEBIN_RESYNC_FAILED');
 			}
 
 			if ($done['skipped'])
 			{
-				$warnings[] = $user->lang('ACP_RECYCLEBIN_EXTENSION_ROWS_SKIPPED', $done['skipped']);
+				$warnings[] = $user->lang('ACP_BRYXFR_RECYCLEBIN_EXTENSION_ROWS_SKIPPED', $done['skipped']);
 			}
 
 			// Contenu remis en base et fichiers en place : la sauvegarde n'est plus nécessaire.
 			$store->delete($item_id);
-			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_RESTORED', false, array($label));
+			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_RESTORED', false, array($label));
 
 			if ($warnings)
 			{
-				$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_RECYCLEBIN_RESTORE_INCOMPLETE', false, array($label));
-				trigger_error($user->lang('ACP_RECYCLEBIN_RESTORED') . '<br />' . implode('<br />', $warnings) . $back, E_USER_WARNING);
+				$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_RESTORE_INCOMPLETE', false, array($label));
+				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_RESTORED') . '<br />' . implode('<br />', $warnings) . $back, E_USER_WARNING);
 			}
-			trigger_error($user->lang('ACP_RECYCLEBIN_RESTORED') . $back);
+			trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_RESTORED') . $back);
 		}
 		[$rows, $total] = $store->items($start, self::PER_PAGE, $founder);
 
@@ -165,8 +165,8 @@ class main_module
 			$item = (int) $row['item_id'];
 			$owner = $owners[(int) $row['item_owner']] ?? '';
 			$template->assign_block_vars('recyclebin_items', array(
-				'TYPE' => $user->lang('ACP_RECYCLEBIN_TYPE_' . strtoupper(in_array($row['item_type'], self::TYPES, true) ? $row['item_type'] : 'post')),
-				'LABEL' => $row['item_type'] === 'pm' ? $user->lang('ACP_RECYCLEBIN_PM_LABEL', $owner) : (string) $row['item_label'],
+				'TYPE' => $user->lang('ACP_BRYXFR_RECYCLEBIN_TYPE_' . strtoupper(in_array($row['item_type'], self::TYPES, true) ? $row['item_type'] : 'post')),
+				'LABEL' => $row['item_type'] === 'pm' ? $user->lang('ACP_BRYXFR_RECYCLEBIN_PM_LABEL', $owner) : (string) $row['item_label'],
 				'FORUM' => $forums[(int) $row['item_forum']] ?? '',
 				'COUNT' => (int) $row['item_count'],
 				'DELETED_BY' => (string) $row['item_username'],
@@ -190,10 +190,10 @@ class main_module
 	{
 		if ($item['item_type'] === 'pm')
 		{
-			return $user->lang('ACP_RECYCLEBIN_PM_LABEL', '#' . (int) $item['item_owner']);
+			return $user->lang('ACP_BRYXFR_RECYCLEBIN_PM_LABEL', '#' . (int) $item['item_owner']);
 		}
 
-		return $user->lang('ACP_RECYCLEBIN_ITEM_LABEL', $user->lang('ACP_RECYCLEBIN_TYPE_' . strtoupper(in_array($item['item_type'], self::TYPES, true) ? $item['item_type'] : 'post')),
+		return $user->lang('ACP_BRYXFR_RECYCLEBIN_ITEM_LABEL', $user->lang('ACP_BRYXFR_RECYCLEBIN_TYPE_' . strtoupper(in_array($item['item_type'], self::TYPES, true) ? $item['item_type'] : 'post')),
 			$item['item_label']);
 	}
 
