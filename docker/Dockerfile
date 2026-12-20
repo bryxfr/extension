@@ -3,7 +3,7 @@
 # PHP 8.1 + Apache.
 # The official phpBB archive is downloaded from download.phpbb.com and
 # verified with SHA-256. For an offline build, put phpBB-<version>.zip
-# (and its .sha256) in docker/phpbb/archives/.
+# (and its .sha256) in docker/archives/.
 
 ARG PHP_VERSION=8.1
 

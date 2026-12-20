@@ -4,6 +4,16 @@ All notable changes to the test environment of the `bryxfr/phpbb_ext`
 repository are recorded here.
 Version format: `major.minor.patch`.
 
+## [0.0.9] - 2026-12-20
+
+### Changed
+- The phpBB image files move from `docker/phpbb/` to the root of `docker/`
+  (`Dockerfile`, `docker-entrypoint.sh`, `conf/`, `archives/`), since the
+  folder only holds this image. `docker-compose.yml` builds from `./docker`;
+  `.gitignore`, `README.md` and the `Dockerfile` comment point to
+  `docker/archives/` (issue #13). An archive already placed in
+  `docker/phpbb/archives/` must be moved to `docker/archives/`.
+
 ## [0.0.8] - 2026-12-20
 
 ### Fixed

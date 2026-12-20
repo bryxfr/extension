@@ -85,7 +85,7 @@ PHPBB_VERSION=3.3.21 docker compose up -d --build
 ```
 
 Without access to `download.phpbb.com`, put `phpBB-<version>.zip` (and its
-`.sha256` file) in `docker/phpbb/archives/` before building.
+`.sha256` file) in `docker/archives/` before building.
 
 ### Extensions in the test board
 

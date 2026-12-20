@@ -35,7 +35,7 @@ services:
 
   phpbb:
     build:
-      context: ./docker/phpbb
+      context: ./docker
       args:
         PHP_VERSION: ${PHP_VERSION:-8.1}
         PHPBB_VERSION: ${PHPBB_VERSION:-3.3.20}
