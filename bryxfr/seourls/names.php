@@ -1,11 +1,13 @@
 <?php
-
 /**
- * Titres des adresses lisibles pendant la requête : forums et groupes lus en une fois, sujets fournis par les listes
- * (forum, recherche, sujet) ou lus un par un (50 au plus, ensuite numéro seul, redirigé vers le titre), messages de la page
- * du sujet (sujet et décalage). Nom d'un forum ou titre d'un sujet lu ici donnés seulement au lecteur qui y a droit
- * (f_list, f_read, et m_approve pour un sujet non approuvé), sinon numéro seul ; nom d'un groupe caché jamais écrit.
+ *
+ * SEO Urls. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\seourls;
 
 if (!defined('IN_PHPBB'))
@@ -13,39 +15,61 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * Titles of the readable addresses during the request: forums and groups read at once, topics given by the lists
+ * (forum, search, topic) or read one by one (TOPIC_LOOKUPS at most, then number alone, redirected to the title later),
+ * posts of the topic page (topic and offset). A forum name or topic title read here is only given to a reader allowed
+ * to see it (f_list, f_read, and m_approve for an unapproved topic), otherwise the number alone; the name of a hidden
+ * group is never written.
+ */
 class names
 {
-	/** Sujets lus un par un au plus par requête. */
+	/** Topics read one by one at most per request. */
 	const TOPIC_LOOKUPS = 50;
 
-	/** @var array|null forum_id => nom */
+	/** @var array|null forum_id => name */
 	private $forums;
 
-	/** @var array|null group_id => array(nom, type) */
+	/** @var array|null group_id => array(name, type) */
 	private $groups;
 
-	/** @var array topic_id => titre */
+	/** @var array topic_id => title */
 	private $topics = array();
 
-	/** @var array post_id => array('topic' => id, 'start' => décalage) */
+	/** @var array post_id => array('topic' => id, 'start' => offset) */
 	private $posts = array();
 
-	/** @var array topic_id => forum_id des sujets lus un par un */
+	/** @var array topic_id => forum_id of the topics read one by one */
 	private $topic_forums = array();
 
 	/** @var int */
 	private $lookups = 0;
 
+	/** @var \phpbb\db\driver\driver_interface */
 	private $db;
+
+	/** @var \phpbb\auth\auth */
 	private $auth;
 
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\db\driver\driver_interface	$db		Database
+	 * @param \phpbb\auth\auth					$auth	Permissions of the current user
+	 */
 	public function __construct(\phpbb\db\driver\driver_interface $db, \phpbb\auth\auth $auth)
 	{
 		$this->db = $db;
 		$this->auth = $auth;
 	}
 
-	/** Titre brut d'un forum, d'un sujet ou d'un groupe, sujet et décalage d'un message ; '' ou null s'il est inconnu. */
+	/**
+	 * Raw title of a forum, topic or group, or topic and offset of a post.
+	 *
+	 * @param string $type	forum, topic, group or post
+	 * @param int $id		Id
+	 * @return string|array|null Title ('' when unknown or not allowed), or for a post array('topic', 'start') or null
+	 */
 	public function get(string $type, int $id)
 	{
 		switch ($type)
@@ -54,7 +78,7 @@ class names
 				return $this->auth->acl_get('f_list', $id) ? ($this->forums()[$id] ?? '') : '';
 
 			case 'group':
-				// Groupe caché : numéro seul, son nom n'est jamais écrit dans une adresse.
+				// Hidden group: number alone, its name is never written in an address.
 				return $this->group_public($id) ? ($this->groups()[$id][0] ?? '') : '';
 
 			case 'topic':
@@ -67,7 +91,12 @@ class names
 		return '';
 	}
 
-	/** Groupe existant et visible de tous (les groupes cachés gardent l'adresse demandée). */
+	/**
+	 * Existing group visible to everyone (hidden groups keep the requested address).
+	 *
+	 * @param int $id	Group id
+	 * @return bool
+	 */
 	public function group_public(int $id): bool
 	{
 		$group = $this->groups()[$id] ?? null;
@@ -75,7 +104,12 @@ class names
 		return $group !== null && (int) $group[1] !== GROUP_HIDDEN;
 	}
 
-	/** Sujets d'une liste (topic_id, topic_title, topic_moved_id). */
+	/**
+	 * Topics of a list shown to the reader.
+	 *
+	 * @param array $rows	Topic rows (topic_id, topic_title, topic_moved_id)
+	 * @return void
+	 */
 	public function register_topics(array $rows): void
 	{
 		foreach ($rows as $row)
@@ -84,8 +118,8 @@ class names
 			{
 				continue;
 			}
-			// Sujet d'une liste montrée au lecteur. Un sujet déplacé (trace) n'apporte pas le titre du sujet visé, dont le
-			// forum peut lui être interdit : celui-ci est lu avec contrôle des permissions (topic()).
+			// A shadow topic does not give the title of the moved topic, whose forum may be forbidden to the reader:
+			// that one is read with a permission check (topic()).
 			if (empty($row['topic_moved_id']))
 			{
 				$this->topics[(int) $row['topic_id']] = (string) $row['topic_title'];
@@ -93,7 +127,14 @@ class names
 		}
 	}
 
-	/** Messages de la page d'un sujet. */
+	/**
+	 * Posts of the page of a topic.
+	 *
+	 * @param array $post_ids	Post ids
+	 * @param int $topic_id		Topic id
+	 * @param int $start		Offset of the page
+	 * @return void
+	 */
 	public function register_posts(array $post_ids, int $topic_id, int $start): void
 	{
 		foreach ($post_ids as $post_id)
@@ -102,6 +143,12 @@ class names
 		}
 	}
 
+	/**
+	 * Title of a topic, read once and only given to a reader allowed to see it.
+	 *
+	 * @param int $id	Topic id
+	 * @return string
+	 */
 	private function topic(int $id): string
 	{
 		if (!array_key_exists($id, $this->topics))
@@ -119,7 +166,7 @@ class names
 			$this->topics[$id] = $row === false ? '' : (string) $row['topic_title'];
 			$this->topic_forums[$id] = $row === false ? 0 : (int) $row['forum_id'];
 
-			// Sujet en attente d'approbation ou supprimé en douceur : titre réservé à ceux qui peuvent le voir (m_approve).
+			// Unapproved or soft deleted topic: title only for readers who can see it (m_approve).
 			if ($row !== false && (int) $row['topic_visibility'] !== ITEM_APPROVED && !$this->auth->acl_get('m_approve', (int) $row['forum_id']))
 			{
 				$this->topics[$id] = '';
@@ -134,6 +181,11 @@ class names
 		return $this->topics[$id];
 	}
 
+	/**
+	 * Forum names, read once.
+	 *
+	 * @return array
+	 */
 	private function forums(): array
 	{
 		if ($this->forums === null)
@@ -151,6 +203,11 @@ class names
 		return $this->forums;
 	}
 
+	/**
+	 * Group names and types, read once.
+	 *
+	 * @return array
+	 */
 	private function groups(): array
 	{
 		if ($this->groups === null)

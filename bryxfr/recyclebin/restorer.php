@@ -1,14 +1,13 @@
 <?php
-
 /**
- * Corbeille : remise en base d'un élément avec ses numéros d'origine, dans une transaction, après contrôle ; tables
- * d'extensions écrites ensuite, au mieux, hors transaction.
- * Refus (rien n'est écrit) : ligne déjà présente (forum, sujet, message, pièce jointe), sujet ou forum parent absent
- * (à restaurer d'abord), membre destinataire d'un message privé supprimé. Auteur dont le compte n'existe plus : repris
- * en Invité sous son pseudo ; lignes propres à un membre ou groupe disparu (votes, signets, abonnements,
- * permissions) écartées ; forum dont le parent n'existe plus : remis à la racine. Les compteurs (sujets, forums,
- * membres, statistiques) sont recalculés ensuite par resync, hors de cette classe.
+ *
+ * Recycle Bin. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\recyclebin;
 
 if (!defined('IN_PHPBB'))
@@ -16,28 +15,37 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * Puts an item back in the database with its original ids, in a transaction, after checks; extension tables are
+ * written afterwards, on a best effort basis, outside the transaction.
+ * Refused (nothing written): row already present (forum, topic, post, attachment), missing parent topic or forum
+ * (to restore first), deleted recipient of a private message. Author whose account no longer exists: restored as a
+ * guest under their username; rows of a missing member or group (votes, bookmarks, subscriptions, permissions)
+ * dropped; forum whose parent no longer exists: put back at the root. Counters (topics, forums, members, statistics)
+ * are recounted afterwards by resync, outside this class.
+ */
 final class restorer
 {
-	/** Ordre d'écriture des tables connues, dans la transaction ; les autres (tables d'extensions) suivent sa validation. */
+	/** Write order of the known tables, in the transaction; the others (extension tables) follow its commit. */
 	private const ORDER = array('forums', 'acl_groups', 'acl_users', 'forums_access', 'forums_watch', 'topics', 'posts', 'poll_options',
 		'poll_votes', 'topics_posted', 'topics_watch', 'bookmarks', 'reports', 'privmsgs', 'privmsgs_to', 'attachments');
-	/** Clé unique des tables dont une ligne déjà présente interdit la restauration. */
+	/** Unique key of the tables where a row already present prevents the restore. */
 	private const UNIQUE = array('forums' => 'forum_id', 'topics' => 'topic_id', 'posts' => 'post_id', 'attachments' => 'attach_id');
-	/** Colonnes d'auteur reprises en Invité quand le compte n'existe plus. */
+	/** Author columns set to guest when the account no longer exists. */
 	private const AUTHORS = array('topics' => array('topic_poster', 'topic_last_poster_id'), 'posts' => array('poster_id'),
 		'attachments' => array('poster_id'), 'privmsgs' => array('author_id'));
-	/** Lignes écartées quand le membre (colonne) n'existe plus. */
+	/** Rows dropped when the member (column) no longer exists. */
 	private const MEMBER_ROWS = array('acl_users' => 'user_id', 'forums_access' => 'user_id', 'forums_watch' => 'user_id', 'poll_votes' => 'vote_user_id',
 		'topics_posted' => 'user_id', 'topics_watch' => 'user_id', 'bookmarks' => 'user_id', 'reports' => 'user_id');
 
-	/** Clés des autres tables connues : ligne déjà présente écartée sans bloquer la restauration. */
+	/** Keys of the other known tables: a row already present is skipped without blocking the restore. */
 	private const KEYS = array('reports' => array('report_id'), 'poll_options' => array('topic_id', 'poll_option_id'),
 		'poll_votes' => array('topic_id', 'poll_option_id', 'vote_user_id'), 'bookmarks' => array('topic_id', 'user_id'),
 		'topics_watch' => array('topic_id', 'user_id'), 'topics_posted' => array('user_id', 'topic_id'), 'forums_watch' => array('forum_id', 'user_id'),
 		'forums_access' => array('forum_id', 'user_id', 'session_id'), 'acl_groups' => array('group_id', 'forum_id', 'auth_option_id', 'auth_role_id'),
 		'acl_users' => array('user_id', 'forum_id', 'auth_option_id', 'auth_role_id'));
 
-	/** Membres existants (user_id → bool), lus au besoin. */
+	/** @var array Existing members (user_id => bool), read when needed. */
 	private $users = array();
 
 	private $db;
@@ -56,7 +64,7 @@ final class restorer
 	}
 
 	/**
-	 * Contrôle de l'élément : liste des refus (clés de langue et valeur), vide si la restauration est possible.
+	 * Checks the item: list of refusals (language key and arguments), empty when the restore is possible.
 	 */
 	public function check(int $item): array
 	{
@@ -121,12 +129,12 @@ final class restorer
 	}
 
 	/**
-	 * Restaure l'élément (après check()) ; retour : numéros restaurés par table (forums, sujets, messages,
-	 * messages privés), messages remis (pour les compteurs et l'index de recherche) et pièces jointes remises, plus
-	 * 'size' (taille des fichiers remis) et 'skipped' (lignes de tables d'extensions non remises).
-	 * Tables de phpBB écrites dans une transaction ; les fichiers des pièces jointes sont remis avant la validation :
-	 * écriture, copie ou validation refusée, fichiers remis retirés, transaction annulée puis exception.
-	 * Tables d'extensions écrites après la validation, au mieux (extension_insert()), lignes refusées comptées.
+	 * Restores the item (after check()). Returns the restored rows by table (forums, topics, posts, private messages,
+	 * attachments, recipients, used for the counters and the search index), plus 'size' (size of the files put back)
+	 * and 'skipped' (extension table rows not put back).
+	 * phpBB tables are written in a transaction; the attachment files are put back before the commit: if a write, a
+	 * copy or the commit fails, the files put back are removed, the transaction is rolled back and the exception thrown.
+	 * Extension tables are written after the commit, on a best effort basis (extension_insert()), refused rows counted.
 	 */
 	public function restore(int $item): array
 	{
@@ -141,7 +149,7 @@ final class restorer
 		}
 		$tables = $this->store->tables($item);
 		$order = array_values(array_intersect(self::ORDER, $tables));
-		// Avant la transaction : sql_table_exists() passe en return_on_error, et une erreur y annulerait tout.
+		// Before the transaction: sql_table_exists() switches to return_on_error, and an error there would cancel everything.
 		$extensions = $this->extension_columns(array_values(array_diff($tables, self::ORDER, array('_names'))));
 		$done = array('forums' => array(), 'topics' => array(), 'posts' => array(), 'privmsgs' => array(), 'attachments' => array(), 'privmsgs_to' => array());
 		$forums = array_flip($this->store->column($item, 'forums', 'forum_id'));
@@ -207,8 +215,8 @@ final class restorer
 	}
 
 	/**
-	 * Colonnes (en minuscules) des tables d'extensions $tables encore présentes, par nom court ; table absente (données
-	 * effacées, extension retirée) écartée.
+	 * Columns (lower case) of the extension tables $tables still present, by short name; a missing table (data
+	 * deleted, extension removed) is skipped.
 	 */
 	private function extension_columns(array $tables): array
 	{
@@ -233,8 +241,9 @@ final class restorer
 	}
 
 	/**
-	 * Écriture d'un lot d'une table d'extension, après la validation et hors transaction, au mieux : colonnes absentes de
-	 * la table retirées, ligne refusée par la base (déjà présente) écartée, le reste écrit. Retour : lignes non écrites.
+	 * Writes a batch of an extension table, after the commit and outside the transaction, on a best effort basis:
+	 * columns missing from the table removed, rows refused by the database (already present) skipped, the rest
+	 * written. Returns the number of rows not written.
 	 */
 	private function extension_insert(string $short, array $rows, array $columns): int
 	{
@@ -275,17 +284,17 @@ final class restorer
 		}
 		finally
 		{
-			// État laissé par sql_table_exists() (extension_columns()).
+			// State left by sql_table_exists() (extension_columns()).
 			$this->db->sql_return_on_error(false);
 		}
 
 		return $skipped;
 	}
 
-	/** Lignes prêtes à écrire : auteurs disparus en Invité, lignes orphelines écartées, ajustements par table. */
+	/** Rows ready to write: missing authors set to guest, orphan rows dropped, adjustments per table. */
 	private function prepare(string $short, array $rows, array $names, array $forums): array
 	{
-		// Membres lus en une fois pour le lot.
+		// Members read at once for the batch.
 		$columns = array_merge(self::AUTHORS[$short] ?? array(), isset(self::MEMBER_ROWS[$short]) ? array(self::MEMBER_ROWS[$short]) : array());
 		$ids = array();
 
@@ -297,7 +306,7 @@ final class restorer
 			}
 		}
 		$this->members($ids);
-		// Lignes déjà présentes lues en une requête par lot (et non une par ligne).
+		// Rows already present read with one query per batch (not one per row).
 		$present = isset(self::KEYS[$short]) ? $this->present_keys($short, self::KEYS[$short], $rows) : array();
 		$groups = $short === 'acl_groups' ? array_flip($this->existing('groups', 'group_id', array_column($rows, 'group_id'))) : array();
 		$messages = in_array($short, array('privmsgs', 'attachments'), true)
@@ -360,7 +369,7 @@ final class restorer
 				break;
 
 				case 'attachments':
-					// Pièce jointe d'un message privé encore gardé par un autre membre : laissée en place (attachment_ids()).
+					// Attachment of a private message still kept by another member: left in place (attachment_ids()).
 					if ((int) $row['in_message'] && isset($messages[(int) $row['attach_id']]))
 					{
 						continue 2;
@@ -372,7 +381,7 @@ final class restorer
 					{
 						continue 2;
 					}
-					// Remis comme lu : les compteurs de messages non lus du membre restent justes.
+					// Put back as read: the member's unread message counters stay right.
 					$row['pm_new'] = 0;
 					$row['pm_unread'] = 0;
 				break;
@@ -383,7 +392,7 @@ final class restorer
 		return $ready;
 	}
 
-	/** Clé composée d'une ligne (colonnes $columns). */
+	/** Compound key of a row (columns $columns). */
 	private function key(array $columns, array $row): string
 	{
 		$values = array();
@@ -397,8 +406,8 @@ final class restorer
 	}
 
 	/**
-	 * Clés ($columns) des lignes de $rows déjà présentes dans la table $short, lues par lots de 500 sur la colonne la
-	 * plus sélective (forum, sujet ou message, sinon la première).
+	 * Keys ($columns) of the rows of $rows already present in the table $short, read by batches of 500 on the most
+	 * selective column (forum, topic or message, otherwise the first one).
 	 */
 	private function present_keys(string $short, array $columns, array $rows): array
 	{
@@ -430,7 +439,7 @@ final class restorer
 		return $present;
 	}
 
-	/** Membres existants parmi $ids (lus et gardés). */
+	/** Existing members among $ids (read and cached). */
 	private function members(array $ids): array
 	{
 		$ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
@@ -468,7 +477,7 @@ final class restorer
 		return $this->users[$id] ?? false;
 	}
 
-	/** Numéros de $ids déjà présents dans la table $short. */
+	/** Ids of $ids already present in the table $short. */
 	private function existing(string $short, string $column, array $ids): array
 	{
 		$found = array();
@@ -488,9 +497,9 @@ final class restorer
 	}
 
 	/**
-	 * Pièces jointes contrôlées avant la restauration. Celle d'un message privé encore gardé par l'expéditeur ou un autre
-	 * destinataire (ligne privmsgs présente) n'en fait pas partie : phpBB garde le message et sa pièce jointe, laissés en
-	 * place (prepare()), seul l'exemplaire du membre est remis.
+	 * Attachments checked before the restore. That of a private message still kept by the sender or another recipient
+	 * (privmsgs row present) is excluded: phpBB keeps the message and its attachment, left in place (prepare()); only
+	 * the member's copy is put back.
 	 */
 	private function attachment_ids(int $item): array
 	{

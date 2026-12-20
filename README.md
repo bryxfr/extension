@@ -1,92 +1,103 @@
-# Code Ami
+# phpBB extensions by Bryx
 
-Extensions phpBB `bryxfr` et leur environnement de test phpBB 3.3 sous PHP 8.1.
+phpBB extensions `bryxfr/*` and their phpBB 3.3 test environment running PHP 8.1.
 
-## Environnement de test Docker
+## Extensions
 
-L'environnement fonctionne à l'identique dans le cloud, dans GitHub Codespaces
-et sur un poste local disposant de Docker.
+The extensions live in `bryxfr/`:
 
-| Service    | Image                    | Adresse                 |
-|------------|--------------------------|-------------------------|
-| phpBB      | `php:8.1-apache` + phpBB | http://localhost:8080   |
-| phpMyAdmin | `phpmyadmin:5`           | http://localhost:8081   |
-| Mailpit    | `axllent/mailpit`        | http://localhost:8025   |
-| MariaDB    | `mariadb:10.11`          | interne (`mariadb:3306`) |
+| Folder               | Extension           | Display name    |
+|----------------------|---------------------|-----------------|
+| `bryxfr/autopolls/`  | `bryxfr/autopolls`  | Automatic Polls |
+| `bryxfr/recyclebin/` | `bryxfr/recyclebin` | Recycle Bin     |
+| `bryxfr/seourls/`    | `bryxfr/seourls`    | SEO Urls        |
 
-### Démarrage
+Each extension has its own `README.md` and `CHANGELOG.md`, and its version in
+its `composer.json`.
+
+## Docker test environment
+
+The environment works the same way in the cloud, in GitHub Codespaces and on a
+local computer with Docker.
+
+| Service    | Image                    | Address                  |
+|------------|--------------------------|--------------------------|
+| phpBB      | `php:8.1-apache` + phpBB | http://localhost:8080    |
+| phpMyAdmin | `phpmyadmin:5`           | http://localhost:8081    |
+| Mailpit    | `axllent/mailpit`        | http://localhost:8025    |
+| MariaDB    | `mariadb:10.11`          | internal (`mariadb:3306`) |
+
+### Start
 
 ```sh
 docker compose up -d --build
 ```
 
-Au premier démarrage, phpBB est téléchargé depuis `download.phpbb.com`
-(vérification SHA-256), puis installé automatiquement :
+On first start, phpBB is downloaded from `download.phpbb.com` (SHA-256
+verification), then installed automatically:
 
-- administrateur : `admin` / `adminadmin`
-- base de données : `phpbb` / `phpbb` (root : `root`)
-- tous les e-mails envoyés par phpBB arrivent dans Mailpit
-- environnement phpBB : `development` (erreurs affichées, pas de cache conteneur)
+- administrator: `admin` / `adminadmin`
+- database: `phpbb` / `phpbb` (root: `root`)
+- every e-mail sent by phpBB arrives in Mailpit
+- phpBB environment: `development` (errors displayed, no container cache)
+
+The Docker Compose project is named `phpbb_ext`, so its volumes are
+`phpbb_ext_mariadb_data` and `phpbb_ext_phpbb_data`.
 
 ### GitHub Codespaces
 
-Ouvrir le dépôt dans un Codespace : la configuration `.devcontainer/`
-construit et démarre automatiquement l'environnement. Les ports 8080
-(phpBB), 8081 (phpMyAdmin) et 8025 (Mailpit) sont redirigés et
-accessibles depuis l'onglet « Ports ».
+Open the repository in a Codespace: the `.devcontainer/` configuration builds
+and starts the environment automatically. Ports 8080 (phpBB), 8081
+(phpMyAdmin) and 8025 (Mailpit) are forwarded and reachable from the "Ports"
+tab.
 
-### Personnalisation
+### Customisation
 
-Copier `.env.example` en `.env` pour changer les versions, les ports ou les
-identifiants. Exemple pour tester la prochaine version de phpBB :
+Copy `.env.example` to `.env` to change the versions, the ports or the
+credentials. Example to test the next phpBB release:
 
 ```sh
 PHPBB_VERSION=3.3.21 docker compose up -d --build
 ```
 
-Sans accès à `download.phpbb.com`, déposer `phpBB-<version>.zip` (et son
-fichier `.sha256`) dans `docker/phpbb/archives/` avant la construction.
+Without access to `download.phpbb.com`, put `phpBB-<version>.zip` (and its
+`.sha256` file) in `docker/phpbb/archives/` before building.
 
-### Extensions
+### Extensions in the test board
 
-Les extensions de ce dépôt sont montées en direct dans `ext/bryxfr/` :
-
-| Dossier       | Extension           | Nom affiché     |
-|---------------|---------------------|-----------------|
-| `autopolls/`  | `bryxfr/autopolls`  | Automatic Polls |
-| `recyclebin/` | `bryxfr/recyclebin` | Corbeille       |
-| `seourls/`    | `bryxfr/seourls`    | SEO Urls        |
+The `bryxfr/` folder of this repository is mounted live as `ext/bryxfr/` in
+phpBB, so every extension of the repository (including a new one) is
+available without rebuilding the image:
 
 ```sh
 docker compose exec -u www-data phpbb php bin/phpbbcli.php extension:enable bryxfr/seourls
 docker compose exec -u www-data phpbb php bin/phpbbcli.php cache:purge
 ```
 
-Une modification d'une extension est visible sans reconstruire l'image
-(`cache:purge` si besoin). Chaque extension a son propre `README.md`, son
-`CHANGELOG.md` et sa version dans son `composer.json` ; les consignes de
-travail sont dans `AGENTS.md`.
+A change to an extension is visible immediately (run `cache:purge` if
+needed). The working rules are in `AGENTS.md`.
 
-Apache a `mod_rewrite` actif et lit les fichiers `.htaccess`, comme chez un
-hébergeur : les protections de phpBB (`config.php`, `store/`, `cache/`…) et
-les adresses réécrites des extensions s'appliquent.
+Apache has `mod_rewrite` enabled and reads `.htaccess` files, like a shared
+host: the phpBB protections (`config.php`, `store/`, `cache/`...) and the
+rewritten URLs of the extensions apply.
 
-### Commandes utiles
+### Useful commands
 
 ```sh
-docker compose logs -f phpbb                   # suivre l'installation
-docker compose exec phpbb bash                 # shell dans le conteneur phpBB
+docker compose logs -f phpbb                   # follow the installation
+docker compose exec phpbb bash                 # shell in the phpBB container
 docker compose exec phpbb php bin/phpbbcli.php extension:show
-docker compose down                            # arrêter
-docker compose down -v                         # arrêter et repartir de zéro
+docker compose down                            # stop
+docker compose down -v                         # stop and start again from scratch
 ```
 
 ## Versions
 
-Format `majeur.mineur.correctif`. La version de l'environnement de test est
-dans `VERSION` et `CHANGELOG.md` à la racine ; chaque extension a la sienne
-dans son `composer.json` et son `CHANGELOG.md` :
+Format `major.minor.patch`. The version of the test environment is in
+`VERSION` and `CHANGELOG.md` at the root; each extension has its own in its
+`composer.json` and its `CHANGELOG.md`:
 
-- majeur : décidé par Bryx uniquement ;
-- mineur : +1 lorsque le correctif dépasse 999 ;
-- correctif : +1 à chaque modification.
+- major and minor: decided by Bryx only;
+- patch: +1 on every change (creation, modification or deletion);
+- when the patch would exceed 999, the minor goes +1 and the patch resets to
+  0 (for example `1.4.999` becomes `1.5.0`).

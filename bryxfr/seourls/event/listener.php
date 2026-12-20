@@ -1,11 +1,13 @@
 <?php
-
 /**
- * Adresses lisibles (27/11/2026) : liens écrits par phpBB (core.append_sid, pages suivantes), puis redirection 301 de toute
- * autre adresse d'une page publique (ancienne adresse de phpBB, titre faux ou ancien, majuscules, barre finale) vers
- * l'adresse attendue. Forum et sujet vérifiés après le contrôle des droits (aucun titre révélé), jamais pour un envoi de
- * formulaire ni une requête AJAX. Pages privées : adresse lisible dans les liens, adresse de phpBB toujours servie.
+ *
+ * SEO Urls. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\seourls\event;
 
 use bryxfr\seourls\htaccess;
@@ -17,46 +19,83 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * Readable addresses: links written by phpBB (core.append_sid, pagination), then a 301 redirection of any other address
+ * of a public page (former phpBB address, wrong or old title, upper case, trailing slash) to the expected one. Forums
+ * and topics are checked after phpBB's permission checks (no title revealed), never for a form submission or an AJAX
+ * request. Private pages: readable address in the links, the phpBB address is still served.
+ */
 class listener implements EventSubscriberInterface
 {
-	/** @var bool Lien en cours de réécriture (append_sid appelé pour l'adresse lisible) */
-	protected $busy = false;
-
-	/** @var string|null */
-	protected $board;
-
 	/** Configuration: web server rules written in the .htaccess file of the board (ext.php). */
 	const RULES = 'bryxfr_seourls_rules';
 
+	/** @var bool Link being rewritten (append_sid() called again for the readable address) */
+	protected $busy = false;
+
+	/** @var string|null Board address, generate_board_url() */
+	protected $board;
+
+	/** @var \bryxfr\seourls\names */
 	protected $names;
+
+	/** @var \phpbb\request\request_interface */
 	protected $request;
+
+	/** @var \phpbb\config\config|null */
 	protected $config;
 
 	/** @var \phpbb\template\template|null */
 	protected $template;
 
+	/** @var string */
+	protected $root_path;
+
+	/** @var string */
+	protected $php_ext;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \bryxfr\seourls\names				$names		Titles of the readable addresses
+	 * @param \phpbb\request\request_interface	$request	Request
+	 * @param \phpbb\config\config|null			$config		Config
+	 * @param \phpbb\template\template|null		$template	Template
+	 * @param string							$root_path	phpBB root path
+	 * @param string							$php_ext	PHP file extension
+	 */
 	public function __construct(
 		\bryxfr\seourls\names $names,
 		\phpbb\request\request_interface $request,
 		?\phpbb\config\config $config = null,
-		?\phpbb\template\template $template = null
+		?\phpbb\template\template $template = null,
+		string $root_path = './',
+		string $php_ext = 'php'
 	)
 	{
-		$this->template = $template;
 		$this->names = $names;
 		$this->request = $request;
 		$this->config = $config;
+		$this->template = $template;
+		$this->root_path = $root_path;
+		$this->php_ext = $php_ext;
 	}
 
 	/**
 	 * Readable URLs only when the web server sends them to phpBB (rules written at activation); otherwise phpBB URLs.
+	 *
+	 * @return bool
 	 */
 	protected function active(): bool
 	{
 		return $this->config !== null && !empty($this->config[self::RULES]);
 	}
 
-	/** Readable path received (t12-topic-title, login...), or null when a phpBB URL was requested. */
+	/**
+	 * Readable path received (t12-topic-title, login...), or null when a phpBB URL was requested.
+	 *
+	 * @return string|null
+	 */
 	protected function received(): ?string
 	{
 		$path = rawurldecode((string) parse_url($this->uri(), PHP_URL_PATH));
@@ -66,18 +105,26 @@ class listener implements EventSubscriberInterface
 		return $tail !== '' && url::parse($tail) !== null ? $tail : null;
 	}
 
-	/** Received URL, as sent by the browser (the web server rewrites it to the phpBB page). */
+	/**
+	 * Received URL, as sent by the browser (the web server rewrites it to the phpBB page).
+	 *
+	 * @return string
+	 */
 	protected function uri(): string
 	{
 		return htmlspecialchars_decode((string) $this->request->server('REQUEST_URI', '/'), ENT_COMPAT);
 	}
 
+	/**
+	 * Assign functions defined in this class to event listeners in the core
+	 *
+	 * @return array
+	 */
 	public static function getSubscribedEvents()
 	{
 		return array(
 			'core.common'								=> 'common',
-			// Après l'écouteur de la plateforme (accueil du forum hébergé), qui ne touche qu'à index.php.
-			'core.append_sid'							=> array('append_sid', -1000),
+			'core.append_sid'							=> 'append_sid',
 			'core.pagination_generate_page_link'		=> 'pagination',
 			'core.make_jumpbox_modify_tpl_ary'			=> 'jumpbox',
 			'core.memberlist_modify_template_vars'		=> 'memberlist_sort',
@@ -85,14 +132,21 @@ class listener implements EventSubscriberInterface
 			'core.viewforum_modify_topics_data'			=> 'viewforum_topics',
 			'core.search_modify_rowset'					=> 'search_rowset',
 			'core.viewtopic_modify_post_data'			=> 'viewtopic_posts',
+			'core.viewtopic_modify_post_row'			=> 'viewtopic_post_row',
 			'core.viewforum_get_topic_data'				=> 'viewforum_check',
 			'core.viewtopic_assign_template_vars_before'	=> 'viewtopic_check',
 			'core.page_header'							=> 'group_check',
 			'core.page_header_after'					=> 'plupload_url',
+			'core.twig_environment_render_template_before'	=> 'template_urls',
 		);
 	}
 
-	/** Lien d'une page réécrite : adresse lisible, puis sid et paramètres ajoutés par append_sid() lui-même. */
+	/**
+	 * Link to a rewritten page: readable address, then sid and parameters added by append_sid() itself.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function append_sid($event): void
 	{
 		if (!$this->active())
@@ -116,8 +170,7 @@ class listener implements EventSubscriberInterface
 
 		try
 		{
-			$anchor = $parts['anchor'] !== '' ? $parts['anchor'] : ($pretty['anchor'] ?? '');
-			$event['append_sid_overwrite'] = append_sid($parts['prefix'] . $pretty['path'] . $anchor, $rest === '' ? false : $rest,
+			$event['append_sid_overwrite'] = append_sid($parts['prefix'] . $pretty['path'] . $parts['anchor'], $rest === '' ? false : $rest,
 				$event['is_amp'], $event['session_id']);
 		}
 		finally
@@ -127,9 +180,65 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Links of the page being rendered: phpBB appends parameters to some results of append_sid() ($viewtopic_url .
+	 * '&amp;view=print', bookmark, poll results, private message folders...). A readable address without query string
+	 * gets "?" as its first separator (url::glue()). Only link variables are read (U_*, S_*_ACTION, S_*_URL): user
+	 * text such as a topic title or a message is never changed, even when it looks like a link.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function template_urls($event): void
+	{
+		if (!$this->active())
+		{
+			return;
+		}
+		$context = $event['context'];
+		$board = $this->board();
+
+		array_walk_recursive($context, static function (&$value, $key) use ($board)
+		{
+			$link = is_string($key) && preg_match('~\A(?:U_[A-Z0-9_]+|S_[A-Z0-9_]*(?:ACTION|URL))\z~D', $key);
+
+			if ($link && is_string($value) && $value !== '')
+			{
+				$value = url::glue($value, $board);
+			}
+		});
+		$event['context'] = $context;
+	}
+
+	/**
+	 * "Show this post" link of an ignored member: phpBB appends "&amp;view=show" to the post link, which became the
+	 * page of the topic. The link is built again with view=show, so the post number is kept (/p45?view=show#p45).
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function viewtopic_post_row($event): void
+	{
+		if (!$this->active())
+		{
+			return;
+		}
+		$post_row = $event['post_row'];
+
+		if (empty($post_row['U_MINI_POST_VIEW']))
+		{
+			return;
+		}
+		$post_id = (int) $event['row']['post_id'];
+		$post_row['U_MINI_POST_VIEW'] = append_sid($this->root_path . 'viewtopic.' . $this->php_ext, 'p=' . $post_id . '&amp;view=show') . '#p' . $post_id;
+		$event['post_row'] = $post_row;
+	}
+
+	/**
 	 * Attachment upload address (plupload::configure(), posting.php and ucp_pm_compose.php): ./post or ./privmsg made
 	 * absolute. Plupload reads a relative address from a page without a file extension (/post) as a folder and sent
 	 * the files to /post/post (404, no attachment uploaded).
+	 *
+	 * @return void
 	 */
 	public function plupload_url(): void
 	{
@@ -147,8 +256,11 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Liens de tri de la liste des membres (et d'un groupe) : phpBB ajoute « &amp;sk=… » à l'adresse de tri, devenue
-	 * lisible sans paramètre (/memberlist, /g7-nom) ; le premier séparateur devient « ? », sans quoi la page était introuvable.
+	 * Sort links of the member list (and of a group): phpBB appends "&amp;sk=..." to the sort address, which became
+	 * readable without parameter (/memberlist, /g7-name); the first separator becomes "?", otherwise the page is not found.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
 	 */
 	public function memberlist_sort($event): void
 	{
@@ -170,7 +282,12 @@ class listener implements EventSubscriberInterface
 		$event['template_vars'] = $vars;
 	}
 
-	/** Pages suivantes d'un forum, d'un sujet ou d'un groupe : décalage dans le chemin (/f3p25-forum-name). */
+	/**
+	 * Next pages of a forum, topic or group: offset in the path (/f3p25-forum-name).
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function pagination($event): void
 	{
 		if (!$this->active())
@@ -196,8 +313,11 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Liens du menu « Aller à » : phpBB ajoute f= à l'adresse de viewforum.php sans repasser par append_sid()
-	 * (path_helper::append_url_params()) ; lien déjà complet (sid compris) réécrit tel quel.
+	 * Links of the "Jump to" menu: phpBB adds f= to the viewforum.php address without append_sid()
+	 * (path_helper::append_url_params()); the complete link (sid included) is rewritten as it is.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
 	 */
 	public function jumpbox($event): void
 	{
@@ -219,7 +339,12 @@ class listener implements EventSubscriberInterface
 		$event['tpl_ary'] = $rows;
 	}
 
-	/** Pseudos liés (qui est en ligne, statistiques, messages…) : profil en /u5. */
+	/**
+	 * Linked usernames (who is online, statistics, posts...): profile as /u5.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function username_string($event): void
 	{
 		if (!$this->active())
@@ -233,7 +358,12 @@ class listener implements EventSubscriberInterface
 		}
 	}
 
-	/** Adresse déjà complète (paramètres séparés par &amp;) en adresse lisible, ou inchangée. */
+	/**
+	 * Complete address (parameters separated by &amp;) turned into a readable address, or unchanged.
+	 *
+	 * @param string $url
+	 * @return string
+	 */
 	protected function rewrite(string $url): string
 	{
 		$parts = url::split(str_replace('&amp;', '&', $url), false, $this->board());
@@ -248,6 +378,12 @@ class listener implements EventSubscriberInterface
 		return $parts['prefix'] . $pretty['path'] . ($query !== '' ? '?' . $query : '') . $parts['anchor'];
 	}
 
+	/**
+	 * Topics listed in a forum.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function viewforum_topics($event): void
 	{
 		if (!$this->active())
@@ -258,6 +394,12 @@ class listener implements EventSubscriberInterface
 		$this->names->register_topics((array) $event['rowset']);
 	}
 
+	/**
+	 * Topics listed in search results.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function search_rowset($event): void
 	{
 		if (!$this->active())
@@ -268,16 +410,23 @@ class listener implements EventSubscriberInterface
 		$this->names->register_topics((array) $event['rowset']);
 	}
 
-	public function viewtopic_topic($event): void
+	/**
+	 * Topic shown, after phpBB's permission checks.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	protected function viewtopic_topic($event): void
 	{
-		if (!$this->active())
-		{
-			return;
-		}
-
 		$this->names->register_topics(array($event['topic_data']));
 	}
 
+	/**
+	 * Posts of the topic page: links to them lead to this page.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function viewtopic_posts($event): void
 	{
 		if (!$this->active())
@@ -289,8 +438,11 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Pages sans titre à lire : adresse lisible mal écrite (/Login/, /U5/) vers son adresse exacte ; ancienne adresse de
-	 * phpBB des pages publiques (profil, équipe, membres, qui est en ligne, recherche, contact, connexion, inscription, conditions, confidentialité) vers l'adresse lisible.
+	 * Pages without title to read: a badly written readable address (/Login/, /U5/) goes to its exact address; the phpBB
+	 * address of public pages (profile, team, members, who is online, search, contact, login, register, terms, privacy)
+	 * goes to the readable address.
+	 *
+	 * @return void
 	 */
 	public function common(): void
 	{
@@ -322,7 +474,12 @@ class listener implements EventSubscriberInterface
 		$this->check($script, $get);
 	}
 
-	/** Forum lisible : adresse attendue après le contrôle des droits, décalage validé par phpBB. */
+	/**
+	 * Forum: expected address after phpBB's permission checks, offset validated by phpBB.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function viewforum_check($event): void
 	{
 		if (!$this->active())
@@ -337,7 +494,7 @@ class listener implements EventSubscriberInterface
 		$get = $this->get();
 		$get['f'] = (string) (int) $event['forum_id'];
 		unset($get['start']);
-		// Décalage déjà ramené dans les bornes par viewforum.php ($start, portée globale de la page).
+		// Offset already brought within bounds by viewforum.php ($start, global scope of the page, not in the event).
 		$start = $this->aligned(isset($GLOBALS['start']) ? (int) $GLOBALS['start'] : 0, 'topics_per_page');
 
 		if ($start > 0)
@@ -347,7 +504,12 @@ class listener implements EventSubscriberInterface
 		$this->check('viewforum.php', $get);
 	}
 
-	/** Sujet lisible ; un message demandé (/p45, viewtopic.php?p=45) mène à sa page, ancre #p45. */
+	/**
+	 * Topic; a requested post (/p45, viewtopic.php?p=45) leads to its page, anchor #p45.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
 	public function viewtopic_check($event): void
 	{
 		if (!$this->active())
@@ -355,7 +517,7 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		// Titre du sujet enregistré seulement après le contrôle des droits (f_read) de viewtopic.php.
+		// Topic title registered only after the permission checks (f_read) of viewtopic.php.
 		$this->viewtopic_topic($event);
 
 		if (!$this->redirectable())
@@ -363,14 +525,16 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 		$get = $this->get();
-		// « Afficher ce message » d'un membre ignoré : phpBB ne le montre que si p est son numéro. Pas de redirection.
+
+		// "Show this post" of an ignored member: phpBB only shows it when p is its number. No redirection.
 		if ($this->ignored_message($get))
 		{
 			return;
 		}
 		$anchor = isset($get['p']) && (int) $event['post_id'] > 0 ? '#p' . (int) $event['post_id'] : '';
-		// view=next|previous déjà appliqué par viewtopic.php (sujet voisin) : jamais renvoyé, sinon il s'appliquerait encore.
 		unset($get['f'], $get['p'], $get['start']);
+
+		// view=next|previous already applied by viewtopic.php (next topic): never sent again, it would apply twice.
 		if (in_array($get['view'] ?? '', array('next', 'previous'), true))
 		{
 			unset($get['view']);
@@ -386,7 +550,11 @@ class listener implements EventSubscriberInterface
 		$this->check('viewtopic.php', $get, $anchor);
 	}
 
-	/** Groupe visible de tous : titre vérifié (les groupes cachés et inexistants gardent l'adresse demandée). */
+	/**
+	 * Group visible to everyone: title checked (hidden and missing groups keep the requested address).
+	 *
+	 * @return void
+	 */
 	public function group_check(): void
 	{
 		if (!$this->active())
@@ -400,7 +568,7 @@ class listener implements EventSubscriberInterface
 		}
 		$group = $this->group_form();
 
-		// Groupe choisi dans le formulaire du profil (envoyé en POST) : adresse lisible du groupe (303).
+		// Group chosen in the form of the profile page (sent by POST): readable address of the group (303).
 		if ($group !== null)
 		{
 			$pretty = url::build('memberlist.php', array(array('mode', 'group'), array('g', (string) $group)), array($this->names, 'get'));
@@ -426,21 +594,39 @@ class listener implements EventSubscriberInterface
 		$this->check('memberlist.php', $get);
 	}
 
-	/** view=show avec un numéro de message : l'adresse demandée est gardée (message d'un membre ignoré). */
+	/**
+	 * view=show with a post number: the requested address is kept (post of an ignored member).
+	 *
+	 * @param array $get	GET parameters
+	 * @return bool
+	 */
 	protected function ignored_message(array $get): bool
 	{
 		return ($get['view'] ?? '') === 'show' && isset($get['p']) && (int) $get['p'] > 0;
 	}
 
-	/** Décalage ramené au début de sa page (pas de pages en double, /t5p7 vers /t5) ; par page lu dans la config de la page. */
+	/**
+	 * Offset brought back to the start of its page (no duplicate pages, /t5p7 to /t5).
+	 *
+	 * @param int $start			Offset
+	 * @param string $per_page		Config key of the number of items per page
+	 * @return int
+	 */
 	protected function aligned(int $start, string $per_page): int
 	{
-		$per_page = isset($GLOBALS['config'][$per_page]) ? (int) $GLOBALS['config'][$per_page] : 0;
+		$per_page = $this->config !== null ? (int) $this->config[$per_page] : 0;
 
 		return $per_page > 0 ? intdiv($start, $per_page) * $per_page : $start;
 	}
 
-	/** Redirection 301 vers l'adresse lisible attendue, sauf si c'est déjà l'adresse reçue. */
+	/**
+	 * 301 redirection to the expected readable address, unless it is already the received address.
+	 *
+	 * @param string $script	phpBB page
+	 * @param array $get		Parameters
+	 * @param string $anchor	Anchor (#p45)
+	 * @return void
+	 */
 	protected function check(string $script, array $get, string $anchor = ''): void
 	{
 		$params = array();
@@ -471,7 +657,11 @@ class listener implements EventSubscriberInterface
 		exit_handler();
 	}
 
-	/** Adresse lisible reçue avec un paramètre déjà donné par son chemin (/u2?mode=viewprofile&u=2) : à nettoyer. */
+	/**
+	 * Readable address received with a parameter already given by its path (/u2?mode=viewprofile&u=2): to clean up.
+	 *
+	 * @return bool
+	 */
 	protected function repeated(): bool
 	{
 		$query = array();
@@ -481,7 +671,11 @@ class listener implements EventSubscriberInterface
 		return $tail !== null && array_intersect_key($query, $tail['params']) !== array();
 	}
 
-	/** Groupe choisi dans le formulaire de la page du profil (envoyé à memberlist.php?mode=group) : son numéro, ou null. */
+	/**
+	 * Group chosen in the form of the profile page (sent to memberlist.php?mode=group).
+	 *
+	 * @return int|null Group id, or null
+	 */
 	protected function group_form(): ?int
 	{
 		if ($this->request->server('REQUEST_METHOD', 'GET') !== 'POST' || $this->request->is_ajax())
@@ -502,8 +696,10 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Seules les pages lues (GET, HEAD) hors AJAX sont redirigées, sauf celles atteintes par une redirection de
-	 * l'extension désactivée (htaccess::KEPT_PARAM) : un navigateur l'a peut-être gardée en cache, retour en boucle.
+	 * Only pages read (GET, HEAD) outside AJAX are redirected, except those reached by a redirection of the disabled
+	 * extension (htaccess::KEPT_PARAM): a browser may have kept it in cache, which would loop.
+	 *
+	 * @return bool
 	 */
 	protected function redirectable(): bool
 	{
@@ -512,37 +708,56 @@ class listener implements EventSubscriberInterface
 			&& !$this->request->is_set(htaccess::KEPT_PARAM, \phpbb\request\request_interface::GET);
 	}
 
-	/** Paramètres reçus tels quels. */
+	/**
+	 * Received GET parameters, as they are.
+	 *
+	 * @return array
+	 */
 	protected function get(): array
 	{
 		return $this->request->get_super_global(\phpbb\request\request_interface::GET);
 	}
 
-	/** Page de phpBB servie (download/file.php ou nom du fichier). */
+	/**
+	 * Rewritten phpBB page served, or ''.
+	 *
+	 * @return string
+	 */
 	protected function script(): string
 	{
-		$name = str_replace('\\', '/', (string) $this->request->server('SCRIPT_NAME'));
-
-		if (substr($name, -18) === '/download/file.php')
-		{
-			return 'download/file.php';
-		}
-		$name = basename($name);
+		$name = basename(str_replace('\\', '/', (string) $this->request->server('SCRIPT_NAME')));
 
 		return in_array($name, url::scripts(), true) ? $name : '';
 	}
 
-	/** Racine du forum dans l'adresse (/nomforum, ou vide à la racine d'un domaine), d'après la page servie. */
+	/**
+	 * Board root in the address (/forum, or empty at the root of a domain), from the page served.
+	 *
+	 * Repeated slashes are merged: a request such as //viewtopic.php must never give a protocol-relative Location
+	 * header (//t1-title), which a browser would read as another host.
+	 *
+	 * @return string
+	 */
 	protected function base_path(): string
 	{
-		$name = str_replace('\\', '/', (string) $this->request->server('SCRIPT_NAME'));
+		$name = (string) preg_replace('~/{2,}~', '/', str_replace('\\', '/', (string) $this->request->server('SCRIPT_NAME')));
 		$script = '/' . $this->script();
 
 		return substr($name, -strlen($script)) === $script ? substr($name, 0, -strlen($script)) : rtrim(dirname($name), '/');
 	}
 
+	/**
+	 * Board address, generate_board_url().
+	 *
+	 * @return string
+	 */
 	protected function board(): string
 	{
-		return $this->board = $this->board ?? (generate_board_url());
+		if ($this->board === null)
+		{
+			$this->board = generate_board_url();
+		}
+
+		return $this->board;
 	}
 }

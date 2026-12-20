@@ -1,7 +1,11 @@
 <?php
 /**
+ *
+ * SEO Urls. An extension for the phpBB Forum Software package.
+ *
  * @copyright (c) Bryx, https://github.com/bryxfr
  * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
 
 namespace bryxfr\seourls;
@@ -22,7 +26,8 @@ if (!defined('IN_PHPBB'))
  *
  * Writing also takes out what is left of earlier rules: a marker alone, or lines of contrib/htaccess.txt pasted
  * by hand. The file is read and written under an exclusive lock, copied first to BACKUP, then read again: a write that
- * cannot be checked puts the file back as it was. Nothing happens when the file is missing or cannot be written.
+ * cannot be checked puts the file back as it was. Nothing happens when the file is missing or cannot be written, or
+ * when the board path cannot be written safely in a redirection rule.
  */
 class htaccess
 {
@@ -34,23 +39,26 @@ class htaccess
 	/** Parameter of the phpBB addresses reached by a readable address of the disabled extension. */
 	const KEPT_PARAM = 'seourls';
 
-	/** Markers of version 1.0.2, internal rewrite instead of redirection. */
-	const OLD_BEGIN = '# BEGIN bryxfr/seourls readable addresses kept';
-	const OLD_END = '# END bryxfr/seourls readable addresses kept';
-
 	/** Copy of the .htaccess file before the last change, in the board root. */
 	const BACKUP = '.htaccess.bryxfr-seourls.bak';
 
-	/** Result of add() and keep(). */
+	/** Results of add() and keep(). */
 	const FAILED = 0;
 	const PRESENT = 1;
 	const WRITTEN = 2;
 
+	/** @var string */
 	private $root_path;
+
+	/** @var string */
 	private $ext_path;
+
+	/** @var string */
 	private $script_path;
 
 	/**
+	 * Constructor
+	 *
 	 * @param string $root_path		phpBB root path
 	 * @param string $ext_path		Path of this extension
 	 * @param string $script_path	Path of the board in its address (config script_path)
@@ -62,13 +70,21 @@ class htaccess
 		$this->script_path = rtrim($script_path, '/') . '/';
 	}
 
-	/** Rules of the enabled extension: FAILED, PRESENT (already in the file) or WRITTEN. */
+	/**
+	 * Rules of the enabled extension.
+	 *
+	 * @return int FAILED, PRESENT (already in the file) or WRITTEN
+	 */
 	public function add(): int
 	{
 		return $this->write(self::BEGIN, self::END, false);
 	}
 
-	/** Redirections of the readable addresses of the disabled or removed extension: FAILED, PRESENT or WRITTEN. */
+	/**
+	 * Redirections of the readable addresses of the disabled or removed extension.
+	 *
+	 * @return int FAILED, PRESENT or WRITTEN
+	 */
 	public function keep(): int
 	{
 		return $this->write(self::KEPT_BEGIN, self::KEPT_END, true);
@@ -86,7 +102,13 @@ class htaccess
 	{
 		$file = $this->root_path . '.htaccess';
 
-		if (!is_file($file) || !is_readable($file) || is_link($file))
+		if (!is_file($file) || !is_readable($file) || is_link($file) || is_link($this->root_path . self::BACKUP))
+		{
+			return self::FAILED;
+		}
+
+		// Spaces, quotes, backslashes, $ and % have a meaning in a rewrite rule: a broken rule would stop the whole board.
+		if ($redirect && preg_match('~[\s"\'\\\\$%]~', $this->script_path))
 		{
 			return self::FAILED;
 		}
@@ -199,7 +221,6 @@ class htaccess
 		$markers = array(
 			array(self::BEGIN, self::END),
 			array(self::KEPT_BEGIN, self::KEPT_END),
-			array(self::OLD_BEGIN, self::OLD_END),
 		);
 
 		foreach ($markers as $pair)
@@ -241,7 +262,11 @@ class htaccess
 		return $rules !== array();
 	}
 
-	/** Lines of contrib/htaccess.txt, without blank lines. */
+	/**
+	 * Lines of contrib/htaccess.txt, without blank lines.
+	 *
+	 * @return array
+	 */
 	private function lines(): array
 	{
 		$lines = @file($this->ext_path . 'contrib/htaccess.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);

@@ -1,26 +1,32 @@
 <?php
 /**
+ *
+ * SEO Urls. An extension for the phpBB Forum Software package.
+ *
  * @copyright (c) Bryx, https://github.com/bryxfr
  * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
 
 namespace bryxfr\seourls;
 
 /**
- * Adresses lisibles des forums (extension bryxfr/seourls, 27/11/2026, mots en anglais) : table commune aux liens
- * écrits par phpBB (append_sid, extension) et aux adresses reçues (passerelle des forums, controllers/forum-route.php),
- * sans effet de bord. Le numéro fait foi, le titre n'est qu'indicatif :
- * /f3-forum-name, /f3p25-forum-name, /t12-topic-title, /t12p20-topic-title, /p45, /u5, /g7-group-name, puis des mots fixes
- * pour les autres pages (/memberlist, /staff, /viewonline, /search, /login, /register, /terms, /privacy, /profile,
- * /privmsg, /post, /report, /modcp, /contact). Aucun fichier du cœur de phpBB n'est modifié.
+ * Readable addresses, shared by the links written by phpBB (append_sid()) and the addresses received, with no side
+ * effect. The number is what counts, the title is only for reading:
+ * /f3-forum-name, /f3p25-forum-name, /t12-topic-title, /t12p20-topic-title, /p45, /u5, /g7-group-name, and fixed words
+ * for other pages (/memberlist, /staff, /contact, /viewonline, /search, /login, /register, /terms, /privacy, /profile,
+ * /privmsg, /post, /report, /modcp).
  *
- * Pièces jointes : download/file.php garde son adresse. « download » est un vrai dossier de phpBB ; le serveur web
- * ajoute la barre finale à /download (301 vers /download/) avant toute réécriture, et la page repartait vers /download :
- * boucle, images et fichiers joints jamais affichés. /download/ reste reçu pour les liens déjà donnés (1.0.0 à 1.0.3).
+ * Attachments keep phpBB's download/file.php address: "download" is a real folder of phpBB, which the web server
+ * answers with a trailing slash redirection before any rewrite rule.
  */
 class url
 {
-	/** Mots fixes reçus : page de phpBB et paramètres imposés (download : anciens liens seulement, jamais écrit). */
+	/**
+	 * Fixed words received: phpBB page and forced parameters.
+	 *
+	 * @return array
+	 */
 	public static function words(): array
 	{
 		return array(
@@ -38,13 +44,15 @@ class url
 			'post'			=> array('posting.php', array()),
 			'report'		=> array('report.php', array()),
 			'modcp'			=> array('mcp.php', array()),
-			'download'		=> array('download/file.php', array()),
 		);
 	}
 
 	/**
-	 * Liens de profil déjà écrits par get_username_string() : phpBB prépare une fois memberlist.php?mode=viewprofile&u={USER_ID}
-	 * puis y remplace le numéro, hors append_sid() ; chaque lien devient /u5 (préfixe et autres paramètres gardés).
+	 * Profile links already written by get_username_string(): phpBB builds memberlist.php?mode=viewprofile&u={USER_ID}
+	 * once, then replaces the number outside append_sid(). Each link becomes u5 (prefix and other parameters kept).
+	 *
+	 * @param string $html	Username string
+	 * @return string
 	 */
 	public static function profile_links(string $html): string
 	{
@@ -55,7 +63,11 @@ class url
 			}, $html);
 	}
 
-	/** Pages de phpBB réécrites (liens écrits). */
+	/**
+	 * phpBB pages whose links are rewritten.
+	 *
+	 * @return array
+	 */
 	public static function scripts(): array
 	{
 		return array('viewforum.php', 'viewtopic.php', 'memberlist.php', 'viewonline.php', 'search.php', 'ucp.php',
@@ -63,8 +75,11 @@ class url
 	}
 
 	/**
-	 * Titre réduit pour l'adresse : entités HTML décodées (phpBB garde les titres échappés), accents retirés, minuscules,
-	 * tout autre caractère remplacé par un tiret, 80 caractères au plus. Vide pour un titre sans lettre latine ni chiffre.
+	 * Title reduced for the address: HTML entities decoded (phpBB stores titles escaped), accents removed, lower case,
+	 * any other character replaced by a dash, 80 characters at most. Empty for a title without Latin letter or digit.
+	 *
+	 * @param string $title	Raw title
+	 * @return string
 	 */
 	public static function slug(string $title): string
 	{
@@ -87,7 +102,13 @@ class url
 		return $slug;
 	}
 
-	/** Numéro et titre réduit : f3-forum-name, ou f3 seul quand le titre ne donne rien. */
+	/**
+	 * Number and reduced title: f3-forum-name, or f3 alone when the title gives nothing.
+	 *
+	 * @param string $prefix	Letter and number (f3, t12p20)
+	 * @param string $title		Raw title
+	 * @return string
+	 */
 	public static function named(string $prefix, string $title): string
 	{
 		$slug = self::slug($title);
@@ -96,8 +117,11 @@ class url
 	}
 
 	/**
-	 * Paramètres d'un lien de phpBB (« a=1&amp;b=2 » ou tableau) en liste ordonnée de paires [nom, valeur|null], valeurs
-	 * gardées telles quelles (déjà encodées par l'appelant) ; null pour un paramètre sans valeur (« logout »).
+	 * Parameters of a phpBB link ("a=1&amp;b=2" or array) as an ordered list of pairs array(name, value|null). Values are
+	 * kept as they are (already encoded by the caller); null for a parameter without value ("logout").
+	 *
+	 * @param string|array $params
+	 * @return array
 	 */
 	public static function params($params): array
 	{
@@ -126,7 +150,13 @@ class url
 		return $list;
 	}
 
-	/** Valeur d'un paramètre de la liste (la dernière, comme PHP), ou null. */
+	/**
+	 * Value of a parameter of the list (the last one, like PHP), or null.
+	 *
+	 * @param array $params		List of pairs
+	 * @param string $name		Parameter name
+	 * @return mixed
+	 */
 	public static function param(array $params, string $name)
 	{
 		$found = null;
@@ -142,7 +172,13 @@ class url
 		return $found;
 	}
 
-	/** Liste sans les paramètres nommés. */
+	/**
+	 * List without the named parameters.
+	 *
+	 * @param array $params		List of pairs
+	 * @param array $names		Parameter names to remove
+	 * @return array
+	 */
 	public static function without(array $params, array $names): array
 	{
 		return array_values(array_filter($params, static function (array $pair) use ($names): bool
@@ -151,16 +187,28 @@ class url
 		}));
 	}
 
-	/** Nombre positif valide (identifiant ou décalage), ou null. */
+	/**
+	 * Valid positive number (id or offset), or null.
+	 *
+	 * @param mixed $value
+	 * @return int|null
+	 */
 	public static function number($value): ?int
 	{
 		return is_string($value) && preg_match('/\A[0-9]{1,10}\z/', $value) && (int) $value <= 2147483647 ? (int) $value : null;
 	}
 
 	/**
-	 * Adresse lisible d'un lien de phpBB : array('path' => chemin sans préfixe, 'rest' => paramètres restants, et
-	 * 'anchor' => ancre par défaut pour un message mené à la page de son sujet), ou null pour garder l'adresse de phpBB. $names(type, id) donne le titre brut d'un forum, d'un sujet ou d'un groupe ('forum',
-	 * 'topic', 'group'), ou pour un message array('topic' => id, 'start' => décalage) s'il est connu ('post'), sinon ''/null.
+	 * Readable address of a phpBB link.
+	 *
+	 * $names(type, id) gives the raw title of a forum, topic or group ('forum', 'topic', 'group'), or for a post
+	 * array('topic' => id, 'start' => offset) when it is known ('post'), otherwise '' or null.
+	 *
+	 * @param string $script		phpBB page (viewtopic.php)
+	 * @param array $params			List of pairs
+	 * @param callable $names		Title provider
+	 * @return array|null array('path' => path without prefix, 'rest' => remaining parameters), or null to keep the
+	 *                    phpBB address
 	 */
 	public static function build(string $script, array $params, callable $names): ?array
 	{
@@ -192,21 +240,25 @@ class url
 					{
 						return null;
 					}
-					// « Afficher ce message » d'un membre ignoré : phpBB ne le montre que si p est son numéro.
+					$rest = self::without($params, array('f', 't', 'p', 'start'));
+
+					// "Show this post" of an ignored member: phpBB only shows it when p is its number.
 					if (self::param($params, 'view') === 'show')
 					{
-						return array('path' => 'p' . $post, 'rest' => self::without($params, array('f', 't', 'p', 'start')));
+						return array('path' => 'p' . $post, 'rest' => $rest);
 					}
 					$known = $names('post', $post);
-					$rest = self::without($params, array('f', 't', 'p', 'start'));
 
 					if (is_array($known) && isset($known['topic']))
 					{
+						$topic = (int) $known['topic'];
 						$known_page = (int) ($known['start'] ?? 0) > 0 ? 'p' . (int) $known['start'] : '';
 
-						// Page du sujet : l'ancre du message garde la destination exacte (sans ancre fournie par le lien).
-						return array('path' => self::named('t' . (int) $known['topic'] . $known_page, (string) $names('topic', (int) $known['topic'])), 'rest' => $rest,
-							'anchor' => '#p' . $post);
+						// Page of the topic. phpBB adds the #p anchor itself, after append_sid().
+						return array(
+							'path'	=> self::named('t' . $topic . $known_page, (string) $names('topic', $topic)),
+							'rest'	=> $rest,
+						);
 					}
 
 					return array('path' => 'p' . $post, 'rest' => $rest);
@@ -288,8 +340,39 @@ class url
 	}
 
 	/**
-	 * Adresse reçue (chemin après la racine du forum) : array('entry' => page de phpBB, 'params' => paramètres imposés), ou
-	 * null pour une adresse qui n'est pas lisible. $query : paramètres reçus (seul « logout » compte, /login?logout).
+	 * Link where phpBB appended parameters to the result of append_sid() ($url . '&amp;view=print'): when the readable
+	 * address has no query string (no sid, no remaining parameter), the first separator becomes "?", otherwise the
+	 * parameters would be read as part of the path (page not found). The same is done in an encoded redirect parameter.
+	 *
+	 * @param string $url		Link
+	 * @param string $board		Board address (generate_board_url())
+	 * @return string
+	 */
+	public static function glue(string $url, string $board): string
+	{
+		if (strpos($url, '&') === false && strpos($url, '%26') === false)
+		{
+			return $url;
+		}
+		$readable = '(?:[ftg][0-9]+(?:p[0-9]+)?(?:-[a-z0-9-]+)?|[pu][0-9]+|' . implode('|', array_keys(self::words())) . ')';
+		$bases = '(?:\.{1,2}/)+';
+
+		if ($board !== '')
+		{
+			$bases .= '|' . preg_quote(rtrim($board, '/') . '/', '~') . '|' . preg_quote(rtrim((string) parse_url($board, PHP_URL_PATH), '/') . '/', '~');
+		}
+		$url = (string) preg_replace('~\A(' . $bases . ')(' . $readable . ')&(?:amp;)?~D', '$1$2?', $url);
+
+		return (string) preg_replace('~([?&;]redirect=(?:\.{1,2}%2F)+)(' . $readable . ')%26~i', '$1$2%3F', $url);
+	}
+
+	/**
+	 * Received address (path after the board root).
+	 *
+	 * @param string $tail		Path after the board root
+	 * @param array $query		Received parameters (only "logout" counts, /login?logout)
+	 * @return array|null array('entry' => phpBB page, 'params' => forced parameters), or null for an address that is
+	 *                    not a readable one
 	 */
 	public static function parse(string $tail, array $query = array()): ?array
 	{
@@ -334,7 +417,13 @@ class url
 		return array('entry' => $word[0], 'params' => $word[1]);
 	}
 
-	/** Paramètres de la liste remis en chaîne de requête, séparés par & ou &amp;. */
+	/**
+	 * Parameters of the list put back into a query string, separated by & or &amp;.
+	 *
+	 * @param array $params		List of pairs
+	 * @param bool $is_amp		Use &amp; as separator
+	 * @return string
+	 */
 	public static function query(array $params, bool $is_amp): string
 	{
 		$pieces = array();
@@ -353,9 +442,13 @@ class url
 	}
 
 	/**
-	 * Lien de phpBB découpé : array('prefix' => racine relative (./, ../), adresse du forum ou son chemin (/forum/),
-	 * 'script' => page, 'params' => liste, 'anchor' => #…), ou null si ce n'est pas une page réécrite de ce forum. $board :
-	 * adresse du forum (generate_board_url()), seule adresse absolue acceptée, avec son chemin seul.
+	 * phpBB link split into its parts.
+	 *
+	 * @param string $url			Link given to append_sid()
+	 * @param mixed $params			Parameters given to append_sid()
+	 * @param string $board			Board address (generate_board_url()): the only absolute address accepted, with its path alone
+	 * @return array|null array('prefix' => relative root (./, ../), board address or its path (/forum/), 'script' => page,
+	 *                    'params' => list, 'anchor' => #...), or null when it is not a rewritten page of this board
 	 */
 	public static function split(string $url, $params, string $board): ?array
 	{

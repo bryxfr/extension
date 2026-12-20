@@ -1,9 +1,9 @@
 {
     "name": "bryxfr/seourls",
     "type": "phpbb-extension",
-    "description": "Adresses lisibles, mots en anglais : /f3-forum-name, /t12-topic-title, /u5, /g7-group-name, /search, /login, /profile, /post… Anciennes adresses et titres faux renvoyés en 301 vers l’adresse attendue ; sitemaps et canonique suivent. Aucun fichier du cœur de phpBB modifié.",
+    "description": "Readable addresses for phpBB: /f3-forum-name, /t12-topic-title, /u5, /g7-group-name, /search, /login... Former addresses are redirected with a 301.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.12",
+    "version": "1.0.0",
     "time": "2026-12-20",
     "license": "GPL-2.0-only",
     "authors": [

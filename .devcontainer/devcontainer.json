@@ -1,5 +1,5 @@
 {
-	"name": "Code Ami - phpBB",
+	"name": "phpBB extensions test",
 	"image": "mcr.microsoft.com/devcontainers/base:bookworm",
 	"features": {
 		"ghcr.io/devcontainers/features/docker-in-docker:2": {}

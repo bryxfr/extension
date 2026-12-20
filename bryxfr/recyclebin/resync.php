@@ -1,10 +1,13 @@
 <?php
-
 /**
- * Corbeille : recalcul après une restauration (restorer::restore()) : arbre des forums, sujets et forums (sync de
- * phpBB), messages des membres, statistiques du forum, pièces jointes, dossiers des messages privés, index de
- * recherche des messages remis, caches.
+ *
+ * Recycle Bin. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\recyclebin;
 
 if (!defined('IN_PHPBB'))
@@ -12,6 +15,10 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * Recounts after a restore (restorer::restore()): forum tree, topics and forums (phpBB sync), user post counts,
+ * board statistics, attachments, private message folders, search index of the restored posts and caches.
+ */
 final class resync
 {
 	private $db;
@@ -47,7 +54,12 @@ final class resync
 		$this->prefix = $prefix;
 	}
 
-	/** $done : retour de restorer::restore() ; $size : taille des fichiers remis. */
+	/**
+	 * Recounts after a restore.
+	 *
+	 * @param array $done Result of restorer::restore()
+	 * @param int   $size Size of the files put back
+	 */
 	public function run(array $done, int $size): void
 	{
 		if (!function_exists('sync'))
@@ -83,7 +95,7 @@ final class resync
 		$this->index($done['posts']);
 	}
 
-	/** Messages des membres et statistiques du forum (messages et sujets approuvés). */
+	/** User post counts and board statistics (approved posts and topics). */
 	private function counters(array $done): void
 	{
 		$counts = array();
@@ -123,7 +135,7 @@ final class resync
 		}
 	}
 
-	/** Pièces jointes remises : repères des messages et sujets, statistiques. */
+	/** Restored attachments: post and topic flags, statistics. */
 	private function attachments(array $rows, int $size): void
 	{
 		if (!$rows)
@@ -161,7 +173,7 @@ final class resync
 		}
 	}
 
-	/** Messages privés remis dans un dossier personnel : compteur du dossier. */
+	/** Private messages put back in a custom folder: folder counter. */
 	private function folders(array $rows): void
 	{
 		$folders = array();
@@ -180,7 +192,7 @@ final class resync
 		}
 	}
 
-	/** Index de recherche des messages remis (moteur choisi par le forum) ; un échec n'annule pas la restauration. */
+	/** Search index of the restored posts (board search backend); a failure does not cancel the restore. */
 	private function index(array $posts): void
 	{
 		$class = (string) ($this->config['search_type'] ?? '');
@@ -202,7 +214,7 @@ final class resync
 
 			foreach ($posts as $row)
 			{
-				// Texte et sujet passés par référence (fulltext_native::index()).
+				// Text and subject are passed by reference (fulltext_native::index()).
 				$text = (string) $row['post_text'];
 				$subject = (string) $row['post_subject'];
 				$search->index('post', (int) $row['post_id'], $text, $subject, (int) $row['poster_id'], (int) $row['forum_id']);
@@ -210,7 +222,7 @@ final class resync
 		}
 		catch (\Throwable $error)
 		{
-			// Recherche reconstruite au besoin depuis l'ACP (Maintenance > Index de recherche).
+			// The index can be rebuilt from the ACP (Maintenance > Search index) if needed.
 		}
 	}
 }

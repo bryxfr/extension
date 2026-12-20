@@ -1,4 +1,4 @@
-# Code Ami - conventions d'écriture (alignées sur phpBB)
+# Coding conventions (aligned with phpBB)
 root = true
 
 [*]

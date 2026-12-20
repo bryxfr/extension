@@ -1,4 +1,12 @@
 <?php
+/**
+ *
+ * Recycle Bin. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace bryxfr\recyclebin\cron\task;
 
@@ -10,9 +18,9 @@ if (!defined('IN_PHPBB'))
 }
 
 /**
- * Corbeille : purge horaire des éléments gardés depuis plus longtemps que la durée choisie (30 jours par défaut),
- * règlement des suppressions de forum interrompues (élément en attente depuis plus d'une heure) et reprise des
- * restaurations ou effacements interrompus (élément pris en charge depuis plus d'une heure).
+ * Hourly purge: erases the items kept longer than the retention period (30 days by default), settles interrupted
+ * forum deletions (items pending for more than an hour) and recovers interrupted restores or erasures (items claimed
+ * for more than an hour).
  */
 final class purge extends \phpbb\cron\task\base
 {
@@ -65,8 +73,8 @@ final class purge extends \phpbb\cron\task\base
 	}
 
 	/**
-	 * Action interrompue (page arrêtée pendant une restauration ou un effacement) : élément dont le contenu est déjà
-	 * de nouveau sur le forum effacé, élément vidé de ses lignes effacé, sinon rendu restaurable.
+	 * Interrupted action (page stopped during a restore or an erasure): an item whose content is already back on the
+	 * board, or that has no rows left, is erased; otherwise it becomes restorable again.
 	 */
 	private function recover(int $item): void
 	{

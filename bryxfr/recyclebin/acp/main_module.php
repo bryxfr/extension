@@ -1,10 +1,13 @@
 <?php
-
 /**
- * Corbeille : écran Extensions › Fonctionnalités › Corbeille. Liste des éléments supprimés (les plus récents d'abord,
- * 25 par page), Restaurer et Effacer définitivement (confirmation native de phpBB), durée de conservation. Messages
- * privés : fondateurs seuls, sans leur contenu.
+ *
+ * Recycle Bin. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\recyclebin\acp;
 
 use bryxfr\recyclebin\store;
@@ -14,6 +17,10 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * ACP module: list of the deleted items (newest first, 25 per page), Restore and Erase (phpBB confirmation box)
+ * and retention period. Private messages: founders only, without their content.
+ */
 class main_module
 {
 	public const PER_PAGE = 25;
@@ -72,7 +79,7 @@ class main_module
 
 			$back = adm_back_link($this->u_action . '&amp;start=' . $start);
 
-			// Prise en charge exclusive : une autre restauration, un effacement ou la purge ne peuvent plus le traiter.
+			// Exclusive claim: another restore, an erasure or the purge can no longer process it.
 			if (!$store->claim($item_id))
 			{
 				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_BUSY') . $back, E_USER_WARNING);
@@ -117,7 +124,7 @@ class main_module
 			}
 			catch (\Throwable $error)
 			{
-				// Restauration annulée (base et fichiers) : l'élément redevient restaurable ; ni recalcul, ni journal.
+				// Restore cancelled (database and files): the item is restorable again; no recount, no log.
 				$store->release($item_id);
 				trigger_error($user->lang($error->getMessage() === 'recyclebin_files' ? 'ACP_BRYXFR_RECYCLEBIN_RESTORE_FILES_FAILED' : 'ACP_BRYXFR_RECYCLEBIN_RESTORE_FAILED') . $back, E_USER_WARNING);
 			}
@@ -137,7 +144,7 @@ class main_module
 				$warnings[] = $user->lang('ACP_BRYXFR_RECYCLEBIN_EXTENSION_ROWS_SKIPPED', $done['skipped']);
 			}
 
-			// Contenu remis en base et fichiers en place : la sauvegarde n'est plus nécessaire.
+			// Content back in the database and files in place: the backup is no longer needed.
 			$store->delete($item_id);
 			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_RESTORED', false, array($label));
 
@@ -150,7 +157,7 @@ class main_module
 		}
 		[$rows, $total] = $store->items($start, self::PER_PAGE, $founder);
 
-		// Page vidée (dernier élément restauré ou supprimé, adresse ancienne) : dernière page encore remplie.
+		// Empty page (last item restored or erased, old address): last page still filled.
 		if (!$rows && $start > 0 && $total > 0)
 		{
 			$start = $phpbb_container->get('pagination')->validate_start($start, self::PER_PAGE, $total);
@@ -185,7 +192,7 @@ class main_module
 		));
 	}
 
-	/** Libellé d'un élément pour la confirmation et le journal (messages privés : propriétaire seul, sans contenu). */
+	/** Label of an item for the confirmation and the log (private messages: owner only, without content). */
 	protected function label(array $item, \phpbb\user $user): string
 	{
 		if ($item['item_type'] === 'pm')
@@ -197,7 +204,7 @@ class main_module
 			$item['item_label']);
 	}
 
-	/** Noms des lignes $ids de $table (forums, membres). */
+	/** Names of the rows $ids of $table (forums, members). */
 	protected function names(\phpbb\db\driver\driver_interface $db, string $table, string $key, string $column, array $ids): array
 	{
 		$ids = array_values(array_unique(array_filter(array_map('intval', $ids))));

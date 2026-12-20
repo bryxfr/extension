@@ -1,9 +1,9 @@
-# Code Ami - image phpBB de test
+# phpBB extensions test environment - phpBB test image
 #
 # PHP 8.1 + Apache.
-# L'archive officielle de phpBB est téléchargée depuis download.phpbb.com
-# et vérifiée par SHA-256. Pour une construction hors ligne, déposer
-# phpBB-<version>.zip (et son .sha256) dans docker/phpbb/archives/.
+# The official phpBB archive is downloaded from download.phpbb.com and
+# verified with SHA-256. For an offline build, put phpBB-<version>.zip
+# (and its .sha256) in docker/phpbb/archives/.
 
 ARG PHP_VERSION=8.1
 
@@ -11,10 +11,10 @@ FROM php:${PHP_VERSION}-apache
 
 ARG PHPBB_VERSION=3.3.20
 
-LABEL org.opencontainers.image.title="codeami-phpbb" \
-	org.opencontainers.image.description="phpBB ${PHPBB_VERSION} pour les tests Code Ami"
+LABEL org.opencontainers.image.title="phpbb-test" \
+	org.opencontainers.image.description="phpBB ${PHPBB_VERSION} to test the bryxfr phpBB extensions"
 
-# Extensions PHP requises ou recommandées par phpBB
+# PHP extensions required or recommended by phpBB
 RUN set -eux; \
 	apt-get update; \
 	apt-get install -y --no-install-recommends \
@@ -31,13 +31,13 @@ RUN set -eux; \
 	docker-php-ext-install -j"$(nproc)" gd intl mysqli opcache zip; \
 	rm -rf /var/lib/apt/lists/*
 
-# Apache comme chez un hébergeur : mod_rewrite actif et fichiers .htaccess lus
-# (protections de phpBB, réécriture d'adresses des extensions)
+# Apache like a shared host: mod_rewrite enabled and .htaccess files read
+# (phpBB protections, URL rewriting of the extensions)
 RUN set -eux; \
 	a2enmod rewrite; \
 	sed -ri '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
-# Récupération et vérification de phpBB
+# Download and verification of phpBB
 COPY archives/ /tmp/archives/
 
 RUN set -eux; \
@@ -51,22 +51,22 @@ RUN set -eux; \
 	if [ -f "${archive}.sha256" ]; then \
 		sha256sum -c "${archive}.sha256"; \
 	else \
-		echo "Attention : aucune somme SHA-256 fournie pour ${archive}"; \
+		echo "Warning: no SHA-256 checksum provided for ${archive}"; \
 	fi; \
 	unzip -q "${archive}" -d /tmp/archives; \
 	mkdir -p /usr/src; \
 	mv /tmp/archives/phpBB3 /usr/src/phpbb; \
 	rm -rf /tmp/archives; \
-	echo "${PHPBB_VERSION}" > /usr/src/phpbb/.codeami-phpbb-version
+	echo "${PHPBB_VERSION}" > /usr/src/phpbb/.phpbb-test-version
 
-# Configuration de l'environnement « development », absente de l'archive officielle
+# Configuration of the "development" environment, missing from the official archive
 COPY conf/development/ /usr/src/phpbb/config/development/
 
-COPY conf/php.ini /usr/local/etc/php/conf.d/zz-codeami.ini
-COPY conf/forwarded.php /usr/local/etc/php/codeami-forwarded.php
-COPY docker-entrypoint.sh /usr/local/bin/codeami-entrypoint
+COPY conf/php.ini /usr/local/etc/php/conf.d/zz-phpbb-test.ini
+COPY conf/forwarded.php /usr/local/etc/php/phpbb-test-forwarded.php
+COPY docker-entrypoint.sh /usr/local/bin/phpbb-test-entrypoint
 
-RUN chmod +x /usr/local/bin/codeami-entrypoint
+RUN chmod +x /usr/local/bin/phpbb-test-entrypoint
 
-ENTRYPOINT ["codeami-entrypoint"]
+ENTRYPOINT ["phpbb-test-entrypoint"]
 CMD ["apache2-foreground"]

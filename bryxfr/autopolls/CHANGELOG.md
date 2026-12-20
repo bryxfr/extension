@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.18
+
+- The ACP page no longer passes an `icon` value to `acp_bryxfr_header.html`: the header never used it. Audit of the extension on phpBB 3.3.20: no other change needed.
+
 ## 1.0.17
 
 - Documentation: `README.md` states three behaviours of the design: guests and members without "Can create polls" still get the poll; nobody, moderators included, can change or delete a poll in a selected forum, polls created by hand before the forum was selected included; the poll question keeps its text when the topic title is edited later.

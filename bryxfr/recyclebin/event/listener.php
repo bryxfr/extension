@@ -1,18 +1,13 @@
 <?php
-
 /**
- * Corbeille : copie avant effacement définitif, dans la base du forum, de ce que phpBB va supprimer.
- * - Messages (core.delete_posts_in_transaction_before) et sujets (core.delete_topics_before_query) : toutes les
- *   tables vidées par phpBB et les extensions (table_ary), pièces jointes et leurs fichiers ; un sujet supprimé avec
- *   ses messages forme un seul élément. Sujets-traces seuls (topic_moved_id) jamais gardés.
- * - Pièce jointe retirée seule (core.delete_attachments_before, mode attach).
- * - Messages privés retirés d'un dossier (core.delete_pm_before) : exemplaire du membre, message et pièces jointes.
- * - Forum ou catégorie supprimé dans l'ACP (acp_forums, action delete) : aucun événement de phpBB avant l'effacement
- *   des pièces jointes et sondages, donc copie au début de la page (core.user_setup), en attente, confirmée en fin de
- *   page (core.adm_page_footer) si les forums ont disparu, effacée sinon ; une page interrompue est réglée par la purge.
- * Membres supprimés jamais gardés (décision du 14/11/2026, RGPD) : rien n'est copié pendant user_delete(), messages
- * et messages privés effacés avec le compte compris.
+ *
+ * Recycle Bin. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\recyclebin\event;
 
 use bryxfr\recyclebin\store;
@@ -23,17 +18,31 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * Copies, in the board database, what phpBB is about to delete permanently.
+ * - Posts (core.delete_posts_in_transaction_before) and topics (core.delete_topics_before_query): every table emptied
+ *   by phpBB and the extensions (table_ary), attachments and their files; a topic deleted with its posts makes a
+ *   single item. Shadow topics alone (topic_moved_id) are never kept.
+ * - Attachment removed alone (core.delete_attachments_before, mode attach).
+ * - Private messages removed from a folder (core.delete_pm_before): the member's copy, the message and attachments.
+ * - Forum or category deleted in the ACP (acp_forums, action delete): phpBB has no event before it erases the
+ *   attachments and polls, so the copy is made at the start of the page (core.user_setup) as a pending item,
+ *   confirmed at the end of the page (core.adm_page_footer) if the forums are gone, erased otherwise; an interrupted
+ *   page is settled by the purge task.
+ * Deleted members are never kept (privacy): nothing is copied during user_delete(), including the posts and private
+ * messages erased with the account.
+ */
 class listener implements EventSubscriberInterface
 {
-	/** Suppression de membres en cours : rien n'est gardé. */
+	/** @var int Member deletion in progress: nothing is kept. */
 	private $users = 0;
-	/** Élément en attente de la suppression d'un forum en cours, et forums concernés. */
+	/** @var int Pending item of the forum deletion in progress. */
 	private $forum_item = 0;
-	/** Sujet → élément des messages supprimés pendant cette page. */
+	/** @var array Topic id => item of the posts deleted during this page. */
 	private $topics = array();
-	/** Fichiers de pièces jointes qui n'ont pas pu être sauvegardés pendant la copie en cours. */
+	/** @var array Attachment files that could not be kept during the current copy. */
 	private $failed = array();
-	/** Suppression de forum annulée faute de sauvegarde complète des fichiers. */
+	/** @var array Files of a forum deletion cancelled because they could not all be kept. */
 	private $forum_failed = array();
 
 	private $store;
@@ -65,7 +74,7 @@ class listener implements EventSubscriberInterface
 
 	public static function getSubscribedEvents()
 	{
-		// Priorité basse : tables ajoutées à table_ary par les autres extensions comprises.
+		// Low priority: tables added to table_ary by other extensions are included.
 		return array(
 			'core.delete_user_before' => 'users_start',
 			'core.delete_user_after' => 'users_end',
@@ -84,8 +93,8 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Fin de la suppression de comptes : les messages privés gardés pour ces membres (éléments pm dont ils sont le
-	 * propriétaire) sont effacés avec leurs fichiers, comme le fait phpBB pour leurs dossiers.
+	 * End of an account deletion: the private messages kept for these members (pm items they own) are erased with
+	 * their files, as phpBB does with their folders.
 	 */
 	public function users_end($event = null): void
 	{
@@ -110,13 +119,13 @@ class listener implements EventSubscriberInterface
 		return $this->users === 0 && $this->forum_item === 0;
 	}
 
-	/** Auteur de la suppression. */
+	/** Author of the deletion. */
 	private function actor(): array
 	{
 		return array('user_id' => (int) ($this->user->data['user_id'] ?? 0), 'username' => (string) ($this->user->data['username'] ?? ''));
 	}
 
-	/** Messages supprimés définitivement. */
+	/** Posts deleted permanently. */
 	public function posts($event): void
 	{
 		$post_ids = array_values(array_filter(array_map('intval', (array) $event['post_ids'])));
@@ -147,7 +156,7 @@ class listener implements EventSubscriberInterface
 		}
 	}
 
-	/** Sujets supprimés définitivement (après leurs messages, dans le même élément). */
+	/** Topics deleted permanently (after their posts, in the same item). */
 	public function topics($event): void
 	{
 		$topic_ids = array_values(array_filter(array_map('intval', (array) $event['topic_ids'])));
@@ -170,7 +179,7 @@ class listener implements EventSubscriberInterface
 
 		if (!$item && !$real)
 		{
-			// Sujets-traces seuls : rien à garder.
+			// Shadow topics only: nothing to keep.
 			return;
 		}
 		$label = $this->topic_title($topic_ids);
@@ -192,7 +201,7 @@ class listener implements EventSubscriberInterface
 		}
 	}
 
-	/** Pièce jointe retirée seule (modification d'un message, ACP, UCP). */
+	/** Attachment removed alone (post edit, ACP, UCP). */
 	public function attachments($event): void
 	{
 		if (!$this->active() || $event['mode'] !== 'attach')
@@ -220,7 +229,7 @@ class listener implements EventSubscriberInterface
 		$this->store->set($item, array('item_count' => $count));
 	}
 
-	/** Messages privés retirés du dossier d'un membre. */
+	/** Private messages removed from a member's folder. */
 	public function private_messages($event): void
 	{
 		$msg_ids = array_values(array_filter(array_map('intval', (array) $event['msg_ids'])));
@@ -247,13 +256,12 @@ class listener implements EventSubscriberInterface
 		$this->store->set($item, array('item_count' => $count));
 	}
 
-	/** Suppression d'un forum ou d'une catégorie dans l'ACP : copie en attente avant que phpBB ne commence. */
+	/** Forum or category deletion in the ACP: pending copy before phpBB starts. */
 	public function forum_delete_start(): void
 	{
-		// Module natif (i=acp_forums, i=forums) ou module de remplacement de l'hébergement (i=acp_hs_forums), dont le
-		// formulaire de suppression porte ce nom.
+		// phpBB forum management module (i=acp_forums or i=forums).
 		if (!defined('IN_ADMIN') || $this->forum_item || $this->users
-			|| !in_array(ltrim($this->request->variable('i', ''), '-'), array('acp_forums', 'forums', 'acp_hs_forums'), true)
+			|| !in_array(ltrim($this->request->variable('i', ''), '-'), array('acp_forums', 'forums'), true)
 			|| $this->request->variable('action', '') !== 'delete'
 			|| !$this->request->is_set_post('update')
 			|| !$this->auth->acl_get('a_forumdel'))
@@ -293,7 +301,7 @@ class listener implements EventSubscriberInterface
 
 		if ($this->failed)
 		{
-			// Sauvegarde incomplète : phpBB ne reçoit pas la confirmation, rien n'est supprimé ; erreur en fin de page.
+			// Incomplete copy: phpBB does not get the confirmation, nothing is deleted; error at the end of the page.
 			$this->forum_failed = $this->failed;
 			$this->failed = array();
 			$this->store->delete($item);
@@ -305,7 +313,7 @@ class listener implements EventSubscriberInterface
 		$this->forum_item = $item;
 	}
 
-	/** Fin de la page de suppression : élément gardé si les forums ont disparu, effacé sinon. */
+	/** End of the deletion page: item kept if the forums are gone, erased otherwise. */
 	public function forum_delete_end(): void
 	{
 		if ($this->forum_failed)
@@ -323,8 +331,8 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Copie des forums $forums (lignes, permissions, abonnements) et du contenu des forums $content (sujets, messages,
-	 * sondages, signets, abonnements, rapports, pièces jointes et fichiers).
+	 * Copies the forums $forums (rows, permissions, subscriptions) and the content of the forums $content (topics,
+	 * posts, polls, bookmarks, subscriptions, reports, attachments and files).
 	 */
 	public function capture_forums(int $item, array $forums, array $content): void
 	{
@@ -356,8 +364,8 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Règle un élément de forum en attente : gardé (restaurable) si l'un de ses forums ou de ses sujets n'existe plus,
-	 * effacé sinon (suppression refusée ou abandonnée).
+	 * Settles a pending forum item: kept (restorable) if one of its forums or topics no longer exists, erased
+	 * otherwise (deletion refused or abandoned).
 	 */
 	public static function settle(store $store, \phpbb\db\driver\driver_interface $db, string $prefix, int $item): void
 	{
@@ -384,7 +392,7 @@ class listener implements EventSubscriberInterface
 
 		if ($gone)
 		{
-			// Suppression partielle (interrompue) : seules les lignes réellement supprimées restent restaurables.
+			// Partial (interrupted) deletion: only the rows really deleted stay restorable.
 			self::prune($store, $db, $prefix, $item);
 			$store->set($item, array('item_state' => store::READY, 'item_time' => time()));
 		}
@@ -395,9 +403,9 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Retire d'un élément de forum les lignes encore présentes sur le forum : forums restés en place (leurs lignes de
-	 * forum, de permissions et d'abonnements), sujets restés en place (et leur contenu), messages restés en place (et
-	 * leurs rapports et pièces jointes, fichiers compris).
+	 * Removes from a forum item the rows still present on the board: remaining forums (their forum, permission and
+	 * subscription rows), remaining topics (and their content), remaining posts (and their reports and attachments,
+	 * files included).
 	 */
 	private static function prune(store $store, \phpbb\db\driver\driver_interface $db, string $prefix, int $item): void
 	{
@@ -440,7 +448,7 @@ class listener implements EventSubscriberInterface
 		$store->set($item, array('item_count' => count($store->column($item, 'posts', 'post_id'))));
 	}
 
-	/** Pièces jointes répondant à $where et leurs fichiers ; nombre gardé. */
+	/** Keeps the attachments matching $where and their files; returns the number kept. */
 	private function attachments_where(int $item, string $where): int
 	{
 		$result = $this->db->sql_query('SELECT * FROM ' . $this->table_prefix . 'attachments WHERE ' . $where);
@@ -457,8 +465,8 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Sauvegarde des fichiers incomplète : la suppression est annulée avant que phpBB n'efface quoi que ce soit
-	 * (transaction de phpBB annulée si elle est ouverte), l'élément est retiré, l'échec journalisé et signalé.
+	 * Incomplete file copy: the deletion is cancelled before phpBB erases anything (phpBB's transaction is rolled back
+	 * if open), the item is removed, the failure is logged and reported.
 	 */
 	private function abort_on_failure(int $item): void
 	{
@@ -477,7 +485,7 @@ class listener implements EventSubscriberInterface
 		$this->report_failure($failed);
 	}
 
-	/** Journal critique et message d'erreur : fichiers de pièces jointes non sauvegardés, suppression annulée. */
+	/** Critical log entry and error message: attachment files not kept, deletion cancelled. */
 	private function report_failure(array $failed): void
 	{
 		$this->log->add('critical', (int) ($this->user->data['user_id'] ?? ANONYMOUS), (string) ($this->user->ip ?? ''), 'LOG_BRYXFR_RECYCLEBIN_FILES_FAILED', false,
@@ -486,7 +494,7 @@ class listener implements EventSubscriberInterface
 		trigger_error($this->user->lang('BRYXFR_RECYCLEBIN_FILES_FAILED'), E_USER_WARNING);
 	}
 
-	/** Pseudos des auteurs (table de travail _names), repris en Invité si leur compte n'existe plus à la restauration. */
+	/** Usernames of the authors (work table _names), used for guest posts if their account no longer exists on restore. */
 	private function names(int $item, string $users_sql): void
 	{
 		$result = $this->db->sql_query('SELECT user_id, username FROM ' . $this->table_prefix . 'users WHERE user_id IN (' . $users_sql . ')');
@@ -495,7 +503,7 @@ class listener implements EventSubscriberInterface
 		$this->store->add($item, '_names', $rows);
 	}
 
-	/** Noms courts des tables à copier : $default, puis celles de table_ary (extensions comprises), sauf $skip. */
+	/** Short names of the tables to copy: $default, then those of table_ary (extensions included), except $skip. */
 	private function tables(array $table_ary, array $default, array $skip = array()): array
 	{
 		$tables = $default;

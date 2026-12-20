@@ -1,9 +1,9 @@
 {
     "name": "bryxfr/recyclebin",
     "type": "phpbb-extension",
-    "description": "Corbeille : sujets, messages, pièces jointes, messages privés et forums supprimés définitivement sont gardés 30 jours (durée réglable) et restaurables depuis l’ACP. Les membres supprimés n’y passent jamais.",
+    "description": "Keeps permanently deleted content for a set time so that administrators can restore it from the ACP.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.17",
+    "version": "1.0.0",
     "time": "2026-12-20",
     "license": "GPL-2.0-only",
     "authors": [
@@ -15,7 +15,7 @@
         "php": ">=7.2.0"
     },
     "extra": {
-        "display-name": "Corbeille",
+        "display-name": "Recycle Bin",
         "soft-require": {
             "phpbb/phpbb": ">=3.3.19,<4.0.0@dev"
         }

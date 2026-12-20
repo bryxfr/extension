@@ -1,56 +1,82 @@
 # Changelog
 
-Toutes les modifications notables de la plateforme Code Ami sont consignées ici.
-Format des versions : `majeur.mineur.correctif`.
+All notable changes to the test environment of the `bryxfr/phpbb_ext`
+repository are recorded here.
+Version format: `major.minor.patch`.
+
+## [0.0.6] - 2026-12-20
+
+### Fixed
+- `docker-compose.yml` mounted `./autopolls`, `./recyclebin` and `./seourls`,
+  which no longer exist since the extensions moved to `bryxfr/`: Docker would
+  have created empty folders. The whole `bryxfr/` folder is now mounted as
+  `ext/bryxfr/`, so a new extension is available without editing the file.
+- The first installation no longer changes the owner of the mounted
+  extension files (`chown -R` on the web root skipped `ext/bryxfr/`), which
+  could make the repository files read-only for the user on Linux and in
+  GitHub Codespaces.
+
+### Changed
+- Leftover "Code Ami" names of the source repository `bryxfr/codeami`
+  replaced by neutral names: Docker Compose project `phpbb_ext`, image
+  `bryxfr/phpbb-test`, files and log prefix `phpbb-test`, board name
+  "phpBB extensions test". Because the Compose project name changed, the old
+  `codeami_*` volumes are no longer used: a fresh board is installed, and the
+  old volumes can be removed with `docker volume rm codeami_mariadb_data
+  codeami_phpbb_data`.
+- `README.md`, `CHANGELOG.md`, comments and log messages translated into
+  English. The README lists the display names of the extensions and the
+  version rules.
 
 ## [0.0.5] - 2026-12-20
 
-### Modifié
-- Environnement Docker de test copié depuis le dépôt `bryxfr/codeami` à la
-  racine du dépôt `bryxfr/phpbb_ext`, à côté des extensions.
-- `docker-compose.yml` monte directement `autopolls/`, `recyclebin/` et
-  `seourls/` dans `ext/bryxfr/` : plus besoin de cloner `phpbb_ext` à côté.
+### Changed
+- Docker test environment copied from the `bryxfr/codeami` repository to the
+  root of the `bryxfr/phpbb_ext` repository, next to the extensions.
+- `docker-compose.yml` mounts `autopolls/`, `recyclebin/` and `seourls/`
+  directly in `ext/bryxfr/`: no need to clone `phpbb_ext` next to it any more.
 
-### Supprimé
-- `docker-compose.ext.yml` et la variable `PHPBB_EXT_PATH`, devenus inutiles.
+### Removed
+- `docker-compose.ext.yml` and the `PHPBB_EXT_PATH` variable, no longer
+  needed.
 
 ## [0.0.4] - 2026-12-20
 
-### Ajouté
-- `docker-compose.ext.yml` : monte une copie locale du dépôt
-  `bryxfr/phpbb_ext` dans `ext/bryxfr/` (emplacement réglable par
-  `PHPBB_EXT_PATH`), pour tester les extensions en direct.
+### Added
+- `docker-compose.ext.yml`: mounts a local copy of the `bryxfr/phpbb_ext`
+  repository in `ext/bryxfr/` (location set by `PHPBB_EXT_PATH`), to test the
+  extensions live.
 
-### Corrigé
-- Apache : `mod_rewrite` activé et fichiers `.htaccess` lus (`AllowOverride All`
-  sur `/var/www/`), comme chez un hébergeur. Les protections de phpBB
-  (`config.php`, `store/`…) et les adresses réécrites des extensions
-  s'appliquent désormais.
+### Fixed
+- Apache: `mod_rewrite` enabled and `.htaccess` files read (`AllowOverride
+  All` on `/var/www/`), like a shared host. The phpBB protections
+  (`config.php`, `store/`...) and the rewritten URLs of the extensions now
+  apply.
 
 ## [0.0.3] - 2026-12-20
 
-### Supprimé
-- Références à d'anciens projets (README, commentaires, image Docker)
-  et dossier d'extensions monté dans phpBB.
-- Adresse de l'administrateur de test remplacée par `admin@example.com`.
+### Removed
+- References to former projects (README, comments, Docker image) and the
+  extensions folder mounted in phpBB.
+- Test administrator address replaced by `admin@example.com`.
 
 ## [0.0.2] - 2026-12-20
 
-### Corrigé
-- Erreur 500 de phpBB en environnement `development` : l'archive officielle
-  ne contient pas `config/development/`. Ce dossier est repris du dépôt phpBB
-  (`release-3.3.20`) avec `require_dev_dependencies: false`, copié dans
-  l'image et restauré au démarrage s'il manque.
+### Fixed
+- phpBB error 500 in the `development` environment: the official archive does
+  not contain `config/development/`. This folder is taken from the phpBB
+  repository (`release-3.3.20`) with `require_dev_dependencies: false`,
+  copied into the image and restored on start if missing.
 
 ## [0.0.1] - 2026-12-20
 
-### Ajouté
-- Environnement de test Docker Compose : phpBB 3.3.20 (PHP 8.1 + Apache),
-  MariaDB 10.11, phpMyAdmin 5 et Mailpit.
-- Installation automatique de phpBB au premier démarrage (installeur en ligne
-  de commande), envoi des e-mails vers Mailpit en SMTP.
-- Configuration GitHub Codespaces (`.devcontainer/`) avec Docker-in-Docker
-  et redirection des ports 8080, 8081 et 8025.
-- Prise en compte des en-têtes `X-Forwarded-*` pour les adresses générées
-  par phpBB derrière le proxy de Codespaces.
-- Fichiers `README.md`, `VERSION`, `.env.example`, `.editorconfig`.
+### Added
+- Docker Compose test environment: phpBB 3.3.20 (PHP 8.1 + Apache),
+  MariaDB 10.11, phpMyAdmin 5 and Mailpit.
+- Automatic phpBB installation on first start (command line installer),
+  e-mails sent to Mailpit over SMTP.
+- GitHub Codespaces configuration (`.devcontainer/`) with Docker-in-Docker
+  and forwarding of ports 8080, 8081 and 8025.
+- Support for the `X-Forwarded-*` headers so that the URLs generated by phpBB
+  are correct behind the Codespaces proxy.
+- `README.md`, `VERSION`, `.env.example`, `.editorconfig` files.

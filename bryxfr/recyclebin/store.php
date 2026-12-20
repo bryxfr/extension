@@ -1,12 +1,13 @@
 <?php
-
 /**
- * Corbeille : éléments supprimés (table bryxfr_recyclebin) et lignes gardées de chacun (bryxfr_recyclebin_rows : une ligne de table
- * par ligne, en JSON, sous le nom court de sa table, sans préfixe). Fichiers des pièces jointes copiés dans
- * <upload_path>/recyclebin/<élément>/ avant leur effacement par phpBB, remis en place à la restauration.
- * État d'un élément : 0 en attente (suppression d'un forum en cours, confirmée par settle()), 1 restaurable,
- * 2 pris en charge (restauration, effacement ou purge en cours, date de prise en charge dans item_lock).
+ *
+ * Recycle Bin. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
  */
+
 namespace bryxfr\recyclebin;
 
 if (!defined('IN_PHPBB'))
@@ -14,31 +15,38 @@ if (!defined('IN_PHPBB'))
 	exit;
 }
 
+/**
+ * Storage of the recycle bin: deleted items (table bryxfr_recyclebin) and the kept rows of each item
+ * (bryxfr_recyclebin_rows: one row per table row, as JSON, under the short name of its table, without prefix).
+ * Attachment files are copied to <upload_path>/recyclebin/<item_id>/ before phpBB erases them, and put back on restore.
+ * Item state: 0 pending (forum deletion in progress, confirmed by listener::settle()), 1 restorable, 2 claimed
+ * (restore, erasure or purge in progress, claim time in item_lock).
+ */
 final class store
 {
-	/** Réglage : durée de conservation en jours. */
+	/** Setting: retention period in days. */
 	public const DAYS_CONFIG = 'bryxfr_recyclebin_days';
-	/** Réglage : date de la dernière purge. */
+	/** Setting: time of the last purge. */
 	public const PURGE_CONFIG = 'bryxfr_recyclebin_purge_last';
-	/** Tables des éléments supprimés et de leurs lignes gardées (noms courts, sans le préfixe du forum). */
+	/** Tables of the deleted items and of their kept rows (short names, without the board table prefix). */
 	public const ITEMS_TABLE = 'bryxfr_recyclebin';
 	public const ROWS_TABLE = 'bryxfr_recyclebin_rows';
 	public const DEFAULT_DAYS = 30;
 	public const MAX_DAYS = 90;
-	/** Élément en attente plus vieux qu'une heure : suppression interrompue, réglé par la purge. */
+	/** Pending item older than an hour: interrupted deletion, settled by the purge task. */
 	public const PENDING_DELAY = 3600;
 	public const PENDING = 0;
 	public const READY = 1;
 	public const BUSY = 2;
-	/** Lignes lues ou écrites par passage. */
+	/** Rows read or written per batch. */
 	private const BATCH = 500;
-	/** Clé des tables de phpBB copiées qui en ont une (tri des lots) ; autres tables : toutes leurs colonnes. */
+	/** Key of the copied phpBB tables that have one (batch order); other tables: all their columns. */
 	private const KEYS = array('forums' => array('forum_id'), 'forums_access' => array('forum_id', 'user_id', 'session_id'),
 		'topics' => array('topic_id'), 'posts' => array('post_id'), 'bookmarks' => array('topic_id', 'user_id'),
 		'topics_posted' => array('user_id', 'topic_id'), 'reports' => array('report_id'), 'privmsgs' => array('msg_id'));
-	/** Nom court d'une table de phpBB ou d'une extension (sans préfixe), ou d'une table de travail (_names). */
+	/** Short name of a phpBB or extension table (without prefix), or of a work table (_names). */
 	private const TABLE_PATTERN = '/\A_?[a-z][a-z0-9_]{0,62}\z/D';
-	/** Nom d'un fichier de pièce jointe (physical_filename de phpBB, miniature thumb_<nom>). */
+	/** Name of an attachment file (phpBB physical_filename, thumbnail thumb_<name>). */
 	private const FILE_PATTERN = '/\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}\z/D';
 
 	private $db;
@@ -60,8 +68,7 @@ final class store
 	}
 
 	/**
-	 * Dossier des pièces jointes du forum (upload_path, imposé par la plateforme pour chaque forum), sans barre finale ;
-	 * vide s'il n'est pas connu.
+	 * Attachments folder of the board (upload_path), without trailing slash; empty when it is unknown or not safe.
 	 */
 	public function upload_dir(): string
 	{
@@ -85,7 +92,7 @@ final class store
 		return $this->prefix . $short;
 	}
 
-	/** Nom court d'une table complète de phpBB (préfixe retiré), null si elle n'a pas le préfixe du forum. */
+	/** Short name of a full phpBB table name (prefix removed), null if it does not carry the board prefix. */
 	public function short(string $table): ?string
 	{
 		if ($this->prefix === '' || strpos($table, $this->prefix) !== 0)
@@ -97,7 +104,7 @@ final class store
 		return preg_match(self::TABLE_PATTERN, $short) ? $short : null;
 	}
 
-	/** Nouvel élément ; $user : user_id et username de l'auteur de la suppression. */
+	/** New item; $user: user_id and username of the author of the deletion. */
 	public function create(string $type, string $label, int $forum, int $owner, array $user, int $time, int $state = self::READY): int
 	{
 		$this->db->sql_query('INSERT INTO ' . $this->table(self::ITEMS_TABLE) . ' ' . $this->db->sql_build_array('INSERT', array(
@@ -135,8 +142,8 @@ final class store
 	}
 
 	/**
-	 * Copie dans l'élément les lignes de la table $short qui répondent à $where, par lots triés sur la clé de la table
-	 * (toutes ses colonnes si elle n'en a pas de connue) ; nombre de lignes copiées.
+	 * Copies into the item the rows of the table $short matching $where, by batches ordered on the table key (all its
+	 * columns when it has no known key); returns the number of rows copied.
 	 */
 	public function snapshot(int $item, string $short, string $where): int
 	{
@@ -144,9 +151,9 @@ final class store
 		$key = self::KEYS[$short] ?? array_values((array) (new \phpbb\db\tools\factory())->get($this->db)->sql_list_columns($table));
 		$copied = 0;
 
-		if (count($key) === 1)
+		if (isset(self::KEYS[$short]) && count($key) === 1)
 		{
-			// Clé numérique simple : lots lus à partir de la dernière clé, sans OFFSET (coût constant par lot).
+			// Single numeric key: batches read from the last key, without OFFSET (constant cost per batch).
 			$column = $key[0];
 			$last = -1;
 
@@ -183,8 +190,8 @@ final class store
 	}
 
 	/**
-	 * Retire de l'élément les lignes gardées de la table $short dont la colonne $column vaut l'une des valeurs $ids
-	 * (lignes encore présentes sur le forum après une suppression partielle). Retour : lignes retirées.
+	 * Removes from the item the kept rows of the table $short whose column $column has one of the values $ids (rows
+	 * still on the board after a partial deletion). Returns the removed rows.
 	 */
 	public function discard(int $item, string $short, string $column, array $ids): array
 	{
@@ -238,7 +245,7 @@ final class store
 		return $removed;
 	}
 
-	/** Efface du dossier de l'élément les fichiers gardés des pièces jointes $rows (encore présentes sur le forum). */
+	/** Erases from the item folder the kept files of the attachments $rows (still on the board). */
 	public function discard_files(int $item, array $rows): void
 	{
 		$directory = $this->files_dir($item);
@@ -257,7 +264,7 @@ final class store
 		}
 	}
 
-	/** Éléments de messages privés des membres $user_ids (comptes supprimés). */
+	/** Private message items of the members $user_ids (deleted accounts). */
 	public function owned_by(array $user_ids): array
 	{
 		$user_ids = array_values(array_filter(array_map('intval', $user_ids)));
@@ -280,7 +287,7 @@ final class store
 		return $items;
 	}
 
-	/** Ajoute à l'élément des lignes de la table $short. */
+	/** Adds rows of the table $short to the item. */
 	public function add(int $item, string $short, array $rows): void
 	{
 		$this->table($short);
@@ -301,7 +308,7 @@ final class store
 		}
 	}
 
-	/** Tables gardées dans l'élément. */
+	/** Tables kept in the item. */
 	public function tables(int $item): array
 	{
 		$result = $this->db->sql_query('SELECT DISTINCT row_table FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE item_id = ' . (int) $item);
@@ -318,9 +325,8 @@ final class store
 	}
 
 	/**
-	 * Lignes gardées de la table $short, par lots, dans l'ordre de la copie.
-	 * Une ligne JSON illisible interrompt la lecture par une exception : rien n'est restauré à partir de données
-	 * incomplètes.
+	 * Kept rows of the table $short, by batches, in copy order.
+	 * An unreadable JSON row stops the reading with an exception: nothing is restored from incomplete data.
 	 */
 	public function rows(int $item, string $short): \Generator
 	{
@@ -360,7 +366,7 @@ final class store
 		while ($read === self::BATCH);
 	}
 
-	/** Valeurs d'une colonne des lignes gardées de la table $short (entiers, sans doublon). */
+	/** Values of a column of the kept rows of the table $short (integers, unique). */
 	public function column(int $item, string $short, string $column): array
 	{
 		$values = array();
@@ -379,16 +385,18 @@ final class store
 		return array_keys($values);
 	}
 
-	/** Dossier des fichiers gardés de l'élément. */
+	/** Folder of the kept files of the item; empty when the attachments folder is unknown. */
 	public function files_dir(int $item): string
 	{
-		return $this->upload_dir() . '/recyclebin/' . $item;
+		$upload_dir = $this->upload_dir();
+
+		return ($upload_dir === '') ? '' : $upload_dir . '/recyclebin/' . (int) $item;
 	}
 
 	/**
-	 * Copie les fichiers (et miniatures) des pièces jointes $rows dans le dossier de l'élément.
-	 * Chaque copie est vérifiée (présence et taille). Retour : noms des fichiers présents sur le forum qui n'ont pas
-	 * pu être gardés (vide si tout est sauvegardé ; un fichier déjà absent du forum n'est pas un échec).
+	 * Copies the files (and thumbnails) of the attachments $rows to the item folder.
+	 * Each copy is checked (presence and size). Returns the names of the files present on the board that could not be
+	 * kept (empty if everything is kept; a file already missing from the board is not a failure).
 	 */
 	public function keep_files(int $item, array $rows): array
 	{
@@ -427,9 +435,9 @@ final class store
 	}
 
 	/**
-	 * Remet en place les fichiers gardés de l'élément (sans écraser un fichier présent).
-	 * Retour : array(taille totale remise, fichiers copiés, fichiers en échec). Un fichier absent de la sauvegarde
-	 * (déjà manquant au moment de la suppression) n'est pas un échec.
+	 * Puts back the kept files of the item (never overwriting an existing file).
+	 * Returns array(total size put back, copied files, failed files). A file missing from the backup (already missing
+	 * at deletion time) is not a failure.
 	 */
 	public function restore_files(int $item, array $rows): array
 	{
@@ -465,7 +473,7 @@ final class store
 		return array($size, $copied, $failed);
 	}
 
-	/** Retire du dossier des pièces jointes du forum des fichiers remis par restore_files() (restauration annulée). */
+	/** Removes from the attachments folder files put back by restore_files() (cancelled restore). */
 	public function unrestore_files(array $names): void
 	{
 		$target = $this->upload_dir();
@@ -480,8 +488,8 @@ final class store
 	}
 
 	/**
-	 * Efface l'élément : ses lignes, ses fichiers, puis l'élément lui-même (une interruption laisse un élément vide,
-	 * jamais des fichiers orphelins). Retour : vrai si tous les fichiers gardés ont été effacés.
+	 * Erases the item: its rows, its files, then the item itself (an interruption leaves an empty item, never orphan
+	 * files). Returns true if every kept file was erased.
 	 */
 	public function delete(int $item): bool
 	{
@@ -492,7 +500,7 @@ final class store
 		return $complete;
 	}
 
-	/** Efface le dossier des fichiers gardés de l'élément ; vrai s'il n'existe plus. */
+	/** Erases the kept files folder of the item; true if it no longer exists. */
 	public function delete_files(int $item): bool
 	{
 		$directory = $this->files_dir($item);
@@ -515,8 +523,8 @@ final class store
 	}
 
 	/**
-	 * Prise en charge exclusive d'un élément (restauration, effacement, purge) : passage atomique de l'état $from à
-	 * BUSY. Faux si l'élément n'est plus dans cet état (déjà pris par une autre action).
+	 * Exclusive claim of an item (restore, erasure, purge): atomic change from state $from to BUSY. False if the item
+	 * is no longer in that state (already claimed by another action).
 	 */
 	public function claim(int $item, int $from = self::READY): bool
 	{
@@ -528,7 +536,7 @@ final class store
 		return $this->db->sql_affectedrows() === 1;
 	}
 
-	/** Rend un élément pris en charge (action annulée) : de nouveau restaurable. */
+	/** Releases a claimed item (cancelled action): restorable again. */
 	public function release(int $item): void
 	{
 		$this->db->sql_query('UPDATE ' . $this->table(self::ITEMS_TABLE) . '
@@ -538,8 +546,8 @@ final class store
 	}
 
 	/**
-	 * Éléments affichés, les plus récents d'abord ; $private : messages privés compris (fondateurs seuls).
-	 * Retour : array(lignes, total).
+	 * Listed items, newest first; $private: private messages included (founders only).
+	 * Returns array(rows, total).
 	 */
 	public function items(int $start, int $limit, bool $private): array
 	{
@@ -556,8 +564,8 @@ final class store
 	}
 
 	/**
-	 * Numéros des éléments à purger : restaurables plus vieux que $before, en attente plus vieux que $pending, pris en
-	 * charge depuis avant $pending (action interrompue, à reprendre).
+	 * Ids of the items to purge: restorable items older than $before, pending items older than $pending, items claimed
+	 * before $pending (interrupted action, to recover).
 	 */
 	public function expired(int $before, int $pending): array
 	{
@@ -578,8 +586,8 @@ final class store
 	}
 
 	/**
-	 * Crée le dossier des fichiers d'un élément. Le dossier recyclebin reçoit un .htaccess qui refuse tout accès HTTP et un
-	 * index.htm vide, en plus de la protection du dossier des pièces jointes de phpBB (files/.htaccess).
+	 * Creates the files folder of an item. The recyclebin folder gets a .htaccess denying any HTTP access and an empty
+	 * index.htm, on top of the protection of phpBB's attachments folder (files/.htaccess).
 	 */
 	private function make_dir(string $target): bool
 	{
@@ -602,7 +610,7 @@ final class store
 		return true;
 	}
 
-	/** Copie vérifiée : fichier cible présent et de même taille que la source ; copie partielle retirée. */
+	/** Checked copy: target present and of the same size as the source; a partial copy is removed. */
 	private function copy_file(string $source, string $target): bool
 	{
 		if (@copy($source, $target) && is_file($target) && filesize($target) === filesize($source))
@@ -618,7 +626,7 @@ final class store
 		return false;
 	}
 
-	/** Noms de fichiers valides des pièces jointes $rows (fichier et miniature). */
+	/** Valid file names of the attachments $rows (file and thumbnail). */
 	private function file_names(array $rows): array
 	{
 		$names = array();

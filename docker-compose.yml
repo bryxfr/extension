@@ -1,17 +1,17 @@
-# Code Ami - environnement de test local (cloud Claude, GitHub Codespaces, poste local)
+# phpBB extensions test environment (Claude cloud, GitHub Codespaces, local computer)
 #
-# Les extensions du dépôt (autopolls, recyclebin, seourls) sont montées en direct
-# dans ext/bryxfr/ : une modification est visible sans reconstruire l'image.
+# The bryxfr/ folder of the repository (autopolls, recyclebin, seourls...) is
+# mounted live as ext/bryxfr/: a change is visible without rebuilding the image.
 #
-# Services :
-#   phpbb      -> http://localhost:8080   (forum phpBB, PHP 8.1)
-#   phpmyadmin -> http://localhost:8081   (administration MariaDB)
-#   mailpit    -> http://localhost:8025   (boîte de réception des e-mails envoyés par phpBB)
-#   mariadb    -> interne uniquement      (base de données)
+# Services:
+#   phpbb      -> http://localhost:8080   (phpBB board, PHP 8.1)
+#   phpmyadmin -> http://localhost:8081   (MariaDB administration)
+#   mailpit    -> http://localhost:8025   (inbox of the e-mails sent by phpBB)
+#   mariadb    -> internal only           (database)
 #
-# Toutes les valeurs peuvent être surchargées par un fichier .env (voir .env.example).
+# Every value can be overridden by a .env file (see .env.example).
 
-name: codeami
+name: phpbb_ext
 
 services:
   mariadb:
@@ -39,7 +39,7 @@ services:
       args:
         PHP_VERSION: ${PHP_VERSION:-8.1}
         PHPBB_VERSION: ${PHPBB_VERSION:-3.3.20}
-    image: codeami/phpbb:${PHPBB_VERSION:-3.3.20}
+    image: bryxfr/phpbb-test:${PHPBB_VERSION:-3.3.20}
     restart: unless-stopped
     depends_on:
       mariadb:
@@ -59,16 +59,14 @@ services:
       PHPBB_ADMIN_NAME: ${PHPBB_ADMIN_NAME:-admin}
       PHPBB_ADMIN_PASSWORD: ${PHPBB_ADMIN_PASSWORD:-adminadmin}
       PHPBB_ADMIN_EMAIL: ${PHPBB_ADMIN_EMAIL:-admin@example.com}
-      PHPBB_BOARD_NAME: ${PHPBB_BOARD_NAME:-Code Ami}
-      PHPBB_BOARD_DESCRIPTION: ${PHPBB_BOARD_DESCRIPTION:-Forum de test Code Ami}
+      PHPBB_BOARD_NAME: ${PHPBB_BOARD_NAME:-phpBB extensions test}
+      PHPBB_BOARD_DESCRIPTION: ${PHPBB_BOARD_DESCRIPTION:-Test board for the bryxfr phpBB extensions}
       PHPBB_SERVER_PORT: ${PHPBB_PORT:-8080}
       PHPBB_SMTP_HOST: mailpit
       PHPBB_SMTP_PORT: 1025
     volumes:
       - phpbb_data:/var/www/html
-      - ./autopolls:/var/www/html/ext/bryxfr/autopolls
-      - ./recyclebin:/var/www/html/ext/bryxfr/recyclebin
-      - ./seourls:/var/www/html/ext/bryxfr/seourls
+      - ./bryxfr:/var/www/html/ext/bryxfr
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/index.php"]
       interval: 10s

@@ -1,6 +1,6 @@
-# Environnement local
+# Local environment
 .env
 
-# Archives phpBB déposées pour une construction hors ligne
+# phpBB archives provided for an offline build
 docker/phpbb/archives/*
 !docker/phpbb/archives/.gitkeep

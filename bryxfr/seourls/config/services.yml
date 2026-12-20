@@ -1,10 +1,18 @@
 services:
     bryxfr.seourls.names:
         class: bryxfr\seourls\names
-        arguments: ['@dbal.conn', '@auth']
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
 
     bryxfr.seourls.listener:
         class: bryxfr\seourls\event\listener
-        arguments: ['@bryxfr.seourls.names', '@request', '@config', '@template']
+        arguments:
+            - '@bryxfr.seourls.names'
+            - '@request'
+            - '@config'
+            - '@template'
+            - '%core.root_path%'
+            - '%core.php_ext%'
         tags:
             - { name: event.listener }

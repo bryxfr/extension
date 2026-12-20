@@ -1,20 +1,22 @@
 #!/bin/sh
 #
-# Code Ami - initialisation du conteneur phpBB
+# phpBB extensions test environment - phpBB container initialisation
 #
-# Au premier démarrage : copie de phpBB dans /var/www/html, attente de
-# MariaDB, installation automatique via l'installeur en ligne de commande
-# de phpBB, puis suppression du dossier install/.
+# On first start: copy phpBB to /var/www/html, wait for MariaDB, install
+# phpBB automatically with its command line installer, then remove the
+# install/ folder.
 #
 
 set -eu
 
 WEB_ROOT=/var/www/html
 SRC_ROOT=/usr/src/phpbb
+EXT_MOUNT="${WEB_ROOT}/ext/bryxfr"
+INSTALL_CONFIG=/tmp/phpbb-test-install.yml
 
 log()
 {
-	echo "[codeami] $*"
+	echo "[phpbb-test] $*"
 }
 
 is_installed()
@@ -24,21 +26,21 @@ is_installed()
 
 copy_sources()
 {
-	log "Copie de phpBB $(cat "${SRC_ROOT}/.codeami-phpbb-version") dans ${WEB_ROOT}"
-	# Ne pas écraser les fichiers existants (extensions montées, etc.)
+	log "Copying phpBB $(cat "${SRC_ROOT}/.phpbb-test-version") to ${WEB_ROOT}"
+	# Do not overwrite existing files (mounted extensions, etc.)
 	cp -a -n "${SRC_ROOT}/." "${WEB_ROOT}/"
 }
 
 wait_for_database()
 {
-	log "Attente de MariaDB sur ${PHPBB_DB_HOST}:${PHPBB_DB_PORT}"
+	log "Waiting for MariaDB on ${PHPBB_DB_HOST}:${PHPBB_DB_PORT}"
 	tries=0
 	until php -r 'mysqli_report(MYSQLI_REPORT_OFF); exit(@mysqli_connect(getenv("PHPBB_DB_HOST"), getenv("PHPBB_DB_USER"), getenv("PHPBB_DB_PASSWORD"), getenv("PHPBB_DB_NAME"), (int) getenv("PHPBB_DB_PORT")) ? 0 : 1);'
 	do
 		tries=$((tries + 1))
 		if [ "${tries}" -ge 60 ]
 		then
-			log "MariaDB injoignable, abandon"
+			log "MariaDB unreachable, giving up"
 			exit 1
 		fi
 		sleep 2
@@ -47,7 +49,7 @@ wait_for_database()
 
 write_install_config()
 {
-	cat > /tmp/codeami-install.yml <<YAML
+	cat > "${INSTALL_CONFIG}" <<YAML
 installer:
     admin:
         name: '${PHPBB_ADMIN_NAME}'
@@ -91,18 +93,22 @@ YAML
 
 install_phpbb()
 {
-	log "Installation de phpBB"
+	log "Installing phpBB"
 	write_install_config
-	chown -R www-data:www-data "${WEB_ROOT}"
-	su -s /bin/sh www-data -c "php ${WEB_ROOT}/install/phpbbcli.php install /tmp/codeami-install.yml"
-	rm -f /tmp/codeami-install.yml
+
+	# Give the board to www-data, except the extensions mounted from the
+	# repository: their files must keep the owner of the host user.
+	find "${WEB_ROOT}" -path "${EXT_MOUNT}" -prune -o -exec chown www-data:www-data {} +
+
+	su -s /bin/sh www-data -c "php ${WEB_ROOT}/install/phpbbcli.php install ${INSTALL_CONFIG}"
+	rm -f "${INSTALL_CONFIG}"
 	rm -rf "${WEB_ROOT}/install"
-	log "phpBB installé (administrateur : ${PHPBB_ADMIN_NAME})"
+	log "phpBB installed (administrator: ${PHPBB_ADMIN_NAME})"
 }
 
 set_environment()
 {
-	# L'archive officielle ne livre que la configuration « production »
+	# The official archive only ships the "production" configuration
 	if [ ! -d "${WEB_ROOT}/config/${PHPBB_ENVIRONMENT}" ] && [ -d "${SRC_ROOT}/config/${PHPBB_ENVIRONMENT}" ]
 	then
 		cp -a "${SRC_ROOT}/config/${PHPBB_ENVIRONMENT}" "${WEB_ROOT}/config/"
@@ -110,12 +116,12 @@ set_environment()
 
 	if [ ! -d "${WEB_ROOT}/config/${PHPBB_ENVIRONMENT}" ]
 	then
-		log "Configuration config/${PHPBB_ENVIRONMENT} introuvable, retour à production"
+		log "Configuration config/${PHPBB_ENVIRONMENT} not found, falling back to production"
 		PHPBB_ENVIRONMENT=production
 	fi
 
 	sed -i "s/@define('PHPBB_ENVIRONMENT', '[a-z]*');/@define('PHPBB_ENVIRONMENT', '${PHPBB_ENVIRONMENT}');/" "${WEB_ROOT}/config.php"
-	log "Environnement phpBB : ${PHPBB_ENVIRONMENT}"
+	log "phpBB environment: ${PHPBB_ENVIRONMENT}"
 }
 
 if [ "${1:-}" = "apache2-foreground" ]
