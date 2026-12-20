@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The extension can only be enabled on phpBB 3.3.19 or later and PHP 7.2 or later (`ext.php` `is_enableable()`), as declared in `composer.json`; the `v100` migration already depends on phpBB 3.3.19.
+
 ## 1.0.0
 
 - Recycle bin for permanently deleted content: topics, posts, attachments removed alone, private messages removed from a folder, and forums or categories deleted in the ACP. Rows of the extension tables listed by phpBB (`table_ary`) are kept too.

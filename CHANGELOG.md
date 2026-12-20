@@ -4,6 +4,14 @@ All notable changes to the test environment of the `bryxfr/phpbb_ext`
 repository are recorded here.
 Version format: `major.minor.patch`.
 
+## [0.0.7] - 2026-12-20
+
+### Changed
+- `AGENTS.md` translated into English and brought up to date: the obsolete
+  Codex Cloud section (`/workspace/...` paths, MariaDB helper scripts) is
+  replaced by the Docker test environment of this repository, and the
+  missing `Tools` folder is stated as such.
+
 ## [0.0.6] - 2026-12-20
 
 ### Fixed

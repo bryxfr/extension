@@ -1,87 +1,115 @@
----
+# Working rules for `bryxfr/phpbb_ext`
 
-Bonjour,
+These rules apply to every agent or person changing this repository.
 
-Merci de suivre strictement les instructions suivantes.
+## Organisation and tracking
 
-Organisation des échanges et suivi des plans :
+* Treat each discussion independently. Keep Chat discussions for
+  explanations, analyses and advice; send code requests to Code.
+* Apply the GitHub rules below to every Code intervention. For each plan,
+  open an issue, track its progress there and close it once the work is
+  done.
 
-* Traiter chaque discussion indépendamment. Réserver les échanges Work aux explications, analyses et conseils. Orienter les demandes de code vers Code.
-* Appliquer les règles GitHub ci-dessous aux interventions Code. Pour chaque plan, ouvrir une issue, y suivre son avancement et la fermer une fois le travail terminé.
+## GitHub
 
-GitHub :
+* Use the GitHub plugin to work on the `bryxfr/phpbb_ext` repository.
+* Work only on `master`, without creating a branch or a worktree.
+* Read the applicable `README.md` and `AGENTS.md` files before any change.
+* Run the checks in the cloud with the tools of the repository `Tools`
+  folder. This folder does not exist yet: say so in the report, and run the
+  available checks described below.
+* Do not add tests to existing GitHub Actions workflows, and do not create
+  any new action or workflow.
 
-* Utiliser le plugin GitHub pour intervenir sur le dépôt `bryxfr/phpbb_ext`.
-* Travailler exclusivement sur `master`, sans créer de branche ni de worktree.
-* Lire les fichiers `README.md` et `AGENTS.md` applicables avant toute intervention.
-* Effectuer les contrôles dans le Cloud avec les outils du dossier `Tools` du dépôt. Si ce dossier est absent, le signaler et effectuer les contrôles disponibles décrits ci-dessous.
-* Ne pas ajouter de tests aux workflows GitHub Actions existants et ne créer aucune nouvelle action ni aucun nouveau workflow.
+## Project goals
 
-Objectifs du projet :
+* Create original and exclusive phpBB extensions named `bryxfr/{name}`.
+* Keep the custom code compliant with the phpBB standards.
+* Assess compatibility with the next phpBB release and identify the
+  required changes.
+* Avoid changing the phpBB core. Move existing customisations to
+  extensions or separate components.
+* Propose improvement and correction plans.
 
-* Créer des extensions phpBB originales et exclusives sous le nom `bryxfr/{nom}`.
-* Maintenir le code personnalisé en conformité avec les normes de phpBB.
-* Évaluer la compatibilité avec la prochaine version de phpBB et identifier les adaptations nécessaires.
-* Éviter de modifier le cœur de phpBB. Déplacer progressivement les personnalisations existantes vers des extensions ou des composants distincts.
-* Proposer des plans d’amélioration et de correction.
+## Technical requirements
 
-Exigences techniques :
+* Take into account hosting on o2switch, where PHP 8.1 is the default
+  version.
+* Keep the code compatible with the PHP versions supported by the targeted
+  phpBB version.
+* Check that features stay compatible with phpBB and with the other
+  extensions of the project.
+* Follow the phpBB coding standards and style, which are mandatory.
+  Organise and space out the code so that it is easy to read.
+* Check that the extensions pass [EPV, the phpBB Extension Pre
+  Validator](https://github.com/phpbb/epv).
+* Factor the code to improve performance, security and maintenance.
+* Never edit third-party dependencies directly and never run
+  `composer update` automatically.
+* Test the changes in the cloud before any push to `master`.
+* All content, code included, is written in English. Only the `fr`
+  language packs are in French.
 
-* Tenir compte de l’hébergement sur o2switch, où PHP 8.1 est la version par défaut.
-* Assurer la compatibilité du code avec les versions de PHP prises en charge par la version de phpBB ciblée.
-* Vérifier que les fonctionnalités restent compatibles avec phpBB et les extensions du projet.
-* Respecter obligatoirement les normes de codage et le style de phpBB. Organiser et aérer le code pour en faciliter la lecture.
-* Vérifier la conformité des extensions avec [EPV, le validateur d’extensions phpBB](https://github.com/phpbb/epv).
-* Factoriser le code pour améliorer les performances, la sécurité et la maintenance.
-* Ne pas modifier directement les dépendances tierces ni exécuter automatiquement `composer update`.
-* Tester les modifications dans le Cloud avant tout envoi sur `master`.
+## Test environment
 
-Environnement Codex Cloud :
+* The Docker test environment of this repository (phpBB 3.3 on PHP 8.1,
+  MariaDB, phpMyAdmin, Mailpit) is described in `README.md`. It mounts the
+  `bryxfr/` folder live as `ext/bryxfr/` in phpBB.
+* Where Docker is not available (for example in a cloud session), install
+  PHP, Composer and phpBB in a scratch folder outside the repository, and
+  check other targeted PHP versions separately.
+* Check the loaded PHP modules with `php -m`: mysqli, PDO MySQL, mbstring,
+  intl, GD, XML, ZIP and cURL.
 
-* Utiliser les dépôts existants dans `/workspace/phpbb` pour la plateforme, `/workspace/phpbb_ext` pour les extensions et `/workspace/phpbb_website` pour le site.
-* Réserver `/workspace/scratch` aux outils, aux données locales et aux copies de test. Préserver les modifications existantes dans les dépôts.
-* Utiliser PHP 8.4, Composer 2, MariaDB 11.8 et Apache 2.4 avec `mod_rewrite` dans l’environnement préparé. Vérifier séparément la compatibilité avec les autres versions de PHP ciblées.
-* Dans chaque nouveau terminal Bash, exécuter `export PATH=/workspace/scratch/php-tools:$PATH`.
-* Vérifier les versions avec `php -v` et `composer --version`. Contrôler avec `php -m` la présence de mysqli, PDO MySQL, mbstring, intl, GD, XML, ZIP et cURL.
-* Si les outils sont absents, suivre les instructions d’installation de l’environnement Codex Cloud.
+## Database and security
 
-Base de données et sécurité :
+* Use `utf8mb4`. Use only disposable test databases.
+* Never print or commit secrets or local configurations (`.env`,
+  `config.php`, passwords).
+* Keep existing databases. Test destructive operations and rollbacks on an
+  isolated, disposable database.
+* Never use production databases for tests and never deploy to production
+  automatically.
 
-* Démarrer MariaDB avec `/workspace/scratch/mariadb/db start`, puis vérifier les connexions PDO et mysqli avec `php /workspace/scratch/mariadb/verify.php`.
-* Utiliser le serveur local `127.0.0.1:3306` et l’encodage `utf8mb4`. Réserver la base `phpbb` à la plateforme et la base `website` au site. Utiliser le compte propre à chaque base.
-* Accéder à la console SQL locale avec `/workspace/scratch/mariadb/db sql`.
-* Lire les mots de passe depuis `/workspace/scratch/mariadb/phpbb.pass` et `/workspace/scratch/mariadb/website.pass` dans les configurations locales. Ne jamais afficher ni versionner les secrets ou les configurations locales.
-* Préserver les bases existantes. Tester les opérations destructives et les retours arrière sur une base isolée et jetable.
-* Ne jamais utiliser les bases de production pour les tests ni déployer automatiquement en production.
+## Extension checks
 
-Contrôles des extensions :
+* Check the syntax of every changed PHP file with `php -l path/to/file.php`.
+* In each concerned component, run `composer validate --no-check-publish`
+  and `composer check-platform-reqs --no-dev`. Distinguish pre-existing
+  incompatibilities from those introduced by the changes.
+* Copy each changed extension into `ext/bryxfr/{name}/` of an isolated phpBB
+  test board compatible with the versions declared in its `composer.json`.
+  Validate each manifest from the extension folder.
+* For each concerned extension, in particular `bryxfr/autopolls`,
+  `bryxfr/recyclebin` and `bryxfr/seourls`, test installation, enabling,
+  disabling, update, migrations and data deletion on a disposable database.
+* Check the extension's own features, its permissions, events and Symfony
+  services. Run EPV and report any check that could not be run.
+* Check the migrations in their expected order and test their
+  reversibility on a copy of the database. For rewritten URLs, check the
+  Apache rules and the redirections after disabling.
+* Read the PHP and Apache logs and check for regressions on the affected
+  paths.
 
-* Vérifier la syntaxe de chaque fichier PHP modifié avec `php -l chemin/du/fichier.php`.
-* Dans chaque composant concerné, exécuter `composer validate --no-check-publish` et `composer check-platform-reqs --no-dev`. Distinguer les incompatibilités préexistantes de celles introduites par les modifications.
-* Copier chaque extension modifiée dans `ext/bryxfr/{nom}/` sur une installation de test isolée de phpBB compatible avec les versions déclarées dans son `composer.json`. Valider chaque manifeste depuis le dossier de l’extension.
-* Pour chaque extension concernée, notamment `bryxfr/autopolls`, `bryxfr/recyclebin` et `bryxfr/seourls`, tester l’installation, l’activation, la désactivation, la mise à jour, les migrations et la suppression des données sur une base jetable.
-* Vérifier les fonctionnalités propres à l’extension, ses permissions, ses événements et ses services Symfony. Exécuter EPV et signaler tout contrôle impossible à effectuer.
-* Vérifier les migrations dans l’ordre prévu et tester leur réversibilité sur une copie de la base. Pour les URL réécrites, contrôler les règles Apache et les redirections après désactivation.
-* Examiner les journaux PHP et Apache et contrôler les régressions sur les parcours concernés.
+## Versions
 
-Exigences des versions du code :
+* Use the `major.minor.patch` format for every component.
+* Only Bryx decides to change the major or the minor version.
+* Increase the patch on every change, whether a creation, a modification or
+  a deletion.
+* When the patch would exceed 999, increase the minor by 1 and reset the
+  patch to 0. For example, `1.4.999` becomes `1.5.0`.
 
-* Appliquer le format `majeure.mineure.correctif` à tous les composants.
-* Réserver à Bryx seul la décision de changer la version majeure.
-* Incrémenter le correctif à chaque correction, qu’il s’agisse d’une création, d’une modification ou d’une suppression.
-* Lorsque le correctif dépasserait 999, incrémenter la version mineure de 1 et remettre le correctif à 0. Par exemple, passer de `1.4.999` à `1.5.0`.
+## Changelogs and migrations
 
-Suivi des versions et des migrations :
+* Keep a `CHANGELOG.md` file in each `bryxfr` extension and update it on
+  every change of the extension.
+* The test environment at the root has its own `VERSION` and
+  `CHANGELOG.md`.
 
-* Tenir un fichier `CHANGELOG.md` dans chaque extension de `bryxfr` et le mettre à jour à chaque modification de l’extension.
+## Report before any push to master
 
-Bilan avant tout envoi sur master :
-
-* Indiquer les fichiers modifiés, les fonctionnalités concernées et les risques de régression.
-* Distinguer les contrôles réussis, échoués, bloqués et non exécutés. Préciser les motifs, les incompatibilités et les avertissements constatés.
-* Ne déclarer une fonctionnalité opérationnelle qu’après avoir vérifié son fonctionnement.
-
-Bien cordialement,\
-Bryx
-
----
+* List the changed files, the affected features and the regression risks.
+* Separate the passed, failed, blocked and skipped checks. Give the
+  reasons, incompatibilities and warnings found.
+* Only declare a feature working after checking that it works.
