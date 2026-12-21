@@ -13,9 +13,10 @@ namespace bryxfr\avatarresize;
 /**
  * Image work of the extension, with PHP's GD library only.
  *
- * An image is turned upright (orientation of phone photos), scaled down to fit the largest dimensions and written again
- * in the same format. Writing it again drops every metadata block (EXIF with GPS position and camera, XMP, IPTC,
- * comments, embedded thumbnails). Animated images are never touched: GD would keep only their first frame.
+ * An image too large or turned sideways (orientation of phone photos) is turned upright, scaled down to fit the largest
+ * dimensions and encoded again in the same format, its colour profile put back. An image at the right size only loses
+ * its metadata (cleaner), without being encoded again. Animated images are never encoded again: GD would keep only
+ * their first frame.
  */
 class resizer
 {
@@ -23,6 +24,7 @@ class resizer
 	public const UNCHANGED = 0;
 	public const DONE = 1;
 	public const SKIPPED = 2;
+	public const REFUSED = 3;
 
 	/** Image types handled, as returned by getimagesize(). */
 	public const TYPES = array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP);
@@ -30,11 +32,20 @@ class resizer
 	/** Bytes of memory used by GD per pixel of a true colour image, with a margin. */
 	public const BYTES_PER_PIXEL = 6;
 
+	/** Smallest gain, in percent of the cleaned file, for an image at the right size to be encoded again. */
+	public const MIN_GAIN = 10;
+
+	/** Largest image turned into a palette PNG, in pixels (the colours are counted one by one). */
+	public const PALETTE_MAX_PIXELS = 65536;
+
 	/** @var int JPEG and WebP quality, 1 to 100 */
 	protected $quality;
 
 	/** @var int Largest source image handled, in pixels */
 	protected $max_pixels;
+
+	/** @var cleaner */
+	protected $cleaner;
 
 	/**
 	 * Constructor
@@ -46,70 +57,109 @@ class resizer
 	{
 		$this->quality = max(1, min(100, (int) $quality));
 		$this->max_pixels = max(1, (int) $max_pixels);
+		$this->cleaner = new cleaner();
 	}
 
 	/**
 	 * Processes an image file in place.
 	 *
+	 * An image too large or turned sideways is encoded again by GD, its colour profile put back. Otherwise, with
+	 * $strip, its metadata is removed without encoding it again (no quality lost), unless encoding it again saves at
+	 * least MIN_GAIN percent. An image whose structure cannot be read is always encoded again, as its metadata could
+	 * not be found; when that fails too, it is refused.
+	 *
 	 * @param string	$path		Image file
 	 * @param int		$max_width	Largest width, 0 for no limit
 	 * @param int		$max_height	Largest height, 0 for no limit
-	 * @param bool		$always		Write the image again even when it has the right size and orientation, to drop
-	 *								its metadata
-	 * @return int UNCHANGED (nothing to do or not an image handled here), DONE, or SKIPPED (too large for this server,
-	 *             animated, unreadable or not written)
+	 * @param bool		$strip		Remove the metadata even when the image has the right size and orientation
+	 * @param bool		$orient		Turn the image upright; false keeps its orientation tag (avatars already saved,
+	 *								whose dimensions are stored by phpBB)
+	 * @return int UNCHANGED (nothing to do or not an image handled here), DONE, SKIPPED (too large for this server,
+	 *             animated or not written: left to phpBB) or REFUSED (metadata that cannot be removed, crafted header)
 	 */
-	public function process($path, $max_width, $max_height, $always)
+	public function process($path, $max_width, $max_height, $strip, $orient = true)
 	{
 		$info = @getimagesize($path);
 
-		if ($info === false || !in_array($info[2], self::TYPES, true) || !$this->is_supported($info[2]))
+		if ($info === false || !in_array($info[2], self::TYPES, true) || !$info[0] || !$info[1])
 		{
 			return self::UNCHANGED;
 		}
 
 		list($width, $height, $type) = $info;
-		$orientation = ($type === IMAGETYPE_JPEG) ? $this->jpeg_orientation($path) : 1;
+		$bytes = (string) @file_get_contents($path);
+		$orientation = $this->cleaner->orientation($bytes, $type);
+		$turn = $orient && $orientation >= 2;
+		$clean = $this->cleaner->clean($bytes, $type, $turn ? 0 : $orientation, $found);
+
+		// Frame header read by the decoder other than the one getimagesize() saw: real dimensions unknown.
+		if ($clean !== null && $type === IMAGETYPE_JPEG && ($found['width'] !== $width || $found['height'] !== $height))
+		{
+			return self::REFUSED;
+		}
 
 		// Orientations 5 to 8 swap width and height.
-		$upright_width = ($orientation >= 5) ? $height : $width;
-		$upright_height = ($orientation >= 5) ? $width : $height;
+		$upright_width = ($turn && $orientation >= 5) ? $height : $width;
+		$upright_height = ($turn && $orientation >= 5) ? $width : $height;
 		list($new_width, $new_height) = $this->fit($upright_width, $upright_height, (int) $max_width, (int) $max_height);
-
 		$resize = $new_width !== $upright_width || $new_height !== $upright_height;
 
-		if (!$resize && $orientation === 1 && !$always)
+		// GD keeps only the first frame of an animation and renders a CMYK JPEG without Adobe header almost black.
+		$encodable = $this->is_supported($type) && !$found['animated'] && !$this->is_animated($bytes, $type)
+			&& !($type === IMAGETYPE_JPEG && $found['components'] === 4 && !$found['adobe'])
+			&& $width * $height <= $this->max_pixels && $this->has_memory($width * $height + $new_width * $new_height);
+		unset($bytes);
+
+		if ($resize || $turn)
+		{
+			$encoded = $encodable ? $this->encode($path, $type, $turn ? $orientation : 1, $new_width, $new_height, $found['profile']) : null;
+
+			if ($encoded !== null)
+			{
+				return $this->save($path, $encoded) ? self::DONE : self::SKIPPED;
+			}
+
+			// Only turned sideways: cleaned, its orientation tag kept for the browsers. Too large: left to phpBB.
+			if (!$resize && $clean !== null && $strip)
+			{
+				$clean = $this->cleaner->clean((string) @file_get_contents($path), $type, $orientation, $found);
+
+				return ($clean !== null && $this->save($path, $clean)) ? self::DONE : self::SKIPPED;
+			}
+
+			return ($clean === null && $strip) ? self::REFUSED : self::SKIPPED;
+		}
+
+		if (!$strip)
 		{
 			return self::UNCHANGED;
 		}
 
-		if ($width * $height > $this->max_pixels || $this->is_animated($path, $type) || !$this->has_memory($width * $height + $new_width * $new_height))
+		// Structure not read to the end: encoded again whatever the gain, or refused.
+		if ($clean === null)
 		{
-			return self::SKIPPED;
+			$encoded = ($encodable && $orientation < 2) ? $this->encode($path, $type, 1, $width, $height, array()) : null;
+
+			return ($encoded !== null && $this->save($path, $encoded)) ? self::DONE : self::REFUSED;
 		}
 
-		$image = $this->read($path, $type);
-
-		if ($image === false)
+		// Encoded again only when it saves enough (a GIF is already a compact palette, an animation would be lost).
+		if ($encodable && $type !== IMAGETYPE_GIF && $orientation < 2)
 		{
-			return self::SKIPPED;
+			$encoded = $this->encode($path, $type, 1, $width, $height, $found['profile']);
+
+			if ($encoded !== null && strlen($encoded) * 100 <= strlen($clean) * (100 - self::MIN_GAIN))
+			{
+				return $this->save($path, $encoded) ? self::DONE : self::SKIPPED;
+			}
 		}
 
-		$image = $this->turn_upright($image, $orientation);
-
-		if ($resize)
+		if ($clean === (string) @file_get_contents($path))
 		{
-			$image = $this->scale($image, $new_width, $new_height, $type);
+			return self::UNCHANGED;
 		}
 
-		$written = ($image !== false) && $this->write($image, $path, $type, $new_width, $new_height);
-
-		if ($image !== false)
-		{
-			imagedestroy($image);
-		}
-
-		return $written ? self::DONE : self::SKIPPED;
+		return $this->save($path, $clean) ? self::DONE : self::SKIPPED;
 	}
 
 	/**
@@ -147,100 +197,6 @@ class resizer
 	}
 
 	/**
-	 * Orientation of a JPEG photo (EXIF tag 0x0112, 1 to 8), 1 when absent or unreadable.
-	 *
-	 * Only the first segments of the file are read: the EXIF block comes right after the start of the image.
-	 *
-	 * @param string $path JPEG file
-	 * @return int
-	 */
-	public function jpeg_orientation($path)
-	{
-		$data = @file_get_contents($path, false, null, 0, 131072);
-
-		if (!is_string($data) || strncmp($data, "\xFF\xD8", 2) !== 0)
-		{
-			return 1;
-		}
-
-		$offset = 2;
-		$length = strlen($data);
-
-		// Walk the segments until the EXIF block (APP1) or the image data.
-		while ($offset + 4 <= $length && $data[$offset] === "\xFF")
-		{
-			$marker = ord($data[$offset + 1]);
-			$size = unpack('n', substr($data, $offset + 2, 2))[1];
-
-			if ($marker === 0xDA || $size < 2)
-			{
-				break;
-			}
-
-			if ($marker === 0xE1 && substr($data, $offset + 4, 6) === "Exif\0\0")
-			{
-				return $this->tiff_orientation((string) substr($data, $offset + 10, $size - 8));
-			}
-
-			$offset += 2 + $size;
-		}
-
-		return 1;
-	}
-
-	/**
-	 * Orientation tag of the first directory of a TIFF block (the content of the EXIF segment).
-	 *
-	 * @param string $tiff TIFF block
-	 * @return int
-	 */
-	protected function tiff_orientation($tiff)
-	{
-		$order = substr($tiff, 0, 2);
-
-		if ($order !== 'II' && $order !== 'MM')
-		{
-			return 1;
-		}
-
-		$short = ($order === 'II') ? 'v' : 'n';
-		$long = ($order === 'II') ? 'V' : 'N';
-
-		if (strlen($tiff) < 8)
-		{
-			return 1;
-		}
-
-		$directory = unpack($long, substr($tiff, 4, 4))[1];
-
-		if ($directory + 2 > strlen($tiff))
-		{
-			return 1;
-		}
-
-		$entries = unpack($short, substr($tiff, $directory, 2))[1];
-
-		for ($i = 0; $i < $entries; $i++)
-		{
-			$entry = $directory + 2 + 12 * $i;
-
-			if ($entry + 12 > strlen($tiff))
-			{
-				break;
-			}
-
-			if (unpack($short, substr($tiff, $entry, 2))[1] === 0x0112)
-			{
-				$value = unpack($short, substr($tiff, $entry + 8, 2))[1];
-
-				return ($value >= 1 && $value <= 8) ? $value : 1;
-			}
-		}
-
-		return 1;
-	}
-
-	/**
 	 * Whether GD can read and write this type on this server.
 	 *
 	 * @param int $type Image type
@@ -271,26 +227,19 @@ class resizer
 	/**
 	 * Whether a GIF has several frames or a WebP holds an animation.
 	 *
-	 * @param string	$path	Image file
+	 * @param string	$bytes	Whole image file
 	 * @param int		$type	Image type
 	 * @return bool
 	 */
-	protected function is_animated($path, $type)
+	protected function is_animated($bytes, $type)
 	{
 		if ($type === IMAGETYPE_WEBP)
 		{
 			// Extended WebP header (VP8X): animation flag in the byte after the chunk size.
-			$header = (string) @file_get_contents($path, false, null, 0, 21);
-
-			return substr($header, 12, 4) === 'VP8X' && (ord(substr($header, 20, 1)) & 0x02);
+			return substr($bytes, 12, 4) === 'VP8X' && (ord(substr($bytes, 20, 1)) & 0x02);
 		}
 
-		if ($type !== IMAGETYPE_GIF)
-		{
-			return false;
-		}
-
-		return $this->gif_frames((string) @file_get_contents($path)) > 1;
+		return $type === IMAGETYPE_GIF && $this->gif_frames($bytes) > 1;
 	}
 
 	/**
@@ -484,54 +433,158 @@ class resizer
 	}
 
 	/**
-	 * Image written in place of the file, in its format. The file is only replaced once the new image is checked.
+	 * Image encoded again by GD: turned upright, scaled, written in its format with its colour profile put back.
 	 *
-	 * @param resource|\GdImage	$image	Image
-	 * @param string			$path	Image file
-	 * @param int				$type	Image type
-	 * @param int				$width	Expected width
-	 * @param int				$height	Expected height
-	 * @return bool
+	 * @param string	$path			Image file
+	 * @param int		$type			Image type
+	 * @param int		$orientation	EXIF orientation to apply, 1 to 8
+	 * @param int		$width			Width of the result, once upright
+	 * @param int		$height			Height of the result, once upright
+	 * @param array		$profile		Blocks of the colour profile (cleaner::clean())
+	 * @return string|null Encoded image, checked; null when GD fails
 	 */
-	protected function write($image, $path, $type, $width, $height)
+	protected function encode($path, $type, $orientation, $width, $height, array $profile)
 	{
-		$temporary = @tempnam(dirname($path), 'bryxfr_avatarresize_');
+		$image = $this->read($path, $type);
 
-		if ($temporary === false)
+		if ($image === false)
 		{
-			return false;
+			return null;
 		}
+
+		$image = $this->turn_upright($image, $orientation);
+
+		if (imagesx($image) !== $width || imagesy($image) !== $height)
+		{
+			$image = $this->scale($image, $width, $height, $type);
+
+			if ($image === false)
+			{
+				return null;
+			}
+		}
+
+		if ($type === IMAGETYPE_PNG)
+		{
+			$image = $this->palette($image);
+		}
+
+		ob_start();
 
 		switch ($type)
 		{
 			case IMAGETYPE_JPEG:
 				imageinterlace($image, true);
-				$written = imagejpeg($image, $temporary, $this->quality);
+				$written = imagejpeg($image, null, $this->quality);
 			break;
 
 			case IMAGETYPE_PNG:
 				imagesavealpha($image, true);
-				$written = imagepng($image, $temporary, 9);
+				$written = imagepng($image, null, 9);
 			break;
 
 			case IMAGETYPE_GIF:
-				$written = imagegif($image, $temporary);
+				$written = imagegif($image);
 			break;
 
 			default:
 				imagesavealpha($image, true);
-				$written = imagewebp($image, $temporary, $this->quality);
+				$written = imagewebp($image, null, $this->quality);
 			break;
 		}
 
-		$check = $written ? @getimagesize($temporary) : false;
-		$valid = $check !== false && $check[2] === $type && (int) $check[0] === imagesx($image) && (int) $check[1] === imagesy($image);
+		$bytes = (string) ob_get_clean();
+		imagedestroy($image);
 
-		// The file keeps its path and rights: an uploaded file must stay where PHP received it.
-		$replaced = $valid && @file_put_contents($path, (string) @file_get_contents($temporary)) !== false;
-		@unlink($temporary);
+		// The comment of GD is removed, then the colour profile, which GD drops without converting the colours, is put
+		// back as it was.
+		$bytes = $written ? $this->cleaner->clean($bytes, $type, 0, $unused) : null;
+		$bytes = ($bytes !== null) ? $this->cleaner->attach_profile($bytes, $type, $profile) : null;
+
+		$check = ($written && $bytes !== null && $bytes !== '') ? @getimagesizefromstring($bytes) : false;
+
+		return ($check !== false && $check[2] === $type && (int) $check[0] === $width && (int) $check[1] === $height) ? $bytes : null;
+	}
+
+	/**
+	 * Opaque PNG of 256 colours or fewer turned into a palette PNG, which loses nothing and is much lighter. The colours
+	 * are counted and copied pixel by pixel: the conversion of GD (imagetruecolortopalette()) approaches them.
+	 *
+	 * @param resource|\GdImage $image True colour image
+	 * @return resource|\GdImage The palette image, or the same image
+	 */
+	protected function palette($image)
+	{
+		$width = imagesx($image);
+		$height = imagesy($image);
+
+		if (!imageistruecolor($image) || $width * $height > self::PALETTE_MAX_PIXELS)
+		{
+			return $image;
+		}
+
+		$colors = array();
+
+		for ($y = 0; $y < $height; $y++)
+		{
+			for ($x = 0; $x < $width; $x++)
+			{
+				$color = imagecolorat($image, $x, $y);
+
+				// Transparency is kept in true colour.
+				if ($color >> 24)
+				{
+					return $image;
+				}
+
+				if (!isset($colors[$color]))
+				{
+					if (count($colors) === 256)
+					{
+						return $image;
+					}
+					$colors[$color] = true;
+				}
+			}
+		}
+
+		$palette = imagecreate($width, $height);
+
+		if ($palette === false)
+		{
+			return $image;
+		}
+
+		foreach ($colors as $color => $unused)
+		{
+			$colors[$color] = imagecolorallocate($palette, ($color >> 16) & 0xFF, ($color >> 8) & 0xFF, $color & 0xFF);
+		}
+
+		for ($y = 0; $y < $height; $y++)
+		{
+			for ($x = 0; $x < $width; $x++)
+			{
+				imagesetpixel($palette, $x, $y, $colors[imagecolorat($image, $x, $y)]);
+			}
+		}
+		imagedestroy($image);
+
+		return $palette;
+	}
+
+	/**
+	 * New content written in place of the file. The file keeps its path and rights: an uploaded file must stay where
+	 * PHP received it.
+	 *
+	 * @param string	$path	Image file
+	 * @param string	$bytes	New content
+	 * @return bool
+	 */
+	protected function save($path, $bytes)
+	{
+		$written = @file_put_contents($path, $bytes) === strlen($bytes);
 		clearstatcache(true, $path);
 
-		return $replaced;
+		return $written;
 	}
 }

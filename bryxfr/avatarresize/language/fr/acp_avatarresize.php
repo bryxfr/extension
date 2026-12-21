@@ -21,7 +21,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACP_BRYXFR_AVATARRESIZE'						=> 'Redimensionnement des avatars',
 	'ACP_BRYXFR_AVATARRESIZE_STRIP'					=> 'Retirer les informations des photos',
-	'ACP_BRYXFR_AVATARRESIZE_STRIP_EXPLAIN'			=> 'Réécrire chaque avatar envoyé, ce qui retire les informations enregistrées dans les photos : position GPS, appareil, date de prise de vue, commentaires. Désactivé, seuls les avatars trop grands ou mal orientés sont réécrits.',
+	'ACP_BRYXFR_AVATARRESIZE_STRIP_EXPLAIN'			=> 'Retirer de chaque avatar envoyé les informations enregistrées dans les photos (position GPS, appareil, date de prise de vue, commentaires) sans le réencoder, donc sans perte de qualité. Désactivé, seuls les avatars trop grands ou mal orientés sont traités.',
 	'ACP_BRYXFR_AVATARRESIZE_MAX_UPLOAD'			=> 'Plus grande photo acceptée',
 	'ACP_BRYXFR_AVATARRESIZE_MAX_UPLOAD_EXPLAIN'	=> 'Plus gros fichier accepté à l’envoi d’un avatar, en Kio (0 à 102 400). Il est réduit avant le contrôle de la taille maximale des avatars du forum. 0 garde la limite du forum pour le fichier envoyé. La limite d’envoi de PHP du serveur s’applique toujours.',
 	'ACP_BRYXFR_AVATARRESIZE_QUALITY'				=> 'Qualité des images',

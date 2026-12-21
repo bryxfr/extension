@@ -6,3 +6,12 @@ services:
             - '@language'
         tags:
             - { name: event.listener }
+
+    bryxfr.avatarresize.console.optimize:
+        class: bryxfr\avatarresize\console\optimize
+        arguments:
+            - '@user'
+            - '@config'
+            - '%core.root_path%'
+        tags:
+            - { name: console.command }

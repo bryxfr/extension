@@ -136,10 +136,10 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Uploaded avatar scaled down to the board maximum and written again without its metadata.
+	 * Uploaded avatar scaled down to the board maximum and cleaned of its metadata.
 	 *
-	 * Nothing is refused here: an image that cannot be processed is left as received, and phpBB applies its own
-	 * checks to it.
+	 * An image that cannot be processed (too large for the server, animated) is left as received, and phpBB applies
+	 * its own checks to it. An image whose metadata cannot be removed, or with a crafted header, is refused.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -159,7 +159,19 @@ class listener implements EventSubscriberInterface
 			$this->setting('max_megapixels', self::MIN_MEGAPIXELS, self::MAX_MEGAPIXELS) * 1000000
 		);
 
-		$resizer->process($path, (int) $this->config['avatar_max_width'], (int) $this->config['avatar_max_height'], !empty($this->config[self::CONFIG_PREFIX . 'strip']));
+		$result = $resizer->process($path, (int) $this->config['avatar_max_width'], (int) $this->config['avatar_max_height'], !empty($this->config[self::CONFIG_PREFIX . 'strip']));
+
+		if ($result === resizer::REFUSED)
+		{
+			$this->restore_board_filesize();
+			$this->language->add_lang('avatarresize', 'bryxfr/avatarresize');
+
+			$error = $event['error'];
+			$error[] = 'BRYXFR_AVATARRESIZE_REFUSED';
+			$event['error'] = $error;
+
+			return;
+		}
 
 		$this->check_board_filesize($event, $path);
 	}

@@ -4,6 +4,13 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.32] - 2026-12-21
+
+### Modifié
+- Extension `bryxfr/avatarresize` (Avatar Resize) 1.0.1 : métadonnées retirées
+  sans réencodage, profil de couleurs gardé, refus des images piégées et
+  commande pour les avatars déjà envoyés (issue #40).
+
 ## [0.0.31] - 2026-12-21
 
 ### Modifié
