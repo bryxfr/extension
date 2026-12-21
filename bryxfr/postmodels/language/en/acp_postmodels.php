@@ -40,10 +40,6 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTMODELS_WHERE'			=> 'Who and where',
 	'ACP_BRYXFR_POSTMODELS_LEVEL'			=> 'Kept for',
 	'ACP_BRYXFR_POSTMODELS_LEVEL_EXPLAIN'	=> 'Moderators see the templates kept for moderators in the forums they moderate; administrators and founders see all the templates up to their level.',
-	'ACP_BRYXFR_POSTMODELS_FORUMS'			=> 'Forums',
-	'ACP_BRYXFR_POSTMODELS_FORUMS_EXPLAIN'	=> 'Select none to offer the template in all forums. Hold Ctrl or Shift to select several forums.',
-	'ACP_BRYXFR_POSTMODELS_FORUMS_ALL'		=> 'All forums',
-	'ACP_BRYXFR_POSTMODELS_FORUMS_GONE'		=> 'Deleted forums only',
 	'ACP_BRYXFR_POSTMODELS_PM'				=> 'Offer in private messages',
 	'ACP_BRYXFR_POSTMODELS_PM_EXPLAIN'		=> 'Members also need the permission to insert templates in private messages.',
 

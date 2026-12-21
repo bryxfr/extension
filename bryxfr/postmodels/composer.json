@@ -1,9 +1,9 @@
 {
     "name": "bryxfr/postmodels",
     "type": "phpbb-extension",
-    "description": "Ready-made post templates that members insert from the editor, per forum and in private messages, with access levels and fields to fill in.",
+    "description": "Ready-made post templates that members insert from the editor, in forums and in private messages, with access levels and fields to fill in.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

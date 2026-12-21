@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Retrait du choix des forums d’un modèle : un modèle est proposé dans tous les forums où le membre peut insérer des modèles, selon son niveau d’accès (issue #28).
+- Champ « Forums » retiré du formulaire de l’ACP et colonne « Forums » retirée de la liste des modèles, avec leurs chaînes de langue.
+- Migration `v102` : suppression de la colonne `model_forums` (rétablie, vide, au retour arrière).
+
 ## 1.0.1
 
 - La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).

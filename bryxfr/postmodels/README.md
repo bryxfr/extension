@@ -24,7 +24,7 @@ Le texte d’un modèle n’est envoyé qu’à l’insertion, après une nouvel
 - **Variables**, remplacées à l’insertion ou laissées vides quand elles ne s’appliquent pas : `{USERNAME}`, `{SITE_NAME}`, `{BOARD_URL}`, `{FORUM_NAME}`, `{FORUM_URL}`, `{TOPIC_TITLE}`, `{TOPIC_URL}`, `{DATE}`, `{TIME}` (date et heure selon le fuseau du membre).
 - **Champs à remplir** : `{{Nom}}`. Jusqu’à 20 noms de 60 caractères au plus ; un nom répété reçoit la même valeur.
 - **Réservé aux** : membres, modérateurs (dans les forums qu’ils modèrent), administrateurs ou fondateurs. Seul un fondateur peut créer, modifier ou supprimer un modèle réservé aux fondateurs.
-- **Forums** : aucun choix pour tous les forums, sinon les forums choisis.
+- **Forums** : chaque modèle est proposé dans tous les forums où le membre a la permission `f_bryxfr_postmodels`.
 - **Messages privés** : oui ou non.
 
 La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éditeur. Les ajouts, modifications, suppressions et réglages sont inscrits dans le journal d’administration.

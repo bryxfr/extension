@@ -30,10 +30,6 @@
 				<dd><select name="model_level" id="model_level">{% for level in bryxfr_postmodels_levels %}<option value="{{ level.VALUE }}"{% if level.SELECTED %} selected="selected"{% endif %}>{{ level.NAME }}</option>{% endfor %}</select></dd>
 			</dl>
 			<dl>
-				<dt><label for="model_forums">{{ lang('ACP_BRYXFR_POSTMODELS_FORUMS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_FORUMS_EXPLAIN') }}</span></dt>
-				<dd><select name="model_forums[]" id="model_forums" multiple="multiple" size="10">{{ BRYXFR_POSTMODELS_FORUMS }}</select></dd>
-			</dl>
-			<dl>
 				<dt><label for="model_pm">{{ lang('ACP_BRYXFR_POSTMODELS_PM') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_PM_EXPLAIN') }}</span></dt>
 				<dd><label><input type="radio" class="radio" name="model_pm" id="model_pm" value="1"{% if BRYXFR_POSTMODELS_PM %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="model_pm" value="0"{% if not BRYXFR_POSTMODELS_PM %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 			</dl>
@@ -68,7 +64,6 @@
 			<tr>
 				<th>{{ lang('ACP_BRYXFR_POSTMODELS_TITLE') }}</th>
 				<th>{{ lang('ACP_BRYXFR_POSTMODELS_LEVEL') }}</th>
-				<th>{{ lang('ACP_BRYXFR_POSTMODELS_FORUMS') }}</th>
 				<th>{{ lang('ACP_BRYXFR_POSTMODELS_PM_SHORT') }}</th>
 				<th>{{ lang('ACTION') }}</th>
 			</tr>
@@ -78,7 +73,6 @@
 				<tr>
 					<td><strong>{{ model.TITLE }}</strong></td>
 					<td>{{ model.LEVEL }}</td>
-					<td>{{ model.FORUMS }}</td>
 					<td>{% if model.S_PM %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>
 					<td class="actions">
 						{% if not loop.first %}<a href="{{ model.U_UP }}">{{ ICON_MOVE_UP }}</a>{% else %}{{ ICON_MOVE_UP_DISABLED }}{% endif %}
@@ -88,7 +82,7 @@
 					</td>
 				</tr>
 			{% else %}
-				<tr><td colspan="5" style="text-align: center;">{{ lang('ACP_BRYXFR_POSTMODELS_NONE') }}</td></tr>
+				<tr><td colspan="4" style="text-align: center;">{{ lang('ACP_BRYXFR_POSTMODELS_NONE') }}</td></tr>
 			{% endfor %}
 		</tbody>
 	</table>

@@ -126,20 +126,17 @@ class main_module
 			trigger_error($this->language->lang('CONFIG_UPDATED') . adm_back_link($this->u_action));
 		}
 
-		$forum_names = $this->forum_names();
 		$hash = generate_link_hash('bryxfr_postmodels_move');
 		$founder = $this->is_founder();
 
 		foreach ($this->catalog->all() as $model)
 		{
-			$forums = array_intersect_key($forum_names, array_flip($model['forums']));
 			$editable = $founder || $model['level'] < catalog::FOUNDERS;
 
 			$this->template->assign_block_vars('bryxfr_postmodels', array(
 				'TITLE'		=> $model['title'],
 				'LEVEL'		=> $this->language->lang(catalog::LEVELS[$model['level']]),
 				'S_PM'		=> $model['pm'],
-				'FORUMS'	=> $model['forums'] ? ($forums ? implode(', ', $forums) : $this->language->lang('ACP_BRYXFR_POSTMODELS_FORUMS_GONE')) : $this->language->lang('ACP_BRYXFR_POSTMODELS_FORUMS_ALL'),
 				'U_EDIT'	=> $editable ? $this->u_action . '&amp;action=edit&amp;id=' . $model['id'] : '',
 				'U_DELETE'	=> $editable ? $this->u_action . '&amp;action=delete&amp;id=' . $model['id'] : '',
 				'U_UP'		=> $this->u_action . '&amp;action=move_up&amp;id=' . $model['id'] . '&amp;hash=' . $hash,
@@ -185,7 +182,6 @@ class main_module
 				'model_content'	=> '',
 				'model_level'	=> catalog::MEMBERS,
 				'model_pm'		=> 1,
-				'model_forums'	=> array(),
 			);
 		}
 
@@ -201,7 +197,6 @@ class main_module
 				'model_content'	=> rtrim(str_replace("\r\n", "\n", $this->request->variable('model_content', '', true))),
 				'model_level'	=> $this->request->variable('model_level', 0),
 				'model_pm'		=> $this->request->variable('model_pm', 0) ? 1 : 0,
-				'model_forums'	=> array_filter(array_map('intval', $this->request->variable('model_forums', array(0)))),
 			);
 
 			$errors = $this->validate($model, $model_id, $founder);
@@ -233,7 +228,6 @@ class main_module
 			'BRYXFR_POSTMODELS_TITLE'		=> $model['model_title'],
 			'BRYXFR_POSTMODELS_CONTENT'		=> $model['model_content'],
 			'BRYXFR_POSTMODELS_PM'			=> (int) $model['model_pm'],
-			'BRYXFR_POSTMODELS_FORUMS'		=> make_forum_select($model['model_forums'], false, true, true, false),
 			'BRYXFR_POSTMODELS_TITLE_MAX'	=> catalog::TITLE_LENGTH,
 			'U_ACTION'						=> $this->u_action . '&amp;action=' . ($model_id ? 'edit&amp;id=' . (int) $model_id : 'add'),
 			'U_BACK'						=> $this->u_action,
@@ -312,22 +306,6 @@ class main_module
 		$this->catalog->delete($model_id);
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_BRYXFR_POSTMODELS_DELETED', false, array($model['model_title']));
 		trigger_error($this->language->lang('ACP_BRYXFR_POSTMODELS_DELETED') . adm_back_link($this->u_action));
-	}
-
-	/**
-	 * Names of the forums, keyed by ID.
-	 *
-	 * @return array
-	 */
-	protected function forum_names()
-	{
-		$names = array();
-		foreach (make_forum_select(false, false, true, false, false, false, true) as $forum_id => $forum)
-		{
-			$names[(int) $forum_id] = $forum['forum_name'];
-		}
-
-		return $names;
 	}
 
 	/**

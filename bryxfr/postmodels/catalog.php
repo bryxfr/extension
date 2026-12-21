@@ -73,7 +73,7 @@ class catalog
 	/**
 	 * All templates in their order, without their text.
 	 *
-	 * @return array Rows keyed by template ID: id, title, level, pm, forums
+	 * @return array Rows keyed by template ID: id, title, level, pm
 	 */
 	public function all()
 	{
@@ -83,7 +83,7 @@ class catalog
 		{
 			$models = array();
 
-			$sql = 'SELECT model_id, model_title, model_level, model_pm, model_forums
+			$sql = 'SELECT model_id, model_title, model_level, model_pm
 				FROM ' . $this->table . '
 				ORDER BY model_order ASC, model_id ASC';
 			$result = $this->db->sql_query($sql);
@@ -94,7 +94,6 @@ class catalog
 					'title'		=> $row['model_title'],
 					'level'		=> (int) $row['model_level'],
 					'pm'		=> (bool) $row['model_pm'],
-					'forums'	=> self::forum_list($row['model_forums']),
 				);
 			}
 			$this->db->sql_freeresult($result);
@@ -130,6 +129,7 @@ class catalog
 
 	/**
 	 * Templates the current user may insert in a forum, or in private messages when the forum ID is 0.
+	 * A template is offered in every forum; in private messages, only when it allows them.
 	 *
 	 * @param int $forum_id
 	 * @return array
@@ -145,7 +145,7 @@ class catalog
 				return false;
 			}
 
-			return $forum_id ? (!$model['forums'] || in_array($forum_id, $model['forums'], true)) : $model['pm'];
+			return $forum_id || $model['pm'];
 		});
 	}
 
@@ -164,27 +164,18 @@ class catalog
 		$row = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		if (!$row)
-		{
-			return null;
-		}
-
-		$row['model_forums'] = self::forum_list($row['model_forums']);
-
-		return $row;
+		return $row ?: null;
 	}
 
 	/**
 	 * Adds a template at the end of the list, or updates one.
 	 *
-	 * @param array	$data		model_title, model_content, model_level, model_pm, model_forums (array of IDs)
+	 * @param array	$data		model_title, model_content, model_level, model_pm
 	 * @param int	$model_id	0 to add
 	 * @return int Template ID
 	 */
 	public function save(array $data, $model_id = 0)
 	{
-		$data['model_forums'] = implode(',', array_unique(array_map('intval', $data['model_forums'])));
-
 		if ($model_id)
 		{
 			$sql = 'UPDATE ' . $this->table . '
@@ -285,16 +276,5 @@ class catalog
 	public function purge()
 	{
 		$this->cache->destroy(self::CACHE_KEY);
-	}
-
-	/**
-	 * Forum IDs stored as a comma separated list. An empty list means all forums.
-	 *
-	 * @param string $value
-	 * @return array
-	 */
-	protected static function forum_list($value)
-	{
-		return array_values(array_filter(array_map('intval', explode(',', (string) $value))));
 	}
 }

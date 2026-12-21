@@ -40,10 +40,6 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTMODELS_WHERE'			=> 'Pour qui et où',
 	'ACP_BRYXFR_POSTMODELS_LEVEL'			=> 'Réservé aux',
 	'ACP_BRYXFR_POSTMODELS_LEVEL_EXPLAIN'	=> 'Les modérateurs voient les modèles réservés aux modérateurs dans les forums qu’ils modèrent ; administrateurs et fondateurs voient tous les modèles jusqu’à leur niveau.',
-	'ACP_BRYXFR_POSTMODELS_FORUMS'			=> 'Forums',
-	'ACP_BRYXFR_POSTMODELS_FORUMS_EXPLAIN'	=> 'Ne sélectionnez rien pour proposer le modèle dans tous les forums. Ctrl ou Maj pour en choisir plusieurs.',
-	'ACP_BRYXFR_POSTMODELS_FORUMS_ALL'		=> 'Tous les forums',
-	'ACP_BRYXFR_POSTMODELS_FORUMS_GONE'		=> 'Forums supprimés uniquement',
 	'ACP_BRYXFR_POSTMODELS_PM'				=> 'Proposer dans les messages privés',
 	'ACP_BRYXFR_POSTMODELS_PM_EXPLAIN'		=> 'Les membres doivent aussi avoir la permission d’insérer des modèles dans les messages privés.',
 
