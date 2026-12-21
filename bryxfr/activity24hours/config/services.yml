@@ -1,0 +1,19 @@
+services:
+    bryxfr.activity24hours.activity:
+        class: bryxfr\activity24hours\activity
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+
+    bryxfr.activity24hours.listener:
+        class: bryxfr\activity24hours\event\listener
+        arguments:
+            - '@bryxfr.activity24hours.activity'
+            - '@auth'
+            - '@config'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

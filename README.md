@@ -6,15 +6,16 @@ Extensions phpBB `bryxfr/*` et leur environnement de test phpBB 3.3 sous PHP 8.1
 
 Les extensions sont dans `bryxfr/` :
 
-| Dossier                | Extension             | Nom affiché     |
-|------------------------|-----------------------|-----------------|
-| `bryxfr/autopolls/`    | `bryxfr/autopolls`    | Automatic Polls |
-| `bryxfr/avatarresize/` | `bryxfr/avatarresize` | Avatar Resize   |
-| `bryxfr/memberavatar/` | `bryxfr/memberavatar` | Member Avatar   |
-| `bryxfr/recyclebin/`   | `bryxfr/recyclebin`   | Recycle Bin     |
-| `bryxfr/seometa/`      | `bryxfr/seometa`      | SEO Meta        |
-| `bryxfr/seourls/`      | `bryxfr/seourls`      | SEO Urls        |
-| `bryxfr/sitemap/`      | `bryxfr/sitemap`      | Sitemap         |
+| Dossier                   | Extension                | Nom affiché       |
+|---------------------------|--------------------------|-------------------|
+| `bryxfr/activity24hours/` | `bryxfr/activity24hours` | Activity Overview |
+| `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
+| `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
+| `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
+| `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
+| `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
+| `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |
+| `bryxfr/sitemap/`         | `bryxfr/sitemap`         | Sitemap           |
 
 Chaque extension a son propre `README.md` et son propre `CHANGELOG.md`, et sa
 version dans son `composer.json`.
