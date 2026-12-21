@@ -90,25 +90,24 @@ div.sceditor-group {
 	pointer-events: none;
 }
 
-/* Lists of the box: icon and name */
+/* Buttons showing a short text: headings, and the board's own BBCodes after a tag icon */
 
-.sceditor-button-bbcbtext,
-.sceditor-button-bbcblayout,
-.sceditor-button-bbcbblocks {
-	width: auto;
-	white-space: nowrap;
-}
-
-.sceditor-button-bbcbtext::after,
-.sceditor-button-bbcblayout::after,
-.sceditor-button-bbcbblocks::after {
-	content: attr(title) " \25BE";
+.sceditor-button .bbcb-button-text {
 	display: inline-block;
-	margin-left: 2px;
 	font-size: 12px;
 	font-weight: bold;
 	line-height: 18px;
-	vertical-align: top;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.sceditor-button .bbcb-button-text .fa {
+	margin-right: 3px;
+	font-size: 13px;
+}
+
+.sceditor-button[class*="sceditor-button-bbcbboard"] {
+	width: auto;
 }
 
 /* Drop-down lists and forms */
@@ -162,9 +161,10 @@ div.sceditor-dropdown .button:hover,
 	opacity: 0.75;
 }
 
-div.sceditor-dropdown.sceditor-bbcb-text,
-div.sceditor-dropdown.sceditor-bbcb-layout,
-div.sceditor-dropdown.sceditor-bbcb-blocks,
+div.sceditor-dropdown.sceditor-bbcb-fx,
+div.sceditor-dropdown.sceditor-bbcb-float,
+div.sceditor-dropdown.sceditor-bbcb-dir,
+div.sceditor-dropdown.sceditor-bbcb-box,
 div.sceditor-dropdown.sceditor-bbcb-size {
 	padding: 4px 0;
 }

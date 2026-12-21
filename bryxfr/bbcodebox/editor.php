@@ -63,6 +63,14 @@ class editor
 		200	=> 'FONT_HUGE',
 	);
 
+	/** @var array Values of the BBCodes of the box offered as a list by their toolbar button */
+	const CHOICES = array(
+		'fx'	=> array('glow', 'shadow', 'outline', 'blur'),
+		'float'	=> array('left', 'right'),
+		'dir'	=> array('ltr', 'rtl'),
+		'box'	=> array('info', 'success', 'warning', 'error'),
+	);
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -114,8 +122,18 @@ class editor
 			}
 		}
 
+		$choices = array();
+		foreach (self::CHOICES as $name => $values)
+		{
+			foreach ($values as $value)
+			{
+				$choices[$name][] = array($value, $this->language->lang('BRYXFR_BBCB_ED_' . strtoupper($name . '_' . $value)));
+			}
+		}
+
 		return array(
 			'codes'		=> $codes,
+			'choices'	=> $choices,
 			'known'		=> array_values($known),
 			'groups'	=> $groups,
 			'sizes'		=> $sizes,

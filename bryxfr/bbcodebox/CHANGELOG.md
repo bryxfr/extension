@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.1.2
+
+- Éditeur visuel : chaque BBCode a son propre bouton dans la barre d’outils, à la place des listes **Texte**, **Mise en page** et **Blocs** :
+  - un bouton à icône par BBCode de la box proposé au membre (titres `H1`, `H2`, `H3` en texte) ;
+  - `[box]`, `[fx]`, `[float]` et `[dir]` ouvrent la liste de leurs valeurs, `[bgcolor]` la palette de couleurs ;
+  - les BBCodes personnalisés du forum ont aussi leur bouton (icône d’étiquette et nom), et les boutons de phpBB au-dessus de l’éditeur sont masqués.
+
 ## 1.1.1
 
 - Éditeur visuel : icônes Font Awesome de prosilver sur tous les boutons de la barre d’outils, comme les boutons de phpBB, et sur chaque BBCode des listes **Texte**, **Mise en page** et **Blocs**. Les icônes SVG de SCEditor (`monocons`) sont retirées.

@@ -44,9 +44,6 @@
 		link: 'link',
 		unlink: 'chain-broken',
 		email: 'envelope-o',
-		bbcbtext: 'paint-brush',
-		bbcblayout: 'columns',
-		bbcbblocks: 'cubes',
 		source: 'file-code-o',
 		maximize: 'arrows-alt'
 	};
@@ -80,6 +77,22 @@
 		noparse: 'ban'
 	};
 
+	/** Font Awesome 4.7 icons of the values offered in a list */
+	var CHOICE_ICONS = {
+		box: { info: 'info-circle', success: 'check-circle', warning: 'exclamation-triangle', error: 'times-circle' },
+		float: { left: 'align-left', right: 'align-right' },
+		dir: { ltr: 'long-arrow-right', rtl: 'long-arrow-left' }
+	};
+
+	/** BBCodes of the box written by a button of SCEditor itself */
+	var CORE_BUTTONS = ['s', 'sub', 'sup', 'font', 'align', 'hr', 'table'];
+
+	/** Text shown in place of an icon */
+	var CODE_TEXTS = { h1: 'H1', h2: 'H2', h3: 'H3' };
+
+	/** Buttons of the board's own BBCodes, by command name: their tag */
+	var BOARD_TAGS = {};
+
 	/**
 	 * An icon of Font Awesome.
 	 *
@@ -96,13 +109,47 @@
 	}
 
 	/**
+	 * A short text in place of an icon.
+	 *
+	 * @param {string} value
+	 * @return {HTMLElement}
+	 */
+	function text(value) {
+		var element = document.createElement('span');
+
+		element.className = 'bbcb-button-text';
+		element.textContent = value;
+
+		return element;
+	}
+
+	/**
 	 * Icons of the toolbar for SCEditor, taken from Font Awesome like the buttons of phpBB.
 	 */
 	function setupIcons() {
 		window.sceditor.icons.bbcb = function () {
 			return {
 				create: function (command) {
-					return BUTTON_ICONS[command] ? icon(BUTTON_ICONS[command]) : null;
+					var name = command.replace(/^bbcb_/, '');
+
+					if (BUTTON_ICONS[command]) {
+						return icon(BUTTON_ICONS[command]);
+					}
+					if (command !== name && CODE_TEXTS[name]) {
+						return text(CODE_TEXTS[name]);
+					}
+					if (command !== name && CODE_ICONS[name]) {
+						return icon(CODE_ICONS[name]);
+					}
+					if (BOARD_TAGS[command]) {
+						var label = text(BOARD_TAGS[command]);
+
+						label.insertBefore(icon('tag'), label.firstChild);
+
+						return label;
+					}
+
+					return null;
 				}
 			};
 		};
@@ -456,22 +503,60 @@
 		command.set('bulletlist', { txtExec: ['[list]\n[*]', '\n[/list]'] });
 		command.set('orderedlist', { txtExec: ['[list=1]\n[*]', '\n[/list]'] });
 
-		Object.keys(settings.groups).forEach(function (group) {
-			command.set('bbcb' + group, {
-				tooltip: settings.groups[group],
-				exec: function (caller) {
-					var editor = this;
+		// One button for each BBCode of the box; a list when the BBCode takes a value from a fixed list
+		settings.codes.forEach(function (code) {
+			if (CORE_BUTTONS.indexOf(code.name) !== -1) {
+				return;
+			}
 
-					dropDown(editor, caller, group, settings.codes.filter(function (code) {
-						return code.group === group;
-					}).map(function (code) {
-						return [code.label, function () {
-							wrap(editor, code.open, code.close, code.label);
-						}, CODE_ICONS[code.name] || 'tag'];
+			command.set('bbcb_' + code.name, both(function (caller) {
+				var editor = this;
+				var close = '[/' + code.name + ']';
+
+				if (settings.choices[code.name]) {
+					dropDown(editor, caller, code.name, settings.choices[code.name].map(function (choice) {
+						return [choice[1], function () {
+							wrap(editor, '[' + code.name + '=' + choice[0] + ']', close, choice[1]);
+						}, (CHOICE_ICONS[code.name] || {})[choice[0]]];
 					}));
+				} else if (code.name === 'bgcolor') {
+					command.get('color')._dropDown(editor, caller, function (color) {
+						wrap(editor, '[bgcolor=' + color + ']', close, code.label);
+					});
+				} else {
+					wrap(editor, code.open, code.close, code.label);
 				}
-			});
-			command.get('bbcb' + group).txtExec = command.get('bbcb' + group).exec;
+			}));
+			command.get('bbcb_' + code.name).tooltip = code.label;
+		});
+
+		// Buttons of the board's own BBCodes, which phpBB shows above the text area
+		boardButtons().forEach(function (button) {
+			BOARD_TAGS['bbcbboard' + button.id] = button.tag;
+
+			command.set('bbcbboard' + button.id, both(function () {
+				window.bbstyle(button.id);
+			}));
+			command.get('bbcbboard' + button.id).tooltip = button.title;
+		});
+	}
+
+	/**
+	 * Buttons of the board's own BBCodes in the buttons of phpBB.
+	 *
+	 * @return {Array} ID in bbtags, tag and help text of each button
+	 */
+	function boardButtons() {
+		var buttons = document.querySelectorAll('#format-buttons button[name^="addbbcode"]');
+
+		return Array.prototype.filter.call(buttons, function (button) {
+			return !button.matches(REPLACED);
+		}).map(function (button) {
+			return {
+				id: parseInt(button.name.replace('addbbcode', ''), 10),
+				tag: button.value,
+				title: button.title || button.value
+			};
 		});
 	}
 
@@ -505,14 +590,20 @@
 			pick([['bulletlist', true], ['orderedlist', true], ['table', offered.indexOf('table') !== -1],
 				['horizontalrule', offered.indexOf('hr') !== -1]]),
 			pick([['quote', flags.quote === '1'], ['code', true], ['image', flags.img === '1'],
-				['link', flags.url === '1'], ['unlink', flags.url === '1'], ['email', flags.url === '1']]),
-			pick(Object.keys(settings.groups).map(function (group) {
-				return ['bbcb' + group, settings.codes.some(function (code) {
-					return code.group === group;
-				})];
-			})),
-			'source,maximize'
+				['link', flags.url === '1'], ['unlink', flags.url === '1'], ['email', flags.url === '1']])
 		];
+
+		// The BBCodes of the box, group by group, then those of the board
+		Object.keys(settings.groups).forEach(function (group) {
+			groups.push(pick(settings.codes.filter(function (code) {
+				return code.group === group && CORE_BUTTONS.indexOf(code.name) === -1;
+			}).map(function (code) {
+				return ['bbcb_' + code.name, true];
+			})));
+		});
+
+		groups.push(Object.keys(BOARD_TAGS).join(','));
+		groups.push('source,maximize');
 
 		return groups.filter(function (group) {
 			return group !== '';
@@ -650,31 +741,17 @@
 	}
 
 	/**
-	 * Hides the buttons of phpBB the editor replaces.
+	 * Hides the buttons of phpBB: the toolbar of the editor has them all, the board's own BBCodes included.
 	 */
 	function hideButtons() {
-		var buttons = document.getElementById('format-buttons');
-		var palette = document.getElementById('colour_palette');
+		['format-buttons', 'colour_palette'].forEach(function (id) {
+			var element = document.getElementById(id);
 
-		if (palette) {
-			palette.style.display = 'none';
-		}
-		if (!buttons) {
-			return;
-		}
-
-		// Styles show buttons with their own display: the hidden attribute is not enough
-		Array.prototype.forEach.call(buttons.querySelectorAll(REPLACED), function (button) {
-			button.style.display = 'none';
+			// Styles show buttons with their own display: the hidden attribute is not enough
+			if (element) {
+				element.style.display = 'none';
+			}
 		});
-
-		var left = Array.prototype.some.call(buttons.querySelectorAll('button, select, input'), function (button) {
-			return button.offsetParent !== null;
-		});
-
-		if (!left) {
-			buttons.style.display = 'none';
-		}
 	}
 
 	function start() {
