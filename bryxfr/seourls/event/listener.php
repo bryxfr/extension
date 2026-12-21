@@ -172,6 +172,12 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 		$parts = url::split($event['url'], $event['params'], $this->board());
+
+		// ACP: ./index.php is the ACP itself, and redirect() reads ./../ (board index) as the ACP folder, an endless loop.
+		if ($parts !== null && $parts['script'] === 'index.php' && defined('ADMIN_START'))
+		{
+			return;
+		}
 		$pretty = $parts === null ? null : url::build($parts['script'], $parts['params'], array($this->names, 'get'));
 
 		if ($pretty === null)
@@ -734,12 +740,17 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Rewritten phpBB page served, or ''.
+	 * Rewritten phpBB page served, or ''. The ACP is never one: its index.php is not the board index.
 	 *
 	 * @return string
 	 */
 	protected function script(): string
 	{
+		if (defined('ADMIN_START'))
+		{
+			return '';
+		}
+
 		$name = basename(str_replace('\\', '/', (string) $this->request->server('SCRIPT_NAME')));
 
 		return in_array($name, url::scripts(), true) ? $name : '';

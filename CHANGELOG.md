@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.54] - 2026-12-21
+
+### Modifié
+bryxfr/seourls 1.0.7 : `adm/index.php` n’est plus redirigé vers `adm/`, et l’ACP ouverte sans identifiant de session ne tourne plus en boucle (issue #59).
+
 ## [0.0.53] - 2026-12-21
 
 ### Ajouté

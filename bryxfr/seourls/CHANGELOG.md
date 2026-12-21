@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.7
+
+- L’adresse `adm/index.php` de l’ACP n’est plus redirigée vers `adm/` (issue #59) : elle était prise pour l’index du forum. Les autres redirections ne changent pas.
+- Dans l’ACP, les liens vers `index.php` gardent l’adresse de phpBB. Ouvrir l’ACP sans identifiant de session dans l’adresse mène de nouveau à l’index du forum, au lieu d’une boucle de redirection entre `/adm` et `/adm/`.
+
 ## 1.0.6
 
 - Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique des noms affichés, dans la langue par défaut du forum (sans tenir compte des majuscules ni des accents). Les pages d’une même extension restent ensemble. Toute la catégorie est triée à chaque installation d’une extension bryxfr : l’ordre ne dépend plus de l’ordre d’installation.
