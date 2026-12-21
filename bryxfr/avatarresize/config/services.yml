@@ -1,0 +1,8 @@
+services:
+    bryxfr.avatarresize.listener:
+        class: bryxfr\avatarresize\event\listener
+        arguments:
+            - '@config'
+            - '@language'
+        tags:
+            - { name: event.listener }

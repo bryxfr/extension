@@ -47,8 +47,10 @@ These rules apply to every agent or person changing this repository.
 * Never edit third-party dependencies directly and never run
   `composer update` automatically.
 * Test the changes in the cloud before any push to `master`.
-* All content, code included, is written in English. Only the `fr`
-  language packs are in French.
+* Write the code, code comments included, in English. Everything else in
+  the repository (README, CHANGELOG, CLAUDE.md, issues) may be in French
+  (decided by Bryx on 21/12/2026). Each extension ships `en` and `fr`
+  language packs.
 
 ## Test environment
 

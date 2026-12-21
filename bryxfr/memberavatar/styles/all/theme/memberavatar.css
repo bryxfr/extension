@@ -1,0 +1,32 @@
+/* Member Avatar: round thumbnail before the username (member list, team page). */
+.bryxfr-memberavatar {
+	display: inline-block;
+	width: 32px;
+	height: 32px;
+	margin-right: 6px;
+	vertical-align: middle;
+	border-radius: 50%;
+	overflow: hidden;
+}
+
+.bryxfr-memberavatar img {
+	display: block;
+	width: 32px;
+	height: 32px;
+	max-width: none;
+	object-fit: cover;
+}
+
+.bryxfr-memberavatar-initial {
+	background-color: #8f9ba8;
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: bold;
+	line-height: 32px;
+	text-align: center;
+}
+
+[dir="rtl"] .bryxfr-memberavatar {
+	margin-right: 0;
+	margin-left: 6px;
+}

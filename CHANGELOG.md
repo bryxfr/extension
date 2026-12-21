@@ -4,6 +4,17 @@ All notable changes to the test environment of the `bryxfr/extension`
 repository are recorded here.
 Version format: `major.minor.patch`.
 
+## [0.0.11] - 2026-12-21
+
+### Added
+- Four new extensions, written from scratch (issues #15 and #16):
+  `bryxfr/memberavatar`, `bryxfr/seometa`, `bryxfr/sitemap` and
+  `bryxfr/avatarresize`, each at 1.0.0, listed in `README.md`.
+
+### Changed
+- `CLAUDE.md`: the code and its comments stay in English; the rest of the
+  repository may be in French.
+
 ## [0.0.10] - 2026-12-20
 
 ### Changed

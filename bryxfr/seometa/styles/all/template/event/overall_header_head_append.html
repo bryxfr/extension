@@ -1,0 +1,6 @@
+{% for tag in loops.bryxfr_seometa %}
+<meta {{ tag.ATTRIBUTE }}="{{ tag.KEY }}" content="{{ tag.CONTENT }}" />
+{% endfor %}
+{% if BRYXFR_SEOMETA_JSONLD %}
+<script type="application/ld+json">{{ BRYXFR_SEOMETA_JSONLD }}</script>
+{% endif %}

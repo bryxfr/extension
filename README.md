@@ -6,11 +6,15 @@ phpBB extensions `bryxfr/*` and their phpBB 3.3 test environment running PHP 8.1
 
 The extensions live in `bryxfr/`:
 
-| Folder               | Extension           | Display name    |
-|----------------------|---------------------|-----------------|
-| `bryxfr/autopolls/`  | `bryxfr/autopolls`  | Automatic Polls |
-| `bryxfr/recyclebin/` | `bryxfr/recyclebin` | Recycle Bin     |
-| `bryxfr/seourls/`    | `bryxfr/seourls`    | SEO Urls        |
+| Folder                 | Extension             | Display name    |
+|------------------------|-----------------------|-----------------|
+| `bryxfr/autopolls/`    | `bryxfr/autopolls`    | Automatic Polls |
+| `bryxfr/avatarresize/` | `bryxfr/avatarresize` | Avatar Resize   |
+| `bryxfr/memberavatar/` | `bryxfr/memberavatar` | Member Avatar   |
+| `bryxfr/recyclebin/`   | `bryxfr/recyclebin`   | Recycle Bin     |
+| `bryxfr/seometa/`      | `bryxfr/seometa`      | SEO Meta        |
+| `bryxfr/seourls/`      | `bryxfr/seourls`      | SEO Urls        |
+| `bryxfr/sitemap/`      | `bryxfr/sitemap`      | Sitemap         |
 
 Each extension has its own `README.md` and `CHANGELOG.md`, and its version in
 its `composer.json`.

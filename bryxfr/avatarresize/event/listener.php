@@ -1,0 +1,206 @@
+<?php
+/**
+ *
+ * Avatar Resize. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\avatarresize\event;
+
+use bryxfr\avatarresize\resizer;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+/**
+ * Uploaded avatars scaled down and cleaned before phpBB checks their dimensions.
+ *
+ * phpBB checks the dimensions and the final size of an uploaded avatar when it moves the file into the avatar folder,
+ * that is after core.avatar_driver_upload_move_file_before. The file is processed in place during this event, so
+ * phpBB then reads the new dimensions. Avatars sent from a URL (remote upload) follow the same path.
+ */
+class listener implements EventSubscriberInterface
+{
+	/** Prefix of the configuration keys. */
+	public const CONFIG_PREFIX = 'bryxfr_avatarresize_';
+
+	/** Bounds of the settings. */
+	public const MIN_QUALITY = 50;
+	public const MAX_QUALITY = 100;
+	public const MIN_MEGAPIXELS = 1;
+	public const MAX_MEGAPIXELS = 100;
+	public const MAX_UPLOAD_KIB = 102400;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var \phpbb\language\language */
+	protected $language;
+
+	/** @var int|null Avatar file size limit of the board while it is raised for an upload, in bytes */
+	protected $board_filesize;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\config\config		$config
+	 * @param \phpbb\language\language	$language
+	 */
+	public function __construct(\phpbb\config\config $config, \phpbb\language\language $language)
+	{
+		$this->config = $config;
+		$this->language = $language;
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public static function getSubscribedEvents()
+	{
+		return array(
+			'core.acp_board_config_edit_add'				=> 'add_acp_settings',
+			'core.user_setup_after'							=> 'raise_upload_limit',
+			'core.avatar_driver_upload_move_file_before'	=> 'process_avatar',
+		);
+	}
+
+	/**
+	 * ACP › Board configuration › Avatar settings: the settings of the extension.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function add_acp_settings($event)
+	{
+		// The board settings are read after this event: they must hold the saved limit.
+		$this->restore_board_filesize();
+
+		if ($event['mode'] !== 'avatar')
+		{
+			return;
+		}
+
+		$this->language->add_lang('acp_avatarresize', 'bryxfr/avatarresize');
+
+		$display_vars = $event['display_vars'];
+		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
+			'legend_bryxfr_avatarresize'			=> 'ACP_BRYXFR_AVATARRESIZE',
+			self::CONFIG_PREFIX . 'strip'			=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_STRIP', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
+			self::CONFIG_PREFIX . 'max_upload'		=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_MAX_UPLOAD', 'validate' => 'int:0:' . self::MAX_UPLOAD_KIB, 'type' => 'number:0:' . self::MAX_UPLOAD_KIB, 'explain' => true, 'append' => ' ' . $this->language->lang('KIB')),
+			self::CONFIG_PREFIX . 'quality'			=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_QUALITY', 'validate' => 'int:' . self::MIN_QUALITY . ':' . self::MAX_QUALITY, 'type' => 'number:' . self::MIN_QUALITY . ':' . self::MAX_QUALITY, 'explain' => true, 'append' => ' &percnt;'),
+			self::CONFIG_PREFIX . 'max_megapixels'	=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_MAX_MEGAPIXELS', 'validate' => 'int:' . self::MIN_MEGAPIXELS . ':' . self::MAX_MEGAPIXELS, 'type' => 'number:' . self::MIN_MEGAPIXELS . ':' . self::MAX_MEGAPIXELS, 'explain' => true),
+		), array('before' => 'legend2'));
+		$event['display_vars'] = $display_vars;
+	}
+
+	/**
+	 * A photo sent as avatar is often heavier than the avatar size limit of the board, which phpBB and the browser
+	 * (MAX_FILE_SIZE of the upload forms) check before anything else. The limit is raised in memory only, never saved,
+	 * to the extension setting; process_avatar() then applies the board limit to the processed file, and the board
+	 * settings page of the ACP gets the board value back.
+	 *
+	 * @return void
+	 */
+	public function raise_upload_limit()
+	{
+		$limit = 1024 * max(0, min(self::MAX_UPLOAD_KIB, (int) $this->config[self::CONFIG_PREFIX . 'max_upload']));
+		$board_limit = (int) $this->config['avatar_filesize'];
+
+		// A board limit of 0 means no limit.
+		if ($board_limit === 0 || $limit <= $board_limit)
+		{
+			return;
+		}
+
+		$this->board_filesize = $board_limit;
+		$this->config['avatar_filesize'] = $limit;
+	}
+
+	/**
+	 * Board avatar size limit put back for the rest of the request.
+	 *
+	 * @return int|null The board limit, or null when it was not raised
+	 */
+	protected function restore_board_filesize()
+	{
+		$limit = $this->board_filesize;
+
+		if ($limit !== null)
+		{
+			$this->config['avatar_filesize'] = $limit;
+			$this->board_filesize = null;
+		}
+
+		return $limit;
+	}
+
+	/**
+	 * Uploaded avatar scaled down to the board maximum and written again without its metadata.
+	 *
+	 * Nothing is refused here: an image that cannot be processed is left as received, and phpBB applies its own
+	 * checks to it.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function process_avatar($event)
+	{
+		$file = $event['file'];
+		$path = ($file instanceof \phpbb\files\filespec) ? (string) $file->get('filename') : '';
+
+		if (!empty($event['error']) || $path === '' || !empty($file->error) || !is_file($path))
+		{
+			return;
+		}
+
+		$resizer = new resizer(
+			$this->setting('quality', self::MIN_QUALITY, self::MAX_QUALITY),
+			$this->setting('max_megapixels', self::MIN_MEGAPIXELS, self::MAX_MEGAPIXELS) * 1000000
+		);
+
+		$resizer->process($path, (int) $this->config['avatar_max_width'], (int) $this->config['avatar_max_height'], !empty($this->config[self::CONFIG_PREFIX . 'strip']));
+
+		$this->check_board_filesize($event, $path);
+	}
+
+	/**
+	 * When the limit was raised for this upload, the board limit applies to the processed file.
+	 *
+	 * @param \phpbb\event\data	$event
+	 * @param string			$path	Processed file
+	 * @return void
+	 */
+	protected function check_board_filesize($event, $path)
+	{
+		$limit = $this->restore_board_filesize();
+
+		if (!$limit)
+		{
+			return;
+		}
+
+		clearstatcache(true, $path);
+
+		if ((int) @filesize($path) > $limit)
+		{
+			$size = get_formatted_filesize($limit, false);
+			$error = $event['error'];
+			$error[] = $this->language->lang('AVATAR_WRONG_FILESIZE', $size['value'], $size['unit']);
+			$event['error'] = $error;
+		}
+	}
+
+	/**
+	 * Integer setting of the extension, within its bounds.
+	 *
+	 * @param string	$name	Setting name, without prefix
+	 * @param int		$min	Smallest value
+	 * @param int		$max	Largest value
+	 * @return int
+	 */
+	protected function setting($name, $min, $max)
+	{
+		return max($min, min($max, (int) $this->config[self::CONFIG_PREFIX . $name]));
+	}
+}

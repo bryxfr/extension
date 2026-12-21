@@ -1,0 +1,23 @@
+services:
+    bryxfr.sitemap.generator:
+        class: bryxfr\sitemap\generator
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '%core.php_ext%'
+
+    bryxfr.sitemap.controller:
+        class: bryxfr\sitemap\controller\main
+        arguments:
+            - '@bryxfr.sitemap.generator'
+            - '@controller.helper'
+
+    bryxfr.sitemap.listener:
+        class: bryxfr\sitemap\event\listener
+        arguments:
+            - '@bryxfr.sitemap.generator'
+            - '@language'
+        tags:
+            - { name: event.listener }

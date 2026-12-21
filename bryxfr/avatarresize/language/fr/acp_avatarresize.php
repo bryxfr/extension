@@ -1,0 +1,31 @@
+<?php
+/**
+ *
+ * Avatar Resize. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+if (!defined('IN_PHPBB'))
+{
+	exit;
+}
+
+if (empty($lang) || !is_array($lang))
+{
+	$lang = array();
+}
+
+$lang = array_merge($lang, array(
+	'ACP_BRYXFR_AVATARRESIZE'						=> 'Redimensionnement des avatars',
+	'ACP_BRYXFR_AVATARRESIZE_STRIP'					=> 'Retirer les informations des photos',
+	'ACP_BRYXFR_AVATARRESIZE_STRIP_EXPLAIN'			=> 'Réécrire chaque avatar envoyé, ce qui retire les informations enregistrées dans les photos : position GPS, appareil, date de prise de vue, commentaires. Désactivé, seuls les avatars trop grands ou mal orientés sont réécrits.',
+	'ACP_BRYXFR_AVATARRESIZE_MAX_UPLOAD'			=> 'Plus grande photo acceptée',
+	'ACP_BRYXFR_AVATARRESIZE_MAX_UPLOAD_EXPLAIN'	=> 'Plus gros fichier accepté à l’envoi d’un avatar, en Kio (0 à 102 400). Il est réduit avant le contrôle de la taille maximale des avatars du forum. 0 garde la limite du forum pour le fichier envoyé. La limite d’envoi de PHP du serveur s’applique toujours.',
+	'ACP_BRYXFR_AVATARRESIZE_QUALITY'				=> 'Qualité des images',
+	'ACP_BRYXFR_AVATARRESIZE_QUALITY_EXPLAIN'		=> 'Qualité des avatars JPEG et WebP réécrits (50 à 100). Plus elle est élevée, plus l’image est nette et lourde.',
+	'ACP_BRYXFR_AVATARRESIZE_MAX_MEGAPIXELS'			=> 'Plus grande image traitée',
+	'ACP_BRYXFR_AVATARRESIZE_MAX_MEGAPIXELS_EXPLAIN'	=> 'En mégapixels (1 à 100). Les images plus grandes restent telles qu’envoyées : phpBB les refuse si elles dépassent les dimensions maximales. Baissez cette valeur si le serveur manque de mémoire.',
+));
