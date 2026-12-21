@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.40] - 2026-12-21
+
+### Modifié
+- Sitemap 1.0.2 : fichiers lus à partir de leur premier sujet, date propre à chaque fichier dans l’index, en-tête noindex (#48).
+
 ## [0.0.39] - 2026-12-21
 
 ### Modifié

@@ -43,13 +43,13 @@ class main
 	 */
 	public function index()
 	{
-		$lastmod = $this->generator->last_change();
+		$lastmods = $this->generator->lastmods();
 		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
 		for ($file = 1, $count = $this->generator->file_count(); $file <= $count; $file++)
 		{
 			$loc = $this->helper->route('bryxfr_sitemap_page', array('page' => $file), false, '', UrlGeneratorInterface::ABSOLUTE_URL);
-			$xml .= "\t<sitemap>\n\t\t<loc>" . $this->escape($loc) . "</loc>\n" . $this->lastmod($lastmod, "\t\t") . "\t</sitemap>\n";
+			$xml .= "\t<sitemap>\n\t\t<loc>" . $this->escape($loc) . "</loc>\n" . $this->lastmod(isset($lastmods[$file]) ? $lastmods[$file] : 0, "\t\t") . "\t</sitemap>\n";
 		}
 
 		return $this->response($xml . '</sitemapindex>' . "\n");
@@ -67,7 +67,7 @@ class main
 
 		if ($entries === null)
 		{
-			return new Response('', Response::HTTP_NOT_FOUND, array('Content-Type' => 'text/plain; charset=UTF-8'));
+			return new Response('', Response::HTTP_NOT_FOUND, array('Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store'));
 		}
 
 		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
@@ -88,7 +88,11 @@ class main
 	 */
 	protected function response($xml)
 	{
-		$response = new Response($xml, Response::HTTP_OK, array('Content-Type' => 'application/xml; charset=UTF-8'));
+		// The sitemap itself is not a page to show in search results
+		$response = new Response($xml, Response::HTTP_OK, array(
+			'Content-Type'	=> 'application/xml; charset=UTF-8',
+			'X-Robots-Tag'	=> 'noindex',
+		));
 		$response->setPublic();
 		$response->setMaxAge(3600);
 

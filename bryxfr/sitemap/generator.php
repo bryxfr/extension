@@ -82,13 +82,32 @@ class generator
 	}
 
 	/**
-	 * Most recent change of the board, as a timestamp (0 when unknown).
+	 * Most recent change of each file, as timestamps (0 when unknown): the newest date of its entries.
 	 *
-	 * @return int
+	 * @return array File number => timestamp
 	 */
-	public function last_change()
+	public function lastmods()
 	{
-		return $this->outline()['lastmod'];
+		$outline = $this->outline();
+		$per_file = $this->urls_per_file();
+		$lastmods = array();
+
+		// The board home and the forums come first, with the date of their last post
+		$position = 0;
+		$times = array_merge(array($outline['lastmod']), array_values($outline['forums']));
+
+		foreach ($times as $time)
+		{
+			$file = intdiv($position++, $per_file) + 1;
+			$lastmods[$file] = max(isset($lastmods[$file]) ? $lastmods[$file] : 0, $time);
+		}
+
+		foreach ($outline['topic_lastmods'] as $file => $time)
+		{
+			$lastmods[$file] = max(isset($lastmods[$file]) ? $lastmods[$file] : 0, $time);
+		}
+
+		return $lastmods;
 	}
 
 	/**
@@ -174,14 +193,14 @@ class generator
 		$key = $this->cache_key('outline');
 		$outline = $this->cache->get($key);
 
-		if ($outline === false)
+		// An outline cached by an older version lacks the places of the files: it is built again
+		if (!is_array($outline) || !isset($outline['topic_after']))
 		{
 			$forums = $this->guest_forums();
-			$outline = array(
+			$outline = array_merge(array(
 				'forums'	=> $forums,
-				'topics'	=> $forums ? $this->count_topics(array_keys($forums)) : 0,
 				'lastmod'	=> $forums ? max($forums) : 0,
-			);
+			), $this->scan_topics($forums));
 			$this->cache->put($key, $outline, $this->cache_time());
 		}
 
@@ -249,21 +268,50 @@ class generator
 	}
 
 	/**
-	 * Number of topics in the sitemap.
+	 * Reads the topics of the sitemap once, in the order of the files: their number, the topic each file starts
+	 * after, so a file is read from its place in the index rather than by skipping rows, and the newest date of the
+	 * topics of each file.
 	 *
-	 * @param array $forum_ids Forum ids
-	 * @return int
+	 * @param array $forums Forum id => last post time
+	 * @return array topics, topic_after (file => topic id) and topic_lastmods (file => timestamp)
 	 */
-	protected function count_topics(array $forum_ids)
+	protected function scan_topics(array $forums)
 	{
-		$sql = 'SELECT COUNT(topic_id) AS total
+		$scan = array('topics' => 0, 'topic_after' => array(), 'topic_lastmods' => array());
+
+		if (!$forums)
+		{
+			return $scan;
+		}
+
+		$per_file = $this->urls_per_file();
+		$position = 1 + count($forums);
+		$previous = 0;
+
+		$sql = 'SELECT topic_id, topic_last_post_time
 			FROM ' . TOPICS_TABLE . '
-			WHERE ' . $this->topic_condition($forum_ids);
+			WHERE ' . $this->topic_condition(array_keys($forums)) . '
+			ORDER BY topic_id ASC';
 		$result = $this->db->sql_query($sql);
-		$total = (int) $this->db->sql_fetchfield('total');
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$file = intdiv($position, $per_file) + 1;
+
+			if (!isset($scan['topic_after'][$file]))
+			{
+				$scan['topic_after'][$file] = $previous;
+				$scan['topic_lastmods'][$file] = 0;
+			}
+
+			$scan['topic_lastmods'][$file] = max($scan['topic_lastmods'][$file], (int) $row['topic_last_post_time']);
+			$previous = (int) $row['topic_id'];
+			$position++;
+			$scan['topics']++;
+		}
 		$this->db->sql_freeresult($result);
 
-		return $total;
+		return $scan;
 	}
 
 	/**
@@ -303,16 +351,17 @@ class generator
 			$position++;
 		}
 
-		$offset = max(0, $first - $position);
 		$limit = $last - max($first, $position);
 
-		if ($limit > 0 && $outline['forums'])
+		if ($limit > 0 && isset($outline['topic_after'][$file]))
 		{
+			// The file starts after a known topic: no rows to skip
 			$sql = 'SELECT topic_id, forum_id, topic_title, topic_last_post_time
 				FROM ' . TOPICS_TABLE . '
 				WHERE ' . $this->topic_condition(array_keys($outline['forums'])) . '
+					AND topic_id > ' . (int) $outline['topic_after'][$file] . '
 				ORDER BY topic_id ASC';
-			$result = $this->db->sql_query_limit($sql, $limit, $offset);
+			$result = $this->db->sql_query_limit($sql, $limit);
 
 			while ($row = $this->db->sql_fetchrow($result))
 			{

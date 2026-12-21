@@ -15,12 +15,13 @@ Plan du site XML de l’accueil du forum, des forums et des sujets qu’un invit
 
 ## Fonctionnement
 
-- `/sitemap.xml` : index des fichiers du plan du site.
+- `/sitemap.xml` : index des fichiers du plan du site, chacun avec la date de sa plus récente entrée (`lastmod`).
 - `/sitemap-1.xml`, `/sitemap-2.xml`… : l’accueil, puis les forums et catégories, puis les sujets approuvés, avec la date de leur dernier message (`lastmod`).
 - Seul ce qu’un invité peut voir y figure : forums et catégories avec les permissions `f_list` et `f_read` du compte invité, sans mot de passe, sans liens ; sujets approuvés de ces forums, sans les sujets déplacés (traces).
-- 10 000 adresses par fichier par défaut (100 à 50 000).
+- 10 000 adresses par fichier par défaut (100 à 50 000). Les sujets sont lus une seule fois par durée de cache pour connaître le nombre de fichiers, le sujet après lequel commence chaque fichier et la date de chacun : un fichier est ensuite lu à partir de sa place, sans parcourir les sujets des fichiers précédents, ce qui reste rapide sur un grand forum.
 - Les fichiers sont gardés en cache (60 minutes par défaut) : un nouveau sujet apparaît au plus tard après ce délai. Un changement de permissions, de forum, de déplacement, de suppression ou de visibilité de sujets renouvelle tout de suite le plan du site.
 - Forum désactivé : phpBB affiche son message habituel à la place du plan du site.
+- Les réponses portent `X-Robots-Tag: noindex` (le plan du site n’est pas une page à montrer dans les résultats) et sont gardées une heure par les navigateurs et les proxys ; un fichier absent répond 404 sans être gardé.
 - Les liens sont produits par `append_sid()` : une extension qui réécrit les liens de phpBB (par exemple `bryxfr/seourls`) s’applique aussi au plan du site.
 
 ## Événement

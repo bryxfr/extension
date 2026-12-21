@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Fichiers lus à partir du sujet qui les commence, repéré une fois par durée de cache, au lieu de sauter les lignes des fichiers précédents (plus rapide sur un grand forum).
+- Index : date de la plus récente entrée de chaque fichier, au lieu d’une date commune.
+- En-tête `X-Robots-Tag: noindex` ; réponse 404 jamais gardée en cache.
+
 ## 1.0.1
 
 - La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
