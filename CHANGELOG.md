@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.26] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/theme` (Theme Editor) 1.0.0, écrite de zéro (lot 5,
+  issue #21), listée dans `README.md`.
+
 ## [0.0.25] - 2026-12-21
 
 ### Ajouté

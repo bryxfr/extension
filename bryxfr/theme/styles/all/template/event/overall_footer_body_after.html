@@ -1,0 +1,5 @@
+{% if S_BRYXFR_THEME_PREVIEW %}
+	{% if BRYXFR_THEME_INLINE_JS %}<script>{{ BRYXFR_THEME_INLINE_JS }}</script>{% endif %}
+{% elseif U_BRYXFR_THEME_JS %}
+	<script src="{{ U_BRYXFR_THEME_JS }}" defer></script>
+{% endif %}

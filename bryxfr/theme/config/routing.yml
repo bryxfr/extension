@@ -1,0 +1,6 @@
+bryxfr_theme_file:
+    path: /theme/file/{name}
+    defaults: { _controller: bryxfr.theme.controller:file }
+    requirements:
+        name: '[a-z0-9-]+\.(css|js|png|jpg|gif|webp)'
+    methods: [GET, HEAD]

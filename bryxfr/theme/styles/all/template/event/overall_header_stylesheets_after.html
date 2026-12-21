@@ -1,0 +1,5 @@
+{% if S_BRYXFR_THEME_PREVIEW %}
+	<style>{{ BRYXFR_THEME_INLINE_CSS }}</style>
+{% elseif U_BRYXFR_THEME_CSS %}
+	<link href="{{ U_BRYXFR_THEME_CSS }}" rel="stylesheet" media="screen" />
+{% endif %}

@@ -1,0 +1,24 @@
+{
+    "name": "bryxfr/theme",
+    "type": "phpbb-extension",
+    "description": "Customises prosilver from the ACP without editing any file: several themes, colour presets, palette from two colours with a contrast check, fonts, text sizes, images, extra CSS and JavaScript, drafts with a private preview.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.0",
+    "time": "2026-12-21",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0",
+        "ext-json": "*"
+    },
+    "extra": {
+        "display-name": "Theme Editor",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+        }
+    }
+}

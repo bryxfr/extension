@@ -1,0 +1,42 @@
+services:
+    bryxfr.theme.files:
+        class: bryxfr\theme\files
+        arguments:
+            - '@config'
+            - '@filesystem'
+            - '%core.root_path%'
+
+    bryxfr.theme.themes:
+        class: bryxfr\theme\themes
+        arguments:
+            - '@dbal.conn'
+            - '@bryxfr.theme.files'
+            - '%core.table_prefix%bryxfr_theme'
+
+    bryxfr.theme.compiler:
+        class: bryxfr\theme\compiler
+        arguments:
+            - '@config'
+            - '@bryxfr.theme.files'
+            - '@bryxfr.theme.themes'
+
+    bryxfr.theme.controller:
+        class: bryxfr\theme\controller\main
+        arguments:
+            - '@bryxfr.theme.files'
+
+    bryxfr.theme.listener:
+        class: bryxfr\theme\event\listener
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@language'
+            - '@template'
+            - '@user'
+            - '@bryxfr.theme.compiler'
+            - '@bryxfr.theme.files'
+            - '@bryxfr.theme.themes'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }

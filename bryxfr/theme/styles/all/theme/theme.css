@@ -1,0 +1,19 @@
+/* Banner of the preview of a draft, shown only to the administrator who previews it */
+.bryxfr-theme-preview {
+	position: sticky;
+	top: 0;
+	z-index: 1000;
+	padding: 8px 12px;
+	background-color: #fef3c7;
+	border-bottom: 2px solid #d97706;
+	color: #78350f;
+	font-size: 13px;
+	text-align: center;
+}
+
+.bryxfr-theme-preview a {
+	margin-left: 8px;
+	color: #78350f;
+	font-weight: bold;
+	text-decoration: underline;
+}

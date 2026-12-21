@@ -1,0 +1,226 @@
+{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
+{% include 'overall_header.html' %}
+
+{% if S_BRYXFR_THEME_EDIT %}
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+
+	<h1>{{ lang('ACP_BRYXFR_THEME_EDITING', BRYXFR_THEME_NAME) }}</h1>
+	<p>{{ lang('ACP_BRYXFR_THEME_EDIT_EXPLAIN') }}</p>
+
+	{% if BRYXFR_THEME_ERRORS %}<div class="errorbox"><p>{{ BRYXFR_THEME_ERRORS }}</p></div>{% endif %}
+	{% if BRYXFR_THEME_NOTICES %}<div class="successbox"><p>{{ BRYXFR_THEME_NOTICES }}</p></div>{% endif %}
+
+	<div class="bryxfr-theme-status">
+		{% if S_BRYXFR_THEME_ACTIVE %}<strong>{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</strong>{% else %}{{ lang('ACP_BRYXFR_THEME_NOT_IN_USE') }}{% endif %}
+		&bull;
+		{% if S_BRYXFR_THEME_DRAFT %}{{ lang('ACP_BRYXFR_THEME_HAS_DRAFT', BRYXFR_THEME_DRAFT_BY) }}{% else %}{{ lang('ACP_BRYXFR_THEME_NO_DRAFT') }}{% endif %}
+		{% if S_BRYXFR_THEME_PREVIEWING %}
+			&bull; <strong>{{ lang('ACP_BRYXFR_THEME_PREVIEW_ON') }}</strong> <a href="{{ U_BRYXFR_THEME_BOARD }}" target="_blank" rel="noopener">{{ lang('ACP_BRYXFR_THEME_OPEN_BOARD') }}</a>
+		{% endif %}
+	</div>
+
+	{% if bryxfr_contrasts %}
+		<div class="errorbox">
+			<h3>{{ lang('ACP_BRYXFR_THEME_CONTRAST_TITLE') }}</h3>
+			<p>{{ lang('ACP_BRYXFR_THEME_CONTRAST_EXPLAIN') }}</p>
+			<ul>
+				{% for contrast in bryxfr_contrasts %}
+					<li>{{ lang('ACP_BRYXFR_THEME_CONTRAST_LOW', contrast.TEXT, contrast.BACKGROUND, contrast.RATIO) }}</li>
+				{% endfor %}
+			</ul>
+		</div>
+	{% endif %}
+
+	<form id="bryxfr_theme_edit" method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_PRESETS') }}</legend>
+			<p>{{ lang('ACP_BRYXFR_THEME_PRESETS_EXPLAIN') }}</p>
+			<div class="bryxfr-theme-presets">
+				{% for preset in bryxfr_presets %}
+					<button type="submit" class="bryxfr-theme-preset" name="preset" value="{{ preset.KEY }}">
+						<span class="bryxfr-theme-swatch" style="background-color: {{ preset.MAIN }};"></span><span class="bryxfr-theme-swatch" style="background-color: {{ preset.ACCENT }};"></span>
+						{{ preset.NAME }}
+					</button>
+				{% endfor %}
+			</div>
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_PALETTE') }}</legend>
+			<dl>
+				<dt><label for="palette_main">{{ lang('ACP_BRYXFR_THEME_PALETTE_MAIN') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_PALETTE_EXPLAIN') }}</span></dt>
+				<dd>
+					<input type="color" name="palette_main" id="palette_main" value="#1d6fa5" />
+					<label for="palette_accent">{{ lang('ACP_BRYXFR_THEME_PALETTE_ACCENT') ~ lang('COLON') }}</label>
+					<input type="color" name="palette_accent" id="palette_accent" value="#c2410c" />
+					<input class="button2" type="submit" name="palette" value="{{ lang('ACP_BRYXFR_THEME_PALETTE_APPLY') }}" />
+				</dd>
+			</dl>
+		</fieldset>
+
+		{% for section in bryxfr_sections %}
+			<fieldset>
+				<legend>{{ section.TITLE }}</legend>
+				{% for colour in section.colours %}
+					<dl>
+						<dt><label for="colour_{{ colour.KEY }}">{{ colour.LABEL ~ lang('COLON') }}</label>{% if colour.S_CHANGED %}<br /><span>{{ lang('ACP_BRYXFR_THEME_ORIGINAL', colour.DEFAULT) }}</span>{% endif %}</dt>
+						<dd>
+							<input type="color" name="colours[{{ colour.KEY }}]" id="colour_{{ colour.KEY }}" value="{{ colour.VALUE }}" data-default="{{ colour.DEFAULT }}" />
+							<code>{{ colour.VALUE }}</code>
+							{% if colour.S_CHANGED %}<button type="button" class="button2 bryxfr-theme-reset" data-target="colour_{{ colour.KEY }}">{{ lang('ACP_BRYXFR_THEME_RESET') }}</button>{% endif %}
+						</dd>
+					</dl>
+				{% endfor %}
+			</fieldset>
+		{% endfor %}
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_TEXT') }}</legend>
+			<dl>
+				<dt><label for="font">{{ lang('ACP_BRYXFR_THEME_FONT') ~ lang('COLON') }}</label></dt>
+				<dd>
+					<select name="font" id="font">
+						<option value="">{{ lang('ACP_BRYXFR_THEME_FONT_ORIGINAL') }}</option>
+						{% for font in bryxfr_fonts %}<option value="{{ font.KEY }}" style="font-family: {{ font.STACK }};"{% if font.SELECTED %} selected="selected"{% endif %}>{{ font.NAME }}</option>{% endfor %}
+					</select>
+				</dd>
+			</dl>
+			{% for size in bryxfr_sizes %}
+				<dl>
+					<dt><label for="size_{{ size.KEY }}">{{ size.LABEL ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_SIZE_EXPLAIN', size.MIN, size.MAX, size.DEFAULT) }}</span></dt>
+					<dd><input type="number" name="size_{{ size.KEY }}" id="size_{{ size.KEY }}" min="{{ size.MIN }}" max="{{ size.MAX }}" value="{{ size.VALUE }}" /> px</dd>
+				</dl>
+			{% endfor %}
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_IMAGES') }}</legend>
+			<p>{{ lang('ACP_BRYXFR_THEME_IMAGES_EXPLAIN', BRYXFR_THEME_IMAGE_MAX) }}</p>
+			{% for image in bryxfr_images %}
+				<dl>
+					<dt><label for="image_{{ image.SLOT }}">{{ image.LABEL ~ lang('COLON') }}</label><br /><span>{{ image.EXPLAIN }}</span></dt>
+					<dd>
+						{% if image.URL %}
+							<img class="bryxfr-theme-image" src="{{ image.URL }}" alt="" /> <span>{{ image.SIZE }}</span>
+							<label><input type="checkbox" class="radio" name="remove_{{ image.SLOT }}" value="1" /> {{ lang('ACP_BRYXFR_THEME_IMAGE_REMOVE') }}</label><br />
+						{% endif %}
+						<input type="file" name="image_{{ image.SLOT }}" id="image_{{ image.SLOT }}" accept="image/png, image/jpeg, image/gif, image/webp" />
+					</dd>
+				</dl>
+			{% endfor %}
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_CODE') }}</legend>
+			{% if S_BRYXFR_THEME_FOUNDER %}
+				<p>{{ lang('ACP_BRYXFR_THEME_CODE_EXPLAIN') }}</p>
+				<dl>
+					<dt><label for="css">{{ lang('ACP_BRYXFR_THEME_CSS') ~ lang('COLON') }}</label></dt>
+					<dd><textarea name="css" id="css" rows="10" cols="70" maxlength="{{ BRYXFR_THEME_CODE_MAX }}" class="bryxfr-theme-code" spellcheck="false">{{ BRYXFR_THEME_CSS }}</textarea></dd>
+				</dl>
+				<dl>
+					<dt><label for="js">{{ lang('ACP_BRYXFR_THEME_JS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_JS_EXPLAIN') }}</span></dt>
+					<dd><textarea name="js" id="js" rows="10" cols="70" maxlength="{{ BRYXFR_THEME_CODE_MAX }}" class="bryxfr-theme-code" spellcheck="false">{{ BRYXFR_THEME_JS }}</textarea></dd>
+				</dl>
+			{% else %}
+				<p>{{ lang('ACP_BRYXFR_THEME_CODE_FOUNDERS') }}</p>
+			{% endif %}
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" name="save" value="{{ lang('ACP_BRYXFR_THEME_SAVE_DRAFT') }}" />
+			<input class="button2" type="submit" name="preview" value="{{ lang('ACP_BRYXFR_THEME_PREVIEW') }}" />
+			{% if S_BRYXFR_THEME_PREVIEWING %}<input class="button2" type="submit" name="stop_preview" value="{{ lang('ACP_BRYXFR_THEME_STOP_PREVIEW') }}" />{% endif %}
+			<input class="button1" type="submit" name="publish" value="{{ lang('ACP_BRYXFR_THEME_PUBLISH') }}" />
+			{% if S_BRYXFR_THEME_DRAFT %}<input class="button2" type="submit" name="discard" value="{{ lang('ACP_BRYXFR_THEME_DISCARD') }}" />{% endif %}
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+
+	{% INCLUDEJS '@bryxfr_theme/acp_theme.js' %}
+{% elseif S_BRYXFR_THEME_RENAME %}
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+
+	<h1>{{ lang('ACP_BRYXFR_THEME_RENAME') }}</h1>
+
+	{% if BRYXFR_THEME_ERRORS %}<div class="errorbox"><p>{{ BRYXFR_THEME_ERRORS }}</p></div>{% endif %}
+
+	<form id="bryxfr_theme_rename" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<dl>
+				<dt><label for="theme_name">{{ lang('ACP_BRYXFR_THEME_NAME') ~ lang('COLON') }}</label></dt>
+				<dd><input type="text" class="text medium" name="theme_name" id="theme_name" maxlength="{{ BRYXFR_THEME_NAME_MAX }}" value="{{ BRYXFR_THEME_NAME }}" /></dd>
+			</dl>
+		</fieldset>
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	<h1>{{ lang('ACP_BRYXFR_THEME_MANAGE') }}</h1>
+	<p>{{ lang('ACP_BRYXFR_THEME_MANAGE_EXPLAIN') }}</p>
+
+	{% if BRYXFR_THEME_ERRORS %}<div class="errorbox"><p>{{ BRYXFR_THEME_ERRORS }}</p></div>{% endif %}
+
+	<table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('ACP_BRYXFR_THEME_NAME') }}</th>
+				<th>{{ lang('ACP_BRYXFR_THEME_STATE') }}</th>
+				<th>{{ lang('ACP_BRYXFR_THEME_PUBLISHED_ON') }}</th>
+				<th>{{ lang('ACTION') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for theme in bryxfr_themes %}
+				<tr>
+					<td><strong>{{ theme.NAME }}</strong>{% if theme.S_MAIN %} <span class="small">({{ lang('ACP_BRYXFR_THEME_MAIN') }})</span>{% endif %}</td>
+					<td>
+						{% if theme.S_ACTIVE %}<strong>{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</strong>{% endif %}
+						{% if theme.S_DRAFT %}{% if theme.S_ACTIVE %}<br />{% endif %}{{ lang('ACP_BRYXFR_THEME_DRAFT') }}{% endif %}
+					</td>
+					<td>{{ theme.TIME }}</td>
+					<td class="actions">
+						<a href="{{ theme.U_EDIT }}">{{ lang('EDIT') }}</a>
+						{% if S_BRYXFR_THEME_FOUNDER %}
+							{% if not theme.S_ACTIVE %} &bull; <a href="{{ theme.U_USE }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</a>{% endif %}
+							&bull; <a href="{{ theme.U_RENAME }}">{{ lang('ACP_BRYXFR_THEME_RENAME') }}</a>
+							&bull; <a href="{{ theme.U_COPY }}">{{ lang('ACP_BRYXFR_THEME_DUPLICATE') }}</a>
+							{% if not theme.S_MAIN and not theme.S_ACTIVE %} &bull; <a href="{{ theme.U_DELETE }}">{{ lang('DELETE') }}</a>{% endif %}
+						{% endif %}
+					</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{% if S_BRYXFR_THEME_FOUNDER %}
+		<form id="bryxfr_theme_create" method="post" action="{{ U_ACTION }}">
+			<fieldset>
+				<legend>{{ lang('ACP_BRYXFR_THEME_CREATE') }}</legend>
+				<dl>
+					<dt><label for="theme_name">{{ lang('ACP_BRYXFR_THEME_NAME') ~ lang('COLON') }}</label></dt>
+					<dd><input type="text" class="text medium" name="theme_name" id="theme_name" maxlength="{{ BRYXFR_THEME_NAME_MAX }}" value="{{ BRYXFR_THEME_NAME }}" /></dd>
+				</dl>
+				<dl>
+					<dt><label for="source_id">{{ lang('ACP_BRYXFR_THEME_SOURCE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_SOURCE_EXPLAIN') }}</span></dt>
+					<dd>
+						<select name="source_id" id="source_id">
+							<option value="0">{{ lang('ACP_BRYXFR_THEME_SOURCE_PROSILVER') }}</option>
+							{% for source in bryxfr_theme_sources %}<option value="{{ source.ID }}"{% if source.SELECTED %} selected="selected"{% endif %}>{{ source.NAME }}</option>{% endfor %}
+						</select>
+					</dd>
+				</dl>
+				<p class="submit-buttons">
+					<input class="button1" type="submit" name="submit" value="{{ lang('ACP_BRYXFR_THEME_CREATE') }}" />
+					{{ S_FORM_TOKEN }}
+				</p>
+			</fieldset>
+		</form>
+	{% else %}
+		<p>{{ lang('ACP_BRYXFR_THEME_MANAGE_FOUNDERS') }}</p>
+	{% endif %}
+{% endif %}
+
+{% include 'overall_footer.html' %}
