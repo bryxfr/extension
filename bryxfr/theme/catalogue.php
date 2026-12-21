@@ -15,8 +15,18 @@ namespace bryxfr\theme;
  */
 class catalogue
 {
-	/** @var int Largest extra CSS or JavaScript, in characters */
+	/** @var int Largest template, style sheet or script, in characters */
 	const CODE_MAX = 65535;
+
+	/** @var int Most files of each kind in a theme */
+	const FILES_MAX = 50;
+
+	/** @var array Kinds of code files of a theme, with the extension of their names */
+	const CODE_KINDS = array(
+		'templates'		=> 'html',
+		'stylesheets'	=> 'css',
+		'scripts'		=> 'js',
+	);
 
 	/** @var array Image slots: the logo of the header, the page background and the icon of the browser tab */
 	const IMAGE_SLOTS = array('logo', 'background', 'icon');
@@ -288,12 +298,31 @@ class catalogue
 			}
 		}
 
-		foreach (array('css', 'js') as $code)
+		// Extra CSS and JavaScript of 1.0.0 become the files custom.css and custom.js
+		foreach (array('css' => 'stylesheets', 'js' => 'scripts') as $legacy => $kind)
 		{
-			if (isset($input[$code]) && is_string($input[$code]))
+			if (isset($input[$legacy]) && is_string($input[$legacy]) && trim($input[$legacy]) !== '' && !isset($input[$kind]['custom.' . $legacy]))
 			{
-				$settings[$code] = utf8_substr(str_replace("\r\n", "\n", $input[$code]), 0, self::CODE_MAX);
+				$input[$kind]['custom.' . $legacy] = array('code' => $input[$legacy], 'enabled' => true);
 			}
+		}
+
+		foreach (self::CODE_KINDS as $kind => $extension)
+		{
+			$files = isset($input[$kind]) && is_array($input[$kind]) ? $input[$kind] : array();
+
+			foreach ($files as $name => $file)
+			{
+				if (count($settings[$kind]) < self::FILES_MAX && self::is_code_name($kind, (string) $name) && isset($file['code']) && is_string($file['code']))
+				{
+					$settings[$kind][(string) $name] = array(
+						'code'		=> utf8_substr(str_replace("\r\n", "\n", $file['code']), 0, self::CODE_MAX),
+						'enabled'	=> !empty($file['enabled']),
+					);
+				}
+			}
+
+			ksort($settings[$kind], SORT_STRING);
 		}
 
 		return $settings;
@@ -307,13 +336,54 @@ class catalogue
 	public static function blank()
 	{
 		return array(
-			'colours'	=> array(),
-			'font'		=> '',
-			'sizes'		=> array(),
-			'images'	=> array(),
-			'css'		=> '',
-			'js'		=> '',
+			'colours'		=> array(),
+			'font'			=> '',
+			'sizes'			=> array(),
+			'images'		=> array(),
+			'templates'		=> array(),
+			'stylesheets'	=> array(),
+			'scripts'		=> array(),
 		);
+	}
+
+	/**
+	 * Whether a name fits a code file of this kind: a template of prosilver, from its template folder,
+	 * or a style sheet or script named in lower case letters, digits, dashes and underscores.
+	 *
+	 * @param string $kind
+	 * @param string $name
+	 * @return bool
+	 */
+	public static function is_code_name($kind, $name)
+	{
+		if ($kind === 'templates')
+		{
+			return (bool) preg_match('#^(?:[a-z0-9_]+/)?[a-z0-9_]+\.html$#', $name);
+		}
+
+		return isset(self::CODE_KINDS[$kind]) && (bool) preg_match('#^[a-z0-9][a-z0-9_-]{0,59}\.' . self::CODE_KINDS[$kind] . '$#', $name);
+	}
+
+	/**
+	 * Code of the enabled files of a kind, by name.
+	 *
+	 * @param array		$settings	Cleaned settings
+	 * @param string	$kind
+	 * @return array
+	 */
+	public static function enabled_code(array $settings, $kind)
+	{
+		$code = array();
+
+		foreach ($settings[$kind] as $name => $file)
+		{
+			if ($file['enabled'] && trim($file['code']) !== '')
+			{
+				$code[$name] = $file['code'];
+			}
+		}
+
+		return $code;
 	}
 
 	/**

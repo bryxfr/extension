@@ -13,7 +13,8 @@ namespace bryxfr\theme\acp;
 use bryxfr\theme\catalogue;
 
 /**
- * ACP module: list of the themes (managed by founders) and editor of a theme, with its draft, preview and publication.
+ * ACP module: list of the themes (managed by founders), editor of a theme and, for founders, its templates,
+ * style sheets and scripts; every change goes to the draft of the theme, previewed and published on request.
  */
 class main_module
 {
@@ -40,6 +41,9 @@ class main_module
 
 	/** @var \bryxfr\theme\files */
 	protected $files;
+
+	/** @var \bryxfr\theme\overrides */
+	protected $overrides;
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -76,6 +80,7 @@ class main_module
 		$this->themes = $phpbb_container->get('bryxfr.theme.themes');
 		$this->compiler = $phpbb_container->get('bryxfr.theme.compiler');
 		$this->files = $phpbb_container->get('bryxfr.theme.files');
+		$this->overrides = $phpbb_container->get('bryxfr.theme.overrides');
 		$this->config = $phpbb_container->get('config');
 		$this->language = $phpbb_container->get('language');
 		$this->log = $phpbb_container->get('log');
@@ -111,6 +116,7 @@ class main_module
 				$this->edit($theme);
 			break;
 
+			case 'code':
 			case 'use':
 			case 'copy':
 			case 'rename':
@@ -214,40 +220,13 @@ class main_module
 			$this->check_form();
 			$working = $this->submitted($working, $errors);
 			$this->themes->save_draft($theme['id'], $working, $user_id);
-			$theme = $this->themes->get($theme['id']);
-
-			if ($this->request->is_set_post('publish') && !$errors)
-			{
-				$this->themes->publish($theme['id']);
-				if ($theme['id'] === (int) $this->config['bryxfr_theme_active'])
-				{
-					$this->compiler->build();
-				}
-
-				$this->add_log('LOG_BRYXFR_THEME_PUBLISHED', $theme['name']);
-				trigger_error($this->language->lang('ACP_BRYXFR_THEME_PUBLISHED') . adm_back_link($u_edit));
-			}
-
-			if ($this->request->is_set_post('preview'))
-			{
-				$this->themes->preview($theme['id'], $user_id);
-				$theme = $this->themes->get($theme['id']);
-			}
-
+			$theme = $this->draft_action($this->themes->get($theme['id']), $u_edit, !$errors);
 			$notices[] = $this->language->lang('ACP_BRYXFR_THEME_DRAFT_SAVED');
 		}
-		else if ($this->request->is_set_post('stop_preview'))
+		else if ($this->request->is_set_post('stop_preview') || $this->request->is_set_post('discard'))
 		{
 			$this->check_form();
-			$this->themes->preview(0, $user_id);
-			$theme = $this->themes->get($theme['id']);
-		}
-		else if ($this->request->is_set_post('discard'))
-		{
-			$this->check_form();
-			$this->themes->discard($theme['id']);
-			$this->add_log('LOG_BRYXFR_THEME_DISCARDED', $theme['name']);
-			trigger_error($this->language->lang('ACP_BRYXFR_THEME_DISCARDED') . adm_back_link($u_edit));
+			$theme = $this->draft_action($theme, $u_edit);
 		}
 
 		$this->show_editor($theme, $working, $errors, $notices, $u_edit);
@@ -332,13 +311,6 @@ class main_module
 					$working['images'][$slot] = $image;
 				}
 			}
-		}
-
-		// Extra CSS and JavaScript are code: only founders change them
-		if ($this->founder)
-		{
-			$working['css'] = htmlspecialchars_decode($this->request->variable('css', '', true), ENT_COMPAT);
-			$working['js'] = htmlspecialchars_decode($this->request->variable('js', '', true), ENT_COMPAT);
 		}
 
 		return catalogue::clean($working);
@@ -464,14 +436,346 @@ class main_module
 			'BRYXFR_THEME_DRAFT_BY'		=> $draft_by,
 			'BRYXFR_THEME_ERRORS'		=> implode('<br />', $errors),
 			'BRYXFR_THEME_NOTICES'		=> $errors ? '' : implode('<br />', $notices),
-			'BRYXFR_THEME_CSS'			=> utf8_htmlspecialchars($working['css']),
-			'BRYXFR_THEME_JS'			=> utf8_htmlspecialchars($working['js']),
-			'BRYXFR_THEME_CODE_MAX'		=> catalogue::CODE_MAX,
+			'BRYXFR_THEME_CODE_FILES'	=> count($working['templates']) + count($working['stylesheets']) + count($working['scripts']),
 			'BRYXFR_THEME_IMAGE_MAX'	=> get_formatted_filesize(\bryxfr\theme\files::IMAGE_MAX_BYTES),
 			'U_BRYXFR_THEME_BOARD'		=> generate_board_url() . '/',
 			'U_ACTION'					=> $u_edit,
 			'U_BACK'					=> $this->u_action,
+			'U_BRYXFR_THEME_CODE'		=> $this->u_action . '&amp;action=code&amp;theme_id=' . $theme['id'],
 		));
+	}
+
+	/**
+	 * Publishes, previews, stops the preview of or discards the draft of a theme, as the form asks.
+	 * The form has been checked.
+	 *
+	 * @param array		$theme
+	 * @param string	$u_page		Page to come back to
+	 * @param bool		$publish	Whether the draft may be published
+	 * @return array	The theme as it is now
+	 */
+	protected function draft_action(array $theme, $u_page, $publish = true)
+	{
+		$user_id = (int) $this->user->data['user_id'];
+
+		if ($publish && $this->request->is_set_post('publish'))
+		{
+			$this->themes->publish($theme['id']);
+			if ($theme['id'] === (int) $this->config['bryxfr_theme_active'])
+			{
+				$this->compiler->build();
+			}
+			else
+			{
+				$this->compiler->clean_templates();
+			}
+
+			$this->add_log('LOG_BRYXFR_THEME_PUBLISHED', $theme['name']);
+			trigger_error($this->language->lang('ACP_BRYXFR_THEME_PUBLISHED') . adm_back_link($u_page));
+		}
+
+		if ($this->request->is_set_post('discard'))
+		{
+			$this->themes->discard($theme['id']);
+			$this->compiler->clean_templates();
+			$this->add_log('LOG_BRYXFR_THEME_DISCARDED', $theme['name']);
+			trigger_error($this->language->lang('ACP_BRYXFR_THEME_DISCARDED') . adm_back_link($u_page));
+		}
+
+		if ($this->request->is_set_post('preview'))
+		{
+			$this->themes->preview($theme['id'], $user_id);
+		}
+		else if ($this->request->is_set_post('stop_preview'))
+		{
+			$this->themes->preview(0, $user_id);
+			$this->compiler->clean_templates();
+		}
+
+		return $this->themes->get($theme['id']);
+	}
+
+	/**
+	 * Templates, style sheets and scripts of a theme: list, creation, editing, enabling and deletion.
+	 * They are code, so only founders manage them. Every change goes to the draft.
+	 *
+	 * @param array $theme
+	 * @return void
+	 */
+	protected function theme_code(array $theme)
+	{
+		$this->page_title = 'ACP_BRYXFR_THEME_CODE';
+		$u_code = $this->u_action . '&amp;action=code&amp;theme_id=' . $theme['id'];
+		$user_id = (int) $this->user->data['user_id'];
+		$working = $theme['draft'] !== null ? $theme['draft'] : $theme['settings'];
+		$errors = $notices = array();
+
+		$kind = $this->request->variable('kind', '');
+		$name = $this->request->variable('file', '');
+		$op = $this->request->variable('op', '');
+
+		if ($kind !== '' && !isset(catalogue::CODE_KINDS[$kind]))
+		{
+			trigger_error('NO_MODE', E_USER_ERROR);
+		}
+
+		if ($this->request->is_set_post('add'))
+		{
+			$this->check_form();
+			$name = $this->new_file_name($kind, $working, $errors);
+
+			if (!$errors)
+			{
+				$working[$kind][$name] = array(
+					'code'		=> $kind === 'templates' ? $this->overrides->original($name) : '',
+					'enabled'	=> true,
+				);
+				$this->themes->save_draft($theme['id'], $working, $user_id);
+				redirect($this->code_url($u_code, $kind, $name));
+			}
+		}
+		else if ($op !== '' && isset($working[$kind][$name]))
+		{
+			$working = $this->file_operation($theme, $working, $kind, $name, $op, $u_code);
+			$theme = $this->themes->get($theme['id']);
+			$notices[] = $this->language->lang('ACP_BRYXFR_THEME_DRAFT_SAVED');
+		}
+		else if ($kind === '' && ($this->request->is_set_post('preview') || $this->request->is_set_post('stop_preview') || $this->request->is_set_post('publish') || $this->request->is_set_post('discard')))
+		{
+			// The editor of a file sends these buttons with its code, saved first by edit_file()
+			$this->check_form();
+			$theme = $this->draft_action($theme, $u_code);
+		}
+
+		if ($kind !== '' && isset($working[$kind][$name]) && $op === '')
+		{
+			$this->edit_file($theme, $working, $kind, $name, $u_code);
+
+			return;
+		}
+
+		$this->show_code($theme, $working, $errors, $notices, $u_code);
+	}
+
+	/**
+	 * Name of a file to add, checked, or an empty string with the reason in $errors.
+	 * A style sheet or script gets its extension when it is left out.
+	 *
+	 * @param string	$kind
+	 * @param array		$working
+	 * @param array		&$errors
+	 * @return string
+	 */
+	protected function new_file_name($kind, array $working, array &$errors)
+	{
+		if (!isset(catalogue::CODE_KINDS[$kind]))
+		{
+			trigger_error('NO_MODE', E_USER_ERROR);
+		}
+
+		$name = strtolower(trim($this->request->variable('name_' . $kind, '')));
+		$extension = '.' . catalogue::CODE_KINDS[$kind];
+
+		if ($kind !== 'templates' && $name !== '' && substr($name, -strlen($extension)) !== $extension)
+		{
+			$name .= $extension;
+		}
+
+		if (count($working[$kind]) >= catalogue::FILES_MAX)
+		{
+			$errors[] = $this->language->lang('ACP_BRYXFR_THEME_FILES_FULL', catalogue::FILES_MAX);
+		}
+		else if ($kind === 'templates' ? !$this->overrides->exists($name) : !catalogue::is_code_name($kind, $name))
+		{
+			$errors[] = $this->language->lang($kind === 'templates' ? 'ACP_BRYXFR_THEME_TEMPLATE_UNKNOWN' : 'ACP_BRYXFR_THEME_FILE_NAME_INVALID', $extension);
+		}
+		else if (isset($working[$kind][$name]))
+		{
+			$errors[] = $this->language->lang('ACP_BRYXFR_THEME_FILE_EXISTS', $name);
+		}
+
+		return $errors ? '' : $name;
+	}
+
+	/**
+	 * Enables, disables or deletes (after confirmation) a file of the draft.
+	 *
+	 * @param array		$theme
+	 * @param array		$working
+	 * @param string	$kind
+	 * @param string	$name
+	 * @param string	$op			toggle or delete
+	 * @param string	$u_code
+	 * @return array	The working settings as saved
+	 */
+	protected function file_operation(array $theme, array $working, $kind, $name, $op, $u_code)
+	{
+		if ($op === 'toggle')
+		{
+			$this->check_hash();
+			$working[$kind][$name]['enabled'] = !$working[$kind][$name]['enabled'];
+		}
+		else if ($op === 'delete')
+		{
+			if (!confirm_box(true))
+			{
+				confirm_box(false, $this->language->lang('ACP_BRYXFR_THEME_FILE_DELETE_CONFIRM', $name), build_hidden_fields(array(
+					'action'	=> 'code',
+					'theme_id'	=> $theme['id'],
+					'kind'		=> $kind,
+					'file'		=> $name,
+					'op'		=> 'delete',
+				)));
+
+				redirect($u_code);
+			}
+
+			unset($working[$kind][$name]);
+		}
+		else
+		{
+			trigger_error('NO_MODE', E_USER_ERROR);
+		}
+
+		$this->themes->save_draft($theme['id'], $working, (int) $this->user->data['user_id']);
+
+		return $working;
+	}
+
+	/**
+	 * Editor of one file. A template is compiled before it is saved, so that a syntax error never reaches the board.
+	 *
+	 * @param array		$theme
+	 * @param array		$working
+	 * @param string	$kind
+	 * @param string	$name
+	 * @param string	$u_code
+	 * @return void
+	 */
+	protected function edit_file(array $theme, array $working, $kind, $name, $u_code)
+	{
+		$u_file = $this->code_url($u_code, $kind, $name);
+		$file = $working[$kind][$name];
+		$errors = $notices = array();
+
+		if ($this->request->is_set_post('save_file') || $this->request->is_set_post('preview') || $this->request->is_set_post('publish'))
+		{
+			$this->check_form();
+			$file = array(
+				'code'		=> str_replace("\r\n", "\n", htmlspecialchars_decode($this->request->variable('code', '', true), ENT_COMPAT)),
+				'enabled'	=> (bool) $this->request->variable('enabled', 0),
+			);
+
+			if (utf8_strlen($file['code']) > catalogue::CODE_MAX)
+			{
+				$errors[] = $this->language->lang('ACP_BRYXFR_THEME_FILE_TOO_LONG', catalogue::CODE_MAX);
+			}
+			else if ($kind === 'templates' && ($error = $this->overrides->check($name, $file['code'])) !== null)
+			{
+				$errors[] = $this->language->lang('ACP_BRYXFR_THEME_TEMPLATE_ERROR', utf8_htmlspecialchars($error[0]), $error[1]);
+			}
+
+			if (!$errors)
+			{
+				$working[$kind][$name] = $file;
+				$this->themes->save_draft($theme['id'], $working, (int) $this->user->data['user_id']);
+				$theme = $this->draft_action($this->themes->get($theme['id']), $u_file);
+				$notices[] = $this->language->lang('ACP_BRYXFR_THEME_DRAFT_SAVED');
+			}
+		}
+
+		$this->template->assign_vars(array(
+			'S_BRYXFR_THEME_FILE'		=> true,
+			'S_BRYXFR_THEME_TEMPLATE'	=> $kind === 'templates',
+			'S_BRYXFR_THEME_ENABLED'	=> $file['enabled'],
+			'S_BRYXFR_THEME_ORIGINAL'	=> $kind === 'templates' && $file['code'] === $this->overrides->original($name),
+			'S_BRYXFR_THEME_PREVIEWING'	=> $theme['preview_user'] === (int) $this->user->data['user_id'],
+			'BRYXFR_THEME_NAME'			=> $theme['name'],
+			'BRYXFR_THEME_FILE'			=> $name,
+			'BRYXFR_THEME_KIND'			=> $this->language->lang('ACP_BRYXFR_THEME_KIND_' . strtoupper($kind)),
+			'BRYXFR_THEME_CODE'			=> utf8_htmlspecialchars($file['code']),
+			'BRYXFR_THEME_CODE_MAX'		=> catalogue::CODE_MAX,
+			'BRYXFR_THEME_ERRORS'		=> implode('<br />', $errors),
+			'BRYXFR_THEME_NOTICES'		=> implode('<br />', $notices),
+			'U_ACTION'					=> $u_file,
+			'U_BACK'					=> $u_code,
+		));
+	}
+
+	/**
+	 * Fills the list of the templates, style sheets and scripts of a theme.
+	 *
+	 * @param array		$theme
+	 * @param array		$working
+	 * @param array		$errors
+	 * @param array		$notices
+	 * @param string	$u_code
+	 * @return void
+	 */
+	protected function show_code(array $theme, array $working, array $errors, array $notices, $u_code)
+	{
+		$hash = generate_link_hash(self::FORM_KEY);
+
+		foreach (catalogue::CODE_KINDS as $kind => $extension)
+		{
+			$this->template->assign_block_vars('bryxfr_kinds', array(
+				'KIND'		=> $kind,
+				'TITLE'		=> $this->language->lang('ACP_BRYXFR_THEME_KIND_' . strtoupper($kind)),
+				'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_THEME_KIND_' . strtoupper($kind) . '_EXPLAIN'),
+				'S_FULL'	=> count($working[$kind]) >= catalogue::FILES_MAX,
+			));
+
+			foreach ($working[$kind] as $name => $file)
+			{
+				$u_file = $this->code_url($u_code, $kind, $name);
+
+				$this->template->assign_block_vars('bryxfr_kinds.files', array(
+					'NAME'		=> $name,
+					'SIZE'		=> get_formatted_filesize(strlen($file['code'])),
+					'S_ENABLED'	=> $file['enabled'],
+					'U_EDIT'	=> $u_file,
+					'U_TOGGLE'	=> $u_file . '&amp;op=toggle&amp;hash=' . $hash,
+					'U_DELETE'	=> $u_file . '&amp;op=delete',
+				));
+			}
+
+			if ($kind === 'templates')
+			{
+				foreach ($this->overrides->names() as $name)
+				{
+					if (!isset($working['templates'][$name]))
+					{
+						$this->template->assign_block_vars('bryxfr_kinds.choices', array('NAME' => $name));
+					}
+				}
+			}
+		}
+
+		$this->template->assign_vars(array(
+			'S_BRYXFR_THEME_CODE'		=> true,
+			'S_BRYXFR_THEME_DRAFT'		=> $theme['draft'] !== null,
+			'S_BRYXFR_THEME_PREVIEWING'	=> $theme['preview_user'] === (int) $this->user->data['user_id'],
+			'S_BRYXFR_THEME_ACTIVE'		=> $theme['id'] === (int) $this->config['bryxfr_theme_active'],
+			'BRYXFR_THEME_NAME'			=> $theme['name'],
+			'BRYXFR_THEME_ERRORS'		=> implode('<br />', $errors),
+			'BRYXFR_THEME_NOTICES'		=> $errors ? '' : implode('<br />', $notices),
+			'U_BRYXFR_THEME_BOARD'		=> generate_board_url() . '/',
+			'U_ACTION'					=> $u_code,
+			'U_BACK'					=> $this->u_action . '&amp;action=edit&amp;theme_id=' . $theme['id'],
+		));
+	}
+
+	/**
+	 * Address of the editor of a file.
+	 *
+	 * @param string $u_code
+	 * @param string $kind
+	 * @param string $name
+	 * @return string
+	 */
+	protected function code_url($u_code, $kind, $name)
+	{
+		return $u_code . '&amp;kind=' . $kind . '&amp;file=' . urlencode($name);
 	}
 
 	/**

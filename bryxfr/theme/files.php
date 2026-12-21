@@ -11,7 +11,8 @@
 namespace bryxfr\theme;
 
 /**
- * Files of the themes under files/bryxfr_theme/: images sent from the ACP and compiled style sheets and scripts.
+ * Files of the themes under files/bryxfr_theme/: images sent from the ACP, compiled style sheets and scripts,
+ * and folders of templates.
  */
 class files
 {
@@ -187,6 +188,81 @@ class files
 	}
 
 	/**
+	 * Writes the templates of a theme in a folder named after their content, unless it already exists.
+	 *
+	 * @param array $templates	Code by template name, names checked by catalogue::is_code_name()
+	 * @return string			Folder name, empty when there is no template or when writing failed
+	 */
+	public function write_templates(array $templates)
+	{
+		if (!$templates)
+		{
+			return '';
+		}
+
+		ksort($templates, SORT_STRING);
+		$name = 'templates-' . substr(hash('sha256', json_encode($templates)), 0, 16);
+
+		if (is_dir($this->root_path . self::FOLDER . $name))
+		{
+			return $name;
+		}
+
+		$temporary = $this->root_path . self::FOLDER . 'tmp-' . bin2hex(random_bytes(6));
+		if (!$this->ensure_folder())
+		{
+			return '';
+		}
+
+		try
+		{
+			foreach ($templates as $template => $code)
+			{
+				$this->filesystem->dump_file($temporary . '/' . $template, $code);
+			}
+			$this->filesystem->rename($temporary, $this->root_path . self::FOLDER . $name);
+		}
+		catch (\phpbb\filesystem\exception\filesystem_exception $e)
+		{
+			$this->remove_folder($temporary);
+
+			return is_dir($this->root_path . self::FOLDER . $name) ? $name : '';
+		}
+
+		return $name;
+	}
+
+	/**
+	 * Path of a folder of templates, or null when it does not exist.
+	 *
+	 * @param string $name
+	 * @return string|null
+	 */
+	public function templates_path($name)
+	{
+		$path = $this->root_path . self::FOLDER . $name;
+
+		return preg_match('#^templates-[a-f0-9]{16}$#', $name) && is_dir($path) ? $path . '/' : null;
+	}
+
+	/**
+	 * Deletes the folders of templates, and those left by a failed writing, except one.
+	 *
+	 * @param string $keep Folder name
+	 * @return void
+	 */
+	public function clean_templates($keep)
+	{
+		foreach ($this->names('#^(?:templates|tmp)-[a-f0-9]+$#') as $name)
+		{
+			if ($name !== $keep && is_dir($this->root_path . self::FOLDER . $name))
+			{
+				$this->remove_folder($this->root_path . self::FOLDER . $name);
+			}
+		}
+	}
+
+	/**
 	 * Creates the folder when it is missing.
 	 *
 	 * @return bool
@@ -222,5 +298,23 @@ class files
 		$folder = $this->root_path . self::FOLDER;
 
 		return is_dir($folder) ? array_values(preg_grep($pattern, scandir($folder))) : array();
+	}
+
+	/**
+	 * Deletes a folder and everything in it.
+	 *
+	 * @param string $folder
+	 * @return void
+	 */
+	protected function remove_folder($folder)
+	{
+		try
+		{
+			$this->filesystem->remove($folder);
+		}
+		catch (\phpbb\filesystem\exception\filesystem_exception $e)
+		{
+			// Left for the next cleaning
+		}
 	}
 }

@@ -11,7 +11,7 @@
 namespace bryxfr\theme;
 
 /**
- * Turns the settings of a theme into a style sheet and a script, and writes those of the theme in use.
+ * Turns the settings of a theme into a style sheet, a script and a folder of templates, and writes those of the theme in use.
  */
 class compiler
 {
@@ -43,7 +43,7 @@ class compiler
 
 	/**
 	 * Style sheet of a theme: CSS custom properties for every chosen colour, rules over those of prosilver,
-	 * then the extra CSS.
+	 * then the enabled style sheets of the theme, by name.
 	 *
 	 * @param array $settings Cleaned settings
 	 * @return string
@@ -94,16 +94,46 @@ class compiler
 			$css .= implode("\n", $rules) . "\n";
 		}
 
-		if (trim($settings['css']) !== '')
+		foreach (catalogue::enabled_code($settings, 'stylesheets') as $name => $code)
 		{
-			$css .= "/* Extra CSS */\n" . $settings['css'] . "\n";
+			$css .= '/* ' . $name . " */\n" . $code . "\n";
 		}
 
 		return $css;
 	}
 
 	/**
-	 * Writes the style sheet and the script of the theme in use, and records their names.
+	 * Script of a theme: its enabled scripts, by name. A semicolon ends each one, so that the next one
+	 * cannot run into it.
+	 *
+	 * @param array $settings Cleaned settings
+	 * @return string
+	 */
+	public function js(array $settings)
+	{
+		$js = '';
+
+		foreach (catalogue::enabled_code($settings, 'scripts') as $name => $code)
+		{
+			$js .= '/* ' . $name . " */\n" . $code . "\n;\n";
+		}
+
+		return $js;
+	}
+
+	/**
+	 * Writes the folder of the enabled templates of a theme, unless it already exists.
+	 *
+	 * @param array $settings Cleaned settings
+	 * @return string Folder name, empty when the theme replaces no template
+	 */
+	public function templates(array $settings)
+	{
+		return $this->files->write_templates(catalogue::enabled_code($settings, 'templates'));
+	}
+
+	/**
+	 * Writes the style sheet, the script and the templates of the theme in use, and records their names.
 	 *
 	 * @return void
 	 */
@@ -113,8 +143,22 @@ class compiler
 		$settings = $theme ? $theme['settings'] : catalogue::blank();
 
 		$this->config->set('bryxfr_theme_css', $this->files->write_build($this->css($settings), 'css'));
-		$this->config->set('bryxfr_theme_js', $this->files->write_build(trim($settings['js']) !== '' ? $settings['js'] . "\n" : '', 'js'));
+		$this->config->set('bryxfr_theme_js', $this->files->write_build($this->js($settings), 'js'));
 		$this->config->set('bryxfr_theme_icon', isset($settings['images']['icon']) ? $settings['images']['icon']['file'] : '');
+		$this->config->set('bryxfr_theme_templates', $this->templates($settings));
+
+		$this->clean_templates();
+	}
+
+	/**
+	 * Deletes the folders of templates other than the one of the theme in use. Those of the drafts previewed
+	 * are written again on the next page that shows them.
+	 *
+	 * @return void
+	 */
+	public function clean_templates()
+	{
+		$this->files->clean_templates((string) $this->config['bryxfr_theme_templates']);
 	}
 
 	/**

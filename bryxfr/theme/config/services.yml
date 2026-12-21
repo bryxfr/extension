@@ -20,6 +20,13 @@ services:
             - '@bryxfr.theme.files'
             - '@bryxfr.theme.themes'
 
+    bryxfr.theme.overrides:
+        class: bryxfr\theme\overrides
+        arguments:
+            - '@template.twig.environment'
+            - '@template.twig.loader'
+            - '%core.root_path%'
+
     bryxfr.theme.controller:
         class: bryxfr\theme\controller\main
         arguments:
@@ -35,6 +42,7 @@ services:
             - '@user'
             - '@bryxfr.theme.compiler'
             - '@bryxfr.theme.files'
+            - '@bryxfr.theme.overrides'
             - '@bryxfr.theme.themes'
             - '%core.root_path%'
             - '%core.php_ext%'

@@ -12,6 +12,7 @@ namespace bryxfr\theme\event;
 
 use bryxfr\theme\compiler;
 use bryxfr\theme\files;
+use bryxfr\theme\overrides;
 use bryxfr\theme\themes;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -41,6 +42,9 @@ class listener implements EventSubscriberInterface
 	/** @var files */
 	protected $files;
 
+	/** @var overrides */
+	protected $overrides;
+
 	/** @var themes */
 	protected $themes;
 
@@ -60,11 +64,12 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\user				$user
 	 * @param compiler					$compiler
 	 * @param files						$files
+	 * @param overrides					$overrides
 	 * @param themes					$themes
 	 * @param string					$root_path
 	 * @param string					$php_ext
 	 */
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\user $user, compiler $compiler, files $files, themes $themes, $root_path, $php_ext)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\user $user, compiler $compiler, files $files, overrides $overrides, themes $themes, $root_path, $php_ext)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -73,6 +78,7 @@ class listener implements EventSubscriberInterface
 		$this->user = $user;
 		$this->compiler = $compiler;
 		$this->files = $files;
+		$this->overrides = $overrides;
 		$this->themes = $themes;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
@@ -105,7 +111,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Style sheet, script and icon of the theme in use; for an administrator who previews a draft,
+	 * Style sheet, script, icon and templates of the theme in use; for an administrator who previews a draft,
 	 * the draft compiled on the fly and a banner.
 	 *
 	 * @return void
@@ -122,12 +128,13 @@ class listener implements EventSubscriberInterface
 		{
 			$settings = $preview['draft'] !== null ? $preview['draft'] : $preview['settings'];
 			$this->language->add_lang('common', 'bryxfr/theme');
+			$this->use_templates($this->compiler->templates($settings));
 
 			$this->template->assign_vars(array(
 				'S_BRYXFR_THEME_PREVIEW'	=> true,
 				'BRYXFR_THEME_PREVIEW_NAME'	=> $preview['name'],
 				'BRYXFR_THEME_INLINE_CSS'	=> compiler::inline($this->compiler->css($settings)),
-				'BRYXFR_THEME_INLINE_JS'	=> compiler::inline(trim($settings['js'])),
+				'BRYXFR_THEME_INLINE_JS'	=> compiler::inline(trim($this->compiler->js($settings))),
 				'U_BRYXFR_THEME_ICON'		=> isset($settings['images']['icon']) ? $this->files->url($settings['images']['icon']['file']) : '',
 				'U_BRYXFR_THEME_EDIT'		=> append_sid($this->root_path . 'adm/index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=manage&amp;action=edit&amp;theme_id=' . $preview['id'], true, $this->user->session_id),
 			));
@@ -135,11 +142,29 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
+		$this->use_templates((string) $this->config['bryxfr_theme_templates']);
+
 		$this->template->assign_vars(array(
 			'U_BRYXFR_THEME_CSS'	=> $this->config['bryxfr_theme_css'] ? $this->files->url($this->config['bryxfr_theme_css']) : '',
 			'U_BRYXFR_THEME_JS'		=> $this->config['bryxfr_theme_js'] ? $this->files->url($this->config['bryxfr_theme_js']) : '',
 			'U_BRYXFR_THEME_ICON'	=> $this->config['bryxfr_theme_icon'] ? $this->files->url($this->config['bryxfr_theme_icon']) : '',
 		));
+	}
+
+	/**
+	 * Templates of a theme, found before those of the style.
+	 *
+	 * @param string $folder Folder of templates, empty for none
+	 * @return void
+	 */
+	protected function use_templates($folder)
+	{
+		$path = $folder !== '' ? $this->files->templates_path($folder) : null;
+
+		if ($path !== null)
+		{
+			$this->overrides->prepend($path);
+		}
 	}
 
 	/**
