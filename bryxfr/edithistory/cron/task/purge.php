@@ -13,7 +13,7 @@ namespace bryxfr\edithistory\cron\task;
 use bryxfr\edithistory\versions;
 
 /**
- * Daily deletion of the versions kept longer than the settings allow (nothing when they are kept without limit).
+ * Daily deletion of the versions kept longer than the settings allow, and of the versions of posts that no longer exist.
  */
 class purge extends \phpbb\cron\task\base
 {
@@ -51,6 +51,8 @@ class purge extends \phpbb\cron\task\base
 		{
 			$this->versions->purge($now - $days * 86400);
 		}
+
+		$this->versions->orphans();
 	}
 
 	/**

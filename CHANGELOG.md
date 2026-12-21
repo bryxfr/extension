@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.48] - 2026-12-21
+
+### Modifié
+bryxfr/edithistory 1.0.1 : options de mise en forme enregistrées, restauration sans doublon ni test de permissions, messages en attente de l’auteur, nettoyage des versions orphelines (issue #55).
+
 ## [0.0.47] - 2026-12-21
 
 ### Modifié

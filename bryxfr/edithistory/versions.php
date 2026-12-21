@@ -18,6 +18,9 @@ class versions
 	/** Prefix of the configuration keys. */
 	public const CONFIG_PREFIX = 'bryxfr_edithistory_';
 
+	/** Posts whose orphan versions are removed per run of the purge. */
+	public const ORPHANS_BATCH = 500;
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -54,12 +57,74 @@ class versions
 	 */
 	public static function can_read(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\user $user, $forum_id, $poster_id)
 	{
-		if ($auth->acl_get('m_edit', (int) $forum_id))
+		return self::moderator($auth, $user, $forum_id) || self::author($config, $user, $poster_id);
+	}
+
+	/**
+	 * Whether a member moderates the posts of a forum: may read every history there and restore versions.
+	 *
+	 * @param \phpbb\auth\auth	$auth
+	 * @param \phpbb\user		$user
+	 * @param int				$forum_id
+	 * @return bool
+	 */
+	public static function moderator(\phpbb\auth\auth $auth, \phpbb\user $user, $forum_id)
+	{
+		return self::member($user) && $auth->acl_get('m_edit', (int) $forum_id);
+	}
+
+	/**
+	 * Whether a member may read the history of their own post, when the settings allow it.
+	 *
+	 * @param \phpbb\config\config	$config
+	 * @param \phpbb\user			$user
+	 * @param int					$poster_id
+	 * @return bool
+	 */
+	public static function author(\phpbb\config\config $config, \phpbb\user $user, $poster_id)
+	{
+		return self::member($user) && !empty($config[self::CONFIG_PREFIX . 'author']) && (int) $poster_id !== ANONYMOUS
+			&& (int) $poster_id === (int) $user->data['user_id'];
+	}
+
+	/**
+	 * Registered member, not a bot.
+	 *
+	 * @param \phpbb\user $user
+	 * @return bool
+	 */
+	public static function member(\phpbb\user $user)
+	{
+		return !empty($user->data['is_registered']) && empty($user->data['is_bot']);
+	}
+
+	/**
+	 * Whether an edit changes what readers see: the subject, the text or its formatting options.
+	 *
+	 * @param array $post	Current post row
+	 * @param array $new	New values, as sent to the posts table
+	 * @return bool
+	 */
+	public static function changed(array $post, array $new)
+	{
+		foreach (array('post_subject', 'post_text') as $column)
 		{
-			return true;
+			if (isset($new[$column]) && (string) $new[$column] !== (string) $post[$column])
+			{
+				return true;
+			}
 		}
 
-		return !empty($config[self::CONFIG_PREFIX . 'author']) && $user->data['is_registered'] && (int) $poster_id === (int) $user->data['user_id'];
+		// Options come as booleans from submit_post() and as numbers from the database.
+		foreach (array('enable_bbcode', 'enable_smilies', 'enable_magic_url') as $column)
+		{
+			if (isset($new[$column]) && (int) $new[$column] !== (int) $post[$column])
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -219,6 +284,27 @@ class versions
 		$sql = 'DELETE FROM ' . $this->table . '
 			WHERE replaced_time < ' . (int) $before;
 		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Removes the versions of posts that no longer exist (posts removed without phpBB's delete functions).
+	 *
+	 * @return int Number of posts cleaned
+	 */
+	public function orphans()
+	{
+		$sql = 'SELECT DISTINCT v.post_id
+			FROM ' . $this->table . ' v
+			LEFT JOIN ' . POSTS_TABLE . ' p
+				ON p.post_id = v.post_id
+			WHERE p.post_id IS NULL';
+		$result = $this->db->sql_query_limit($sql, self::ORPHANS_BATCH);
+		$post_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
+		$this->db->sql_freeresult($result);
+
+		$this->delete_posts($post_ids);
+
+		return count($post_ids);
 	}
 
 	/**

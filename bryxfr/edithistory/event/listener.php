@@ -76,7 +76,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Before an edit is saved, keeps the version it replaces when the text or the subject changes.
+	 * Before an edit is saved, keeps the version it replaces when the subject, the text or its formatting options change.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -96,10 +96,7 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$text_changed = isset($new['post_text']) && $new['post_text'] !== $current['post_text'];
-		$subject_changed = isset($new['post_subject']) && $new['post_subject'] !== $current['post_subject'];
-
-		if ($text_changed || $subject_changed)
+		if (versions::changed($current, $new))
 		{
 			$this->versions->save($current, (int) $this->user->data['user_id']);
 		}
@@ -128,14 +125,33 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Topic page: number of versions of the posts shown, in one query.
+	 * Topic page: number of versions of the posts whose history the reader may see, in one query.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
 	 */
 	public function count_versions($event)
 	{
-		$this->counts = $this->versions->counts((array) $event['post_list']);
+		$forum_id = (int) $event['forum_id'];
+		$post_ids = array();
+
+		if (versions::moderator($this->auth, $this->user, $forum_id))
+		{
+			$post_ids = (array) $event['post_list'];
+		}
+		else if (versions::author($this->config, $this->user, (int) $this->user->data['user_id']))
+		{
+			foreach ($event['rowset'] as $post_id => $row)
+			{
+				if ((int) $row['user_id'] === (int) $this->user->data['user_id'])
+				{
+					$post_ids[] = (int) $post_id;
+				}
+			}
+		}
+
+		// Readers who may see no history cost no query.
+		$this->counts = $this->versions->counts($post_ids);
 	}
 
 	/**

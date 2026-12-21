@@ -142,7 +142,13 @@ class main
 			'U_VIEW_FORUM'	=> append_sid($this->root_path . 'viewforum.' . $this->php_ext, 'f=' . (int) $post['forum_id']),
 		));
 
-		return $this->helper->render('@bryxfr_edithistory/edithistory_body.html', $this->language->lang('BRYXFR_EDITHISTORY'));
+		$response = $this->helper->render('@bryxfr_edithistory/edithistory_body.html', $this->language->lang('BRYXFR_EDITHISTORY'));
+
+		// Earlier versions are not for search engines nor for shared caches.
+		$response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+		$response->headers->set('Cache-Control', 'private, no-store');
+
+		return $response;
 	}
 
 	/**
@@ -191,16 +197,30 @@ class main
 			return $this->helper->message('BRYXFR_EDITHISTORY_NO_VERSION', array(), 'INFORMATION', 404);
 		}
 
+		$post_url = append_sid($this->root_path . 'viewtopic.' . $this->php_ext, 'p=' . (int) $post_id) . '#p' . (int) $post_id;
+
+		// The version is already the current one (restored twice, or edited back): no new edit.
+		if (!versions::changed($post, array(
+			'post_subject'		=> $version['post_subject'],
+			'post_text'			=> $version['post_text'],
+			'enable_bbcode'		=> ((int) $version['text_options'] & OPTION_FLAG_BBCODE) ? 1 : 0,
+			'enable_smilies'	=> ((int) $version['text_options'] & OPTION_FLAG_SMILIES) ? 1 : 0,
+			'enable_magic_url'	=> ((int) $version['text_options'] & OPTION_FLAG_LINKS) ? 1 : 0,
+		)))
+		{
+			redirect($post_url);
+		}
+
 		$this->submit_version($post, $version);
 
-		$post_url = append_sid($this->root_path . 'viewtopic.' . $this->php_ext, 'p=' . (int) $post_id) . '#p' . (int) $post_id;
 		meta_refresh(3, $post_url);
 
 		return $this->helper->message($this->language->lang('BRYXFR_EDITHISTORY_RESTORED') . '<br /><br />' . $this->language->lang('BRYXFR_EDITHISTORY_BACK_POST', '<a href="' . $post_url . '">', '</a>'));
 	}
 
 	/**
-	 * Whether the user may restore a version: moderators who can edit the post, and lock it if it is locked.
+	 * Whether the user may restore a version: moderators who can edit the post, and lock it if it is locked,
+	 * in their own session (never while testing the permissions of another member).
 	 *
 	 * @param array $post
 	 * @return bool
@@ -209,7 +229,8 @@ class main
 	{
 		$forum_id = (int) $post['forum_id'];
 
-		return $this->auth->acl_get('m_edit', $forum_id) && (!$post['post_edit_locked'] || $this->auth->acl_get('m_lock', $forum_id));
+		return versions::moderator($this->auth, $this->user, $forum_id) && empty($this->user->data['user_perm_from'])
+			&& (!$post['post_edit_locked'] || $this->auth->acl_get('m_lock', $forum_id));
 	}
 
 	/**
@@ -224,11 +245,15 @@ class main
 
 		$sql = 'SELECT p.*, t.topic_title, t.topic_first_post_id, t.topic_last_post_id, t.topic_posts_approved, t.topic_posts_unapproved,
 				t.topic_posts_softdeleted, t.topic_visibility, t.topic_status, t.topic_type, t.topic_time_limit, t.topic_attachment,
-				f.forum_name, f.forum_password
-			FROM ' . POSTS_TABLE . ' p, ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
-			WHERE p.post_id = ' . (int) $post_id . '
-				AND t.topic_id = p.topic_id
-				AND f.forum_id = p.forum_id';
+				f.forum_name, f.forum_password, u.username
+			FROM ' . POSTS_TABLE . ' p
+			JOIN ' . TOPICS_TABLE . ' t
+				ON t.topic_id = p.topic_id
+			JOIN ' . FORUMS_TABLE . ' f
+				ON f.forum_id = p.forum_id
+			LEFT JOIN ' . USERS_TABLE . ' u
+				ON u.user_id = p.poster_id
+			WHERE p.post_id = ' . (int) $post_id;
 		$result = $this->db->sql_query($sql);
 		$post = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
@@ -239,7 +264,8 @@ class main
 		}
 
 		$forum_id = (int) $post['forum_id'];
-		$visible = (int) $post['post_visibility'] === ITEM_APPROVED || $this->auth->acl_get('m_approve', $forum_id);
+		$visible = (int) $post['post_visibility'] === ITEM_APPROVED || $this->auth->acl_get('m_approve', $forum_id)
+			|| $this->own_unapproved($post);
 
 		if (!$this->auth->acl_get('f_read', $forum_id) || !$visible || !$this->forum_password_given($post)
 			|| !versions::can_read($this->auth, $this->config, $this->user, $forum_id, (int) $post['poster_id']))
@@ -253,6 +279,19 @@ class main
 		}
 
 		return $post;
+	}
+
+	/**
+	 * Unapproved post of the reader, which phpBB shows to its author when the board allows it.
+	 *
+	 * @param array $post
+	 * @return bool
+	 */
+	protected function own_unapproved(array $post)
+	{
+		return !empty($this->config['display_unapproved_posts']) && versions::member($this->user)
+			&& (int) $post['poster_id'] === (int) $this->user->data['user_id']
+			&& in_array((int) $post['post_visibility'], array(ITEM_UNAPPROVED, ITEM_REAPPROVE), true);
 	}
 
 	/**
@@ -434,7 +473,10 @@ class main
 			'filename_data'				=> array(),
 		);
 
-		submit_post('edit', $version['post_subject'], $post['post_username'], (int) $post['topic_type'], $poll, $data);
+		// Name of the author, as posting.php gives it (also used by the moderator log entry).
+		$username = ((int) $post['poster_id'] === ANONYMOUS) ? $post['post_username'] : (string) $post['username'];
+
+		submit_post('edit', $version['post_subject'], $username, (int) $post['topic_type'], $poll, $data);
 	}
 
 	/**

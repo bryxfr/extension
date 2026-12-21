@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Keeps the earlier versions of edited posts, shows what changed between versions and lets moderators restore an earlier version.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [
