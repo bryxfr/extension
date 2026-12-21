@@ -22,6 +22,37 @@
 	vertical-align: middle;
 }
 
+/* AdSense units: fixed size for each screen width (320 × 100, 468 × 60, 728 × 90), kept from the first paint so the
+	page never moves. The place stays empty, without being seen, until an advertisement may show. The descendants
+	need "!important": the code of Google writes "visibility: visible" in its own styles. */
+.bryxfr-ads-unit {
+	display: block;
+	width: 320px;
+	max-width: 100%;
+	height: 100px;
+	margin: 0 auto;
+	overflow: hidden;
+}
+
+@media (min-width: 500px) {
+	.bryxfr-ads-unit {
+		width: 468px;
+		height: 60px;
+	}
+}
+
+@media (min-width: 800px) {
+	.bryxfr-ads-unit {
+		width: 728px;
+		height: 90px;
+	}
+}
+
+.bryxfr-ads-adsense:not(.bryxfr-ads-shown),
+.bryxfr-ads-adsense:not(.bryxfr-ads-shown) * {
+	visibility: hidden !important;
+}
+
 .bryxfr-ads-row {
 	padding: 4px 0;
 }

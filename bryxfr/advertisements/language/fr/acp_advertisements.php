@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'	=> 'Choisissez un bloc d’annonces Google AdSense ou une image pour chaque emplacement. Les publicités ne s’affichent jamais sur les pages de connexion, dans l’ACP, dans les réponses AJAX ni dans les sujets imprimés. Le consentement des visiteurs se règle dans votre compte AdSense.',
+	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'	=> 'Choisissez un bloc d’annonces Google AdSense ou une image pour chaque emplacement. Les publicités ne s’affichent jamais sur les pages de connexion, dans l’ACP, dans les réponses AJAX ni dans les sujets imprimés. AdSense ne se charge qu’après l’accord du visiteur dans le message de consentement de Google, réglé dans votre compte AdSense (Confidentialité et messages).',
 	'ACP_BRYXFR_ADVERTISEMENTS_GENERAL'				=> 'Général',
 	'ACP_BRYXFR_ADVERTISEMENTS_ENABLED'				=> 'Afficher les publicités',
 	'ACP_BRYXFR_ADVERTISEMENTS_CLIENT'				=> 'Identifiant d’éditeur AdSense',
@@ -34,6 +34,17 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY_INVALID'	=> 'La fréquence dans les listes de sujets doit être comprise entre 1 et 50.',
 	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK'				=> 'Avis aux bloqueurs de publicité',
 	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN'		=> 'Quand AdSense est bloqué, un petit avis invite le visiteur à autoriser la publicité. Fermé, il ne revient pas avant une semaine.',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS'				=> 'Compter les affichages et les clics des images',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_EXPLAIN'		=> 'Un affichage est compté quand la moitié de l’image a été à l’écran, un clic quand son lien est suivi. Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, les robots sont écartés.',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_TITLE'			=> 'Affichages et clics des images',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_TITLE_EXPLAIN'	=> 'Publicités image seulement, tant que le comptage est activé. AdSense garde ses propres chiffres dans votre compte AdSense.',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE'				=> 'Emplacement',
+	'ACP_BRYXFR_ADVERTISEMENTS_VIEWS'				=> 'Affichages',
+	'ACP_BRYXFR_ADVERTISEMENTS_CLICKS'				=> 'Clics',
+	'ACP_BRYXFR_ADVERTISEMENTS_CTR'					=> 'Taux de clics',
+	'ACP_BRYXFR_ADVERTISEMENTS_RATE'				=> '%s %%',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET'			=> 'Remettre les compteurs à zéro',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET_DONE'	=> 'Les compteurs ont été remis à zéro.',
 
 	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_TOP'			=> 'Haut de page',
 	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_TOP_EXPLAIN'	=> 'Index, forums et sujets.',

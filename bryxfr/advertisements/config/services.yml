@@ -4,11 +4,19 @@ services:
         arguments:
             - '@config_text'
 
+    bryxfr.advertisements.controller:
+        class: bryxfr\advertisements\controller\main
+        arguments:
+            - '@bryxfr.advertisements.slots'
+            - '@config'
+            - '@user'
+
     bryxfr.advertisements.listener:
         class: bryxfr\advertisements\event\listener
         arguments:
             - '@bryxfr.advertisements.slots'
             - '@config'
+            - '@controller.helper'
             - '@dbal.conn'
             - '@language'
             - '@request'

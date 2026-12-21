@@ -1,0 +1,12 @@
+bryxfr_advertisements_view:
+    path: /advertisements/view/{place}
+    defaults: { _controller: bryxfr.advertisements.controller:view }
+    methods: [POST]
+    requirements:
+        place: top|bottom|post|list
+
+bryxfr_advertisements_click:
+    path: /advertisements/click/{place}
+    defaults: { _controller: bryxfr.advertisements.controller:click }
+    requirements:
+        place: top|bottom|post|list

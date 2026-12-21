@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.1
+
+- AdSense chargé seulement après l’accord du visiteur dans le message de consentement de Google (TCF : finalité 1, fournisseur 755), ou hors RGPD ; plus aucune annonce demandée si l’accord est retiré.
+- Blocs AdSense de taille fixe selon la largeur de l’écran, réservée dès l’affichage ; blocs hors du haut de page demandés à l’approche de l’écran ; bloc vide laissé invisible.
+- Comptage facultatif des affichages et des clics des publicités image, tableau et remise à zéro dans l’ACP.
+- Correction : les adresses d’image ou de lien commençant par `/` étaient refusées par le navigateur dans le formulaire de l’ACP.
+- Migration `v101`.
+
 ## 1.0.0
 
 - Quatre emplacements : haut et bas de l’index, des forums et des sujets, après le premier message, et dans les listes de sujets à une fréquence réglable.

@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'	=> 'Choose a Google AdSense unit or an image for each place. Advertisements never show on login pages, in the ACP, in AJAX answers or in printed topics. Set up the consent of your visitors in your AdSense account.',
+	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'	=> 'Choose a Google AdSense unit or an image for each place. Advertisements never show on login pages, in the ACP, in AJAX answers or in printed topics. AdSense loads only once the visitor agreed in the consent message of Google, which is set up in your AdSense account (Privacy & messaging).',
 	'ACP_BRYXFR_ADVERTISEMENTS_GENERAL'				=> 'General',
 	'ACP_BRYXFR_ADVERTISEMENTS_ENABLED'				=> 'Show advertisements',
 	'ACP_BRYXFR_ADVERTISEMENTS_CLIENT'				=> 'AdSense publisher ID',
@@ -34,6 +34,17 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY_INVALID'	=> 'The frequency in the topic lists must be between 1 and 50.',
 	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK'				=> 'Notice for ad blockers',
 	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN'		=> 'When AdSense is blocked, a small notice asks the visitor to allow advertising. Closed, it comes back after a week at the earliest.',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS'				=> 'Count image views and clicks',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_EXPLAIN'		=> 'A view is counted once half the image was on screen, a click when its link is followed. Only one number per place goes up: nothing about the visitor is kept, bots are left out.',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_TITLE'			=> 'Image views and clicks',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_TITLE_EXPLAIN'	=> 'Image advertisements only, while counting is on. AdSense keeps its own figures in your AdSense account.',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE'				=> 'Place',
+	'ACP_BRYXFR_ADVERTISEMENTS_VIEWS'				=> 'Views',
+	'ACP_BRYXFR_ADVERTISEMENTS_CLICKS'				=> 'Clicks',
+	'ACP_BRYXFR_ADVERTISEMENTS_CTR'					=> 'Click rate',
+	'ACP_BRYXFR_ADVERTISEMENTS_RATE'				=> '%s %%',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET'			=> 'Reset the counters',
+	'ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET_DONE'	=> 'The counters have been reset.',
 
 	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_TOP'			=> 'Top of the page',
 	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_TOP_EXPLAIN'	=> 'Board index, forums and topics.',

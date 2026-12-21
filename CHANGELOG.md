@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.39] - 2026-12-21
+
+### Modifié
+- Advertisements 1.0.1 : AdSense chargé après consentement, blocs à taille fixe chargés à l’approche, comptage des affichages et clics des images (#47).
+
 ## [0.0.38] - 2026-12-21
 
 ### Modifié

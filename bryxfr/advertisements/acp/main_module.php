@@ -73,11 +73,29 @@ class main_module
 			'hide_groups'	=> array_filter(array_map('intval', explode(',', (string) $this->config[$prefix . 'hide_groups']))),
 			'list_every'	=> (int) $this->config[$prefix . 'list_every'],
 			'adblock'		=> (int) $this->config[$prefix . 'adblock'],
+			'stats'			=> (int) $this->config[$prefix . 'stats'],
 		);
 		$places = $store->get();
 		$errors = array();
 
-		if ($this->request->is_set_post('submit'))
+		if ($this->request->is_set_post('reset_stats'))
+		{
+			if (!check_form_key(self::FORM_KEY))
+			{
+				trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+
+			foreach (array_keys(slots::PLACES) as $place)
+			{
+				$this->config->set($prefix . 'views_' . $place, 0, false);
+				$this->config->set($prefix . 'clicks_' . $place, 0, false);
+			}
+
+			$user = $phpbb_container->get('user');
+			$phpbb_container->get('log')->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_ADVERTISEMENTS_STATS_RESET');
+			trigger_error($this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET_DONE') . adm_back_link($this->u_action));
+		}
+		else if ($this->request->is_set_post('submit'))
 		{
 			if (!check_form_key(self::FORM_KEY))
 			{
@@ -91,6 +109,7 @@ class main_module
 				'hide_groups'	=> array_filter(array_map('intval', $this->request->variable('hide_groups', array(0)))),
 				'list_every'	=> $this->request->variable('list_every', 5),
 				'adblock'		=> $this->request->variable('adblock', 0) ? 1 : 0,
+				'stats'			=> $this->request->variable('stats', 0) ? 1 : 0,
 			);
 			$places = $this->read_places($values['client'], $errors);
 
@@ -202,7 +221,14 @@ class main_module
 
 		foreach ($places as $place => $slot)
 		{
+			// Counters are dynamic settings, read from the database to show their last value
+			$views = (int) $this->config[slots::CONFIG_PREFIX . 'views_' . $place];
+			$clicks = (int) $this->config[slots::CONFIG_PREFIX . 'clicks_' . $place];
+
 			$this->template->assign_block_vars('bryxfr_ads_places', array(
+				'VIEWS'		=> $views,
+				'CLICKS'	=> $clicks,
+				'RATE'		=> $views ? $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_RATE', round(100 * $clicks / $views, 2)) : '',
 				'PLACE'		=> $place,
 				'NAME'		=> $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_PLACE_' . strtoupper($place)),
 				'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_PLACE_' . strtoupper($place) . '_EXPLAIN'),
@@ -222,6 +248,7 @@ class main_module
 			'BRYXFR_ADS_MEMBERS'	=> $values['members'],
 			'BRYXFR_ADS_LIST_EVERY'	=> $values['list_every'],
 			'BRYXFR_ADS_ADBLOCK'	=> $values['adblock'],
+			'BRYXFR_ADS_STATS'		=> $values['stats'],
 			'U_ACTION'				=> $this->u_action,
 		));
 	}

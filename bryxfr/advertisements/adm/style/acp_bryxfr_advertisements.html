@@ -34,6 +34,36 @@
 			<dt><label for="adblock">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN') }}</span></dt>
 			<dd><label><input type="radio" class="radio" name="adblock" id="adblock" value="1"{% if BRYXFR_ADS_ADBLOCK %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="adblock" value="0"{% if not BRYXFR_ADS_ADBLOCK %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
+		<dl>
+			<dt><label for="stats">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="stats" id="stats" value="1"{% if BRYXFR_ADS_STATS %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="stats" value="0"{% if not BRYXFR_ADS_STATS %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_TITLE') }}</legend>
+		<p>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_TITLE_EXPLAIN') }}</p>
+		<table class="table1">
+			<thead>
+				<tr>
+					<th>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PLACE') }}</th>
+					<th>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_VIEWS') }}</th>
+					<th>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_CLICKS') }}</th>
+					<th>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_CTR') }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for place in bryxfr_ads_places %}
+					<tr>
+						<td>{{ place.NAME }}</td>
+						<td>{{ place.VIEWS }}</td>
+						<td>{{ place.CLICKS }}</td>
+						<td>{{ place.RATE }}</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		<p class="submit-buttons"><input class="button2" type="submit" name="reset_stats" value="{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET') }}" /></p>
 	</fieldset>
 
 	{% for place in bryxfr_ads_places %}
@@ -56,15 +86,15 @@
 			</dl>
 			<dl>
 				<dt><label for="{{ place.PLACE }}_desktop">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_DESKTOP') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_EXPLAIN') }}</span></dt>
-				<dd><input type="url" name="{{ place.PLACE }}_desktop" id="{{ place.PLACE }}_desktop" size="60" maxlength="2000" value="{{ place.DESKTOP }}" /></dd>
+				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_desktop" id="{{ place.PLACE }}_desktop" size="60" maxlength="2000" value="{{ place.DESKTOP }}" /></dd>
 			</dl>
 			<dl>
 				<dt><label for="{{ place.PLACE }}_mobile">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE_EXPLAIN') }}</span></dt>
-				<dd><input type="url" name="{{ place.PLACE }}_mobile" id="{{ place.PLACE }}_mobile" size="60" maxlength="2000" value="{{ place.MOBILE }}" /></dd>
+				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_mobile" id="{{ place.PLACE }}_mobile" size="60" maxlength="2000" value="{{ place.MOBILE }}" /></dd>
 			</dl>
 			<dl>
 				<dt><label for="{{ place.PLACE }}_link">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_LINK') ~ lang('COLON') }}</label></dt>
-				<dd><input type="url" name="{{ place.PLACE }}_link" id="{{ place.PLACE }}_link" size="60" maxlength="2000" value="{{ place.LINK }}" /></dd>
+				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_link" id="{{ place.PLACE }}_link" size="60" maxlength="2000" value="{{ place.LINK }}" /></dd>
 			</dl>
 			<dl>
 				<dt><label for="{{ place.PLACE }}_alt">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ALT') ~ lang('COLON') }}</label></dt>

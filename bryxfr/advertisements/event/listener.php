@@ -25,6 +25,9 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\config\config */
 	protected $config;
 
+	/** @var \phpbb\controller\helper */
+	protected $helper;
+
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
@@ -51,16 +54,18 @@ class listener implements EventSubscriberInterface
 	 *
 	 * @param slots								$slots
 	 * @param \phpbb\config\config				$config
+	 * @param \phpbb\controller\helper			$helper
 	 * @param \phpbb\db\driver\driver_interface	$db
 	 * @param \phpbb\language\language			$language
 	 * @param \phpbb\request\request_interface	$request
 	 * @param \phpbb\template\template			$template
 	 * @param \phpbb\user						$user
 	 */
-	public function __construct(slots $slots, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
+	public function __construct(slots $slots, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
 	{
 		$this->slots = $slots;
 		$this->config = $config;
+		$this->helper = $helper;
 		$this->db = $db;
 		$this->language = $language;
 		$this->request = $request;
@@ -138,6 +143,7 @@ class listener implements EventSubscriberInterface
 		}
 
 		$client = (string) $this->config[slots::CONFIG_PREFIX . 'client'];
+		$stats = !empty($this->config[slots::CONFIG_PREFIX . 'stats']);
 		$ads = array();
 		$adsense = false;
 
@@ -155,12 +161,14 @@ class listener implements EventSubscriberInterface
 			}
 			else if ($slot['source'] === 'image' && $slot['desktop'] !== '')
 			{
+				// Counted, the click goes through the board, which then goes to the link
 				$ads[$place] = array(
 					'SOURCE'	=> 'image',
 					'DESKTOP'	=> $slot['desktop'],
 					'MOBILE'	=> $slot['mobile'],
-					'LINK'		=> $slot['link'],
+					'LINK'		=> ($stats && $slot['link'] !== '') ? $this->helper->route('bryxfr_advertisements_click', array('place' => $place)) : $slot['link'],
 					'ALT'		=> $slot['alt'],
+					'VIEW'		=> $stats ? $this->helper->route('bryxfr_advertisements_view', array('place' => $place)) : '',
 				);
 			}
 		}

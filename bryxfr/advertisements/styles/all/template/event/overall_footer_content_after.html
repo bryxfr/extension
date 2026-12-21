@@ -1,13 +1,11 @@
 {% if BRYXFR_ADS %}
 	{% if BRYXFR_ADS.bottom %}{% include '@bryxfr_advertisements/advertisement.html' with {'ad': BRYXFR_ADS.bottom, 'place': 'bottom'} %}{% endif %}
-	{% if BRYXFR_ADS_CLIENT %}
-		{% INCLUDEJS '@bryxfr_advertisements/advertisements.js' %}
-		<div id="bryxfr-ads-config" data-client="{{ BRYXFR_ADS_CLIENT }}" data-adblock="{% if S_BRYXFR_ADS_ADBLOCK %}1{% else %}0{% endif %}" hidden></div>
-		{% if S_BRYXFR_ADS_ADBLOCK %}
-			<div id="bryxfr-ads-notice" class="bryxfr-ads-notice" role="status" hidden>
-				<p>{{ lang('BRYXFR_ADS_ADBLOCK') }}</p>
-				<button type="button" class="button button-secondary bryxfr-ads-close">{{ lang('BRYXFR_ADS_CLOSE') }}</button>
-			</div>
-		{% endif %}
+	{% INCLUDEJS '@bryxfr_advertisements/advertisements.js' %}
+	<div id="bryxfr-ads-config" data-client="{{ BRYXFR_ADS_CLIENT }}" data-adblock="{% if S_BRYXFR_ADS_ADBLOCK %}1{% else %}0{% endif %}" hidden></div>
+	{% if S_BRYXFR_ADS_ADBLOCK %}
+		<div id="bryxfr-ads-notice" class="bryxfr-ads-notice" role="status" hidden>
+			<p>{{ lang('BRYXFR_ADS_ADBLOCK') }}</p>
+			<button type="button" class="button button-secondary bryxfr-ads-close">{{ lang('BRYXFR_ADS_CLOSE') }}</button>
+		</div>
 	{% endif %}
 {% endif %}
