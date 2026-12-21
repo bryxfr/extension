@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Nouvel éditeur par ressources (issue #39) : les couleurs, les images, chaque feuille de style, chaque script et chaque template ont leur propre brouillon, publié, abandonné ou ramené à l’original séparément ; un enregistrement concurrent est refusé au lieu d’écraser le travail d’un autre administrateur.
+- Onglets Couleurs, Images, CSS, JavaScript et Templates pour chaque thème, aperçu en direct de vraies pages du forum sous chaque formulaire.
+- 24 modèles de design (Océan à Chocolat) en plus de prosilver ; 25 couleurs ; tailles du texte des listes, des messages et du titre.
+- Remplacement de toutes les images de prosilver utilisées par ses feuilles de style et ses templates, par fichier, adresse https ou éditeur d’image dans le navigateur ; recoloration d’un groupe d’icônes.
+- Feuilles de style et scripts : éditeur CodeMirror 6 intégré, options par fichier (titre, rôles, pages, désactivé), filtres, téléchargement, retrait de la publication.
+- Templates rangés par groupe avec description, analyse avant publication et signalement des événements de template manquants.
+- Migrations `v102` (table `phpbb_bryxfr_theme_data`, conversion des données de la 1.0.1, nouveaux modules ACP) et `v102_columns` (retrait des anciennes colonnes et réglages). La taille du texte des pages de la 1.0.1 n’est pas reprise.
+- La suppression des données retire aussi l’entrée de cache de l’extension.
+
 ## 1.0.1
 
 - Nouvelle page **Templates, CSS et JavaScript** par thème, réservée aux fondateurs (issue #32).

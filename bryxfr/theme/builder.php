@@ -1,0 +1,382 @@
+<?php
+/**
+ *
+ * Theme Editor. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\theme;
+
+/**
+ * What a page needs to show a theme: the compiled style sheet of its appearance (colours, font,
+ * sizes and images), its style sheets and scripts with their options, its replaced images and
+ * its folder of templates. The build of the theme in use is cached; a preview is built from the
+ * drafts on each page.
+ */
+class builder
+{
+	/** @var string Cache entry of the build of the theme in use */
+	const CACHE = '_bryxfr_theme_build';
+
+	/** @var string Image slot of the page background */
+	const BACKGROUND = '@background';
+
+	/** @var string Image slot of the icon of the browser tab */
+	const ICON = '@icon';
+
+	/** @var string Image of prosilver holding the logo */
+	const LOGO = 'images/site_logo.svg';
+
+	/** @var int Highest logo, in pixels */
+	const LOGO_MAX_HEIGHT = 150;
+
+	/** @var \phpbb\cache\driver\driver_interface */
+	protected $cache;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var files */
+	protected $files;
+
+	/** @var prosilver */
+	protected $prosilver;
+
+	/** @var store */
+	protected $store;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\cache\driver\driver_interface	$cache
+	 * @param \phpbb\config\config					$config
+	 * @param files									$files
+	 * @param prosilver								$prosilver
+	 * @param store									$store
+	 */
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store)
+	{
+		$this->cache = $cache;
+		$this->config = $config;
+		$this->files = $files;
+		$this->prosilver = $prosilver;
+		$this->store = $store;
+	}
+
+	/**
+	 * Build of the theme in use, from the cache.
+	 *
+	 * @return array
+	 */
+	public function published()
+	{
+		$build = $this->cache->get(self::CACHE);
+
+		if (!is_array($build) || !isset($build['look'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']) || !$this->exists($build))
+		{
+			$build = $this->refresh();
+		}
+
+		return $build;
+	}
+
+	/**
+	 * Builds the theme in use again, caches it and deletes the compiled files of older versions.
+	 * Called after each publication, each change of the theme in use and on a cold cache.
+	 *
+	 * @return array
+	 */
+	public function refresh()
+	{
+		$build = $this->build((int) $this->config['bryxfr_theme_active'], false);
+		$this->cache->put(self::CACHE, $build);
+
+		$keep = array_merge(array($build['look']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
+		$this->files->clean_builds($keep);
+		$this->files->clean_templates(array($build['templates']));
+
+		return $build;
+	}
+
+	/**
+	 * Build of a theme, published or with its drafts.
+	 *
+	 * @param int	$theme_id
+	 * @param bool	$drafts
+	 * @return array
+	 */
+	public function build($theme_id, $drafts)
+	{
+		$resources = $theme_id ? $this->store->get_all($theme_id) : array();
+		$pick = function ($key) use ($resources, $drafts)
+		{
+			if (!isset($resources[$key]))
+			{
+				return null;
+			}
+
+			return ($drafts && $resources[$key]['draft'] !== null) ? $resources[$key]['draft'] : $resources[$key]['active'];
+		};
+
+		$settings = catalogue::clean_settings((array) $pick('settings'));
+		$images = (array) $pick('images');
+		$build = array(
+			'look'			=> '',
+			'stylesheets'	=> array(),
+			'scripts'		=> array(),
+			'icon'			=> isset($images[self::ICON]) ? $this->image_url($images[self::ICON]) : '',
+			'images'		=> array(),
+			'templates'		=> '',
+		);
+
+		$css = $this->settings_css($settings) . $this->images_css($images);
+		if ($css !== '')
+		{
+			$build['look'] = $this->files->write_build('look', $css, 'css');
+		}
+
+		foreach ($images as $name => $image)
+		{
+			if ($name[0] !== '@')
+			{
+				$build['images'][$name] = $this->image_url($image);
+			}
+		}
+
+		foreach (code::KINDS as $kind => $extension)
+		{
+			foreach ($this->code_files(isset($resources[$kind]) ? $resources[$kind] : store::blank(), $drafts) as $name => $file)
+			{
+				if (trim($file['code']) === '' || !empty($file['options']['disabled']))
+				{
+					continue;
+				}
+
+				$content = $extension === 'js' ? $file['code'] . "\n;" : $file['code'];
+				$built = $this->files->write_build($extension, $content, $extension);
+				if ($built !== '')
+				{
+					$build[$kind][] = array('name' => $name, 'file' => $built, 'options' => $file['options']);
+				}
+			}
+		}
+
+		$templates = array();
+		foreach ($resources as $key => $resource)
+		{
+			$code = ($drafts && $resource['draft'] !== null) ? $resource['draft'] : $resource['active'];
+			if (strpos($key, 'template:') === 0 && is_string($code) && $code !== '')
+			{
+				$templates[substr($key, 9)] = $code;
+			}
+		}
+		$build['templates'] = $this->files->write_templates(array_intersect_key($templates, $this->prosilver->templates()));
+
+		return $build;
+	}
+
+	/**
+	 * Style sheets or scripts of a resource, published or with their drafts, by name.
+	 *
+	 * @param array	$resource
+	 * @param bool	$drafts
+	 * @return array Name => code and options
+	 */
+	public function code_files(array $resource, $drafts)
+	{
+		$active = (array) $resource['active'];
+		$names = array_keys($active);
+
+		if ($drafts)
+		{
+			$names = array_unique(array_merge($names, array_keys((array) $resource['draft'])));
+		}
+		sort($names, SORT_STRING);
+
+		$files = array();
+		foreach ($names as $name)
+		{
+			$draft = $drafts && isset($resource['draft'][$name]);
+			$code = $draft ? $resource['draft'][$name] : $active[$name];
+			$options = $draft ? (isset($resource['draft_options'][$name]) ? $resource['draft_options'][$name] : null) : (isset($resource['active_options'][$name]) ? $resource['active_options'][$name] : null);
+
+			if (is_string($code))
+			{
+				$files[$name] = array('code' => $code, 'options' => code::stored_options($options, $name));
+			}
+		}
+
+		return $files;
+	}
+
+	/**
+	 * Rules of the colours, the font and the sizes. Colours are also custom properties
+	 * --bryxfr-theme-{name}, for the style sheets of the theme.
+	 *
+	 * @param array $settings
+	 * @return string
+	 */
+	public function settings_css(array $settings)
+	{
+		$variables = $rules = array();
+
+		foreach (catalogue::colours() as $key => $field)
+		{
+			if (!isset($settings[$key]))
+			{
+				continue;
+			}
+
+			$variables[] = '--bryxfr-theme-' . str_replace('_', '-', $key) . ': ' . $settings[$key] . ';';
+			$rules[] = $field[2] . ' { ' . $field[3] . ': ' . $settings[$key] . ';' . (isset($field[4]) ? ' background-image: none;' : '') . ' }';
+		}
+
+		if (isset($settings['font']))
+		{
+			$rules[] = 'body, h1, h2, h3, h4, .content, .postbody, input, select, textarea, button { font-family: ' . catalogue::fonts()[$settings['font']] . '; }';
+		}
+
+		foreach (catalogue::sizes() as $key => $field)
+		{
+			if (isset($settings[$key]))
+			{
+				$rules[] = $field[2] . ' { font-size: ' . (int) $settings[$key] . 'px; }';
+			}
+		}
+
+		$css = $variables ? ":root {\n\t" . implode("\n\t", $variables) . "\n}\n" : '';
+
+		return $css . ($rules ? implode("\n", $rules) . "\n" : '');
+	}
+
+	/**
+	 * Rules of the replaced images: each background image of the style sheets of prosilver is
+	 * replaced in its own rule and its own @media conditions; then the logo size, the page
+	 * background.
+	 *
+	 * @param array $images
+	 * @return string
+	 */
+	public function images_css(array $images)
+	{
+		$css = '';
+
+		foreach ($this->prosilver->all_image_rules() as $rule)
+		{
+			if (!isset($images[$rule['image']]))
+			{
+				continue;
+			}
+
+			$css .= implode('', array_map(function ($prelude)
+			{
+				return $prelude . ' { ';
+			}, $rule['media']));
+			$css .= $rule['selector'] . ' { background-image: url("' . self::css_url($this->image_url($images[$rule['image']])) . '"); }';
+			$css .= str_repeat(' }', count($rule['media'])) . "\n";
+		}
+
+		if (isset($images[self::LOGO]['width'], $images[self::LOGO]['height']))
+		{
+			$logo = $images[self::LOGO];
+			$height = min((int) $logo['height'], self::LOGO_MAX_HEIGHT);
+			$width = (int) round($logo['width'] * $height / max(1, $logo['height']));
+			$css .= '.site_logo { width: ' . $width . 'px; height: ' . $height . 'px; background-size: contain; background-position: left center; }' . "\n";
+		}
+
+		if (isset($images[self::BACKGROUND]))
+		{
+			$css .= 'html, body { background-image: url("' . self::css_url($this->image_url($images[self::BACKGROUND])) . '"); background-size: cover; background-position: center; background-attachment: fixed; }' . "\n";
+		}
+
+		return $css;
+	}
+
+	/**
+	 * Address of an image: a file sent to the board or an https address.
+	 *
+	 * @param array $image
+	 * @return string
+	 */
+	public function image_url(array $image)
+	{
+		return isset($image['file']) ? $this->files->url($image['file']) : (isset($image['url']) ? $image['url'] : '');
+	}
+
+	/**
+	 * Checks an https address of an image, shown by the browser and never fetched by the board.
+	 *
+	 * @param string $url
+	 * @return string
+	 * @throws \InvalidArgumentException
+	 */
+	public static function check_url($url)
+	{
+		$url = trim($url);
+		$parts = parse_url($url);
+
+		if (strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL) || !$parts || strtolower(isset($parts['scheme']) ? $parts['scheme'] : '') !== 'https'
+			|| empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || preg_match('#[\x00-\x20\x7f<>"\'\\\\()]#', $url))
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_URL_INVALID');
+		}
+
+		return $url;
+	}
+
+	/**
+	 * Replaces the address of the replaced images in the img tags of a rendered template,
+	 * without touching posts or links.
+	 *
+	 * @param string	$output
+	 * @param array		$references	Original address => new address
+	 * @return string
+	 */
+	public static function replace_img($output, array $references)
+	{
+		return preg_replace_callback('#<img\b[^>]*>#i', function ($tag) use ($references)
+		{
+			return preg_replace_callback('#(\s+src\s*=\s*)(["\'])([^"\']*)\2#i', function ($attribute) use ($references)
+			{
+				$source = preg_replace('#[?\#].*$#', '', html_entity_decode($attribute[3], ENT_QUOTES, 'UTF-8'));
+
+				return isset($references[$source]) ? $attribute[1] . $attribute[2] . str_replace("'", '&#039;', utf8_htmlspecialchars($references[$source])) . $attribute[2] : $attribute[0];
+			}, $tag[0]);
+		}, $output);
+	}
+
+	/**
+	 * Whether the compiled files of a cached build are still there.
+	 *
+	 * @param array $build
+	 * @return bool
+	 */
+	protected function exists(array $build)
+	{
+		$files = array_merge(array($build['look']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
+
+		foreach (array_filter($files) as $file)
+		{
+			if (!is_file($this->files->path($file)))
+			{
+				return false;
+			}
+		}
+
+		return $build['templates'] === '' || $this->files->templates_path($build['templates']) !== null;
+	}
+
+	/**
+	 * Address escaped for a CSS string.
+	 *
+	 * @param string $url
+	 * @return string
+	 */
+	protected static function css_url($url)
+	{
+		return str_replace(array('\\', '"', "\n", "\r"), array('\\\\', '\\"', '', ''), $url);
+	}
+}

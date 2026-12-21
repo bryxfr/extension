@@ -11,29 +11,17 @@
 namespace bryxfr\theme;
 
 /**
- * What a theme can change, and the colour arithmetic used by presets and the quick palette.
+ * What the appearance of a theme can change: colours, fonts, text sizes and design presets,
+ * with the colour arithmetic shared by the presets, the quick palette and the contrast check.
  */
 class catalogue
 {
-	/** @var int Largest template, style sheet or script, in characters */
-	const CODE_MAX = 65535;
-
-	/** @var int Most files of each kind in a theme */
-	const FILES_MAX = 50;
-
-	/** @var array Kinds of code files of a theme, with the extension of their names */
-	const CODE_KINDS = array(
-		'templates'		=> 'html',
-		'stylesheets'	=> 'css',
-		'scripts'		=> 'js',
-	);
-
-	/** @var array Image slots: the logo of the header, the page background and the icon of the browser tab */
-	const IMAGE_SLOTS = array('logo', 'background', 'icon');
+	/** @var float Smallest contrast ratio of a text on its background (WCAG AA) */
+	const CONTRAST_MIN = 4.5;
 
 	/**
-	 * Colours: section, prosilver value, selectors and CSS property. Gradients of prosilver are removed by
-	 * the backgrounds marked "flat", so that the chosen colour shows.
+	 * Colours: section, prosilver value, selectors and CSS property. The backgrounds marked "flat"
+	 * lose the gradient of prosilver, so that the chosen colour shows.
 	 *
 	 * @return array
 	 */
@@ -43,8 +31,8 @@ class catalogue
 			'page'			=> array('page', '#f5f7fa', 'html, body', 'background-color'),
 			'wrap'			=> array('page', '#ffffff', '.wrap', 'background-color'),
 			'text'			=> array('page', '#536482', 'html, body', 'color'),
-			'link'			=> array('page', '#105289', 'a', 'color'),
-			'link_hover'	=> array('page', '#d31141', 'a:hover', 'color'),
+			'link'			=> array('page', '#105289', 'a, a.forumtitle, a.topictitle', 'color'),
+			'link_hover'	=> array('page', '#d31141', 'a:hover, a.forumtitle:hover, a.topictitle:hover', 'color'),
 
 			'header'		=> array('header', '#12a3eb', '.headerbar', 'background-color', 'flat'),
 			'header_text'	=> array('header', '#ffffff', '.headerbar, .site-description h1, .site-description p', 'color'),
@@ -54,6 +42,7 @@ class catalogue
 			'category_text'	=> array('lists', '#ffffff', 'li.header dt, li.header dd, li.header a, li.header a:hover', 'color'),
 			'row'			=> array('lists', '#eef5f9', 'ul.forums, ul.topics', 'background-color', 'flat'),
 			'row_hover'		=> array('lists', '#f6f4d0', 'li.row:hover', 'background-color'),
+			'row_border'	=> array('lists', '#ffffff', 'li.row', 'border-top-color'),
 
 			'post_one'		=> array('posts', '#ecf3f7', '.bg1', 'background-color'),
 			'post_two'		=> array('posts', '#e1ebf2', '.bg2', 'background-color'),
@@ -69,6 +58,16 @@ class catalogue
 			'button'		=> array('forms', '#e9e9e9', '.button', 'background-color', 'flat'),
 			'button_text'	=> array('forms', '#d31141', '.button', 'color'),
 		);
+	}
+
+	/**
+	 * Main colours, shown first in the editor.
+	 *
+	 * @return array
+	 */
+	public static function main_colours()
+	{
+		return array('page', 'header', 'link');
 	}
 
 	/**
@@ -109,81 +108,185 @@ class catalogue
 	}
 
 	/**
-	 * Text sizes in pixels: prosilver value, smallest, largest and selector.
+	 * Text sizes in pixels: smallest, largest and selectors. Empty: the size of prosilver.
 	 *
 	 * @return array
 	 */
 	public static function sizes()
 	{
 		return array(
-			'base'	=> array(10, 9, 14, 'body'),
-			'post'	=> array(13, 10, 24, '.postbody .content'),
+			'text_size'		=> array(10, 24, '.navbar, .forabg, .forumbg, .panel, .postprofile'),
+			'post_size'		=> array(10, 32, '.postbody .content'),
+			'title_size'	=> array(16, 48, '.site-description h1'),
 		);
 	}
 
 	/**
-	 * Presets ("ambiances"): a main colour and an accent colour, turned into a palette.
+	 * Design presets: "prosilver" puts back every colour, the font and the sizes; each other preset
+	 * starts from a main colour and a dark shade readable on white, and only changes the colours.
 	 *
-	 * @return array
+	 * @return array Key => settings
 	 */
 	public static function presets()
 	{
+		$presets = array('prosilver' => array());
+
+		foreach (self::preset_colours() as $key => $pair)
+		{
+			$presets[$key] = self::preset_palette($pair[0], $pair[1]);
+		}
+
+		return $presets;
+	}
+
+	/**
+	 * Main colour and dark shade of each design preset.
+	 *
+	 * @return array
+	 */
+	public static function preset_colours()
+	{
 		return array(
-			'ocean'		=> array('#1d6fa5', '#c2410c'),
-			'forest'	=> array('#2f6b3a', '#b45309'),
-			'sunset'	=> array('#c2410c', '#1d4ed8'),
-			'berry'		=> array('#9d174d', '#0f766e'),
-			'lavender'	=> array('#6d28d9', '#be185d'),
-			'slate'		=> array('#334155', '#0e7490'),
-			'sand'		=> array('#a16207', '#1e40af'),
-			'graphite'	=> array('#27272a', '#dc2626'),
+			'ocean'		=> array('#0369a1', '#075985'),
+			'sky'		=> array('#0ea5e9', '#0369a1'),
+			'lagoon'	=> array('#0891b2', '#155e75'),
+			'turquoise'	=> array('#0d9488', '#115e59'),
+			'mint'		=> array('#10b981', '#047857'),
+			'forest'	=> array('#276749', '#17452f'),
+			'fir'		=> array('#166534', '#14532d'),
+			'olive'		=> array('#65a30d', '#3f6212'),
+			'sand'		=> array('#ca8a04', '#713f12'),
+			'sun'		=> array('#f59e0b', '#92400e'),
+			'tangerine'	=> array('#ea580c', '#9a3412'),
+			'coral'		=> array('#f43f5e', '#be123c'),
+			'raspberry'	=> array('#be123c', '#881337'),
+			'burgundy'	=> array('#7f1d1d', '#7f1d1d'),
+			'rose'		=> array('#db2777', '#9d174d'),
+			'orchid'	=> array('#c026d3', '#86198f'),
+			'plum'		=> array('#75458b', '#543164'),
+			'lavender'	=> array('#8b5cf6', '#5b21b6'),
+			'indigo'	=> array('#4f46e5', '#3730a3'),
+			'navy'		=> array('#1e3a8a', '#1e3a8a'),
+			'steel'		=> array('#4b6c8a', '#2f4a63'),
+			'slate'		=> array('#475569', '#334155'),
+			'graphite'	=> array('#3f3f46', '#27272a'),
+			'chocolate'	=> array('#92400e', '#78350f'),
 		);
 	}
 
 	/**
-	 * Every colour of a theme, worked out from a main colour (header, categories, backgrounds)
-	 * and an accent colour (links and buttons). Texts are kept readable on their background.
+	 * Every colour of a design preset: light mixes of the main colour for the backgrounds,
+	 * the dark shade for the links, the categories and the buttons.
 	 *
-	 * @param string $main		#rrggbb
-	 * @param string $accent	#rrggbb
+	 * @param string $main	#rrggbb
+	 * @param string $dark	#rrggbb
 	 * @return array
 	 */
-	public static function palette($main, $accent)
+	public static function preset_palette($main, $dark)
 	{
 		$white = '#ffffff';
-		$category = self::mix($main, '#000000', 0.25);
-		$link = self::readable_on($accent, $white);
+		$colours = array_map(function ($field)
+		{
+			return $field[1];
+		}, self::colours());
 
-		return array(
-			'page'			=> self::mix($main, $white, 0.93),
-			'wrap'			=> $white,
-			'text'			=> self::readable_on(self::mix($main, '#333333', 0.75), $white),
-			'link'			=> $link,
-			'link_hover'	=> self::mix($link, '#000000', 0.35),
-
+		return array_merge($colours, array(
+			'page'			=> self::mix($main, $white, 0.94),
+			'text'			=> self::mix($dark, '#374151', 0.5),
+			'link'			=> $dark,
+			'link_hover'	=> self::mix($dark, '#000000', 0.3),
 			'header'		=> $main,
 			'header_text'	=> self::readable($main),
-			'navbar'		=> self::mix($main, $white, 0.8),
-
-			'category'		=> $category,
-			'category_text'	=> self::readable($category),
-			'row'			=> self::mix($main, $white, 0.9),
-			'row_hover'		=> self::mix($accent, $white, 0.85),
-
-			'post_one'		=> self::mix($main, $white, 0.95),
-			'post_two'		=> self::mix($main, $white, 0.9),
-			'post_text'		=> '#333333',
-			'quote'			=> self::mix($accent, $white, 0.92),
-			'quote_border'	=> self::mix($accent, $white, 0.6),
-			'code'			=> $white,
-
+			'navbar'		=> self::mix($main, $white, 0.82),
+			'category'		=> $dark,
+			'category_text'	=> self::readable($dark),
+			'row'			=> self::mix($main, $white, 0.92),
+			'row_hover'		=> self::mix($main, $white, 0.84),
+			'post_one'		=> self::mix($main, $white, 0.96),
+			'post_two'		=> self::mix($main, $white, 0.91),
+			'quote'			=> self::mix($main, $white, 0.88),
+			'quote_border'	=> self::mix($main, $white, 0.65),
 			'panel'			=> self::mix($main, $white, 0.92),
-			'panel_text'	=> '#28313f',
-			'input'			=> $white,
-			'input_text'	=> '#333333',
-			'button'		=> self::mix($main, $white, 0.94),
-			'button_text'	=> self::readable_on($accent, self::mix($main, $white, 0.94)),
-		);
+			'button_text'	=> $dark,
+		));
+	}
+
+	/**
+	 * Appearance settings kept from a form or from storage: colours, font and sizes; empty values
+	 * (prosilver) are left out.
+	 *
+	 * @param array	$input
+	 * @param bool	$strict	Throw on a wrong value instead of leaving it out
+	 * @return array
+	 * @throws \InvalidArgumentException
+	 */
+	public static function clean_settings(array $input, $strict = false)
+	{
+		$settings = array();
+
+		foreach (self::colours() as $key => $field)
+		{
+			$value = isset($input[$key]) ? strtolower(trim((string) $input[$key])) : '';
+			if ($value === '')
+			{
+				continue;
+			}
+
+			if (!self::is_colour($value))
+			{
+				if ($strict)
+				{
+					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_COLOUR_INVALID');
+				}
+				continue;
+			}
+			$settings[$key] = $value;
+		}
+
+		$font = isset($input['font']) ? (string) $input['font'] : '';
+		if ($font !== '')
+		{
+			if (isset(self::fonts()[$font]))
+			{
+				$settings['font'] = $font;
+			}
+			else if ($strict)
+			{
+				throw new \InvalidArgumentException('ACP_BRYXFR_THEME_FONT_INVALID');
+			}
+		}
+
+		foreach (self::sizes() as $key => $field)
+		{
+			$value = isset($input[$key]) ? trim((string) $input[$key]) : '';
+			if ($value === '')
+			{
+				continue;
+			}
+
+			if (!ctype_digit($value) || (int) $value < $field[0] || (int) $value > $field[1])
+			{
+				if ($strict)
+				{
+					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_SIZE_INVALID');
+				}
+				continue;
+			}
+			$settings[$key] = (int) $value;
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Whether the value is a #rrggbb colour in lower case.
+	 *
+	 * @param string $value
+	 * @return bool
+	 */
+	public static function is_colour($value)
+	{
+		return (bool) preg_match('/^#[0-9a-f]{6}$/', $value);
 	}
 
 	/**
@@ -209,7 +312,7 @@ class catalogue
 	}
 
 	/**
-	 * WCAG contrast ratio of two colours, from 1 to 21.
+	 * Contrast ratio (WCAG) of two colours, from 1 to 21.
 	 *
 	 * @param string $first		#rrggbb
 	 * @param string $second	#rrggbb
@@ -217,16 +320,15 @@ class catalogue
 	 */
 	public static function contrast($first, $second)
 	{
-		$a = self::luminance($first);
-		$b = self::luminance($second);
+		$values = array(self::luminance($first), self::luminance($second));
 
-		return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+		return (max($values) + 0.05) / (min($values) + 0.05);
 	}
 
 	/**
-	 * White or near black, whichever reads better on the background.
+	 * White or very dark grey, whichever reads best on the background.
 	 *
-	 * @param string $background #rrggbb
+	 * @param string $background	#rrggbb
 	 * @return string
 	 */
 	public static function readable($background)
@@ -235,166 +337,30 @@ class catalogue
 	}
 
 	/**
-	 * The colour, darkened or lightened step by step until it reaches a 4.5 contrast on the background.
+	 * Texts whose colour is not readable enough on their background, for a set of settings.
 	 *
-	 * @param string $colour		#rrggbb
-	 * @param string $background	#rrggbb
-	 * @return string
+	 * @param array $settings
+	 * @return array Text key => array(background key, ratio)
 	 */
-	public static function readable_on($colour, $background)
+	public static function low_contrasts(array $settings)
 	{
-		$target = self::readable($background) === '#ffffff' ? '#ffffff' : '#000000';
+		$colours = self::colours();
+		$low = array();
 
-		for ($step = 0; $step <= 10 && self::contrast($colour, $background) < 4.5; $step++)
+		foreach (self::contrasts() as $text => $background)
 		{
-			$colour = self::mix($colour, $target, 0.15);
-		}
+			$ratio = self::contrast(
+				isset($settings[$text]) ? $settings[$text] : $colours[$text][1],
+				isset($settings[$background]) ? $settings[$background] : $colours[$background][1]
+			);
 
-		return $colour;
-	}
-
-	/**
-	 * Settings of a theme, keeping only known keys and allowed values.
-	 *
-	 * @param array $input
-	 * @return array
-	 */
-	public static function clean(array $input)
-	{
-		$settings = self::blank();
-
-		foreach (self::colours() as $key => $field)
-		{
-			$value = isset($input['colours'][$key]) ? strtolower((string) $input['colours'][$key]) : '';
-			if (self::is_colour($value))
+			if ($ratio < self::CONTRAST_MIN)
 			{
-				$settings['colours'][$key] = $value;
+				$low[$text] = array($background, round($ratio, 1));
 			}
 		}
 
-		if (isset($input['font']) && isset(self::fonts()[$input['font']]))
-		{
-			$settings['font'] = $input['font'];
-		}
-
-		foreach (self::sizes() as $key => $field)
-		{
-			if (isset($input['sizes'][$key]))
-			{
-				$settings['sizes'][$key] = max($field[1], min($field[2], (int) $input['sizes'][$key]));
-			}
-		}
-
-		foreach (self::IMAGE_SLOTS as $slot)
-		{
-			$image = isset($input['images'][$slot]) ? $input['images'][$slot] : null;
-			if (is_array($image) && isset($image['file'], $image['width'], $image['height']) && preg_match('#^[a-z0-9-]+\.(?:png|jpg|gif|webp)$#', $image['file']))
-			{
-				$settings['images'][$slot] = array(
-					'file'		=> $image['file'],
-					'width'		=> max(1, (int) $image['width']),
-					'height'	=> max(1, (int) $image['height']),
-				);
-			}
-		}
-
-		// Extra CSS and JavaScript of 1.0.0 become the files custom.css and custom.js
-		foreach (array('css' => 'stylesheets', 'js' => 'scripts') as $legacy => $kind)
-		{
-			if (isset($input[$legacy]) && is_string($input[$legacy]) && trim($input[$legacy]) !== '' && !isset($input[$kind]['custom.' . $legacy]))
-			{
-				$input[$kind]['custom.' . $legacy] = array('code' => $input[$legacy], 'enabled' => true);
-			}
-		}
-
-		foreach (self::CODE_KINDS as $kind => $extension)
-		{
-			$files = isset($input[$kind]) && is_array($input[$kind]) ? $input[$kind] : array();
-
-			foreach ($files as $name => $file)
-			{
-				if (count($settings[$kind]) < self::FILES_MAX && self::is_code_name($kind, (string) $name) && isset($file['code']) && is_string($file['code']))
-				{
-					$settings[$kind][(string) $name] = array(
-						'code'		=> utf8_substr(str_replace("\r\n", "\n", $file['code']), 0, self::CODE_MAX),
-						'enabled'	=> !empty($file['enabled']),
-					);
-				}
-			}
-
-			ksort($settings[$kind], SORT_STRING);
-		}
-
-		return $settings;
-	}
-
-	/**
-	 * Settings of a theme that changes nothing: prosilver as it is.
-	 *
-	 * @return array
-	 */
-	public static function blank()
-	{
-		return array(
-			'colours'		=> array(),
-			'font'			=> '',
-			'sizes'			=> array(),
-			'images'		=> array(),
-			'templates'		=> array(),
-			'stylesheets'	=> array(),
-			'scripts'		=> array(),
-		);
-	}
-
-	/**
-	 * Whether a name fits a code file of this kind: a template of prosilver, from its template folder,
-	 * or a style sheet or script named in lower case letters, digits, dashes and underscores.
-	 *
-	 * @param string $kind
-	 * @param string $name
-	 * @return bool
-	 */
-	public static function is_code_name($kind, $name)
-	{
-		if ($kind === 'templates')
-		{
-			return (bool) preg_match('#^(?:[a-z0-9_]+/)?[a-z0-9_]+\.html$#', $name);
-		}
-
-		return isset(self::CODE_KINDS[$kind]) && (bool) preg_match('#^[a-z0-9][a-z0-9_-]{0,59}\.' . self::CODE_KINDS[$kind] . '$#', $name);
-	}
-
-	/**
-	 * Code of the enabled files of a kind, by name.
-	 *
-	 * @param array		$settings	Cleaned settings
-	 * @param string	$kind
-	 * @return array
-	 */
-	public static function enabled_code(array $settings, $kind)
-	{
-		$code = array();
-
-		foreach ($settings[$kind] as $name => $file)
-		{
-			if ($file['enabled'] && trim($file['code']) !== '')
-			{
-				$code[$name] = $file['code'];
-			}
-		}
-
-		return $code;
-	}
-
-	/**
-	 * Whether the value is a #rrggbb colour.
-	 *
-	 * @param string $value
-	 * @return bool
-	 */
-	public static function is_colour($value)
-	{
-		return (bool) preg_match('/^#[0-9a-f]{6}$/', $value);
+		return $low;
 	}
 
 	/**

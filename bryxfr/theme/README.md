@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, ambiances, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, images, templates remplacés, feuilles de style et scripts, brouillons avec un aperçu privé.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de design, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié.
 
 ## Prérequis
 
@@ -16,60 +16,78 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Thèmes
 
 - La liste montre chaque thème, celui qui est en service, les brouillons en attente et la date de la dernière publication.
-- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie des réglages publiés d’un autre thème), renommer, dupliquer, utiliser, supprimer. Le thème principal et le thème en service ne peuvent pas être supprimés ; une suppression demande confirmation.
+- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), renommer, dupliquer, utiliser, supprimer. Le thème principal et le thème en service ne peuvent pas être supprimés ; une suppression demande confirmation.
+- Chaque thème s’ouvre sur cinq onglets : **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
 
-## Modifier un thème
+## Brouillons par ressource
 
-- **Ambiances** : huit couples de couleurs (Océan, Forêt, Couchant, Baies, Lavande, Ardoise, Sable, Graphite) qui remplacent toutes les couleurs du brouillon.
-- **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles (contraste d’au moins 4,5).
-- **24 couleurs** modifiables une à une, rangées en cinq rubriques (page, en-tête, listes, messages, panneaux et formulaires), avec la valeur de prosilver et un bouton pour y revenir. Les textes dont le contraste avec leur fond est inférieur à 4,5 (WCAG) sont signalés.
-- **Police** (celles de prosilver, celle de l’appareil ou une liste de polices courantes) et **tailles** du texte des pages et des messages.
-- **Images** : logo (affiché sur 100 pixels de haut au plus), fond de la page, icône de l’onglet ; PNG, JPEG, GIF ou WebP, 2 Mio au plus, 4000 pixels par côté (512 pour l’icône), vérifiées puis enregistrées telles quelles.
-- **Templates, CSS et JavaScript** : lien vers la page de gestion du code du thème, réservée aux fondateurs (voir ci-dessous). Les autres administrateurs ne la voient pas.
+- Les réglages de l’onglet Couleurs, la liste des images, chaque feuille de style, chaque script et chaque template ont **leur propre brouillon** : on peut publier une feuille de style sans publier les couleurs en cours d’essai.
+- Pour chacun : **enregistrer le brouillon**, **publier**, **abandonner le brouillon**, **revenir à prosilver** (ou à l’original). Les listes proposent aussi de publier ou d’abandonner tous les brouillons d’un coup.
+- Si un autre administrateur a enregistré la même ressource entre-temps, l’enregistrement est refusé avec un message, au lieu d’écraser son travail.
+- **Aperçu en direct** sous chaque formulaire : de vraies pages du forum (index, premier forum, dernier sujet) avec les brouillons du thème et les changements du formulaire appliqués pendant la saisie. Seul l’administrateur qui le regarde voit l’aperçu (paramètre `bryxfr_theme_preview`, permission `a_bryxfr_theme` et session d’administration requises) ; il peut aussi s’ouvrir dans un nouvel onglet, avec un bandeau et un lien de retour à l’éditeur.
 
-## Templates, CSS et JavaScript
+## Couleurs
 
-Page réservée aux fondateurs, car c’est du code. Chaque thème a trois listes de fichiers, 50 au plus par liste, 65 535 caractères au plus par fichier :
+- **Modèles de design** : prosilver et 24 modèles (Océan, Ciel, Lagon, Turquoise, Menthe, Forêt, Sapin, Olive, Sable, Soleil, Mandarine, Corail, Framboise, Bordeaux, Rose, Orchidée, Prune, Lavande, Indigo, Marine, Acier, Ardoise, Graphite, Chocolat). Un clic remplit toutes les couleurs du formulaire ; rien n’est enregistré avant le brouillon ou la publication.
+- **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles.
+- **25 couleurs** modifiables une à une, rangées en cinq rubriques (page, en-tête, listes, messages, panneaux et formulaires), avec la valeur de prosilver et un bouton pour y revenir. Les textes dont le contraste avec leur fond est inférieur à 4,5 (WCAG) sont signalés pendant la saisie.
+- **Police** et **tailles** : texte des listes et panneaux (10 à 24 px), texte des messages (10 à 32 px), titre du forum (16 à 48 px). Un champ vide garde la valeur de prosilver.
 
-- **Templates** : remplacer un template de prosilver, choisi dans la liste des fichiers de `styles/prosilver/template/`. Le fichier part d’une copie du template de prosilver ; il est **compilé avant d’être enregistré** (syntaxe phpBB et Twig), et une erreur est signalée avec sa ligne sans rien enregistrer. Le template du thème est utilisé à la place de celui de prosilver, aussi dans les styles enfants. Les événements de template des extensions (`<!-- EVENT … -->`) continuent de fonctionner s’ils sont gardés.
-- **Feuilles de style** : fichiers `.css` nommés librement (minuscules, chiffres, tirets, soulignés), ajoutés après les règles du thème, dans l’ordre alphabétique des noms (préfixer par `10-`, `20-`… pour choisir l’ordre).
-- **Scripts** : fichiers `.js`, mêmes règles, exécutés en fin de page dans l’ordre alphabétique ; chacun est suivi d’un point-virgule.
-- Chaque fichier peut être **modifié**, **activé ou désactivé** (un fichier désactivé reste dans le thème sans être utilisé) et **supprimé** (avec confirmation).
-- Comme le reste du thème, tout va dans le **brouillon** : aperçu sur le forum, publication ou abandon, depuis la page ou depuis l’éditeur d’un fichier.
-- Le CSS et le JavaScript supplémentaires de la 1.0.0 deviennent automatiquement les fichiers `custom.css` et `custom.js`.
+## Images
 
-## Brouillon, aperçu et publication
+- Toutes les images de prosilver utilisées par ses feuilles de style et ses templates sont listées par groupe (général, icônes de forums, icônes de sujets, etc.), avec l’original et l’image du thème. S’y ajoutent le **fond de la page** et l’**icône de l’onglet**.
+- Chaque image peut être remplacée par un fichier PNG, JPEG, GIF ou WebP (2 Mio au plus, 4000 pixels par côté, 512 pour l’icône), par une adresse `https`, ou par une image faite dans l’**éditeur d’image** du navigateur : taille et cadrage, zoom, marge, coins arrondis, fond, couleur rendue transparente, teinte, saturation, luminosité.
+- **Recolorer un groupe** : toutes les icônes d’un groupe sont refaites depuis leur original avec les mêmes réglages de couleur, puis enregistrées dans le brouillon.
+- Le logo garde au plus 150 pixels de haut. Les images envoyées sont vérifiées puis enregistrées dans `files/bryxfr_theme/` ; celles que plus aucun thème n’utilise sont supprimées.
 
-- Chaque enregistrement va dans le brouillon du thème ; le thème publié ne change pas.
-- **Aperçu sur le forum** : l’administrateur qui le demande voit le brouillon sur le forum, avec un bandeau et un lien de retour à l’éditeur ; personne d’autre ne le voit. L’aperçu s’arrête à la publication, à l’abandon du brouillon, sur demande, ou si l’administrateur perd la permission.
-- **Publier** remplace le thème par le brouillon. Si le thème est en service, sa feuille de style et son script sont recompilés.
-- **Abandonner le brouillon** revient au thème publié. Les images que plus aucun thème n’utilise sont supprimées.
+## CSS et JavaScript
+
+- Fichiers `.css` et `.js` nommés librement (minuscules, chiffres, points, tirets, soulignés), 50 au plus par liste, 256 Kio au plus par fichier, chargés dans l’ordre alphabétique des noms.
+- Éditeur de code avec coloration syntaxique (CodeMirror 6, intégré à l’extension, sans appel extérieur).
+- **Options** de chaque fichier : titre, rôles qui le reçoivent (administrateurs, modérateurs, membres, invités), pages concernées (toutes, index, forums, sujets, autres), désactivé.
+- Filtres de la liste (tous, publiés, brouillons, non publiés), téléchargement, retrait de la publication et suppression avec confirmation.
+- **Fondateurs seulement** : créer, modifier et supprimer du code. Les autres administrateurs voient les fichiers en lecture seule.
+
+## Templates
+
+- Les templates de prosilver sont rangés par groupe (général, forums, rédaction, messages privés, groupes, profils, compte, connexion, modération) avec une description.
+- Un template remplacé part d’une copie de l’original ; il est **analysé avant d’être publié** (syntaxe phpBB et Twig) et une erreur est signalée avec sa ligne sans rien publier. Les événements de template de l’original qui manquent dans la copie sont signalés.
+- Le template du thème est utilisé à la place de celui de prosilver, aussi dans les styles enfants. **Fondateurs seulement** pour modifier.
 
 ## Fonctionnement
 
-- Le thème en service est compilé en une feuille de style statique (propriétés personnalisées CSS `--bryxfr-theme-*`, règles sur les sélecteurs de prosilver, puis ses feuilles de style) et un script facultatif (ses scripts), enregistrés dans `files/bryxfr_theme/` sous un nom qui change avec leur contenu.
-- Ses templates activés sont écrits dans un dossier `files/bryxfr_theme/templates-{empreinte}/`, nommé selon leur contenu : le cache des templates de phpBB n’a pas besoin d’être vidé. Ce dossier est placé en tête du chemin des templates à chaque page (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. L’aperçu d’un brouillon utilise son propre dossier, écrit à la demande ; les dossiers qui ne servent plus sont supprimés à chaque publication, mise en service, abandon de brouillon ou fin d’aperçu.
-- Ces fichiers et les images sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), avec un cache d’un an.
-- Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, seulement pour prosilver et les styles qui en héritent. Aucun fichier de phpBB ni du style n’est modifié.
+- Le thème publié en service est construit en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB.
+- Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), avec un cache d’un an.
+- Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, et le dossier de templates est placé en tête du chemin des templates (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. Les balises `<img>` des templates qui pointent vers une image remplacée sont réécrites à l’affichage. Aucun fichier de phpBB ni du style n’est modifié.
 
 ## Permission
 
 | Permission | Type | Attribuée à l’installation |
 |---|---|---|
-| `a_bryxfr_theme` : peut modifier les couleurs, polices et images des thèmes | administrateur (Divers) | rôles Administrateur standard et complet |
+| `a_bryxfr_theme` : peut utiliser le Theme Editor (code : fondateurs seulement) | administrateur (Divers) | rôles Administrateur standard et complet |
 
 ## Noms
 
-- Table `phpbb_bryxfr_theme`, réglages `bryxfr_theme_active`, `bryxfr_theme_css`, `bryxfr_theme_js`, `bryxfr_theme_icon` et `bryxfr_theme_templates`, dossier `files/bryxfr_theme/`, route `/theme/file/{name}`, module ACP `ACP_BRYXFR_THEME`.
-- Chaque création, renommage, suppression, mise en service, publication et abandon de brouillon est inscrit dans le journal d’administration.
+- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), réglage `bryxfr_theme_active`, dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, module ACP `ACP_BRYXFR_THEME`.
+- Chaque création, renommage, duplication, mise en service, suppression et publication est inscrite dans le journal d’administration.
+
+## Mise à jour depuis la 1.0.1
+
+- La migration `v102` convertit les réglages, images, feuilles de style, scripts et templates de chaque thème vers le stockage par ressource, brouillons compris. Les fichiers désactivés gardent l’option « désactivé » ; un template désactivé devient un brouillon. La taille du texte des pages de la 1.0.1 n’existe plus (remplacée par les tailles des listes, des messages et du titre).
+- La migration `v102_columns` retire ensuite les anciennes colonnes, et les réglages `bryxfr_theme_css`, `bryxfr_theme_js`, `bryxfr_theme_icon` et `bryxfr_theme_templates` sont supprimés.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire le thème des pages et le module ACP ; les réglages et fichiers restent. La suppression des données retire la table, les réglages, la permission et le dossier `files/bryxfr_theme/` avec ses dossiers de templates.
+- La désactivation retire le thème des pages, la route et le module ACP ; les données et fichiers restent.
+- La suppression des données retire les deux tables, le réglage, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
 
 ## Limites
 
 - Les règles visent le balisage de prosilver ; un style enfant qui le change beaucoup peut demander du CSS supplémentaire.
-- Un template remplacé est une copie figée : après une mise à jour de phpBB qui change le template de prosilver, le comparer au nouveau et le reprendre si besoin. Un template peut compiler et échouer à l’affichage (par exemple un `include` d’un fichier absent) : le vérifier avec l’aperçu avant de publier.
-- Un catalogue de thèmes partagé entre forums, les pages d’erreur et un lien avec le mode nuit ne font pas partie de l’extension.
-- Après une mise à jour de l’extension qui change la compilation, republier le thème en service pour recompiler sa feuille de style.
+- Un template remplacé est une copie figée : après une mise à jour de phpBB qui change le template de prosilver, le comparer au nouveau et le reprendre si besoin. Un template peut être valide et échouer à l’affichage (par exemple un `include` d’un fichier absent) : le vérifier dans l’aperçu avant de publier.
+- Le stockage partagé entre plusieurs forums, les variantes AVIF/WebP du logo, le bac à sable Twig et les couleurs du mode nuit ne font pas partie de l’extension.
+
+## Licences
+
+- Extension : GPL-2.0-only.
+- `adm/style/editor/editor.min.js` regroupe CodeMirror 6 et ses dépendances (licence MIT) ; leurs textes de licence sont dans `adm/style/editor/LICENSES.txt`.

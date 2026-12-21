@@ -1,5 +1,6 @@
-{% if S_BRYXFR_THEME_PREVIEW %}
-	<style>{{ BRYXFR_THEME_INLINE_CSS }}</style>
-{% elseif U_BRYXFR_THEME_CSS %}
-	<link href="{{ U_BRYXFR_THEME_CSS }}" rel="stylesheet" media="screen" />
+{% if U_BRYXFR_THEME_LOOK %}
+	<link href="{{ U_BRYXFR_THEME_LOOK }}" rel="stylesheet" media="screen" id="bryxfr-theme-look" />
 {% endif %}
+{% for stylesheet in bryxfr_theme_stylesheets %}
+	<link href="{{ stylesheet.URL }}" rel="stylesheet" media="screen" data-bryxfr-theme-file="{{ stylesheet.NAME }}" />
+{% endfor %}

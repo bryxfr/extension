@@ -1,0 +1,65 @@
+{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
+{% include 'overall_header.html' %}
+{% include 'acp_bryxfr_theme_tabs.html' %}
+
+<a href="{{ U_BRYXFR_THEME_LIST }}" class="bryxfr-theme-back">&laquo; {{ lang('ACP_BRYXFR_THEME_BACK_TO_LIST') }}</a>
+<h2>{{ BRYXFR_THEME_FILE }}</h2>
+<p class="bryxfr-theme-version">
+	{% if S_BRYXFR_THEME_FILE_DRAFT %}{{ lang('ACP_BRYXFR_THEME_DRAFT_SHOWN') }}{% elseif S_BRYXFR_THEME_FILE_PUBLISHED %}{{ lang('ACP_BRYXFR_THEME_PUBLISHED_SHOWN') }}{% elseif S_BRYXFR_THEME_TEMPLATE %}{{ lang('ACP_BRYXFR_THEME_TEMPLATE_COPY') }}{% endif %}
+	&bull; <a href="{{ U_BRYXFR_THEME_DOWNLOAD }}">{{ lang('ACP_BRYXFR_THEME_DOWNLOAD') }}</a>
+</p>
+{% if BRYXFR_THEME_MISSING %}<div class="errorbox"><p>{{ lang('ACP_BRYXFR_THEME_MISSING_EVENTS', BRYXFR_THEME_MISSING) }}</p></div>{% endif %}
+
+<form id="bryxfr_theme_file" method="post" action="{{ U_ACTION }}&amp;file={{ BRYXFR_THEME_FILE|url_encode }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_THEME_CODE') }}</legend>
+		<textarea name="code" id="bryxfr-theme-code" class="bryxfr-theme-code" rows="25" cols="80" spellcheck="false" data-language="{{ BRYXFR_THEME_CODE_LANGUAGE }}" data-file="{{ BRYXFR_THEME_FILE }}" data-kind="{{ BRYXFR_THEME_KIND }}"{% if not S_BRYXFR_THEME_CAN_EDIT %} readonly="readonly"{% endif %}>{{ BRYXFR_THEME_CODE }}</textarea>
+	</fieldset>
+
+	{% if S_BRYXFR_THEME_OPTIONS %}
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_OPTIONS') }}</legend>
+			<dl>
+				<dt><label for="title">{{ lang('ACP_BRYXFR_THEME_FILE_TITLE') ~ lang('COLON') }}</label></dt>
+				<dd><input type="text" class="inputbox" name="title" id="title" value="{{ BRYXFR_THEME_TITLE }}" maxlength="100" /></dd>
+			</dl>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_THEME_FILE_ROLES') ~ lang('COLON') }}</label></dt>
+				<dd>{% for role in bryxfr_roles %}<label><input type="checkbox" name="roles[]" value="{{ role.KEY }}"{% if role.SELECTED %} checked="checked"{% endif %} /> {{ role.LABEL }}</label> {% endfor %}</dd>
+			</dl>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_THEME_FILE_PAGES') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_FILE_PAGES_EXPLAIN') }}</span></dt>
+				<dd>{% for page in bryxfr_pages %}<label><input type="checkbox" name="pages[]" value="{{ page.KEY }}"{% if page.SELECTED %} checked="checked"{% endif %} /> {{ page.LABEL }}</label> {% endfor %}</dd>
+			</dl>
+			<dl>
+				<dt><label for="disabled">{{ lang('ACP_BRYXFR_THEME_FILE_DISABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_FILE_DISABLED_EXPLAIN') }}</span></dt>
+				<dd><label><input type="checkbox" class="radio" name="disabled" id="disabled" value="1"{% if S_BRYXFR_THEME_DISABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label></dd>
+			</dl>
+		</fieldset>
+	{% endif %}
+
+	{% if S_BRYXFR_THEME_CAN_EDIT %}
+		<p class="submit-buttons">
+			<input type="hidden" name="revision" value="{{ BRYXFR_THEME_REVISION }}" />
+			<button type="submit" class="button1" name="operation" value="publish">{{ lang('ACP_BRYXFR_THEME_PUBLISH') }}</button>
+			<button type="submit" class="button2" name="operation" value="draft">{{ lang('ACP_BRYXFR_THEME_SAVE_DRAFT') }}</button>
+			{% if S_BRYXFR_THEME_FILE_DRAFT %}
+				<button type="submit" class="button2" name="operation" value="publish_draft">{{ lang('ACP_BRYXFR_THEME_PUBLISH_DRAFT') }}</button>
+				<button type="submit" class="button2" name="operation" value="discard">{{ lang('ACP_BRYXFR_THEME_DISCARD') }}</button>
+			{% endif %}
+			{% if S_BRYXFR_THEME_TEMPLATE %}
+				{% if S_BRYXFR_THEME_FILE_PUBLISHED %}<button type="submit" class="button2" name="operation" value="restore">{{ lang('ACP_BRYXFR_THEME_TEMPLATE_RESTORE') }}</button>{% endif %}
+			{% else %}
+				{% if S_BRYXFR_THEME_FILE_PUBLISHED %}<button type="submit" class="button2" name="operation" value="unpublish">{{ lang('ACP_BRYXFR_THEME_UNPUBLISH') }}</button>{% endif %}
+				<button type="submit" class="button2" name="operation" value="delete">{{ lang('DELETE') }}</button>
+			{% endif %}
+		</p>
+		{{ S_FORM_TOKEN }}
+	{% endif %}
+</form>
+
+{% include 'acp_bryxfr_theme_preview.html' %}
+
+{% INCLUDEJS '@bryxfr_theme/editor/editor.min.js' %}
+{% INCLUDEJS '@bryxfr_theme/acp_theme.js' %}
+{% include 'overall_footer.html' %}

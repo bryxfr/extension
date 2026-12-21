@@ -1,0 +1,66 @@
+{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
+{% include 'overall_header.html' %}
+{% include 'acp_bryxfr_theme_tabs.html' %}
+
+<p>{{ lang('ACP_BRYXFR_THEME_IMAGES_EXPLAIN', BRYXFR_THEME_MAX_SIZE) }}</p>
+
+<form id="bryxfr_theme_images" method="post" action="{{ U_ACTION }}">
+	{% if S_BRYXFR_THEME_DRAFT %}
+		<div class="bryxfr-theme-draftbar">
+			<p>{{ lang('ACP_BRYXFR_THEME_IMAGES_DRAFT') }}</p>
+			<button type="submit" class="button1" name="operation" value="publish_draft">{{ lang('ACP_BRYXFR_THEME_PUBLISH_DRAFT') }}</button>
+			<button type="submit" class="button2" name="operation" value="discard">{{ lang('ACP_BRYXFR_THEME_DISCARD') }}</button>
+		</div>
+	{% endif %}
+
+	{% for group in bryxfr_image_groups %}
+		<h3 class="bryxfr-theme-section">{{ group.LABEL }}</h3>
+		{% if group.S_RECOLOUR %}
+			<p><button type="button" class="button2" data-recolour="{{ group.KEY }}">{{ lang('ACP_BRYXFR_THEME_RECOLOUR_GROUP') }}</button></p>
+		{% endif %}
+		<table class="table1 zebra-table bryxfr-theme-images">
+			<thead>
+				<tr>
+					<th>{{ lang('ACP_BRYXFR_THEME_IMAGE') }}</th>
+					<th>{{ lang('ACP_BRYXFR_THEME_IMAGE_ORIGINAL') }}</th>
+					<th>{{ lang('ACP_BRYXFR_THEME_IMAGE_CURRENT') }}</th>
+					<th>{{ lang('ACTION') }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for image in bryxfr_images %}{% if image.GROUP == group.KEY %}
+					<tr data-image="{{ image.NAME }}" data-group="{{ image.GROUP }}" data-source="{{ image.ORIGINAL }}" data-width="{{ image.WIDTH }}" data-height="{{ image.HEIGHT }}">
+						<td><strong>{{ image.LABEL }}</strong>{% if image.SIZE %}<br /><span class="small">{{ image.SIZE }}</span>{% endif %}</td>
+						<td>{% if image.ORIGINAL %}<img src="{{ image.ORIGINAL }}" alt="" class="bryxfr-theme-thumb" />{% else %}&mdash;{% endif %}</td>
+						<td>
+							{% if image.CURRENT %}<img src="{{ image.CURRENT }}" alt="" class="bryxfr-theme-thumb" />{% else %}{{ lang('ACP_BRYXFR_THEME_IMAGE_SAME') }}{% endif %}
+							{% if image.S_DRAFT %}<br /><span class="small">{{ lang('ACP_BRYXFR_THEME_DRAFT_WAITING') }}</span>{% endif %}
+						</td>
+						<td class="actions"><a href="{{ image.U_EDIT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_REPLACE') }}</a></td>
+					</tr>
+				{% endif %}{% endfor %}
+			</tbody>
+		</table>
+	{% endfor %}
+
+	<input type="hidden" name="revision" value="{{ BRYXFR_THEME_REVISION }}" />
+	{{ S_FORM_TOKEN }}
+</form>
+
+<dialog id="bryxfr-theme-recolour" class="bryxfr-theme-dialog" aria-labelledby="bryxfr-theme-recolour-title">
+	<h3 id="bryxfr-theme-recolour-title">{{ lang('ACP_BRYXFR_THEME_RECOLOUR_GROUP') }}</h3>
+	<p>{{ lang('ACP_BRYXFR_THEME_RECOLOUR_EXPLAIN') }}</p>
+	{% include 'acp_bryxfr_theme_filters.html' %}
+	<div class="bryxfr-theme-recolour-sample" data-recolour-sample></div>
+	<p class="submit-buttons">
+		<button type="button" class="button1" data-recolour-apply>{{ lang('ACP_BRYXFR_THEME_RECOLOUR_APPLY') }}</button>
+		<button type="button" class="button2" data-dialog-close>{{ lang('CANCEL') }}</button>
+	</p>
+	<p class="bryxfr-theme-status" role="status" aria-live="polite" data-recolour-status data-working="{{ lang('ACP_BRYXFR_THEME_RECOLOUR_WORKING') }}"></p>
+</dialog>
+
+{% include 'acp_bryxfr_theme_preview.html' %}
+
+{% INCLUDEJS '@bryxfr_theme/acp_theme.js' %}
+{% INCLUDEJS '@bryxfr_theme/acp_theme_images.js' %}
+{% include 'overall_footer.html' %}

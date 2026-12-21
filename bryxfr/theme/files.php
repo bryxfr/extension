@@ -11,8 +11,8 @@
 namespace bryxfr\theme;
 
 /**
- * Files of the themes under files/bryxfr_theme/: images sent from the ACP, compiled style sheets and scripts,
- * and folders of templates.
+ * Files of the extension in files/bryxfr_theme/: images sent by administrators, compiled style
+ * sheets and scripts, named after their content, and folders of replaced templates.
  */
 class files
 {
@@ -28,7 +28,7 @@ class files
 	/** @var int Largest side of the icon of the browser tab, in pixels */
 	const ICON_MAX_SIDE = 512;
 
-	/** @var array Image types accepted, as IMAGETYPE_* => extension */
+	/** @var array Accepted image types and the extension they are saved with */
 	const IMAGE_TYPES = array(
 		IMAGETYPE_PNG	=> 'png',
 		IMAGETYPE_JPEG	=> 'jpg',
@@ -36,7 +36,7 @@ class files
 		IMAGETYPE_WEBP	=> 'webp',
 	);
 
-	/** @var array Content types of the files served, by extension */
+	/** @var array Content type of each served extension */
 	const CONTENT_TYPES = array(
 		'css'	=> 'text/css; charset=UTF-8',
 		'js'	=> 'application/javascript; charset=UTF-8',
@@ -45,6 +45,15 @@ class files
 		'gif'	=> 'image/gif',
 		'webp'	=> 'image/webp',
 	);
+
+	/** @var string Names of the images */
+	const IMAGE_PATTERN = '#^(?:img|logo|background|icon)-[a-f0-9]+\.(?:png|jpg|gif|webp)$#';
+
+	/** @var string Names of the compiled files */
+	const BUILD_PATTERN = '#^(?:build|look|css|js)-[a-f0-9]+\.(?:css|js)$#';
+
+	/** @var string Names of the folders of templates */
+	const TEMPLATES_PATTERN = '#^(?:templates|tmp)-[a-f0-9]+$#';
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -58,9 +67,9 @@ class files
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\config\config					$config
+	 * @param \phpbb\config\config						$config
 	 * @param \phpbb\filesystem\filesystem_interface	$filesystem
-	 * @param string								$root_path
+	 * @param string									$root_path
 	 */
 	public function __construct(\phpbb\config\config $config, \phpbb\filesystem\filesystem_interface $filesystem, $root_path)
 	{
@@ -70,7 +79,7 @@ class files
 	}
 
 	/**
-	 * Path of a file of the folder, or null when the name is not one of ours.
+	 * Path of a served file, or null for a name that is not one.
 	 *
 	 * @param string $name
 	 * @return string|null
@@ -81,8 +90,7 @@ class files
 	}
 
 	/**
-	 * Address of a file of the folder, from the root of the site, served by the controller of the extension.
-	 * It does not depend on the page that asks for it, so that it also works inside a style sheet.
+	 * Address of a served file, from the root of the site.
 	 *
 	 * @param string $name
 	 * @return string
@@ -96,56 +104,97 @@ class files
 	}
 
 	/**
-	 * Checks and stores an image sent from the ACP.
+	 * Saves an uploaded image under a random name.
 	 *
-	 * @param array		$upload	Entry of $_FILES, from request::file()
-	 * @param string	$slot	logo, background or icon
-	 * @return array	array('file', 'width', 'height'), or array('error' => language key)
+	 * @param array	$upload		Entry of $_FILES
+	 * @param int	$max_side
+	 * @return array File, width and height
+	 * @throws \InvalidArgumentException
 	 */
-	public function store_image(array $upload, $slot)
+	public function store_upload(array $upload, $max_side = self::IMAGE_MAX_SIDE)
 	{
-		if ((int) $upload['error'] === UPLOAD_ERR_INI_SIZE || (int) $upload['error'] === UPLOAD_ERR_FORM_SIZE || (int) $upload['size'] > self::IMAGE_MAX_BYTES)
+		$error = isset($upload['error']) ? (int) $upload['error'] : UPLOAD_ERR_NO_FILE;
+		if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || (int) $upload['size'] > self::IMAGE_MAX_BYTES)
 		{
-			return array('error' => 'ACP_BRYXFR_THEME_IMAGE_TOO_BIG');
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_TOO_BIG');
 		}
 
-		if ((int) $upload['error'] !== UPLOAD_ERR_OK || empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name']))
+		if ($error !== UPLOAD_ERR_OK || empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name']))
 		{
-			return array('error' => 'ACP_BRYXFR_THEME_IMAGE_FAILED');
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_FAILED');
 		}
 
-		$info = @getimagesize($upload['tmp_name']);
+		return $this->store_bytes((string) file_get_contents($upload['tmp_name']), $max_side);
+	}
+
+	/**
+	 * Saves an image made by the image editor of the browser, sent as a data address.
+	 *
+	 * @param string	$data		data:image/png;base64,...
+	 * @param int		$max_side
+	 * @return array File, width and height
+	 * @throws \InvalidArgumentException
+	 */
+	public function store_data($data, $max_side = self::IMAGE_MAX_SIDE)
+	{
+		if (strlen($data) > self::IMAGE_MAX_BYTES * 4 / 3 + 64 || !preg_match('#^data:image/(?:png|webp|jpeg);base64,([A-Za-z0-9+/=]+)$#', $data, $match))
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_TYPE');
+		}
+
+		$bytes = base64_decode($match[1], true);
+		if ($bytes === false)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_TYPE');
+		}
+
+		return $this->store_bytes($bytes, $max_side);
+	}
+
+	/**
+	 * Checks image bytes and saves them as they are.
+	 *
+	 * @param string	$bytes
+	 * @param int		$max_side
+	 * @return array File, width and height
+	 * @throws \InvalidArgumentException
+	 */
+	protected function store_bytes($bytes, $max_side)
+	{
+		if (strlen($bytes) > self::IMAGE_MAX_BYTES)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_TOO_BIG');
+		}
+
+		$info = @getimagesizefromstring($bytes);
 		if (!$info || !isset(self::IMAGE_TYPES[$info[2]]))
 		{
-			return array('error' => 'ACP_BRYXFR_THEME_IMAGE_TYPE');
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_TYPE');
 		}
 
-		$max_side = $slot === 'icon' ? self::ICON_MAX_SIDE : self::IMAGE_MAX_SIDE;
 		if ($info[0] < 1 || $info[1] < 1 || $info[0] > $max_side || $info[1] > $max_side)
 		{
-			return array('error' => 'ACP_BRYXFR_THEME_IMAGE_SIDE');
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_SIDE');
 		}
 
-		$name = $slot . '-' . bin2hex(random_bytes(10)) . '.' . self::IMAGE_TYPES[$info[2]];
-		if (!$this->ensure_folder() || !move_uploaded_file($upload['tmp_name'], $this->root_path . self::FOLDER . $name))
+		$name = 'img-' . bin2hex(random_bytes(10)) . '.' . self::IMAGE_TYPES[$info[2]];
+		if (!$this->write($name, $bytes))
 		{
-			return array('error' => 'ACP_BRYXFR_THEME_IMAGE_FAILED');
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_FAILED');
 		}
-
-		$this->filesystem->phpbb_chmod($this->root_path . self::FOLDER . $name, \phpbb\filesystem\filesystem_interface::CHMOD_READ | \phpbb\filesystem\filesystem_interface::CHMOD_WRITE);
 
 		return array('file' => $name, 'width' => (int) $info[0], 'height' => (int) $info[1]);
 	}
 
 	/**
-	 * Deletes the images that no theme uses any more.
+	 * Deletes the images no theme uses any more.
 	 *
-	 * @param array $used File names
+	 * @param array $used
 	 * @return void
 	 */
 	public function clean_images(array $used)
 	{
-		foreach ($this->names('#^(?:logo|background|icon)-[a-f0-9]+\.(?:png|jpg|gif|webp)$#') as $name)
+		foreach ($this->names(self::IMAGE_PATTERN) as $name)
 		{
 			if (!in_array($name, $used, true))
 			{
@@ -155,43 +204,42 @@ class files
 	}
 
 	/**
-	 * Writes a compiled style sheet or script, named after its content, and deletes the older ones of that kind.
+	 * Writes a compiled style sheet or script, named after its content, once.
 	 *
-	 * @param string $content	Empty to only delete the older ones
+	 * @param string $prefix	look, css or js
+	 * @param string $content
 	 * @param string $extension	css or js
-	 * @return string			File name, empty when there is nothing to write or when writing failed
+	 * @return string Name, or an empty string on failure
 	 */
-	public function write_build($content, $extension)
+	public function write_build($prefix, $content, $extension)
 	{
-		$name = $content !== '' ? 'build-' . substr(hash('sha256', $content), 0, 16) . '.' . $extension : '';
+		$name = $prefix . '-' . substr(hash('sha256', $content), 0, 16) . '.' . $extension;
 
-		if ($name !== '' && !is_file($this->root_path . self::FOLDER . $name))
-		{
-			$temporary = $this->root_path . self::FOLDER . 'tmp-' . bin2hex(random_bytes(6));
-			if (!$this->ensure_folder() || @file_put_contents($temporary, $content) !== strlen($content) || !@rename($temporary, $this->root_path . self::FOLDER . $name))
-			{
-				@unlink($temporary);
-
-				return '';
-			}
-		}
-
-		foreach ($this->names('#^build-[a-f0-9]+\.' . $extension . '$#') as $old)
-		{
-			if ($old !== $name)
-			{
-				@unlink($this->root_path . self::FOLDER . $old);
-			}
-		}
-
-		return $name;
+		return (is_file($this->root_path . self::FOLDER . $name) || $this->write($name, $content)) ? $name : '';
 	}
 
 	/**
-	 * Writes the templates of a theme in a folder named after their content, unless it already exists.
+	 * Deletes the compiled files that are not kept.
 	 *
-	 * @param array $templates	Code by template name, names checked by catalogue::is_code_name()
-	 * @return string			Folder name, empty when there is no template or when writing failed
+	 * @param array $keep
+	 * @return void
+	 */
+	public function clean_builds(array $keep)
+	{
+		foreach ($this->names(self::BUILD_PATTERN) as $name)
+		{
+			if (!in_array($name, $keep, true))
+			{
+				@unlink($this->root_path . self::FOLDER . $name);
+			}
+		}
+	}
+
+	/**
+	 * Writes a folder of templates, named after their content, once.
+	 *
+	 * @param array $templates Name => code
+	 * @return string Name of the folder, or an empty string
 	 */
 	public function write_templates(array $templates)
 	{
@@ -208,12 +256,13 @@ class files
 			return $name;
 		}
 
-		$temporary = $this->root_path . self::FOLDER . 'tmp-' . bin2hex(random_bytes(6));
 		if (!$this->ensure_folder())
 		{
 			return '';
 		}
 
+		// Written aside, then moved in place: a page never sees half a folder
+		$temporary = $this->root_path . self::FOLDER . 'tmp-' . bin2hex(random_bytes(6));
 		try
 		{
 			foreach ($templates as $template => $code)
@@ -233,7 +282,7 @@ class files
 	}
 
 	/**
-	 * Path of a folder of templates, or null when it does not exist.
+	 * Path of a folder of templates, or null.
 	 *
 	 * @param string $name
 	 * @return string|null
@@ -246,16 +295,16 @@ class files
 	}
 
 	/**
-	 * Deletes the folders of templates, and those left by a failed writing, except one.
+	 * Deletes the folders of templates that are not kept.
 	 *
-	 * @param string $keep Folder name
+	 * @param array $keep
 	 * @return void
 	 */
-	public function clean_templates($keep)
+	public function clean_templates(array $keep)
 	{
-		foreach ($this->names('#^(?:templates|tmp)-[a-f0-9]+$#') as $name)
+		foreach ($this->names(self::TEMPLATES_PATTERN) as $name)
 		{
-			if ($name !== $keep && is_dir($this->root_path . self::FOLDER . $name))
+			if (!in_array($name, $keep, true) && is_dir($this->root_path . self::FOLDER . $name))
 			{
 				$this->remove_folder($this->root_path . self::FOLDER . $name);
 			}
@@ -263,14 +312,13 @@ class files
 	}
 
 	/**
-	 * Creates the folder when it is missing.
+	 * Creates the folder, closed to direct access like the rest of files/.
 	 *
-	 * @return bool
+	 * @return bool Whether it can be written
 	 */
 	public function ensure_folder()
 	{
 		$folder = $this->root_path . self::FOLDER;
-
 		if (!is_dir($folder))
 		{
 			try
@@ -288,7 +336,34 @@ class files
 	}
 
 	/**
-	 * Names of the files of the folder matching a pattern.
+	 * Writes a file of the folder through a temporary name.
+	 *
+	 * @param string $name
+	 * @param string $content
+	 * @return bool
+	 */
+	protected function write($name, $content)
+	{
+		if (!$this->ensure_folder())
+		{
+			return false;
+		}
+
+		$temporary = $this->root_path . self::FOLDER . 'tmp-' . bin2hex(random_bytes(6));
+		if (@file_put_contents($temporary, $content) !== strlen($content) || !@rename($temporary, $this->root_path . self::FOLDER . $name))
+		{
+			@unlink($temporary);
+
+			return false;
+		}
+
+		$this->filesystem->phpbb_chmod($this->root_path . self::FOLDER . $name, \phpbb\filesystem\filesystem_interface::CHMOD_READ | \phpbb\filesystem\filesystem_interface::CHMOD_WRITE);
+
+		return true;
+	}
+
+	/**
+	 * Names of the folder matching a pattern.
 	 *
 	 * @param string $pattern
 	 * @return array
@@ -301,7 +376,7 @@ class files
 	}
 
 	/**
-	 * Deletes a folder and everything in it.
+	 * Deletes a folder and its content.
 	 *
 	 * @param string $folder
 	 * @return void

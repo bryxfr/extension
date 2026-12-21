@@ -10,25 +10,30 @@
 
 namespace bryxfr\theme\event;
 
-use bryxfr\theme\compiler;
+use bryxfr\theme\builder;
+use bryxfr\theme\code;
 use bryxfr\theme\files;
-use bryxfr\theme\overrides;
-use bryxfr\theme\themes;
+use bryxfr\theme\prosilver;
+use bryxfr\theme\store;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Adds the theme in use, or the draft an administrator previews, to the pages of prosilver and its child styles.
+ * Shows the theme in use, or the drafts of a theme to the administrator who previews it,
+ * on prosilver and the styles based on it.
  */
 class listener implements EventSubscriberInterface
 {
+	/** @var string Parameter of the address that asks for the preview of a theme */
+	const PREVIEW = 'bryxfr_theme_preview';
+
 	/** @var \phpbb\auth\auth */
 	protected $auth;
 
-	/** @var \phpbb\config\config */
-	protected $config;
-
 	/** @var \phpbb\language\language */
 	protected $language;
+
+	/** @var \phpbb\request\request_interface */
+	protected $request;
 
 	/** @var \phpbb\template\template */
 	protected $template;
@@ -36,17 +41,17 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\user */
 	protected $user;
 
-	/** @var compiler */
-	protected $compiler;
+	/** @var builder */
+	protected $builder;
 
 	/** @var files */
 	protected $files;
 
-	/** @var overrides */
-	protected $overrides;
+	/** @var prosilver */
+	protected $prosilver;
 
-	/** @var themes */
-	protected $themes;
+	/** @var store */
+	protected $store;
 
 	/** @var string */
 	protected $root_path;
@@ -54,51 +59,58 @@ class listener implements EventSubscriberInterface
 	/** @var string */
 	protected $php_ext;
 
+	/** @var array Replaced images of the page: name in the theme folder => address */
+	protected $images = array();
+
+	/** @var array Addresses of the replaced images, by path of the theme folder */
+	protected $references = array();
+
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\auth\auth			$auth
-	 * @param \phpbb\config\config		$config
-	 * @param \phpbb\language\language	$language
-	 * @param \phpbb\template\template	$template
-	 * @param \phpbb\user				$user
-	 * @param compiler					$compiler
-	 * @param files						$files
-	 * @param overrides					$overrides
-	 * @param themes					$themes
-	 * @param string					$root_path
-	 * @param string					$php_ext
+	 * @param \phpbb\auth\auth					$auth
+	 * @param \phpbb\language\language			$language
+	 * @param \phpbb\request\request_interface	$request
+	 * @param \phpbb\template\template			$template
+	 * @param \phpbb\user						$user
+	 * @param builder							$builder
+	 * @param files								$files
+	 * @param prosilver							$prosilver
+	 * @param store								$store
+	 * @param string							$root_path
+	 * @param string							$php_ext
 	 */
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\user $user, compiler $compiler, files $files, overrides $overrides, themes $themes, $root_path, $php_ext)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\language\language $language, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user, builder $builder, files $files, prosilver $prosilver, store $store, $root_path, $php_ext)
 	{
 		$this->auth = $auth;
-		$this->config = $config;
 		$this->language = $language;
+		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
-		$this->compiler = $compiler;
+		$this->builder = $builder;
 		$this->files = $files;
-		$this->overrides = $overrides;
-		$this->themes = $themes;
+		$this->prosilver = $prosilver;
+		$this->store = $store;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 	}
 
 	/**
-	 * Assign functions defined in this class to event listeners in the core
+	 * Events listened to
 	 *
 	 * @return array
 	 */
 	public static function getSubscribedEvents()
 	{
 		return array(
-			'core.permissions'			=> 'add_permission',
-			'core.page_header_after'	=> 'add_theme',
+			'core.permissions'								=> 'add_permission',
+			'core.page_header_after'						=> 'add_theme',
+			'core.twig_environment_render_template_after'	=> 'replace_images',
 		);
 	}
 
 	/**
-	 * Permission to edit the themes.
+	 * Adds the permission of the extension.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -111,86 +123,128 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Style sheet, script, icon and templates of the theme in use; for an administrator who previews a draft,
-	 * the draft compiled on the fly and a banner.
+	 * Adds the theme in use, or the previewed drafts, to the page.
 	 *
 	 * @return void
 	 */
 	public function add_theme()
 	{
-		if (!$this->is_prosilver())
+		if (!$this->is_prosilver() || (defined('ADMIN_START') && ADMIN_START))
 		{
 			return;
 		}
 
 		$preview = $this->preview();
+		$build = $preview !== null ? $this->builder->build($preview['id'], true) : $this->builder->published();
+
+		if ($build['templates'] !== '')
+		{
+			$path = $this->files->templates_path($build['templates']);
+			if ($path !== null)
+			{
+				$this->prosilver->prepend($path);
+			}
+		}
+
+		$role = code::role($this->user, $this->auth);
+		$page = pathinfo(isset($this->user->page['page_name']) ? $this->user->page['page_name'] : '', PATHINFO_FILENAME);
+
+		foreach (array('stylesheets', 'scripts') as $kind)
+		{
+			foreach ($build[$kind] as $file)
+			{
+				if (code::visible($file['options'], $role, $page))
+				{
+					$this->template->assign_block_vars('bryxfr_theme_' . $kind, array(
+						'NAME'	=> $file['name'],
+						'URL'	=> $this->files->url($file['file']),
+					));
+				}
+			}
+		}
+
+		$this->images = $build['images'];
+		$this->template->assign_vars(array(
+			'U_BRYXFR_THEME_LOOK'	=> $build['look'] !== '' ? $this->files->url($build['look']) : '',
+			'U_BRYXFR_THEME_ICON'	=> $build['icon'],
+		));
+
 		if ($preview !== null)
 		{
-			$settings = $preview['draft'] !== null ? $preview['draft'] : $preview['settings'];
-			$this->language->add_lang('common', 'bryxfr/theme');
-			$this->use_templates($this->compiler->templates($settings));
+			// Personal preview: neither shared caches nor search engines keep it
+			header('Cache-Control: private, no-store');
+			header('X-Robots-Tag: noindex');
 
+			$this->language->add_lang('common', 'bryxfr/theme');
 			$this->template->assign_vars(array(
 				'S_BRYXFR_THEME_PREVIEW'	=> true,
+				'BRYXFR_THEME_PREVIEW_ID'	=> $preview['id'],
 				'BRYXFR_THEME_PREVIEW_NAME'	=> $preview['name'],
-				'BRYXFR_THEME_INLINE_CSS'	=> compiler::inline($this->compiler->css($settings)),
-				'BRYXFR_THEME_INLINE_JS'	=> compiler::inline(trim($this->compiler->js($settings))),
-				'U_BRYXFR_THEME_ICON'		=> isset($settings['images']['icon']) ? $this->files->url($settings['images']['icon']['file']) : '',
-				'U_BRYXFR_THEME_EDIT'		=> append_sid($this->root_path . 'adm/index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=manage&amp;action=edit&amp;theme_id=' . $preview['id'], true, $this->user->session_id),
+				'U_BRYXFR_THEME_EDIT'		=> append_sid($this->root_path . 'adm/index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=colours&amp;theme_id=' . $preview['id'], true, $this->user->session_id),
 			));
+		}
+	}
 
+	/**
+	 * Replaces the address of the replaced images of prosilver in the img tags of each rendered
+	 * template, those of the extensions included.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function replace_images($event)
+	{
+		if (!$this->images)
+		{
 			return;
 		}
 
-		$this->use_templates((string) $this->config['bryxfr_theme_templates']);
-
-		$this->template->assign_vars(array(
-			'U_BRYXFR_THEME_CSS'	=> $this->config['bryxfr_theme_css'] ? $this->files->url($this->config['bryxfr_theme_css']) : '',
-			'U_BRYXFR_THEME_JS'		=> $this->config['bryxfr_theme_js'] ? $this->files->url($this->config['bryxfr_theme_js']) : '',
-			'U_BRYXFR_THEME_ICON'	=> $this->config['bryxfr_theme_icon'] ? $this->files->url($this->config['bryxfr_theme_icon']) : '',
-		));
-	}
-
-	/**
-	 * Templates of a theme, found before those of the style.
-	 *
-	 * @param string $folder Folder of templates, empty for none
-	 * @return void
-	 */
-	protected function use_templates($folder)
-	{
-		$path = $folder !== '' ? $this->files->templates_path($folder) : null;
-
-		if ($path !== null)
+		$context = $event['context'];
+		$theme_path = isset($context['T_THEME_PATH']) ? rtrim((string) $context['T_THEME_PATH'], '/') : '';
+		if ($theme_path === '')
 		{
-			$this->overrides->prepend($path);
+			return;
 		}
+
+		if (!isset($this->references[$theme_path]))
+		{
+			$this->references[$theme_path] = array();
+			foreach ($this->images as $name => $url)
+			{
+				$this->references[$theme_path][$theme_path . '/' . $name] = $url;
+			}
+		}
+
+		$event['output'] = builder::replace_img($event['output'], $this->references[$theme_path]);
 	}
 
 	/**
-	 * The theme whose draft the current user previews, if the user may still edit themes.
+	 * Theme whose drafts the page shows: asked by the address, to an administrator of the themes
+	 * logged in to the ACP. Nobody else ever sees a draft.
 	 *
 	 * @return array|null
 	 */
 	protected function preview()
 	{
-		if (empty($this->user->data['is_registered']) || !empty($this->user->data['is_bot']) || !$this->auth->acl_get('a_bryxfr_theme'))
+		$theme_id = $this->request->variable(self::PREVIEW, 0, false, \phpbb\request\request_interface::GET);
+
+		if ($theme_id < 1 || empty($this->user->data['is_registered']) || !empty($this->user->data['is_bot'])
+			|| empty($this->user->data['session_admin']) || !$this->auth->acl_get('a_bryxfr_theme'))
 		{
 			return null;
 		}
 
-		return $this->themes->previewed_by((int) $this->user->data['user_id']);
+		return $this->store->theme($theme_id);
 	}
 
 	/**
-	 * Whether the style of the page is prosilver or one of its child styles, whose markup the themes rely on.
+	 * Whether the style of the user is prosilver or based on it.
 	 *
 	 * @return bool
 	 */
 	protected function is_prosilver()
 	{
 		$style = $this->user->style;
-
 		if (empty($style['style_path']))
 		{
 			return false;

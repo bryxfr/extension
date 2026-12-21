@@ -1,0 +1,468 @@
+<?php
+/**
+ *
+ * Theme Editor. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\theme;
+
+/**
+ * Themes of the board and their resources. Each resource of a theme (appearance settings,
+ * images, style sheets, scripts, each replaced template) has its own published version, its own
+ * draft and a revision number: a form sent from an older revision is refused instead of
+ * overwriting someone else's change.
+ */
+class store
+{
+	/** @var int Longest theme name */
+	const NAME_MAX = 100;
+
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
+	/** @var string */
+	protected $themes_table;
+
+	/** @var string */
+	protected $data_table;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\db\driver\driver_interface	$db
+	 * @param string							$themes_table
+	 * @param string							$data_table
+	 */
+	public function __construct(\phpbb\db\driver\driver_interface $db, $themes_table, $data_table)
+	{
+		$this->db = $db;
+		$this->themes_table = $themes_table;
+		$this->data_table = $data_table;
+	}
+
+	/**
+	 * All themes, main theme first, then by name.
+	 *
+	 * @return array
+	 */
+	public function themes()
+	{
+		$themes = array();
+		$sql = 'SELECT theme_id, theme_name, theme_main, theme_time
+			FROM ' . $this->themes_table . '
+			ORDER BY theme_main DESC, theme_name ASC';
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$themes[(int) $row['theme_id']] = $this->theme_row($row);
+		}
+		$this->db->sql_freeresult($result);
+
+		return $themes;
+	}
+
+	/**
+	 * One theme, or null.
+	 *
+	 * @param int $theme_id
+	 * @return array|null
+	 */
+	public function theme($theme_id)
+	{
+		$sql = 'SELECT theme_id, theme_name, theme_main, theme_time
+			FROM ' . $this->themes_table . '
+			WHERE theme_id = ' . (int) $theme_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $row ? $this->theme_row($row) : null;
+	}
+
+	/**
+	 * Whether another theme already has this name.
+	 *
+	 * @param string	$name
+	 * @param int		$theme_id	Theme to leave out
+	 * @return bool
+	 */
+	public function name_exists($name, $theme_id = 0)
+	{
+		$sql = 'SELECT theme_id
+			FROM ' . $this->themes_table . "
+			WHERE LOWER(theme_name) = '" . $this->db->sql_escape(utf8_strtolower($name)) . "'
+				AND theme_id <> " . (int) $theme_id;
+		$result = $this->db->sql_query_limit($sql, 1);
+		$exists = (bool) $this->db->sql_fetchfield('theme_id');
+		$this->db->sql_freeresult($result);
+
+		return $exists;
+	}
+
+	/**
+	 * Creates a theme: prosilver as it is, or a copy of every resource of another theme.
+	 *
+	 * @param string	$name
+	 * @param int		$from	Theme to copy, 0 for none
+	 * @return int		ID of the new theme
+	 */
+	public function create($name, $from = 0)
+	{
+		$this->db->sql_transaction('begin');
+
+		$sql = 'INSERT INTO ' . $this->themes_table . ' ' . $this->db->sql_build_array('INSERT', array(
+			'theme_name'	=> $name,
+			'theme_main'	=> 0,
+			'theme_time'	=> time(),
+		));
+		$this->db->sql_query($sql);
+		$theme_id = (int) $this->db->sql_nextid();
+
+		if ($from)
+		{
+			$rows = array();
+			foreach ($this->rows($from) as $key => $row)
+			{
+				$rows[] = array(
+					'theme_id'		=> $theme_id,
+					'data_key'		=> $key,
+					'data_revision'	=> 1,
+					'data_value'	=> $row['data_value'],
+				);
+			}
+
+			if ($rows)
+			{
+				$this->db->sql_multi_insert($this->data_table, $rows);
+			}
+		}
+
+		$this->db->sql_transaction('commit');
+
+		return $theme_id;
+	}
+
+	/**
+	 * Renames a theme.
+	 *
+	 * @param int		$theme_id
+	 * @param string	$name
+	 * @return void
+	 */
+	public function rename($theme_id, $name)
+	{
+		$sql = 'UPDATE ' . $this->themes_table . "
+			SET theme_name = '" . $this->db->sql_escape($name) . "'
+			WHERE theme_id = " . (int) $theme_id;
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Notes the time of the last publication of a theme.
+	 *
+	 * @param int $theme_id
+	 * @return void
+	 */
+	public function touch($theme_id)
+	{
+		$sql = 'UPDATE ' . $this->themes_table . '
+			SET theme_time = ' . time() . '
+			WHERE theme_id = ' . (int) $theme_id;
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Deletes a theme that is not the main one, with all its resources.
+	 *
+	 * @param int $theme_id
+	 * @return void
+	 */
+	public function delete($theme_id)
+	{
+		$this->db->sql_transaction('begin');
+
+		$sql = 'DELETE FROM ' . $this->themes_table . '
+			WHERE theme_main = 0
+				AND theme_id = ' . (int) $theme_id;
+		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows())
+		{
+			$sql = 'DELETE FROM ' . $this->data_table . '
+				WHERE theme_id = ' . (int) $theme_id;
+			$this->db->sql_query($sql);
+		}
+
+		$this->db->sql_transaction('commit');
+	}
+
+	/**
+	 * One resource of a theme. A resource never saved has revision 0 and nothing published.
+	 *
+	 * @param int		$theme_id
+	 * @param string	$key
+	 * @return array
+	 */
+	public function get($theme_id, $key)
+	{
+		$resources = $this->get_many($theme_id, array($key));
+
+		return $resources[$key];
+	}
+
+	/**
+	 * Several resources of a theme in one query.
+	 *
+	 * @param int	$theme_id
+	 * @param array	$keys
+	 * @return array Key => resource
+	 */
+	public function get_many($theme_id, array $keys)
+	{
+		$resources = array();
+		foreach ($keys as $key)
+		{
+			$resources[$key] = self::blank();
+		}
+
+		if (!$keys)
+		{
+			return $resources;
+		}
+
+		$sql = 'SELECT data_key, data_revision, data_value
+			FROM ' . $this->data_table . '
+			WHERE theme_id = ' . (int) $theme_id . '
+				AND ' . $this->db->sql_in_set('data_key', array_values($keys));
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$resources[$row['data_key']] = $this->decode($row);
+		}
+		$this->db->sql_freeresult($result);
+
+		return $resources;
+	}
+
+	/**
+	 * Every saved resource of a theme.
+	 *
+	 * @param int $theme_id
+	 * @return array Key => resource
+	 */
+	public function get_all($theme_id)
+	{
+		return array_map(array($this, 'decode'), $this->rows($theme_id));
+	}
+
+	/**
+	 * Saves a resource, if nobody saved it since the revision the form was built from.
+	 * A resource with nothing published and no draft is deleted.
+	 *
+	 * @param int		$theme_id
+	 * @param string	$key
+	 * @param array		$data		Resource as get() returns it
+	 * @param int		$revision	Revision the change was made from
+	 * @return void
+	 * @throws \RuntimeException	When the resource changed meanwhile
+	 */
+	public function save($theme_id, $key, array $data, $revision)
+	{
+		$theme_id = (int) $theme_id;
+		$revision = (int) $revision;
+		$empty = $data['active'] === null && $data['draft'] === null;
+		$value = json_encode(array_diff_key(array_intersect_key($data, self::blank()), array('revision' => 0)));
+		$where = ' WHERE ' . $this->db->sql_build_array('SELECT', array(
+			'theme_id'		=> $theme_id,
+			'data_key'		=> (string) $key,
+			'data_revision'	=> $revision,
+		));
+
+		if ($revision === 0)
+		{
+			// Never saved: a row now present means someone saved it first
+			$current = $this->get($theme_id, $key);
+			if ($current['revision'] !== 0)
+			{
+				throw new \RuntimeException('ACP_BRYXFR_THEME_CHANGED');
+			}
+
+			if (!$empty)
+			{
+				$sql = 'INSERT INTO ' . $this->data_table . ' ' . $this->db->sql_build_array('INSERT', array(
+					'theme_id'		=> $theme_id,
+					'data_key'		=> $key,
+					'data_revision'	=> 1,
+					'data_value'	=> $value,
+				));
+				$this->db->sql_return_on_error(true);
+				$this->db->sql_query($sql);
+				$failed = (bool) $this->db->get_sql_error_triggered();
+				$this->db->sql_return_on_error(false);
+
+				if ($failed)
+				{
+					throw new \RuntimeException('ACP_BRYXFR_THEME_CHANGED');
+				}
+			}
+
+			return;
+		}
+
+		if ($empty)
+		{
+			$sql = 'DELETE FROM ' . $this->data_table . $where;
+		}
+		else
+		{
+			$sql = 'UPDATE ' . $this->data_table . "
+				SET data_revision = data_revision + 1,
+					data_value = '" . $this->db->sql_escape($value) . "'" . $where;
+		}
+		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() !== 1)
+		{
+			throw new \RuntimeException('ACP_BRYXFR_THEME_CHANGED');
+		}
+	}
+
+	/**
+	 * Image files used by any theme, published or in a draft.
+	 *
+	 * @return array
+	 */
+	public function used_image_files()
+	{
+		$used = array();
+		$sql = 'SELECT data_value
+			FROM ' . $this->data_table . "
+			WHERE data_key = 'images'";
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$data = $this->decode($row + array('data_revision' => 0));
+			foreach (array($data['active'], $data['draft']) as $images)
+			{
+				foreach ((array) $images as $image)
+				{
+					if (isset($image['file']))
+					{
+						$used[] = $image['file'];
+					}
+				}
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		return array_values(array_unique($used));
+	}
+
+	/**
+	 * Themes with at least one draft waiting.
+	 *
+	 * @return array Theme IDs
+	 */
+	public function themes_with_drafts()
+	{
+		$themes = array();
+		$sql = 'SELECT theme_id, data_revision, data_value
+			FROM ' . $this->data_table;
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$data = $this->decode($row);
+			if ($data['draft'] !== null)
+			{
+				$themes[(int) $row['theme_id']] = true;
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		return array_keys($themes);
+	}
+
+	/**
+	 * A resource never saved.
+	 *
+	 * @return array
+	 */
+	public static function blank()
+	{
+		return array(
+			'revision'			=> 0,
+			'active'			=> null,
+			'draft'				=> null,
+			'active_options'	=> array(),
+			'draft_options'		=> array(),
+			'modified'			=> array(),
+		);
+	}
+
+	/**
+	 * Raw rows of a theme, by key.
+	 *
+	 * @param int $theme_id
+	 * @return array
+	 */
+	protected function rows($theme_id)
+	{
+		$rows = array();
+		$sql = 'SELECT data_key, data_revision, data_value
+			FROM ' . $this->data_table . '
+			WHERE theme_id = ' . (int) $theme_id;
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$rows[$row['data_key']] = $row;
+		}
+		$this->db->sql_freeresult($result);
+
+		return $rows;
+	}
+
+	/**
+	 * Resource from a row.
+	 *
+	 * @param array $row
+	 * @return array
+	 */
+	protected function decode(array $row)
+	{
+		$value = json_decode($row['data_value'], true);
+		$data = array_merge(self::blank(), is_array($value) ? array_intersect_key($value, self::blank()) : array());
+		$data['revision'] = (int) $row['data_revision'];
+
+		foreach (array('active_options', 'draft_options', 'modified') as $key)
+		{
+			$data[$key] = is_array($data[$key]) ? $data[$key] : array();
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Theme from a row.
+	 *
+	 * @param array $row
+	 * @return array
+	 */
+	protected function theme_row(array $row)
+	{
+		return array(
+			'id'	=> (int) $row['theme_id'],
+			'name'	=> $row['theme_name'],
+			'main'	=> (bool) $row['theme_main'],
+			'time'	=> (int) $row['theme_time'],
+		);
+	}
+}

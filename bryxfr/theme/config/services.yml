@@ -6,26 +6,28 @@ services:
             - '@filesystem'
             - '%core.root_path%'
 
-    bryxfr.theme.themes:
-        class: bryxfr\theme\themes
-        arguments:
-            - '@dbal.conn'
-            - '@bryxfr.theme.files'
-            - '%core.table_prefix%bryxfr_theme'
-
-    bryxfr.theme.compiler:
-        class: bryxfr\theme\compiler
-        arguments:
-            - '@config'
-            - '@bryxfr.theme.files'
-            - '@bryxfr.theme.themes'
-
-    bryxfr.theme.overrides:
-        class: bryxfr\theme\overrides
+    bryxfr.theme.prosilver:
+        class: bryxfr\theme\prosilver
         arguments:
             - '@template.twig.environment'
             - '@template.twig.loader'
             - '%core.root_path%'
+
+    bryxfr.theme.store:
+        class: bryxfr\theme\store
+        arguments:
+            - '@dbal.conn'
+            - '%core.table_prefix%bryxfr_theme'
+            - '%core.table_prefix%bryxfr_theme_data'
+
+    bryxfr.theme.builder:
+        class: bryxfr\theme\builder
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@bryxfr.theme.files'
+            - '@bryxfr.theme.prosilver'
+            - '@bryxfr.theme.store'
 
     bryxfr.theme.controller:
         class: bryxfr\theme\controller\main
@@ -36,15 +38,61 @@ services:
         class: bryxfr\theme\event\listener
         arguments:
             - '@auth'
-            - '@config'
             - '@language'
+            - '@request'
             - '@template'
             - '@user'
-            - '@bryxfr.theme.compiler'
+            - '@bryxfr.theme.builder'
             - '@bryxfr.theme.files'
-            - '@bryxfr.theme.overrides'
-            - '@bryxfr.theme.themes'
+            - '@bryxfr.theme.prosilver'
+            - '@bryxfr.theme.store'
             - '%core.root_path%'
             - '%core.php_ext%'
         tags:
             - { name: event.listener }
+
+    bryxfr.theme.admin.base:
+        abstract: true
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@log'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@bryxfr.theme.builder'
+            - '@bryxfr.theme.files'
+            - '@bryxfr.theme.prosilver'
+            - '@bryxfr.theme.store'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.theme.admin.themes:
+        class: bryxfr\theme\admin\themes
+        parent: bryxfr.theme.admin.base
+
+    bryxfr.theme.admin.colours:
+        class: bryxfr\theme\admin\colours
+        parent: bryxfr.theme.admin.base
+
+    bryxfr.theme.admin.images:
+        class: bryxfr\theme\admin\images
+        parent: bryxfr.theme.admin.base
+
+    bryxfr.theme.admin.stylesheets:
+        class: bryxfr\theme\admin\code_files
+        parent: bryxfr.theme.admin.base
+        calls:
+            - [set_kind, ['stylesheets']]
+
+    bryxfr.theme.admin.scripts:
+        class: bryxfr\theme\admin\code_files
+        parent: bryxfr.theme.admin.base
+        calls:
+            - [set_kind, ['scripts']]
+
+    bryxfr.theme.admin.templates:
+        class: bryxfr\theme\admin\templates
+        parent: bryxfr.theme.admin.base

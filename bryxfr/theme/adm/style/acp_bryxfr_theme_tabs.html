@@ -1,0 +1,21 @@
+<a href="{{ U_BRYXFR_THEME_THEMES }}" class="bryxfr-theme-back">&laquo; {{ lang('ACP_BRYXFR_THEME_THEMES') }}</a>
+
+<h1>{{ lang('ACP_BRYXFR_THEME_EDITING', BRYXFR_THEME_NAME) }}</h1>
+<p class="bryxfr-theme-state">
+	{% if S_BRYXFR_THEME_IN_USE %}<strong>{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</strong>{% else %}{{ lang('ACP_BRYXFR_THEME_NOT_IN_USE') }}{% endif %}
+	&bull; {{ lang('ACP_BRYXFR_THEME_EDIT_EXPLAIN') }}
+</p>
+
+<ul class="bryxfr-theme-tabs" role="tablist">
+	{% for tab in bryxfr_theme_tabs %}
+		<li{% if tab.S_ACTIVE %} class="activetab"{% endif %}>
+			<a href="{{ tab.U_TAB }}" role="tab"{% if tab.S_ACTIVE %} aria-selected="true"{% endif %}><i class="icon fa {{ tab.ICON }} fa-fw" aria-hidden="true"></i> {{ tab.LABEL }}</a>
+		</li>
+	{% endfor %}
+</ul>
+
+{% if BRYXFR_THEME_ERROR %}
+	<div class="errorbox"><p>{{ BRYXFR_THEME_ERROR }}</p></div>
+{% elseif BRYXFR_THEME_SAVED %}
+	<div class="successbox"><p>{{ BRYXFR_THEME_SAVED }}</p></div>
+{% endif %}

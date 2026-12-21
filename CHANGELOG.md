@@ -4,6 +4,15 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.31] - 2026-12-21
+
+### Modifié
+- Extension `bryxfr/theme` (Theme Editor) 1.0.2 : brouillon par ressource
+  (couleurs, images, chaque feuille de style, script et template), onglets,
+  aperçu en direct, 24 modèles de design, remplacement de toutes les images de
+  prosilver avec éditeur d’image, options des fichiers CSS et JavaScript,
+  templates par groupe (issue #39).
+
 ## [0.0.30] - 2026-12-21
 
 ### Ajouté

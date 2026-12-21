@@ -1,0 +1,83 @@
+{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
+{% include 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BRYXFR_THEME_THEMES') }}</h1>
+<p>{{ lang('ACP_BRYXFR_THEME_THEMES_EXPLAIN') }}</p>
+{% if not S_BRYXFR_THEME_FOUNDER %}<p><strong>{{ lang('ACP_BRYXFR_THEME_THEMES_FOUNDERS') }}</strong></p>{% endif %}
+
+{% if BRYXFR_THEME_ERROR %}
+	<div class="errorbox"><p>{{ BRYXFR_THEME_ERROR }}</p></div>
+{% elseif BRYXFR_THEME_SAVED %}
+	<div class="successbox"><p>{{ BRYXFR_THEME_SAVED }}</p></div>
+{% endif %}
+
+<form id="bryxfr_theme_themes" method="post" action="{{ U_ACTION }}">
+	<table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('ACP_BRYXFR_THEME_NAME') }}</th>
+				<th>{{ lang('ACP_BRYXFR_THEME_STATE') }}</th>
+				<th>{{ lang('ACP_BRYXFR_THEME_PUBLISHED_ON') }}</th>
+				<th>{{ lang('ACTION') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for theme in bryxfr_themes %}
+				<tr>
+					<td>
+						{% if S_BRYXFR_THEME_FOUNDER and not theme.S_MAIN %}
+							<label for="theme_name_{{ theme.ID }}" class="bryxfr-theme-hidden">{{ lang('ACP_BRYXFR_THEME_NAME') }}</label>
+							<input class="inputbox autowidth" type="text" name="theme_names[{{ theme.ID }}]" id="theme_name_{{ theme.ID }}" value="{{ theme.NAME }}" maxlength="{{ BRYXFR_THEME_NAME_MAX }}" size="30" />
+						{% else %}
+							<strong>{{ theme.NAME }}</strong>
+						{% endif %}
+						{% if theme.S_MAIN %}<br /><span class="small">{{ lang('ACP_BRYXFR_THEME_MAIN') }}</span>{% endif %}
+					</td>
+					<td>
+						{% if theme.S_ACTIVE %}<strong>{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</strong>{% else %}{{ lang('ACP_BRYXFR_THEME_NOT_IN_USE') }}{% endif %}
+						{% if theme.S_DRAFT %}<br /><span class="small">{{ lang('ACP_BRYXFR_THEME_DRAFTS_WAITING') }}</span>{% endif %}
+					</td>
+					<td>{{ theme.TIME }}</td>
+					<td class="actions">
+						<a href="{{ theme.U_EDIT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_EDIT') }}</a>
+						{% if S_BRYXFR_THEME_FOUNDER %}
+							{% if not theme.S_ACTIVE %}<button type="submit" class="button2" name="theme_action" value="use:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</button>{% endif %}
+							<button type="submit" class="button2" name="theme_action" value="duplicate:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_DUPLICATE') }}</button>
+							{% if not theme.S_ACTIVE and not theme.S_MAIN %}<button type="submit" class="button2" name="theme_action" value="delete:{{ theme.ID }}">{{ lang('DELETE') }}</button>{% endif %}
+						{% endif %}
+					</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{% if S_BRYXFR_THEME_FOUNDER %}
+		<p class="submit-buttons">
+			<button type="submit" class="button1" name="theme_action" value="rename:0">{{ lang('ACP_BRYXFR_THEME_RENAME') }}</button>
+		</p>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_CREATE') }}</legend>
+			<dl>
+				<dt><label for="theme_name">{{ lang('ACP_BRYXFR_THEME_NAME') ~ lang('COLON') }}</label></dt>
+				<dd><input class="inputbox autowidth" type="text" name="theme_name" id="theme_name" value="{{ BRYXFR_THEME_NEW_NAME }}" maxlength="{{ BRYXFR_THEME_NAME_MAX }}" size="30" /></dd>
+			</dl>
+			<dl>
+				<dt><label for="theme_source">{{ lang('ACP_BRYXFR_THEME_SOURCE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_SOURCE_EXPLAIN') }}</span></dt>
+				<dd>
+					<select name="theme_source" id="theme_source">
+						<option value="0">{{ lang('ACP_BRYXFR_THEME_SOURCE_PROSILVER') }}</option>
+						{% for theme in bryxfr_themes %}<option value="{{ theme.ID }}">{{ theme.NAME }}</option>{% endfor %}
+					</select>
+				</dd>
+			</dl>
+			<p class="submit-buttons">
+				<button type="submit" class="button1" name="theme_action" value="create:0">{{ lang('ACP_BRYXFR_THEME_CREATE') }}</button>
+			</p>
+		</fieldset>
+	{% endif %}
+
+	{{ S_FORM_TOKEN }}
+</form>
+
+{% include 'overall_footer.html' %}
