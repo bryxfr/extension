@@ -15,6 +15,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
 | `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |
+| `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
 | `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |

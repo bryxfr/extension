@@ -4,6 +4,16 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.18] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/reactions` (Reactions) 1.0.0, écrite de zéro (lot 3,
+  issue #19), listée dans `README.md`.
+
+### Corrigé
+- `bryxfr/nightmode` 1.0.2 : la feuille de style sombre se charge aussi sur
+  les pages des extensions (adresses `app.php/…`).
+
 ## [0.0.17] - 2026-12-21
 
 ### Ajouté

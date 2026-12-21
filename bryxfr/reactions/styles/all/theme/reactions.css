@@ -1,0 +1,131 @@
+/* Reactions: bar under the posts, most appreciated posts and list of the members. */
+.bryxfr-reactions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	clear: both;
+	margin: 8px 0 4px;
+	font-size: 1.1em;
+}
+
+.bryxfr-reactions-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 8px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 12px;
+	line-height: 1.6;
+	text-decoration: none;
+}
+
+a.bryxfr-reactions-item:hover,
+a.bryxfr-reactions-item:focus {
+	border-color: currentColor;
+	text-decoration: none;
+}
+
+.bryxfr-reactions-own {
+	border-color: currentColor;
+	font-weight: bold;
+}
+
+.bryxfr-reactions-emoji {
+	font-size: 1.15em;
+}
+
+.bryxfr-reactions-picker {
+	position: relative;
+	display: inline-block;
+}
+
+.bryxfr-reactions-picker summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	cursor: pointer;
+	list-style: none;
+	padding: 1px 6px;
+	border-radius: 12px;
+	line-height: 1.6;
+}
+
+.bryxfr-reactions-picker summary::-webkit-details-marker {
+	display: none;
+}
+
+.bryxfr-reactions-choices {
+	position: absolute;
+	z-index: 10;
+	bottom: 100%;
+	left: 0;
+	display: flex;
+	gap: 2px;
+	padding: 4px 6px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 16px;
+	background-color: #ffffff;
+	background-color: Canvas;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+	white-space: nowrap;
+}
+
+.bryxfr-reactions-choice {
+	padding: 2px 4px;
+	border-radius: 50%;
+	font-size: 1.5em;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: transform 0.1s ease-in-out;
+}
+
+.bryxfr-reactions-choice:hover,
+.bryxfr-reactions-choice:focus {
+	transform: scale(1.25);
+	text-decoration: none;
+}
+
+.bryxfr-reactions-choice.bryxfr-reactions-own {
+	background-color: rgba(128, 128, 128, 0.2);
+}
+
+.bryxfr-reactions-who {
+	font-size: 0.9em;
+}
+
+.bryxfr-reactions-busy {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.bryxfr-reactions-top ul {
+	margin: 0.5em 0 0 1.5em;
+}
+
+.bryxfr-reactions-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 10px 0;
+	list-style: none;
+}
+
+.bryxfr-reactions-tabs a {
+	display: inline-block;
+	padding: 3px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 12px;
+	text-decoration: none;
+}
+
+.bryxfr-reactions-tabs .bryxfr-reactions-active a {
+	border-color: currentColor;
+	font-weight: bold;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bryxfr-reactions-choice {
+		transition: none;
+	}
+}

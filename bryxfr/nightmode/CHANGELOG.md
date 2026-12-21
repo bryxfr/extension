@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Correction : la feuille de style sombre n’était pas chargée sur les pages des extensions (adresses `app.php/…`) ; son adresse suit désormais la racine web de la page.
+
 ## 1.0.1
 
 - Correction : en apparence claire, le bouton de l’en-tête affichait la lune et le soleil ; seule la lune s’affiche désormais (le soleil en apparence sombre).

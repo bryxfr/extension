@@ -51,8 +51,8 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\user */
 	protected $user;
 
-	/** @var string */
-	protected $root_path;
+	/** @var \phpbb\path_helper */
+	protected $path_helper;
 
 	/**
 	 * Constructor
@@ -61,21 +61,21 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\config\config				$config
 	 * @param \phpbb\controller\helper			$helper
 	 * @param \phpbb\language\language			$language
+	 * @param \phpbb\path_helper				$path_helper
 	 * @param \phpbb\request\request_interface	$request
 	 * @param \phpbb\template\template			$template
 	 * @param \phpbb\user						$user
-	 * @param string							$root_path
 	 */
-	public function __construct(preference $preference, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user, $root_path)
+	public function __construct(preference $preference, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\path_helper $path_helper, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
 	{
 		$this->preference = $preference;
 		$this->config = $config;
 		$this->helper = $helper;
 		$this->language = $language;
+		$this->path_helper = $path_helper;
 		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
-		$this->root_path = $root_path;
 	}
 
 	/**
@@ -146,7 +146,7 @@ class listener implements EventSubscriberInterface
 	protected function assign_stylesheet($path)
 	{
 		$this->template->assign_vars(array(
-			'U_BRYXFR_NIGHTMODE_CSS'	=> $this->root_path . 'ext/bryxfr/nightmode/' . $path . '?assets_version=' . (int) $this->config['assets_version'],
+			'U_BRYXFR_NIGHTMODE_CSS'	=> $this->path_helper->get_web_root_path() . 'ext/bryxfr/nightmode/' . $path . '?assets_version=' . (int) $this->config['assets_version'],
 			'BRYXFR_NIGHTMODE_MEDIA'	=> self::MEDIA[$this->preference->current()],
 		));
 	}

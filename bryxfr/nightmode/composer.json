@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Dark theme for prosilver and the ACP, with a light / dark switch in the header and a choice in the UCP: light, dark or follow the device.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

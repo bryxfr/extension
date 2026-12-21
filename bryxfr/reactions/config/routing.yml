@@ -1,0 +1,12 @@
+bryxfr_reactions_react:
+    path: /reactions/{post_id}/{type}
+    defaults: { _controller: bryxfr.reactions.controller:react }
+    requirements:
+        post_id: \d+
+        type: like|love|laugh|wow|sad|angry|none
+
+bryxfr_reactions_who:
+    path: /reactions/{post_id}
+    defaults: { _controller: bryxfr.reactions.controller:who }
+    requirements:
+        post_id: \d+
