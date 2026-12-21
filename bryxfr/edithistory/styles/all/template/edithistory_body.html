@@ -1,0 +1,41 @@
+{% include 'overall_header.html' %}
+{% INCLUDECSS '@bryxfr_edithistory/edithistory.css' %}
+
+<h2 class="topic-title">{{ BRYXFR_EDITHISTORY_TITLE }}</h2>
+<p><a href="{{ U_BRYXFR_EDITHISTORY_POST }}" class="arrow-{S_CONTENT_FLOW_BEGIN}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_EDITHISTORY_BACK_TO_POST') }}</span></a></p>
+
+{% for version in bryxfr_edithistory %}
+	<div class="post {% if version.S_CURRENT %}bg2{% else %}bg1{% endif %} bryxfr-edithistory-version">
+		<div class="inner">
+			<div class="postbody bryxfr-edithistory-body">
+				<h3>{% if version.S_CURRENT %}{{ lang('BRYXFR_EDITHISTORY_CURRENT') }}{% else %}{{ lang('BRYXFR_EDITHISTORY_VERSION', version.TIME) }}{% endif %}</h3>
+				<p class="author">
+					{{ lang('BRYXFR_EDITHISTORY_WRITTEN', version.TIME, version.AUTHOR) }}
+					{% if version.REASON %}<br />{{ lang('REASON') ~ lang('COLON') }} <strong>{{ version.REASON }}</strong>{% endif %}
+					{% if version.REPLACED %}<br />{{ version.REPLACED }}{% endif %}
+				</p>
+				<div class="content">
+					<p><strong>{{ version.SUBJECT }}</strong></p>
+					{{ version.TEXT }}
+				</div>
+				{% if not version.S_CURRENT %}
+					<details class="bryxfr-edithistory-diff">
+						<summary>{{ lang('BRYXFR_EDITHISTORY_CHANGES') }}</summary>
+						{% if version.SUBJECT_DIFF %}<p><strong>{{ lang('SUBJECT') ~ lang('COLON') }}</strong> {{ version.SUBJECT_DIFF }}</p>{% endif %}
+						<pre>{{ version.DIFF }}</pre>
+					</details>
+				{% endif %}
+				{% if version.S_RESTORE %}
+					<form method="post" action="{{ U_BRYXFR_EDITHISTORY_RESTORE }}" class="bryxfr-edithistory-restore">
+						<input type="hidden" name="version_id" value="{{ version.VERSION_ID }}" />
+						<input type="hidden" name="checksum" value="{{ BRYXFR_EDITHISTORY_CHECKSUM }}" />
+						{{ S_FORM_TOKEN }}
+						<input type="submit" class="button2" value="{{ lang('BRYXFR_EDITHISTORY_RESTORE') }}" onclick="return confirm(this.getAttribute('data-confirm'));" data-confirm="{{ lang('BRYXFR_EDITHISTORY_RESTORE_CONFIRM') }}" />
+					</form>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endfor %}
+
+{% include 'overall_footer.html' %}

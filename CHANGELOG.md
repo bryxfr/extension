@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.17] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/edithistory` (Edit History) 1.0.0, écrite de zéro
+  (lot 3, issue #19), listée dans `README.md`.
+
 ## [0.0.16] - 2026-12-21
 
 ### Ajouté
