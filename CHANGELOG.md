@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.38] - 2026-12-21
+
+### Modifié
+- Night Mode 1.0.6 : icônes sombres des forums et des sujets, couleurs écrites éclaircies en apparence sombre, onglets synchronisés, couleur de barre mobile (#46).
+
 ## [0.0.37] - 2026-12-21
 
 ### Modifié

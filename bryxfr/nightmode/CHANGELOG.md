@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Icônes sombres des forums et des sujets de prosilver et de l’avatar par défaut, chargées par la feuille sombre.
+- Couleurs écrites dans les pages (couleurs de groupe, BBCode `[color]`, listes de l’ACP) éclaircies en apparence sombre jusqu’à un contraste de 4,5:1, rétablies en apparence claire et à l’impression, contenus chargés après coup compris.
+- Les autres onglets du forum suivent aussitôt le choix fait avec le bouton.
+- Couleur de barre des navigateurs mobiles (`theme-color`) assombrie quand la page en donne une.
+- Script chargé aussi dans l’ACP.
+
 ## 1.0.5
 
 - Modification : mode sombre encore plus clair et harmonisé, sur le forum et dans l’ACP. Les fonds sombres sont éclaircis davantage (le fond de page passe à `#343B46`) et les gris neutres prennent une teinte ardoise commune ; le fond de l’ACP n’est plus brun. Le texte courant passe à `#BCC6D4` pour garder un contraste de lecture d’au moins 4,5:1 (issue #36).

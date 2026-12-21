@@ -138,15 +138,19 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Dark stylesheet link and its media query.
+	 * Dark stylesheet link and its media query, and the script of the switch and of the colours written in pages.
 	 *
 	 * @param string $path Path of the stylesheet in the extension
 	 * @return void
 	 */
 	protected function assign_stylesheet($path)
 	{
+		$root = $this->path_helper->get_web_root_path() . 'ext/bryxfr/nightmode/';
+		$version = '?assets_version=' . (int) $this->config['assets_version'];
+
 		$this->template->assign_vars(array(
-			'U_BRYXFR_NIGHTMODE_CSS'	=> $this->path_helper->get_web_root_path() . 'ext/bryxfr/nightmode/' . $path . '?assets_version=' . (int) $this->config['assets_version'],
+			'U_BRYXFR_NIGHTMODE_CSS'	=> $root . $path . $version,
+			'U_BRYXFR_NIGHTMODE_JS'		=> $root . 'styles/prosilver/template/nightmode.js' . $version,
 			'BRYXFR_NIGHTMODE_MEDIA'	=> self::MEDIA[$this->preference->current()],
 		));
 	}
