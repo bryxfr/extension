@@ -16,7 +16,7 @@ Apparence sombre du forum (prosilver) et de l’ACP, au choix de chaque utilisat
 ## Fonctionnement
 
 - Trois apparences : **Claire**, **Sombre** et **Suivre l’appareil** (réglage clair ou sombre de l’ordinateur ou du téléphone).
-- Bouton lune / soleil dans la barre de navigation : il passe de l’apparence affichée à l’autre, tout de suite, puis enregistre le choix en arrière-plan. Sans JavaScript, le lien enregistre le choix et revient sur la page.
+- Bouton lune / soleil sur la ligne du fil d’Ariane, à droite, en dessous du pseudo : il passe de l’apparence affichée à l’autre, tout de suite, puis enregistre le choix en arrière-plan. Sans JavaScript, le lien enregistre le choix et revient sur la page.
 - Panneau de l’utilisateur › Préférences du forum › Réglages globaux : liste **Apparence**.
 - Le choix est gardé dans le compte des membres et, pour les invités, dans un cookie d’un an. Les robots n’ont ni bouton ni choix.
 - La feuille de style sombre est chargée après les autres feuilles du forum avec une requête média : toujours (sombre), jamais (clair) ou selon l’appareil. La page s’affiche donc directement avec les bonnes couleurs, sans flash, et les impressions restent claires.

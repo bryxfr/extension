@@ -1,5 +1,5 @@
 {% if S_BRYXFR_NIGHTMODE_SWITCH %}
-	<li data-skip-responsive="true" class="bryxfr-nightmode-item">
+	<li class="rightside bryxfr-nightmode-item" data-skip-responsive="true">
 		<a href="{{ BRYXFR_NIGHTMODE_MODE == 'dark' ? U_BRYXFR_NIGHTMODE_LIGHT : U_BRYXFR_NIGHTMODE_DARK }}" class="bryxfr-nightmode-switch" role="menuitem" title="{{ lang('BRYXFR_NIGHTMODE_SWITCH') }}" data-mode="{{ BRYXFR_NIGHTMODE_MODE }}" data-light="{{ U_BRYXFR_NIGHTMODE_LIGHT }}" data-dark="{{ U_BRYXFR_NIGHTMODE_DARK }}">
 			<i class="icon fa-moon-o fa-fw bryxfr-nightmode-moon" aria-hidden="true"></i><i class="icon fa-sun-o fa-fw bryxfr-nightmode-sun" aria-hidden="true" style="display: none;"></i><span class="sr-only">{{ lang('BRYXFR_NIGHTMODE_SWITCH') }}</span>
 		</a>

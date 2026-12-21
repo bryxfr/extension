@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Modification : le bouton lune / soleil quitte la barre du haut pour la ligne du fil d’Ariane, à droite, en dessous du pseudo (événement `overall_header_breadcrumbs_after`) (issue #30).
+
 ## 1.0.2
 
 - Correction : la feuille de style sombre n’était pas chargée sur les pages des extensions (adresses `app.php/…`) ; son adresse suit désormais la racine web de la page.
