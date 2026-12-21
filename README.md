@@ -11,6 +11,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/activity24hours/` | `bryxfr/activity24hours` | Activity Overview |
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
+| `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
 | `bryxfr/contactadmin/`    | `bryxfr/contactadmin`    | Contact Admin     |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |

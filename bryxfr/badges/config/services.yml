@@ -1,0 +1,56 @@
+services:
+    bryxfr.badges.rules:
+        class: bryxfr\badges\rules
+        arguments:
+            - '@config'
+
+    bryxfr.badges.counter:
+        class: bryxfr\badges\counter
+        arguments:
+            - '@bryxfr.badges.rules'
+            - '@config'
+            - '@dbal.conn'
+            - '@notification_manager'
+
+    bryxfr.badges.controller:
+        class: bryxfr\badges\controller\main
+        arguments:
+            - '@bryxfr.badges.rules'
+            - '@config'
+            - '@ext.manager'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+
+    bryxfr.badges.listener:
+        class: bryxfr\badges\event\listener
+        arguments:
+            - '@bryxfr.badges.rules'
+            - '@bryxfr.badges.counter'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.badges.cron.resync:
+        class: bryxfr\badges\cron\task\resync
+        arguments:
+            - '@config'
+            - '@bryxfr.badges.counter'
+        calls:
+            - [set_name, [bryxfr.badges.cron.resync]]
+        tags:
+            - { name: cron.task }
+
+    bryxfr.badges.notification.type.level:
+        class: bryxfr\badges\notification\type\level
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_helper, ['@controller.helper']]
+        tags:
+            - { name: notification.type }

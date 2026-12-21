@@ -1,0 +1,247 @@
+<?php
+/**
+ *
+ * Badges and Levels. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\badges\event;
+
+use bryxfr\badges\counter;
+use bryxfr\badges\rules;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+/**
+ * Keeps the counters up to date, shows the level under the posts and the badges on the profiles, and adds the
+ * settings.
+ */
+class listener implements EventSubscriberInterface
+{
+	/** @var rules */
+	protected $rules;
+
+	/** @var counter */
+	protected $counter;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var \phpbb\controller\helper */
+	protected $helper;
+
+	/** @var \phpbb\language\language */
+	protected $language;
+
+	/** @var \phpbb\template\template */
+	protected $template;
+
+	/** @var \phpbb\user */
+	protected $user;
+
+	/**
+	 * Constructor
+	 *
+	 * @param rules						$rules
+	 * @param counter					$counter
+	 * @param \phpbb\config\config		$config
+	 * @param \phpbb\controller\helper	$helper
+	 * @param \phpbb\language\language	$language
+	 * @param \phpbb\template\template	$template
+	 * @param \phpbb\user				$user
+	 */
+	public function __construct(rules $rules, counter $counter, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\user $user)
+	{
+		$this->rules = $rules;
+		$this->counter = $counter;
+		$this->config = $config;
+		$this->helper = $helper;
+		$this->language = $language;
+		$this->template = $template;
+		$this->user = $user;
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public static function getSubscribedEvents()
+	{
+		return array(
+			'core.user_setup'						=> 'load_language',
+			'core.submit_post_end'					=> 'count_post',
+			'bryxfr.reactions.reaction_after'		=> 'count_reaction',
+			'core.viewtopic_cache_user_data'		=> 'cache_level',
+			'core.viewtopic_modify_post_row'		=> 'show_post_level',
+			'core.memberlist_view_profile'			=> 'show_profile',
+			'core.acp_board_config_edit_add'		=> 'add_acp_settings',
+		);
+	}
+
+	/**
+	 * Level names and notification texts, needed on every page for the notifications list.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function load_language($event)
+	{
+		$lang_set_ext = $event['lang_set_ext'];
+		$lang_set_ext[] = array(
+			'ext_name'	=> 'bryxfr/badges',
+			'lang_set'	=> 'levels',
+		);
+		$event['lang_set_ext'] = $lang_set_ext;
+	}
+
+	/**
+	 * Counts the topics started as soon as they are visible, and checks the level of the author.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function count_post($event)
+	{
+		if (!in_array($event['mode'], array('post', 'reply', 'quote'), true) || (int) $event['post_visibility'] !== ITEM_APPROVED)
+		{
+			return;
+		}
+
+		$this->counter->posted((int) $this->user->data['user_id'], $event['mode'] === 'post');
+	}
+
+	/**
+	 * Counts the reactions received, when the Reactions extension is there.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function count_reaction($event)
+	{
+		$poster_id = (int) $event['poster_id'];
+		if ($poster_id === ANONYMOUS || $poster_id === (int) $event['user_id'])
+		{
+			return;
+		}
+
+		if ($event['old'] === '' && $event['new'] !== '')
+		{
+			$this->counter->reacted($poster_id, 1);
+		}
+		else if ($event['old'] !== '' && $event['new'] === '')
+		{
+			$this->counter->reacted($poster_id, -1);
+		}
+	}
+
+	/**
+	 * Computes the level of each author of the topic page once.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function cache_level($event)
+	{
+		$row = $event['row'];
+		if (empty($this->config[rules::CONFIG_PREFIX . 'post_level']) || (int) $event['poster_id'] === ANONYMOUS || (int) $row['user_type'] === USER_IGNORE)
+		{
+			return;
+		}
+
+		$user_cache_data = $event['user_cache_data'];
+		$user_cache_data['bryxfr_badges_level'] = $this->rules->level($this->rules->points($this->rules->counters($row)));
+		$event['user_cache_data'] = $user_cache_data;
+	}
+
+	/**
+	 * Level under the name of the author of a post.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function show_post_level($event)
+	{
+		$user_poster_data = $event['user_poster_data'];
+		if (empty($user_poster_data['bryxfr_badges_level']))
+		{
+			return;
+		}
+
+		$level = $user_poster_data['bryxfr_badges_level'];
+		$this->template->assign_var('S_BRYXFR_BADGES', true);
+
+		$post_row = $event['post_row'];
+		$post_row['BRYXFR_BADGES_LEVEL'] = $this->language->lang('BRYXFR_BADGES_LEVEL_' . strtoupper($level['key']));
+		$post_row['BRYXFR_BADGES_LEVEL_KEY'] = $level['key'];
+		$post_row['U_BRYXFR_BADGES'] = $this->helper->route('bryxfr_badges_page');
+		$event['post_row'] = $post_row;
+	}
+
+	/**
+	 * Level, points and badges on the profile of a member.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function show_profile($event)
+	{
+		$member = $event['member'];
+		if ((int) $member['user_type'] === USER_IGNORE)
+		{
+			return;
+		}
+
+		$this->language->add_lang('common', 'bryxfr/badges');
+
+		$counters = $this->rules->counters($member);
+		$points = $this->rules->points($counters);
+		$level = $this->rules->level($points);
+
+		foreach ($this->rules->badges($counters) as $key => $badge)
+		{
+			if ($badge['earned'])
+			{
+				$this->template->assign_block_vars('bryxfr_badges_profile', array(
+					'ICON'		=> $badge['icon'],
+					'NAME'		=> $this->language->lang('BRYXFR_BADGES_BADGE_' . strtoupper($key)),
+					'EXPLAIN'	=> $this->language->lang('BRYXFR_BADGES_BADGE_' . strtoupper($key) . '_EXPLAIN'),
+				));
+			}
+		}
+
+		$this->template->assign_vars(array(
+			'S_BRYXFR_BADGES'				=> true,
+			'BRYXFR_BADGES_LEVEL'			=> $this->language->lang('BRYXFR_BADGES_LEVEL_' . strtoupper($level['key'])),
+			'BRYXFR_BADGES_LEVEL_KEY'		=> $level['key'],
+			'BRYXFR_BADGES_POINTS'			=> $this->language->lang('BRYXFR_BADGES_POINTS', $points),
+			'BRYXFR_BADGES_NEXT'			=> $level['next'] ? $this->language->lang('BRYXFR_BADGES_NEXT', $level['next'] - $points) : '',
+			'U_BRYXFR_BADGES'				=> $this->helper->route('bryxfr_badges_page'),
+		));
+	}
+
+	/**
+	 * ACP › Board configuration › Board features: badges settings.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function add_acp_settings($event)
+	{
+		if ($event['mode'] !== 'features')
+		{
+			return;
+		}
+
+		$this->language->add_lang('common', 'bryxfr/badges');
+
+		$display_vars = $event['display_vars'];
+		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
+			'legend_bryxfr_badges'						=> 'ACP_BRYXFR_BADGES',
+			rules::CONFIG_PREFIX . 'post_level'			=> array('lang' => 'ACP_BRYXFR_BADGES_POST_LEVEL', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
+			rules::CONFIG_PREFIX . 'topic_points'		=> array('lang' => 'ACP_BRYXFR_BADGES_TOPIC_POINTS', 'validate' => 'int:0:100', 'type' => 'number:0:100', 'explain' => true),
+			rules::CONFIG_PREFIX . 'reaction_points'	=> array('lang' => 'ACP_BRYXFR_BADGES_REACTION_POINTS', 'validate' => 'int:0:100', 'type' => 'number:0:100', 'explain' => true),
+		), array('before' => 'legend2'));
+		$event['display_vars'] = $display_vars;
+	}
+}

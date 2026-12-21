@@ -1,0 +1,3 @@
+bryxfr_badges_page:
+    path: /badges
+    defaults: { _controller: bryxfr.badges.controller:page }
