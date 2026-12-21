@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Ready-made post templates that members insert from the editor, per forum and in private messages, with access levels and fields to fill in.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

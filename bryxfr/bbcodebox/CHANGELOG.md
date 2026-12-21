@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
+
 ## 1.0.0
 
 - 28 BBCodes en trois groupes (texte, mise en page, blocs), aux attributs limités à des listes fixes, des couleurs ou du texte simple.

@@ -78,6 +78,14 @@ class ext extends \phpbb\extension\base
 			return 'notification';
 		}
 
-		return parent::purge_step($old_state);
+		$state = parent::purge_step($old_state);
+
+		// What the extension kept in the cache of the board goes with the rest of its data
+		if ($state === false)
+		{
+			$this->container->get('cache')->purge();
+		}
+
+		return $state;
 	}
 }

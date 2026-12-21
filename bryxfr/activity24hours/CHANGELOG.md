@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
+
 ## 1.0.0
 
 - Bloc d’activité sous les statistiques de l’index : membres actifs sur la période (couleurs de groupe, membres invisibles réservés à ceux qui peuvent les voir), invités, nouveaux messages, sujets et membres avec la période précédente, record d’utilisateurs actifs.

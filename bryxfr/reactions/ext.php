@@ -69,9 +69,23 @@ class ext extends \phpbb\extension\base
 		{
 			$this->container->get('notification_manager')->purge_notifications(self::NOTIFICATION_TYPE);
 
+			// phpBB keeps the members' choices for the type: they are removed with the rest
+			$db = $this->container->get('dbal.conn');
+			$sql = 'DELETE FROM ' . $this->container->getParameter('core.table_prefix') . "user_notifications
+				WHERE item_type = '" . $db->sql_escape(self::NOTIFICATION_TYPE) . "'";
+			$db->sql_query($sql);
+
 			return 'notification';
 		}
 
-		return parent::purge_step($old_state);
+		$state = parent::purge_step($old_state);
+
+		// What the extension kept in the cache of the board goes with the rest of its data
+		if ($state === false)
+		{
+			$this->container->get('cache')->purge();
+		}
+
+		return $state;
 	}
 }

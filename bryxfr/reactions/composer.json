@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Lets members react to posts with six emoji, shows who reacted and the most appreciated posts of long topics.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

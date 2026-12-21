@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
+
 ## 1.0.0
 
 - Panneau d’accueil au-dessus des forums de l’index, avec quatre blocs à activer et ordonner : bienvenue, liens rapides, derniers sujets et présentation.

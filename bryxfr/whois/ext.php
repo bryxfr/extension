@@ -26,4 +26,22 @@ class ext extends \phpbb\extension\base
 
 		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=') && extension_loaded('curl');
 	}
+
+	/**
+	 * Purges the cache of the board once the data is removed: what the extension kept there goes with the rest.
+	 *
+	 * @param mixed $old_state
+	 * @return mixed
+	 */
+	public function purge_step($old_state)
+	{
+		$state = parent::purge_step($old_state);
+
+		if ($state === false)
+		{
+			$this->container->get('cache')->purge();
+		}
+
+		return $state;
+	}
 }

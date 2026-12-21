@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La suppression des données efface aussi les préférences de notification des membres pour le type de l’extension (issue #22).
+
 ## 1.0.0
 
 - Points selon les messages, les sujets lancés et, avec l’extension Reactions, les réactions reçues ; points par sujet et par réaction réglables.

@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "XML sitemap of the board home, the forums and the topics that guests can read.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

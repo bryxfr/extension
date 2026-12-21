@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
+
 ## 1.0.0
 
 - Modèles de messages insérés depuis l’éditeur des messages et des messages privés, à l’endroit du curseur.

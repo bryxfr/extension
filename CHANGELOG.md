@@ -4,6 +4,15 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.27] - 2026-12-21
+
+### Corrigé
+- Suppression complète des données (issue #22) : préférences de notification
+  de `bryxfr/reactions` et `bryxfr/badges`, cache du forum pour
+  `bryxfr/activity24hours`, `bryxfr/bbcodebox`, `bryxfr/homepage`,
+  `bryxfr/mentions`, `bryxfr/postmodels`, `bryxfr/reactions`,
+  `bryxfr/sitemap` et `bryxfr/whois` (versions 1.0.1).
+
 ## [0.0.26] - 2026-12-21
 
 ### Ajouté

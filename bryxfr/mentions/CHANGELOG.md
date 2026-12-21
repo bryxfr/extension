@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
+
 ## 1.0.0
 
 - `@pseudo` et `@"pseudo avec espaces"` deviennent des liens vers les profils des membres existants, hors citations, code, liens et images.
