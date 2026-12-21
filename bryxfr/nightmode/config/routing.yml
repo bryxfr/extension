@@ -1,0 +1,5 @@
+bryxfr_nightmode_theme:
+    path: /nightmode/theme/{mode}
+    defaults: { _controller: bryxfr.nightmode.controller:theme }
+    requirements:
+        mode: light|dark|auto

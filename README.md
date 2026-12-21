@@ -12,6 +12,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
+| `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
 | `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |

@@ -1,0 +1,32 @@
+services:
+    bryxfr.nightmode.preference:
+        class: bryxfr\nightmode\preference
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@request'
+            - '@user'
+
+    bryxfr.nightmode.controller:
+        class: bryxfr\nightmode\controller\main
+        arguments:
+            - '@bryxfr.nightmode.preference'
+            - '@language'
+            - '@request'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.nightmode.listener:
+        class: bryxfr\nightmode\event\listener
+        arguments:
+            - '@bryxfr.nightmode.preference'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+        tags:
+            - { name: event.listener }
