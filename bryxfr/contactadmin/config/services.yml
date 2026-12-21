@@ -25,6 +25,7 @@ services:
             - '@captcha.factory'
             - '@config'
             - '@config_text'
+            - '@dispatcher'
             - '@controller.helper'
             - '@language'
             - '@request'

@@ -1,43 +1,105 @@
 {% include 'overall_header.html' %}
 
 <h1>{{ lang('ACP_BRYXFR_CONTACTADMIN_REQUESTS') }}</h1>
-<p>{{ BRYXFR_CONTACTADMIN_TOTAL }} {{ BRYXFR_CONTACTADMIN_RETENTION }}</p>
 
-<form id="bryxfr_contactadmin_requests" method="post" action="{{ U_ACTION }}">
-	{% if bryxfr_contactadmin_requests %}
-		<div class="pagination">{% include 'pagination.html' %}</div>
-		<table class="table1 zebra-table">
-			<thead>
-				<tr>
-					<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_REQUEST') }}</th>
-					<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_SENDER') }}</th>
-					<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_DELIVERED') }}</th>
-					<th>{{ lang('MARK') }}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{% for request in bryxfr_contactadmin_requests %}
-					<tr>
-						<td>
-							<strong>{{ request.SUBJECT }}</strong>{% if request.REASON %} ({{ request.REASON }}){% endif %}<br />
-							<span>{{ request.TIME }}</span>
-							<details><summary>{{ lang('ACP_BRYXFR_CONTACTADMIN_MESSAGE') }}</summary><p>{{ request.MESSAGE }}</p></details>
-						</td>
-						<td>{{ request.SENDER }}<br />{{ request.EMAIL }}<br />{{ lang('IP') ~ lang('COLON') }} {{ request.IP }}</td>
-						<td>{% if request.S_FAILED %}<strong class="error">{{ request.DELIVERY }}</strong>{% else %}{{ request.DELIVERY }}{% endif %}</td>
-						<td class="mark"><input type="checkbox" class="radio" name="mark[]" value="{{ request.ID }}" /></td>
-					</tr>
-				{% endfor %}
-			</tbody>
-		</table>
-		<div class="pagination">{% include 'pagination.html' %}</div>
-		<fieldset class="quick">
-			<input class="button2" type="submit" name="delete_marked" value="{{ lang('DELETE_MARKED') }}" />
+{% if S_BRYXFR_CONTACTADMIN_EDIT %}
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+
+	{% if BRYXFR_CONTACTADMIN_ERRORS %}
+		<div class="errorbox"><p>{{ BRYXFR_CONTACTADMIN_ERRORS }}</p></div>
+	{% endif %}
+
+	<fieldset>
+		<legend>{{ SUBJECT }}{% if REASON %} ({{ REASON }}){% endif %}</legend>
+		<dl>
+			<dt><label>{{ lang('ACP_BRYXFR_CONTACTADMIN_SENDER') ~ lang('COLON') }}</label></dt>
+			<dd>{{ SENDER }} &lt;{{ EMAIL }}&gt;, {{ lang('IP') ~ lang('COLON') }} {{ IP }}</dd>
+		</dl>
+		<dl>
+			<dt><label>{{ lang('ACP_BRYXFR_CONTACTADMIN_DELIVERED') ~ lang('COLON') }}</label></dt>
+			<dd>{{ TIME }}, {% if S_FAILED %}<strong class="error">{{ DELIVERY }}</strong>{% else %}{{ DELIVERY }}{% endif %}{% if U_TOPIC %} (<a href="{{ U_TOPIC }}">{{ lang('ACP_BRYXFR_CONTACTADMIN_TOPIC') }}</a>){% endif %}</dd>
+		</dl>
+		<dl>
+			<dt><label>{{ lang('ACP_BRYXFR_CONTACTADMIN_MESSAGE') ~ lang('COLON') }}</label></dt>
+			<dd>{{ MESSAGE }}</dd>
+		</dl>
+	</fieldset>
+
+	<form id="bryxfr_contactadmin_request" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_CONTACTADMIN_FOLLOW_UP') }}</legend>
+			{% if HANDLED %}<p>{{ HANDLED }}</p>{% endif %}
+			<dl>
+				<dt><label for="request_status">{{ lang('ACP_BRYXFR_CONTACTADMIN_STATUS') ~ lang('COLON') }}</label></dt>
+				<dd><select name="request_status" id="request_status">{% for option in bryxfr_contactadmin_statuses %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected="selected"{% endif %}>{{ option.LABEL }}</option>{% endfor %}</select></dd>
+			</dl>
+			<dl>
+				<dt><label for="request_note">{{ lang('ACP_BRYXFR_CONTACTADMIN_NOTE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_NOTE_EXPLAIN', BRYXFR_CONTACTADMIN_NOTE_MAX) }}</span></dt>
+				<dd><textarea name="request_note" id="request_note" rows="6" cols="60" maxlength="{{ BRYXFR_CONTACTADMIN_NOTE_MAX }}">{{ BRYXFR_CONTACTADMIN_NOTE }}</textarea></dd>
+			</dl>
+			<dl>
+				<dt><label for="response_url">{{ lang('ACP_BRYXFR_CONTACTADMIN_URL') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_URL_EXPLAIN') }}</span></dt>
+				<dd><input type="text" name="response_url" id="response_url" size="60" maxlength="255" value="{{ BRYXFR_CONTACTADMIN_URL }}" /></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+			<a class="button2" href="{{ U_DELETE }}">{{ lang('DELETE') }}</a>
 			{{ S_FORM_TOKEN }}
 		</fieldset>
-	{% else %}
-		<div class="successbox"><p>{{ lang('ACP_BRYXFR_CONTACTADMIN_NO_REQUEST') }}</p></div>
-	{% endif %}
-</form>
+	</form>
+{% else %}
+	<p>{{ BRYXFR_CONTACTADMIN_TOTAL }} {{ BRYXFR_CONTACTADMIN_RETENTION }}</p>
+
+	<p>
+		{% for filter in bryxfr_contactadmin_filters %}
+			{% if filter.S_ACTIVE %}<strong>{{ filter.LABEL }} ({{ filter.COUNT }})</strong>{% else %}<a href="{{ filter.U_FILTER }}">{{ filter.LABEL }} ({{ filter.COUNT }})</a>{% endif %}{% if not loop.last %} &bull; {% endif %}
+		{% endfor %}
+	</p>
+
+	<form id="bryxfr_contactadmin_requests" method="post" action="{{ U_ACTION }}">
+		{% if bryxfr_contactadmin_requests %}
+			<div class="pagination">{% include 'pagination.html' %}</div>
+			<table class="table1 zebra-table">
+				<thead>
+					<tr>
+						<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_REQUEST') }}</th>
+						<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_SENDER') }}</th>
+						<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_DELIVERED') }}</th>
+						<th>{{ lang('ACP_BRYXFR_CONTACTADMIN_STATUS') }}</th>
+						<th>{{ lang('MARK') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for request in bryxfr_contactadmin_requests %}
+						<tr>
+							<td>
+								<strong><a href="{{ request.U_EDIT }}">{{ request.SUBJECT }}</a></strong>{% if request.REASON %} ({{ request.REASON }}){% endif %}<br />
+								<span>{{ request.TIME }}</span>
+								<details><summary>{{ lang('ACP_BRYXFR_CONTACTADMIN_MESSAGE') }}</summary><p>{{ request.MESSAGE }}</p></details>
+							</td>
+							<td>{{ request.SENDER }}<br />{{ request.EMAIL }}<br />{{ lang('IP') ~ lang('COLON') }} {{ request.IP }}</td>
+							<td>{% if request.S_FAILED %}<strong class="error">{{ request.DELIVERY }}</strong>{% else %}{{ request.DELIVERY }}{% endif %}{% if request.U_TOPIC %}<br /><a href="{{ request.U_TOPIC }}">{{ lang('ACP_BRYXFR_CONTACTADMIN_TOPIC') }}</a>{% endif %}</td>
+							<td>
+								<a href="{{ request.U_EDIT }}">{{ request.STATUS }}</a>
+								{% if request.U_ANSWER %}<br /><a href="{{ request.U_ANSWER }}" rel="noopener noreferrer">{{ lang('ACP_BRYXFR_CONTACTADMIN_URL') }}</a>{% endif %}
+								{% if request.NOTE %}<details><summary>{{ lang('ACP_BRYXFR_CONTACTADMIN_NOTE') }}</summary><p>{{ request.NOTE }}</p></details>{% endif %}
+							</td>
+							<td class="mark"><input type="checkbox" class="radio" name="mark[]" value="{{ request.ID }}" /></td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+			<div class="pagination">{% include 'pagination.html' %}</div>
+			<fieldset class="quick">
+				<input class="button2" type="submit" name="delete_marked" value="{{ lang('DELETE_MARKED') }}" />
+				{{ S_FORM_TOKEN }}
+			</fieldset>
+		{% else %}
+			<div class="successbox"><p>{{ lang('ACP_BRYXFR_CONTACTADMIN_NO_REQUEST') }}</p></div>
+		{% endif %}
+	</form>
+{% endif %}
 
 {% include 'overall_footer.html' %}

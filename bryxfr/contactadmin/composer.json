@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Contact page for guests and members, delivered by email, private message or topic, with reasons, visual confirmation, limits and a log of the requests in the ACP.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

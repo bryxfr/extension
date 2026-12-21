@@ -18,12 +18,16 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 ## Fonctionnement
 
 - Page `/contactadmin` (`app.php/contactadmin` sans réécriture des adresses). Quand l’extension est utilisée (réglage « Utiliser cette page de contact »), le lien « Nous contacter » du pied de page et `memberlist.php?mode=contactadmin` y mènent.
-- Invités : nom et adresse e-mail. Membres : nom et adresse de leur compte.
+- Invités : nom et adresse e-mail, saisie deux fois. Membres : nom et adresse de leur compte.
+- Réglages facultatifs pour les invités : vérifier le nom (règles des noms d’utilisateur, nom non pris par un membre) et l’adresse e-mail (ni prise par un membre, ni bannie).
 - Motif (si une liste est réglée), sujet (3 à 120 caractères), message (10 à 10 000 caractères), case de consentement liée à la politique de confidentialité (réglable).
-- Confirmation visuelle avec le plugin anti-spam du forum : personne, invités (par défaut) ou tout le monde.
+- Confirmation visuelle avec le plugin anti-spam du forum : personne, invités (par défaut) ou tout le monde ; nombre d’essais par session réglable (0 pour aucune limite).
 - Limite : 3 messages par heure par adresse IP ou par membre (réglable de 1 à 50).
 - L’adresse e-mail d’un invité est vérifiée par phpBB (format, adresses bannies et, si activé, domaine).
 - Les robots n’ont pas accès à la page.
+- Avec l’envoi par e-mail, un membre peut cocher « M’envoyer une copie de cet e-mail ».
+- Avec l’envoi par message privé ou en sujet et le réglage « Permettre un fichier », un fichier peut être joint par les utilisateurs qui ont le droit d’en joindre là (forum choisi : permissions « Peut joindre des fichiers » du forum et de l’utilisateur ; message privé : pièces jointes des messages privés activées et permission de l’utilisateur). Les extensions et la taille permises sont celles du forum. Le fichier appartient au compte d’envoi.
+- Événement `bryxfr.contactadmin.submit_before` (`subject`, `message`, `is_guest`, `errors`) : une autre extension peut ajouter ses propres vérifications.
 
 ## Envoi
 
@@ -35,7 +39,8 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 
 ## Journal des demandes
 
-- ACP › Extensions › Contact Admin › Demandes : date, sujet, motif, expéditeur, adresse e-mail et IP, mode d’envoi ou « Non remise », message dépliable ; suppression des demandes cochées.
+- ACP › Extensions › Contact Admin › Demandes : date, sujet, motif, expéditeur, adresse e-mail et IP, mode d’envoi ou « Non remise » avec le lien vers le sujet créé, message dépliable, état ; filtres Toutes, Ouvertes, Répondues, Closes avec leur nombre ; suppression des demandes cochées.
+- Suivi d’une demande : état, note de l’équipe (3 000 caractères au plus, visible seulement dans l’ACP), lien vers la réponse (adresse `http(s)://` ou chemin du forum commençant par `/`), date du suivi ; suppression de la demande. Suivis et suppressions sont inscrits au journal d’administration.
 - Les demandes sont supprimées automatiquement après la durée de conservation (30 jours par défaut, 1 à 365), par une tâche cron quotidienne.
 
 ## Permissions et vie privée
@@ -45,7 +50,7 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 
 ## Noms
 
-- Table `phpbb_bryxfr_contactadmin_requests`, réglages `bryxfr_contactadmin_*`, réglage long `bryxfr_contactadmin_reasons`, route `bryxfr_contactadmin_form`, module ACP `ACP_BRYXFR_CONTACTADMIN`, tâche cron `bryxfr.contactadmin.cron.purge`, modèle d’e-mail `language/{langue}/email/contactadmin.txt`.
+- Table `phpbb_bryxfr_contactadmin_requests`, réglages `bryxfr_contactadmin_*`, événement `bryxfr.contactadmin.submit_before`, réglage long `bryxfr_contactadmin_reasons`, route `bryxfr_contactadmin_form`, module ACP `ACP_BRYXFR_CONTACTADMIN`, tâche cron `bryxfr.contactadmin.cron.purge`, modèle d’e-mail `language/{langue}/email/contactadmin.txt`.
 
 ## Désactivation et suppression des données
 
@@ -53,6 +58,6 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 
 ## Limites
 
-- Pas de pièce jointe dans la version 1.0.0.
+- Pas de fichier joint avec l’envoi par e-mail. Si un message privé ou un sujet ne peut pas être envoyé et que la demande part par e-mail, le fichier n’est pas transmis (il reste en pièce jointe orpheline, retirée par phpBB).
 - Le texte du message privé ou du sujet est rédigé dans la langue de l’expéditeur.
 - Le compte d’envoi doit être un membre actif ; un compte dédié (« Contact ») est conseillé.

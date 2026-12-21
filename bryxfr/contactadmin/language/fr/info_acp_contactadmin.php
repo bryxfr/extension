@@ -23,4 +23,6 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_CONTACTADMIN_REQUESTS'			=> 'Demandes',
 	'LOG_BRYXFR_CONTACTADMIN_SETTINGS'			=> '<strong>Réglages de Contact Admin modifiés</strong>',
 	'LOG_BRYXFR_CONTACTADMIN_MISCONFIGURED'		=> '<strong>Contact Admin : une demande a été envoyée par e-mail au lieu de « %1$s »</strong><br />» %2$s',
+	'LOG_BRYXFR_CONTACTADMIN_REQUEST_UPDATED'	=> '<strong>Contact Admin : suivi d’une demande</strong><br />» %1$s (%2$s)',
+	'LOG_BRYXFR_CONTACTADMIN_REQUESTS_DELETED'	=> '<strong>Contact Admin : demandes supprimées</strong><br />» %d',
 ));

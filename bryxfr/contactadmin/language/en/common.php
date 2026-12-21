@@ -30,7 +30,16 @@ $lang = array_merge($lang, array(
 	'BRYXFR_CONTACTADMIN_CONSENT'			=> 'I agree that the board team keeps my name, my email address, my IP address and this message to answer me (see the <a href="%s">privacy policy</a>).',
 	'BRYXFR_CONTACTADMIN_FROM'				=> 'From',
 
-	'BRYXFR_CONTACTADMIN_EMAIL_INVALID'		=> 'Enter a valid email address.',
+	'BRYXFR_CONTACTADMIN_EMAIL_CONFIRM'		=> 'Confirm your email address',
+	'BRYXFR_CONTACTADMIN_EMAIL_MISMATCH'	=> 'The two email addresses are not the same.',
+	'BRYXFR_CONTACTADMIN_EMAIL_INVALID_EMAIL'	=> 'Enter a valid email address.',
+	'BRYXFR_CONTACTADMIN_EMAIL_TAKEN_EMAIL'	=> 'This email address belongs to a member: log in to write to the team.',
+	'BRYXFR_CONTACTADMIN_USERNAME_TAKEN_USERNAME'	=> 'This name belongs to a member: choose another one, or log in.',
+	'BRYXFR_CONTACTADMIN_TOO_MANY_ATTEMPTS'	=> 'You have exceeded the number of attempts of the visual confirmation.',
+	'BRYXFR_CONTACTADMIN_FILE'				=> 'File',
+	'BRYXFR_CONTACTADMIN_FILE_EXPLAIN'		=> 'Optional. One file, %s at most, of a type allowed on the board.',
+	'BRYXFR_CONTACTADMIN_COPY'				=> 'Send me a copy of this email',
+
 	'BRYXFR_CONTACTADMIN_NAME_LENGTH'		=> 'Your name must have between %1$d and %2$d characters.',
 	'BRYXFR_CONTACTADMIN_SUBJECT_LENGTH'	=> 'The subject must have between %1$d and %2$d characters.',
 	'BRYXFR_CONTACTADMIN_MESSAGE_LENGTH'	=> 'The message must have between %1$d and %2$d characters.',

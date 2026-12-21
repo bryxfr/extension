@@ -27,8 +27,24 @@
 			<dd><label><input type="radio" class="radio" name="consent" id="consent" value="1"{% if BRYXFR_CONTACTADMIN_CONSENT %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="consent" value="0"{% if not BRYXFR_CONTACTADMIN_CONSENT %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 		<dl>
+			<dt><label for="max_attempts">{{ lang('ACP_BRYXFR_CONTACTADMIN_MAX_ATTEMPTS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_MAX_ATTEMPTS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="max_attempts" id="max_attempts" min="0" max="100" value="{{ BRYXFR_CONTACTADMIN_MAX_ATTEMPTS }}" /></dd>
+		</dl>
+		<dl>
 			<dt><label for="hourly_limit">{{ lang('ACP_BRYXFR_CONTACTADMIN_HOURLY_LIMIT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_HOURLY_LIMIT_EXPLAIN') }}</span></dt>
 			<dd><input type="number" name="hourly_limit" id="hourly_limit" min="1" max="50" value="{{ BRYXFR_CONTACTADMIN_HOURLY_LIMIT }}" /></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_CONTACTADMIN_GUESTS') }}</legend>
+		<dl>
+			<dt><label for="check_name">{{ lang('ACP_BRYXFR_CONTACTADMIN_CHECK_NAME') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_CHECK_NAME_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="check_name" id="check_name" value="1"{% if BRYXFR_CONTACTADMIN_CHECK_NAME %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="check_name" value="0"{% if not BRYXFR_CONTACTADMIN_CHECK_NAME %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+		</dl>
+		<dl>
+			<dt><label for="check_email">{{ lang('ACP_BRYXFR_CONTACTADMIN_CHECK_EMAIL') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_CHECK_EMAIL_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="check_email" id="check_email" value="1"{% if BRYXFR_CONTACTADMIN_CHECK_EMAIL %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="check_email" value="0"{% if not BRYXFR_CONTACTADMIN_CHECK_EMAIL %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 	</fieldset>
 
@@ -49,6 +65,10 @@
 		<dl>
 			<dt><label for="forum_id">{{ lang('ACP_BRYXFR_CONTACTADMIN_FORUM') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_FORUM_EXPLAIN') }}</span></dt>
 			<dd><select name="forum_id" id="forum_id"><option value="0">{{ lang('ACP_BRYXFR_CONTACTADMIN_FORUM_NONE') }}</option>{{ BRYXFR_CONTACTADMIN_FORUMS }}</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="attachments">{{ lang('ACP_BRYXFR_CONTACTADMIN_ATTACHMENTS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_ATTACHMENTS_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="attachments" id="attachments" value="1"{% if BRYXFR_CONTACTADMIN_ATTACHMENTS %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="attachments" value="0"{% if not BRYXFR_CONTACTADMIN_ATTACHMENTS %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 	</fieldset>
 

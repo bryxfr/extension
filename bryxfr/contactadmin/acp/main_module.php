@@ -28,8 +28,12 @@ class main_module
 	/** Bounds of the numeric settings. */
 	public const BOUNDS = array(
 		'hourly_limit'	=> array(1, 50),
+		'max_attempts'	=> array(0, 100),
 		'retention'		=> array(1, 365),
 	);
+
+	/** Yes / no settings. */
+	public const SWITCHES = array('enabled', 'consent', 'check_name', 'check_email', 'attachments');
 
 	/** @var string */
 	public $u_action;
@@ -139,13 +143,16 @@ class main_module
 			{
 				$recipients = $this->request->variable('recipients', 'admins');
 
-				$this->config->set($prefix . 'enabled', $this->request->variable('enabled', 0) ? 1 : 0);
+				foreach (self::SWITCHES as $key)
+				{
+					$this->config->set($prefix . $key, $this->request->variable($key, 0) ? 1 : 0);
+				}
+
 				$this->config->set($prefix . 'method', in_array($method, sender::METHODS, true) ? $method : 'email');
 				$this->config->set($prefix . 'recipients', in_array($recipients, sender::RECIPIENTS, true) ? $recipients : 'admins');
 				$this->config->set($prefix . 'bot_id', $bot_id);
 				$this->config->set($prefix . 'forum_id', $forum_id);
 				$this->config->set($prefix . 'captcha', min(max($this->request->variable('captcha', main::CAPTCHA_GUESTS), main::CAPTCHA_NOBODY), main::CAPTCHA_EVERYONE));
-				$this->config->set($prefix . 'consent', $this->request->variable('consent', 0) ? 1 : 0);
 
 				foreach (self::BOUNDS as $key => list($min, $max))
 				{
@@ -176,14 +183,18 @@ class main_module
 			include($phpbb_root_path . 'includes/functions_admin.' . $phpEx);
 		}
 
+		foreach (self::SWITCHES as $key)
+		{
+			$this->template->assign_var('BRYXFR_CONTACTADMIN_' . strtoupper($key), (bool) $this->config[$prefix . $key]);
+		}
+
 		$this->template->assign_vars(array(
 			'U_ACTION'							=> $this->u_action,
 			'BRYXFR_CONTACTADMIN_ERRORS'		=> implode('<br />', $errors),
-			'BRYXFR_CONTACTADMIN_ENABLED'		=> (bool) $this->config[$prefix . 'enabled'],
-			'BRYXFR_CONTACTADMIN_CONSENT'		=> (bool) $this->config[$prefix . 'consent'],
 			'BRYXFR_CONTACTADMIN_BOT_NAME'		=> $bot_name,
 			'BRYXFR_CONTACTADMIN_FORUMS'		=> make_forum_select((int) $this->config[$prefix . 'forum_id'], false, false, true, false),
 			'BRYXFR_CONTACTADMIN_HOURLY_LIMIT'	=> (int) $this->config[$prefix . 'hourly_limit'],
+			'BRYXFR_CONTACTADMIN_MAX_ATTEMPTS'	=> (int) $this->config[$prefix . 'max_attempts'],
 			'BRYXFR_CONTACTADMIN_RETENTION'		=> (int) $this->config[$prefix . 'retention'],
 			'BRYXFR_CONTACTADMIN_REASONS'		=> $config_text->get($prefix . 'reasons'),
 		));
@@ -215,7 +226,7 @@ class main_module
 	}
 
 	/**
-	 * Log of the requests, newest first, with deletion.
+	 * Log of the requests, newest first, filtered by status, with their follow-up and their deletion.
 	 *
 	 * @param store						$store
 	 * @param \phpbb\pagination			$pagination
@@ -224,48 +235,199 @@ class main_module
 	 */
 	protected function requests(store $store, \phpbb\pagination $pagination, \phpbb\user $user)
 	{
+		$status = store::status($this->request->variable('status', -1));
 		$start = max(0, $this->request->variable('start', 0));
+		$list_url = $this->u_action . (($status >= 0) ? '&amp;status=' . $status : '');
+		$action = $this->request->variable('action', '');
+		$request_id = $this->request->variable('id', 0);
+
+		if ($request_id && in_array($action, array('edit', 'delete'), true))
+		{
+			$row = $store->get($request_id);
+
+			if (!$row)
+			{
+				trigger_error($this->language->lang('ACP_BRYXFR_CONTACTADMIN_REQUEST_NOT_FOUND') . adm_back_link($list_url), E_USER_WARNING);
+			}
+
+			if ($action === 'edit')
+			{
+				$this->edit_request($store, $row, $list_url, $user);
+				return;
+			}
+
+			$this->delete_requests($store, array($request_id), $list_url, $user, array('action' => 'delete', 'id' => $request_id));
+		}
+
 		$marked = array_map('intval', $this->request->variable('mark', array(0)));
 
 		if ($this->request->is_set_post('delete_marked') && $marked)
 		{
-			if (confirm_box(true))
-			{
-				$store->delete($marked);
-				trigger_error($this->language->lang('ACP_BRYXFR_CONTACTADMIN_DELETED') . adm_back_link($this->u_action . '&amp;start=' . $start));
-			}
-
-			confirm_box(false, $this->language->lang('ACP_BRYXFR_CONTACTADMIN_DELETE_CONFIRM'), build_hidden_fields(array(
-				'delete_marked'	=> true,
-				'mark'			=> $marked,
-				'start'			=> $start,
-			)));
+			$this->delete_requests($store, $marked, $list_url . '&amp;start=' . $start, $user, array('delete_marked' => true, 'mark' => $marked, 'start' => $start));
 		}
 
-		list($rows, $total) = $store->page($start, self::PER_PAGE);
+		$counts = $store->counts();
+		$total = $counts[$status];
+		$start = $pagination->validate_start($start, self::PER_PAGE, $total);
 
-		foreach ($rows as $row)
+		foreach ($store->page($status, $start, self::PER_PAGE) as $row)
 		{
-			$this->template->assign_block_vars('bryxfr_contactadmin_requests', array(
-				'ID'		=> (int) $row['request_id'],
-				'TIME'		=> $user->format_date((int) $row['request_time']),
-				'SENDER'	=> ((int) $row['user_id'] !== ANONYMOUS) ? get_username_string('full', (int) $row['user_id'], $row['sender_name'], '') : $row['sender_name'],
-				'EMAIL'		=> $row['sender_email'],
-				'IP'		=> $row['sender_ip'],
-				'REASON'	=> $row['reason'],
-				'SUBJECT'	=> $row['subject'],
-				'MESSAGE'	=> nl2br($row['message']),
-				'DELIVERY'	=> $row['delivered'] ? $this->language->lang('BRYXFR_CONTACTADMIN_METHOD_' . strtoupper($row['delivery'])) : $this->language->lang('ACP_BRYXFR_CONTACTADMIN_NOT_DELIVERED'),
-				'S_FAILED'	=> !$row['delivered'],
+			$this->template->assign_block_vars('bryxfr_contactadmin_requests', $this->request_vars($row, $user) + array(
+				'U_EDIT'	=> $list_url . '&amp;action=edit&amp;id=' . (int) $row['request_id'],
 			));
 		}
 
-		$pagination->generate_template_pagination($this->u_action, 'pagination', 'start', $total, self::PER_PAGE, $start);
+		foreach (array(-1 => 'ALL') + store::STATUSES as $value => $key)
+		{
+			$this->template->assign_block_vars('bryxfr_contactadmin_filters', array(
+				'LABEL'		=> $this->language->lang('ACP_BRYXFR_CONTACTADMIN_STATUS_' . $key),
+				'COUNT'		=> $counts[$value],
+				'U_FILTER'	=> $this->u_action . (($value >= 0) ? '&amp;status=' . $value : ''),
+				'S_ACTIVE'	=> $value === $status,
+			));
+		}
+
+		$pagination->generate_template_pagination($list_url, 'pagination', 'start', $total, self::PER_PAGE, $start);
 
 		$this->template->assign_vars(array(
-			'U_ACTION'						=> $this->u_action . '&amp;start=' . $start,
+			'U_ACTION'						=> $list_url . '&amp;start=' . $start,
 			'BRYXFR_CONTACTADMIN_TOTAL'		=> $this->language->lang('ACP_BRYXFR_CONTACTADMIN_TOTAL', $total),
 			'BRYXFR_CONTACTADMIN_RETENTION'	=> $this->language->lang('ACP_BRYXFR_CONTACTADMIN_RETENTION_NOTE', (int) $this->config[sender::CONFIG_PREFIX . 'retention']),
 		));
+	}
+
+	/**
+	 * Follow-up of a request: status, note of the team and link to the answer.
+	 *
+	 * @param store			$store
+	 * @param array			$row
+	 * @param string		$list_url
+	 * @param \phpbb\user	$user
+	 * @return void
+	 */
+	protected function edit_request(store $store, array $row, $list_url, \phpbb\user $user)
+	{
+		global $phpbb_container;
+
+		$request_id = (int) $row['request_id'];
+		$status = (int) $row['request_status'];
+		$note = (string) $row['request_note'];
+		$url = (string) $row['response_url'];
+		$errors = array();
+
+		if ($this->request->is_set_post('submit'))
+		{
+			$status = store::status($this->request->variable('request_status', -1));
+			$note = $this->request->variable('request_note', '', true);
+			$url = trim($this->request->variable('response_url', '', true));
+
+			if (!check_form_key(self::FORM_KEY))
+			{
+				$errors[] = $this->language->lang('FORM_INVALID');
+			}
+
+			if ($status < 0)
+			{
+				$errors[] = $this->language->lang('ACP_BRYXFR_CONTACTADMIN_STATUS_INVALID');
+			}
+
+			if ($url !== '' && store::valid_url($url) === '')
+			{
+				$errors[] = $this->language->lang('ACP_BRYXFR_CONTACTADMIN_URL_INVALID');
+			}
+
+			if (utf8_strlen($note) > store::NOTE_MAX)
+			{
+				$errors[] = $this->language->lang('ACP_BRYXFR_CONTACTADMIN_NOTE_TOO_LONG', store::NOTE_MAX);
+			}
+
+			if (!$errors)
+			{
+				$store->update($request_id, $status, $note, store::valid_url($url), (int) $user->data['user_id']);
+				$phpbb_container->get('log')->add('admin', (int) $user->data['user_id'], $user->ip, 'LOG_BRYXFR_CONTACTADMIN_REQUEST_UPDATED', false, array($row['subject'], $this->language->lang('ACP_BRYXFR_CONTACTADMIN_STATUS_' . store::STATUSES[$status])));
+
+				trigger_error($this->language->lang('ACP_BRYXFR_CONTACTADMIN_REQUEST_SAVED') . adm_back_link($list_url));
+			}
+		}
+
+		foreach (store::STATUSES as $value => $key)
+		{
+			$this->template->assign_block_vars('bryxfr_contactadmin_statuses', array(
+				'VALUE'		=> $value,
+				'LABEL'		=> $this->language->lang('ACP_BRYXFR_CONTACTADMIN_STATUS_' . $key),
+				'SELECTED'	=> $value === $status,
+			));
+		}
+
+		$this->template->assign_vars($this->request_vars($row, $user) + array(
+			'S_BRYXFR_CONTACTADMIN_EDIT'	=> true,
+			'BRYXFR_CONTACTADMIN_ERRORS'	=> implode('<br />', $errors),
+			'BRYXFR_CONTACTADMIN_NOTE'		=> $note,
+			'BRYXFR_CONTACTADMIN_URL'		=> $url,
+			'BRYXFR_CONTACTADMIN_NOTE_MAX'	=> store::NOTE_MAX,
+			'U_ACTION'						=> $list_url . '&amp;action=edit&amp;id=' . $request_id,
+			'U_DELETE'						=> $list_url . '&amp;action=delete&amp;id=' . $request_id,
+			'U_BACK'						=> $list_url,
+		));
+	}
+
+	/**
+	 * Deletes requests once confirmed.
+	 *
+	 * @param store			$store
+	 * @param array			$request_ids
+	 * @param string		$back_url
+	 * @param \phpbb\user	$user
+	 * @param array			$hidden_fields	Fields of the confirmation
+	 * @return void
+	 */
+	protected function delete_requests(store $store, array $request_ids, $back_url, \phpbb\user $user, array $hidden_fields)
+	{
+		global $phpbb_container;
+
+		if (confirm_box(true))
+		{
+			$deleted = $store->delete($request_ids);
+			$phpbb_container->get('log')->add('admin', (int) $user->data['user_id'], $user->ip, 'LOG_BRYXFR_CONTACTADMIN_REQUESTS_DELETED', false, array($deleted));
+
+			trigger_error($this->language->lang('ACP_BRYXFR_CONTACTADMIN_DELETED') . adm_back_link($back_url));
+		}
+
+		confirm_box(false, $this->language->lang('ACP_BRYXFR_CONTACTADMIN_DELETE_CONFIRM'), build_hidden_fields($hidden_fields));
+		redirect(str_replace('&amp;', '&', $back_url));
+	}
+
+	/**
+	 * Template values of a request (texts escaped as stored).
+	 *
+	 * @param array			$row
+	 * @param \phpbb\user	$user
+	 * @return array
+	 */
+	protected function request_vars(array $row, \phpbb\user $user)
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$status = store::status((int) $row['request_status']);
+		$status = ($status < 0) ? 0 : $status;
+
+		return array(
+			'ID'			=> (int) $row['request_id'],
+			'TIME'			=> $user->format_date((int) $row['request_time']),
+			'SENDER'		=> ((int) $row['user_id'] !== ANONYMOUS) ? get_username_string('full', (int) $row['user_id'], $row['sender_name'], '') : $row['sender_name'],
+			'EMAIL'			=> $row['sender_email'],
+			'IP'			=> $row['sender_ip'],
+			'REASON'		=> $row['reason'],
+			'SUBJECT'		=> $row['subject'],
+			'MESSAGE'		=> nl2br($row['message']),
+			'DELIVERY'		=> $row['delivered'] ? $this->language->lang('BRYXFR_CONTACTADMIN_METHOD_' . strtoupper($row['delivery'])) : $this->language->lang('ACP_BRYXFR_CONTACTADMIN_NOT_DELIVERED'),
+			'S_FAILED'		=> !$row['delivered'],
+			'STATUS'		=> $this->language->lang('ACP_BRYXFR_CONTACTADMIN_STATUS_' . store::STATUSES[$status]),
+			'STATUS_KEY'	=> strtolower(store::STATUSES[$status]),
+			'NOTE'			=> nl2br($row['request_note']),
+			'U_ANSWER'		=> $row['response_url'],
+			'HANDLED'		=> $row['handled_time'] ? $this->language->lang('ACP_BRYXFR_CONTACTADMIN_HANDLED', $user->format_date((int) $row['handled_time'])) : '',
+			'U_TOPIC'		=> $row['topic_id'] ? append_sid($phpbb_root_path . 'viewtopic.' . $phpEx, 't=' . (int) $row['topic_id']) : '',
+		);
 	}
 }

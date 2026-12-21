@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Suivi des demandes dans l’ACP : état (ouverte, répondue, close), note de l’équipe (3 000 caractères au plus), lien vers la réponse (adresse http(s) ou chemin du forum), date du suivi ; filtres par état avec leur nombre, page de suivi d’une demande, suppression d’une demande ; lien vers le sujet créé pour la demande. Suivis et suppressions inscrits au journal d’administration.
+- Invités : adresse e-mail saisie deux fois ; réglages pour vérifier le nom (règles des noms d’utilisateur, nom non pris par un membre) et l’adresse (ni prise par un membre, ni bannie).
+- Confirmation visuelle : nombre d’essais réglable (0 pour aucune limite), avec son propre type de confirmation.
+- Envoi par e-mail : un membre peut demander une copie de son message.
+- Fichier joint (réglage « Permettre un fichier », non par défaut) : un fichier avec une demande envoyée par message privé ou en sujet, pour les utilisateurs qui peuvent y joindre des fichiers ; le fichier appartient au compte d’envoi.
+- Événement `bryxfr.contactadmin.submit_before` pour que d’autres extensions vérifient le formulaire.
+
 ## 1.0.0
 
 - Page de contact `/contactadmin` pour les invités et les membres, qui remplace le formulaire de contact de phpBB (lien « Nous contacter » et `memberlist.php?mode=contactadmin`).

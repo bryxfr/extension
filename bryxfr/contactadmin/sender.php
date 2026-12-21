@@ -53,6 +53,9 @@ class sender
 	/** @var string */
 	protected $php_ext;
 
+	/** @var int Topic posted by the last delivery */
+	protected $topic_id = 0;
+
 	/**
 	 * Constructor
 	 *
@@ -80,35 +83,106 @@ class sender
 	/**
 	 * Delivers a request with the configured method, or by email when that method cannot be used.
 	 *
-	 * @param array $request Logged request (texts escaped as phpBB stores them)
-	 * @return string Method used, an empty string when the request could not be delivered
+	 * @param array $request			Logged request (texts escaped as phpBB stores them)
+	 * @param array $attachment_data	Uploaded attachment, for a private message or a topic
+	 * @param bool	$copy				Whether a member asked for a copy of the email
+	 * @return array Method used (an empty string when the request could not be delivered) and topic posted
 	 */
-	public function deliver(array $request)
+	public function deliver(array $request, array $attachment_data = array(), $copy = false)
 	{
-		$method = (string) $this->config[self::CONFIG_PREFIX . 'method'];
+		$method = $this->method();
+		$this->topic_id = 0;
 
 		if ($method === 'pm' || $method === 'topic')
 		{
-			$problem = ($method === 'pm') ? $this->send_pm($request) : $this->post_topic($request);
+			$problem = ($method === 'pm') ? $this->send_pm($request, $attachment_data) : $this->post_topic($request, $attachment_data);
 
 			if ($problem === null)
 			{
-				return $method;
+				return array($method, $this->topic_id);
 			}
 
 			$this->alert($method, $problem);
 		}
 
-		return $this->send_email($request) ? 'email' : '';
+		return array($this->send_email($request, $copy) ? 'email' : '', 0);
 	}
 
 	/**
-	 * Sends the request by email to the recipients.
+	 * Configured method.
 	 *
-	 * @param array $request
+	 * @return string email, pm or topic
+	 */
+	public function method()
+	{
+		$method = (string) $this->config[self::CONFIG_PREFIX . 'method'];
+
+		return in_array($method, self::METHODS, true) ? $method : 'email';
+	}
+
+	/**
+	 * Whether the current user may join a file: attachments allowed by the settings and by the board, a private
+	 * message or a topic as method, and the permissions of the user to attach a file there.
+	 *
+	 * @return bool
+	 */
+	public function attachments_allowed()
+	{
+		$method = $this->method();
+
+		if ($method === 'email' || empty($this->config[self::CONFIG_PREFIX . 'attachments']) || empty($this->config['allow_attachments']) || !@ini_get('file_uploads'))
+		{
+			return false;
+		}
+
+		if ($method === 'topic')
+		{
+			return $this->auth->acl_get('f_attach', (int) $this->config[self::CONFIG_PREFIX . 'forum_id']) && $this->auth->acl_get('u_attach');
+		}
+
+		return !empty($this->config['allow_pm_attach']) && $this->auth->acl_get('u_pm_attach');
+	}
+
+	/**
+	 * Uploads the file joined to the form, as the sending account which will own it.
+	 *
+	 * @param string $field Name of the file field
+	 * @return array Attachment data and error messages
+	 */
+	public function upload($field)
+	{
+		$sender = $this->sender_account();
+
+		if ($sender === null)
+		{
+			return array(array(), array());
+		}
+
+		if (!class_exists('parse_message'))
+		{
+			include($this->root_path . 'includes/message_parser.' . $this->php_ext);
+		}
+
+		$this->language->add_lang('posting');
+
+		$method = $this->method();
+		$parser = new \parse_message();
+
+		$this->run_as($sender, function () use ($parser, $field, $method) {
+			$parser->parse_attachments($field, 'post', ($method === 'topic') ? (int) $this->config[self::CONFIG_PREFIX . 'forum_id'] : 0, true, false, false, $method === 'pm');
+		});
+
+		return array($parser->attachment_data, $parser->warn_msg);
+	}
+
+	/**
+	 * Sends the request by email to the recipients, and a copy to the member who sent it when asked.
+	 *
+	 * @param array	$request
+	 * @param bool	$copy
 	 * @return bool Whether at least one email was sent
 	 */
-	protected function send_email(array $request)
+	protected function send_email(array $request, $copy = false)
 	{
 		if (empty($this->config['email_enable']))
 		{
@@ -141,12 +215,24 @@ class sender
 		$messenger = new \messenger(false);
 		$sent = false;
 
+		if ($copy && (int) $request['user_id'] !== ANONYMOUS && $request['sender_email'] !== '')
+		{
+			$recipients[] = array(
+				'username'		=> htmlspecialchars_decode($request['sender_name'], ENT_COMPAT),
+				'user_email'	=> htmlspecialchars_decode($request['sender_email'], ENT_COMPAT),
+				'user_lang'		=> $this->user->data['user_lang'],
+				'copy'			=> true,
+			);
+		}
+
 		foreach ($recipients as $recipient)
 		{
+			$is_copy = !empty($recipient['copy']);
+
 			$messenger->template('@bryxfr_contactadmin/contactadmin', $recipient['user_lang']);
 			$messenger->to($recipient['user_email'], $recipient['username']);
 
-			if ($request['sender_email'] !== '')
+			if ($request['sender_email'] !== '' && !$is_copy)
 			{
 				$messenger->replyto(htmlspecialchars_decode($request['sender_email'], ENT_COMPAT));
 			}
@@ -159,6 +245,7 @@ class sender
 				'REASON'		=> htmlspecialchars_decode($request['reason'], ENT_COMPAT),
 				'SUBJECT'		=> htmlspecialchars_decode($request['subject'], ENT_COMPAT),
 				'MESSAGE'		=> htmlspecialchars_decode($request['message'], ENT_COMPAT),
+				'S_COPY'		=> $is_copy,
 			));
 
 			$sent = $messenger->send(NOTIFY_EMAIL) || $sent;
@@ -173,9 +260,10 @@ class sender
 	 * Sends the request as a private message from the configured account.
 	 *
 	 * @param array $request
+	 * @param array $attachment_data
 	 * @return string|null Language key of the problem found, null when the message was sent
 	 */
-	protected function send_pm(array $request)
+	protected function send_pm(array $request, array $attachment_data = array())
 	{
 		if (empty($this->config['allow_privmsg']))
 		{
@@ -218,7 +306,7 @@ class sender
 			'bbcode_uid'		=> $text['uid'],
 			'message'			=> $text['text'],
 			'address_list'		=> array('u' => $address_list),
-			'attachment_data'	=> array(),
+			'attachment_data'	=> $attachment_data,
 			'filename_data'		=> array(),
 		);
 
@@ -233,9 +321,10 @@ class sender
 	 * Posts the request as a new topic of the configured forum, from the configured account.
 	 *
 	 * @param array $request
+	 * @param array $attachment_data
 	 * @return string|null Language key of the problem found, null when the topic was posted
 	 */
-	protected function post_topic(array $request)
+	protected function post_topic(array $request, array $attachment_data = array())
 	{
 		$sender = $this->sender_account();
 		if ($sender === null)
@@ -286,13 +375,15 @@ class sender
 			'post_time'				=> 0,
 			'force_approved_state'	=> ITEM_APPROVED,
 			'force_visibility'		=> ITEM_APPROVED,
-			'attachment_data'		=> array(),
+			'attachment_data'		=> $attachment_data,
 			'filename_data'			=> array(),
 		);
 
 		$this->run_as($sender, function () use ($title, $sender, &$poll, &$data) {
 			submit_post('post', $title, $sender['username'], POST_NORMAL, $poll, $data);
 		});
+
+		$this->topic_id = (int) $data['topic_id'];
 
 		return null;
 	}

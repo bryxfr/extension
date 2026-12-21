@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.45] - 2026-12-21
+
+### Modifié
+bryxfr/contactadmin 1.0.1 : suivi des demandes, contrôles des invités, essais de la confirmation visuelle, copie, fichier joint (issue #52).
+
 ## [0.0.44] - 2026-12-21
 
 ### Modifié

@@ -2,7 +2,8 @@ Subject: Formulaire de contact : {SUBJECT}
 
 Bonjour,
 
-Un message a été envoyé avec la page de contact de « {SITENAME} ».
+{% if S_COPY %}Voici une copie du message que vous avez envoyé avec la page de contact de « {SITENAME} ».{% else %}Un message a été envoyé avec la page de contact de « {SITENAME} ».{% endif %}
+
 
 De : {SENDER_NAME} <{SENDER_EMAIL}>
 Adresse IP : {SENDER_IP}
@@ -13,6 +14,7 @@ Sujet : {SUBJECT}
 {MESSAGE}
 ----------------------------------------
 
-Répondez à cet e-mail pour répondre à l’expéditeur.
+{% if S_COPY %}L’équipe du forum vous répondra bientôt.{% else %}Répondez à cet e-mail pour répondre à l’expéditeur.{% endif %}
+
 
 {EMAIL_SIG}

@@ -2,7 +2,7 @@
 
 <h2 class="titlespace">{{ lang('BRYXFR_CONTACTADMIN') }}</h2>
 
-<form method="post" action="{{ U_BRYXFR_CONTACTADMIN }}" id="bryxfr-contactadmin">
+<form method="post" action="{{ U_BRYXFR_CONTACTADMIN }}" id="bryxfr-contactadmin"{% if S_BRYXFR_CONTACTADMIN_ATTACH %} enctype="multipart/form-data"{% endif %}>
 	<div class="panel">
 		<div class="inner">
 			<div class="content">
@@ -18,6 +18,10 @@
 						<dl>
 							<dt><label for="bryxfr-contactadmin-email">{{ lang('BRYXFR_CONTACTADMIN_EMAIL') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_CONTACTADMIN_EMAIL_EXPLAIN') }}</span></dt>
 							<dd><input class="inputbox autowidth" type="email" name="email" id="bryxfr-contactadmin-email" size="50" maxlength="100" value="{{ BRYXFR_CONTACTADMIN_EMAIL }}" required /></dd>
+						</dl>
+						<dl>
+							<dt><label for="bryxfr-contactadmin-email-confirm">{{ lang('BRYXFR_CONTACTADMIN_EMAIL_CONFIRM') ~ lang('COLON') }}</label></dt>
+							<dd><input class="inputbox autowidth" type="email" name="email_confirm" id="bryxfr-contactadmin-email-confirm" size="50" maxlength="100" value="{{ BRYXFR_CONTACTADMIN_EMAIL_CONFIRM }}" autocomplete="off" required /></dd>
 						</dl>
 					{% else %}
 						<dl>
@@ -46,6 +50,18 @@
 						<dt><label for="bryxfr-contactadmin-message">{{ lang('MESSAGE_BODY') ~ lang('COLON') }}</label></dt>
 						<dd><textarea class="inputbox" name="message" id="bryxfr-contactadmin-message" rows="12" cols="76" required>{{ BRYXFR_CONTACTADMIN_MESSAGE }}</textarea></dd>
 					</dl>
+					{% if S_BRYXFR_CONTACTADMIN_ATTACH %}
+						<dl>
+							<dt><label for="bryxfr-contactadmin-file">{{ lang('BRYXFR_CONTACTADMIN_FILE') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_CONTACTADMIN_FILE_EXPLAIN', BRYXFR_CONTACTADMIN_MAX_FILESIZE) }}</span></dt>
+							<dd><input class="inputbox autowidth" type="file" name="fileupload" id="bryxfr-contactadmin-file" /></dd>
+						</dl>
+					{% endif %}
+					{% if S_BRYXFR_CONTACTADMIN_COPY %}
+						<dl>
+							<dt>&nbsp;</dt>
+							<dd><label for="bryxfr-contactadmin-copy"><input type="checkbox" name="copy" id="bryxfr-contactadmin-copy" value="1"{% if BRYXFR_CONTACTADMIN_COPIED %} checked="checked"{% endif %} /> {{ lang('BRYXFR_CONTACTADMIN_COPY') }}</label></dd>
+						</dl>
+					{% endif %}
 					{% if S_BRYXFR_CONTACTADMIN_CONSENT %}
 						<dl>
 							<dt>&nbsp;</dt>
