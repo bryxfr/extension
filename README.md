@@ -17,6 +17,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
+| `bryxfr/mentions/`        | `bryxfr/mentions`        | Mentions          |
 | `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |
 | `bryxfr/postmodels/`      | `bryxfr/postmodels`      | Post Templates    |
 | `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |

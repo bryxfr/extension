@@ -1,0 +1,9 @@
+# Journal des modifications
+
+## 1.0.0
+
+- `@pseudo` et `@"pseudo avec espaces"` deviennent des liens vers les profils des membres existants, hors citations, code, liens et images.
+- Suggestions de membres pendant la frappe dans l’éditeur, les messages privés et la réponse rapide, au clavier ou à la souris.
+- Notification « Mentionné par … » sur le forum et par e-mail, avec mise à jour à la modification, à l’approbation et à la suppression des messages.
+- Limites de membres mentionnés par message et de membres avertis par heure, nombre de caractères avant les suggestions et nombre de suggestions réglables dans l’ACP.
+- Permission `u_bryxfr_mentions`.

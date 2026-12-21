@@ -1,0 +1,37 @@
+/* Mentions */
+.bryxfr-mention {
+	font-weight: bold;
+}
+
+.bryxfr-mentions-list {
+	position: absolute;
+	z-index: 50;
+	min-width: 180px;
+	max-width: 320px;
+	margin: 0;
+	padding: 2px 0;
+	list-style: none;
+	background: Canvas;
+	color: CanvasText;
+	border: 1px solid #b4bac0;
+	border-radius: 4px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.bryxfr-mentions-list li {
+	padding: 4px 10px;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bryxfr-mentions-list li[aria-selected="true"] {
+	background: #d1d7dc;
+	color: #000;
+}
+
+.bryxfr-mentions-list .bryxfr-mentions-empty {
+	cursor: default;
+	font-style: italic;
+}
