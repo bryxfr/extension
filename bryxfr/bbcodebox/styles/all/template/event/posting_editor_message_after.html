@@ -1,6 +1,9 @@
 {% if S_BRYXFR_BBCB and S_BRYXFR_BBCB_PREVIEW %}
 	<div class="bbcb-preview" data-url="{{ U_BRYXFR_BBCB_PREVIEW }}" data-failed="{{ lang('BRYXFR_BBCB_PREVIEW_FAILED')|e('html_attr') }}">
-		<button type="button" class="button bbcb-preview-toggle" aria-expanded="false">{{ lang('BRYXFR_BBCB_PREVIEW') }}</button>
-		<div class="bbcb-preview-box content" hidden aria-live="polite"></div>
+		<button type="button" class="button button-secondary bbcb-preview-toggle" aria-expanded="false" aria-controls="bbcb-preview-box">
+			<i class="icon fa-eye fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_BBCB_PREVIEW') }}</span>
+			<i class="icon fa-refresh fa-spin fa-fw bbcb-preview-spinner" aria-hidden="true"></i>
+		</button>
+		<div id="bbcb-preview-box" class="bbcb-preview-box content bg1" aria-live="polite" hidden></div>
 	</div>
 {% endif %}

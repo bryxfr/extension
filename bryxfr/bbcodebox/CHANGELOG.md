@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Revue du design (issue #31) :
+  - Couleurs des blocs adaptées aux styles clairs et sombres (Night Mode compris) avec `light-dark()`, et repli clair pour les anciens navigateurs.
+  - Icônes Font Awesome de prosilver pour `[box]`, `[hidden]`, `[offtopic]` et `[mod]`, titres colorés.
+  - `[spoiler]` avec chevron ouvert / fermé, survol et focus clavier visibles.
+  - `[h1]`, `[h2]` et `[h3]` ne flottent plus et ne gardent plus la marge droite du titre de prosilver dans les messages.
+  - `[table]` à lignes alternées, `[float]` et `[indent]` adaptés aux petits écrans, animations coupées si l’appareil le demande, impression sans fonds.
+  - Éditeur : listes alignées sur les boutons de phpBB, bouton d’aperçu avec icône et indicateur de chargement, aperçu à la taille des messages et limité en hauteur.
+  - ACP : BBCodes rangés par groupe, colonnes à largeur fixe, case « Proposé » liée à son BBCode.
+
 ## 1.0.1
 
 - La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).

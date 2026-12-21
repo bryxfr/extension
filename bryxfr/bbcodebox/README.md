@@ -39,6 +39,12 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 - Trois listes (**Texte**, **Mise en page**, **Blocs**) après les boutons de phpBB insèrent le BBCode autour de la sélection.
 - **Aperçu en direct** sous le message : rendu par phpBB, rafraîchi pendant la frappe, membres inscrits seulement, 60 aperçus par minute et 60 000 caractères au plus.
 
+## Apparence
+
+- Les blocs (`[box]`, `[hidden]`, `[offtopic]`, `[mod]`, `[spoiler]`, `[table]`) suivent les styles clairs et sombres : fonds translucides et couleurs d’accent qui changent avec `light-dark()` dès que le style déclare `color-scheme: dark` (Night Mode le fait). Les anciens navigateurs gardent les couleurs claires.
+- Icônes Font Awesome 4.7 de prosilver ; un style qui ne charge pas Font Awesome affiche les blocs sans icône.
+- Sur petit écran (700 pixels ou moins), `[float]` prend toute la largeur. Les animations sont coupées si l’appareil demande moins de mouvements.
+
 ## Noms
 
 - Réglages `bryxfr_bbcodebox_preview` et `bryxfr_bbcodebox_settings` (texte de configuration), route `/bbcodebox/preview`, module ACP `ACP_BRYXFR_BBCB`, classes CSS `bbcb-*`.

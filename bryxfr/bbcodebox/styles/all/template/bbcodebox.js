@@ -48,6 +48,7 @@
 		function refresh() {
 			var number = ++request;
 			var data = new FormData();
+			panel.classList.add('bbcb-loading');
 			data.append('message', textarea.value);
 
 			fetch(panel.getAttribute('data-url'), {
@@ -70,6 +71,10 @@
 			}).catch(function (error) {
 				if (number === request) {
 					box.textContent = error.message || panel.getAttribute('data-failed');
+				}
+			}).then(function () {
+				if (number === request) {
+					panel.classList.remove('bbcb-loading');
 				}
 			});
 		}

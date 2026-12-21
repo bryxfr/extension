@@ -16,25 +16,30 @@
 		<legend>{{ lang('ACP_BRYXFR_BBCB_CODES') }}</legend>
 		<p>{{ lang('ACP_BRYXFR_BBCB_GROUPS_EXPLAIN') }}</p>
 
-		<table class="table1 zebra-table">
+		<table class="table1">
 			<thead>
 				<tr>
 					<th>{{ lang('ACP_BRYXFR_BBCB_USAGE') }}</th>
-					<th>{{ lang('ACP_BRYXFR_BBCB_OFFERED') }}</th>
-					<th>{{ lang('ACP_BRYXFR_BBCB_GROUPS') }}</th>
+					<th style="width: 10%;">{{ lang('ACP_BRYXFR_BBCB_OFFERED') }}</th>
+					<th style="width: 30%;">{{ lang('ACP_BRYXFR_BBCB_GROUPS') }}</th>
 				</tr>
 			</thead>
 			<tbody>
 				{% for code in bryxfr_bbcb_codes %}
+					{% if code.S_FIRST_OF_GROUP %}
+						<tr>
+							<td class="row3" colspan="3"><strong>{{ code.GROUP }}</strong></td>
+						</tr>
+					{% endif %}
 					<tr>
 						<td>
-							<strong>{{ code.USAGE }}</strong> <span class="small">({{ code.GROUP }})</span><br />
+							<label for="offered_{{ code.NAME }}"><strong>{{ code.USAGE }}</strong></label><br />
 							<span>{{ code.EXPLAIN }}</span>
 							{% if code.S_TAKEN %}<br /><span class="error">{{ lang('ACP_BRYXFR_BBCB_TAKEN') }}</span>{% endif %}
 						</td>
-						<td class="centered-text"><input type="checkbox" class="radio" name="offered[{{ code.NAME }}]" value="1"{% if code.S_OFFERED %} checked="checked"{% endif %} /></td>
+						<td class="centered-text"><input type="checkbox" class="radio" name="offered[{{ code.NAME }}]" id="offered_{{ code.NAME }}" value="1"{% if code.S_OFFERED %} checked="checked"{% endif %} /></td>
 						<td>
-							<select name="groups_{{ code.NAME }}[]" multiple="multiple" size="4">
+							<select name="groups_{{ code.NAME }}[]" multiple="multiple" size="4" style="width: 100%;" aria-label="{{ lang('ACP_BRYXFR_BBCB_GROUPS') }}">
 								{% for group in code.groups %}<option value="{{ group.ID }}"{% if group.SELECTED %} selected="selected"{% endif %}>{{ group.NAME }}</option>{% endfor %}
 							</select>
 						</td>

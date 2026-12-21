@@ -90,6 +90,7 @@ class main_module
 
 		$settings = $store->get();
 		$taken = $this->board_bbcodes($db);
+		$last_group = '';
 
 		foreach (definitions::main() as $name => $definition)
 		{
@@ -98,9 +99,12 @@ class main_module
 				'GROUP'		=> $language->lang('BRYXFR_BBCB_GROUP_' . strtoupper($definition[0])),
 				'USAGE'		=> $definition[1],
 				'EXPLAIN'	=> $language->lang('BRYXFR_BBCB_EXPLAIN_' . strtoupper($name)),
-				'S_OFFERED'	=> !in_array($name, $settings['disabled'], true),
-				'S_TAKEN'	=> in_array($name, $taken, true),
+
+				'S_FIRST_OF_GROUP'	=> $definition[0] !== $last_group,
+				'S_OFFERED'			=> !in_array($name, $settings['disabled'], true),
+				'S_TAKEN'			=> in_array($name, $taken, true),
 			));
+			$last_group = $definition[0];
 
 			$selected = isset($settings['groups'][$name]) ? $settings['groups'][$name] : array();
 			foreach ($groups as $group_id => $group_name)
