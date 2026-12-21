@@ -1,43 +1,43 @@
 # Recycle Bin (bryxfr/recyclebin)
 
-Keeps permanently deleted topics, posts, attachments, private messages and forums for a while, so an administrator can restore them.
+Garde un temps les sujets, messages, pièces jointes, messages privés et forums supprimés définitivement, pour qu’un administrateur puisse les restaurer.
 
-## Requirements
+## Prérequis
 
-- phpBB 3.3.19 or later (3.3.x), PHP 7.2 or later.
-- The attachments folder (`upload_path`) must be writable: kept files go to `<upload_path>/recyclebin/<item>/`.
+- phpBB 3.3.19 ou supérieur (3.3.x), PHP 7.2 ou supérieur.
+- Le dossier des pièces jointes (`upload_path`) doit être accessible en écriture : les fichiers gardés vont dans `<upload_path>/recyclebin/<élément>/`.
 
 ## Installation
 
-1. Copy the extension to `ext/bryxfr/recyclebin/`.
-2. ACP › Customise › Manage extensions: enable **Recycle Bin**.
-3. ACP › Extensions › Recycle Bin: retention time (1 to 90 days, 30 by default).
+1. Copier l’extension dans `ext/bryxfr/recyclebin/`.
+2. ACP › Personnaliser › Gestion des extensions : activer **Recycle Bin**.
+3. ACP › Extensions › Corbeille : durée de conservation (1 à 90 jours, 30 par défaut).
 
-## Behaviour
+## Fonctionnement
 
-- Before phpBB deletes, the rows (and the rows of extension tables listed by phpBB) and the attachment files are copied. A file that cannot be copied stops the deletion: nothing is deleted, a critical log entry is written.
-- Forums and categories deleted in the ACP (with their content when it is deleted too) are kept as one item.
-- Restore puts the files back before the database changes are committed; any failure cancels everything and the item stays restorable. Counters and the search index are recounted afterwards.
-- Only one action at a time on an item (restore, erase, automatic purge). An interrupted action is taken up again by the purge task.
-- An interrupted forum deletion keeps only what was really deleted.
-- The purge cron task erases items older than the retention time.
+- Avant que phpBB ne supprime, les lignes (et celles des tables d’extensions listées par phpBB) et les fichiers joints sont copiés. Un fichier impossible à copier arrête la suppression : rien n’est supprimé, une entrée est écrite dans le journal critique.
+- Les forums et catégories supprimés dans l’ACP (avec leur contenu quand il est supprimé aussi) sont gardés comme un seul élément.
+- La restauration remet les fichiers en place avant de valider les changements en base ; tout échec annule l’ensemble et l’élément reste restaurable. Les compteurs et l’index de recherche sont recalculés ensuite.
+- Une seule action à la fois sur un élément (restauration, effacement, purge automatique). Une action interrompue est reprise par la tâche de purge.
+- Une suppression de forum interrompue ne garde que ce qui a vraiment été supprimé.
+- La tâche cron de purge efface les éléments plus anciens que la durée de conservation.
 
-## Permissions and privacy
+## Permissions et confidentialité
 
-- Recycle Bin screen: administrators with `a_board`. Private messages: founders only, without their content.
-- Deleted members are never kept. When a member account is deleted, the private messages kept for them are erased.
-- The kept files are never served over HTTP: phpBB's `files/.htaccess`, plus a `.htaccess` denying all access and an empty `index.htm` in `<upload_path>/recyclebin`.
+- Écran de la corbeille : administrateurs avec `a_board`. Messages privés : fondateurs seulement, sans leur contenu.
+- Les membres supprimés ne sont jamais gardés. Quand un compte est supprimé, les messages privés gardés pour ce membre sont effacés.
+- Les fichiers gardés ne sont jamais servis en HTTP : `files/.htaccess` de phpBB, plus un `.htaccess` qui refuse tout accès et un `index.htm` vide dans `<upload_path>/recyclebin`.
 
-## Names
+## Noms
 
-- Tables `phpbb_bryxfr_recyclebin` and `phpbb_bryxfr_recyclebin_rows`, settings `bryxfr_recyclebin_days` and `bryxfr_recyclebin_purge_last`, ACP module `ACP_BRYXFR_RECYCLEBIN`.
+- Tables `phpbb_bryxfr_recyclebin` et `phpbb_bryxfr_recyclebin_rows`, réglages `bryxfr_recyclebin_days` et `bryxfr_recyclebin_purge_last`, module ACP `ACP_BRYXFR_RECYCLEBIN`.
 
-## Disable and delete data
+## Désactivation et suppression des données
 
-- Disabling stops the copies; kept items stay until the data is deleted.
-- Deleting the data removes the tables, the settings, the ACP module and every kept file and folder.
+- La désactivation arrête les copies ; les éléments gardés restent jusqu’à la suppression des données.
+- La suppression des données retire les tables, les réglages, le module ACP et tous les fichiers et dossiers gardés.
 
-## Limits
+## Limites
 
-- Very large deletions are copied and restored by batches of 500 rows; on shared hosting, a deletion of tens of thousands of posts may still reach the PHP time limit, as phpBB's own deletion would.
-- No remote version check.
+- Les très grosses suppressions sont copiées et restaurées par lots de 500 lignes ; sur un hébergement mutualisé, la suppression de dizaines de milliers de messages peut quand même atteindre la limite de temps de PHP, comme la suppression de phpBB elle-même.
+- Pas de vérification de version à distance.

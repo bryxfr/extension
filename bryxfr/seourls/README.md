@@ -1,32 +1,32 @@
 # SEO Urls (bryxfr/seourls)
 
-Readable addresses for phpBB: `/f3-forum-name`, `/f3p25-forum-name`, `/t12-topic-title`, `/t12p20-topic-title`, `/p45`, `/u5`, `/g7-group-name`, and words for other pages (`/memberlist`, `/staff`, `/contact`, `/viewonline`, `/search`, `/login`, `/register`, `/terms`, `/privacy`, `/profile`, `/privmsg`, `/post`, `/report`, `/modcp`).
+Adresses lisibles pour phpBB : `/f3-nom-du-forum`, `/f3p25-nom-du-forum`, `/t12-titre-du-sujet`, `/t12p20-titre-du-sujet`, `/p45`, `/u5`, `/g7-nom-du-groupe`, et des mots pour les autres pages (`/memberlist`, `/staff`, `/contact`, `/viewonline`, `/search`, `/login`, `/register`, `/terms`, `/privacy`, `/profile`, `/privmsg`, `/post`, `/report`, `/modcp`).
 
-## Requirements
+## Prérequis
 
-- phpBB 3.3.19 or later (3.3.x), PHP 7.2 or later.
-- Apache with `mod_rewrite` and phpBB's `.htaccess` (with `RewriteEngine on`) at the board root. Other web servers: translate `contrib/htaccess.txt` by hand.
+- phpBB 3.3.19 ou supérieur (3.3.x), PHP 7.2 ou supérieur.
+- Apache avec `mod_rewrite` et le `.htaccess` de phpBB (avec `RewriteEngine on`) à la racine du forum. Autres serveurs web : traduire `contrib/htaccess.txt` à la main.
 
 ## Installation
 
-1. Copy the extension to `ext/bryxfr/seourls/`.
-2. ACP › Customise › Manage extensions: enable **SEO Urls**.
+1. Copier l’extension dans `ext/bryxfr/seourls/`.
+2. ACP › Personnaliser › Gestion des extensions : activer **SEO Urls**.
 
-Enabling writes the rules of `contrib/htaccess.txt` in the board `.htaccess`, right after `RewriteEngine on`, between `# BEGIN bryxfr/seourls` and `# END bryxfr/seourls`. The file is changed under a lock, copied first to `.htaccess.bryxfr-seourls.bak`, then read again; other rules are kept. When the file cannot be written, readable links stay off and a critical log entry says so: paste the lines of `contrib/htaccess.txt` by hand, then enable the extension again (rules pasted by hand are recognised).
+L’activation écrit les règles de `contrib/htaccess.txt` dans le `.htaccess` du forum, juste après `RewriteEngine on`, entre `# BEGIN bryxfr/seourls` et `# END bryxfr/seourls`. Le fichier est modifié sous verrou, copié d’abord dans `.htaccess.bryxfr-seourls.bak`, puis relu ; les autres règles sont gardées. Si le fichier ne peut pas être écrit, les liens lisibles restent désactivés et une entrée du journal critique le signale : coller les lignes de `contrib/htaccess.txt` à la main, puis activer de nouveau l’extension (les règles collées à la main sont reconnues).
 
-## Behaviour
+## Fonctionnement
 
-- The number is what counts; the title is only for reading. A forum name or topic title is written only for readers allowed to see it (`f_list`, `f_read`, `m_approve` for an unapproved topic); hidden groups never give their name.
-- Former phpBB addresses of public pages, wrong titles, upper case and trailing slashes are redirected with a 301 to the expected address (never for forms or AJAX requests).
-- A link to a post leads to the page of its topic with its anchor (`#p45`); "show this post" of an ignored member keeps `/p45`.
-- Session ids, sort and search parameters are kept as query parameters, including those phpBB appends to a link (print view, bookmark, private message folders).
-- Attachments keep phpBB's `download/file.php` address.
+- C’est le numéro qui compte ; le titre ne sert qu’à la lecture. Un nom de forum ou un titre de sujet n’est écrit que pour les lecteurs autorisés à le voir (`f_list`, `f_read`, `m_approve` pour un sujet non approuvé) ; les groupes cachés ne donnent jamais leur nom.
+- Les anciennes adresses phpBB des pages publiques, les titres erronés, les majuscules et les barres obliques finales sont redirigés par une 301 vers l’adresse attendue (jamais pour les formulaires ni les requêtes AJAX).
+- Un lien vers un message mène à la page de son sujet avec son ancre (`#p45`) ; « afficher ce message » d’un membre ignoré garde `/p45`.
+- Les identifiants de session et les paramètres de tri et de recherche restent des paramètres de requête, y compris ceux que phpBB ajoute à un lien (version imprimable, favori, dossiers de messages privés).
+- Les pièces jointes gardent l’adresse `download/file.php` de phpBB.
 
-## Disable and delete data
+## Désactivation et suppression des données
 
-Disabling or deleting the data turns the rules into 301 redirections to the phpBB addresses (between `# BEGIN bryxfr/seourls readable addresses redirected` and its END marker), so addresses already shared or indexed keep working. Deleting the data also removes the `bryxfr_seourls_rules` config key. The `.bak` copy of the `.htaccess` file is left for the administrator.
+La désactivation ou la suppression des données transforme les règles en redirections 301 vers les adresses de phpBB (entre `# BEGIN bryxfr/seourls readable addresses redirected` et son marqueur END) : les adresses déjà partagées ou indexées continuent de fonctionner. La suppression des données retire aussi la clé de configuration `bryxfr_seourls_rules`. La copie `.bak` du fichier `.htaccess` est laissée à l’administrateur.
 
 ## Notes
 
-- No phpBB core file is changed.
-- No remote version check.
+- Aucun fichier du cœur de phpBB n’est modifié.
+- Pas de vérification de version à distance.

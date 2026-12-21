@@ -1,16 +1,20 @@
-# Changelog
+# Journal des modifications
+
+## 1.0.2
+
+- Documentation en français : `README.md` et ce journal (issue #17). Aucun changement du code.
 
 ## 1.0.1
 
-- The extension can only be enabled on phpBB 3.3.19 or later and PHP 7.2 or later (`ext.php` `is_enableable()`), as declared in `composer.json`; the `v100` migration already depends on phpBB 3.3.19.
+- L’extension ne peut être activée que sur phpBB 3.3.19 ou supérieur et PHP 7.2 ou supérieur (`is_enableable()` de `ext.php`), comme déclaré dans `composer.json` ; la migration `v100` dépend déjà de phpBB 3.3.19.
 
 ## 1.0.0
 
-- Recycle bin for permanently deleted content: topics, posts, attachments removed alone, private messages removed from a folder, and forums or categories deleted in the ACP. Rows of the extension tables listed by phpBB (`table_ary`) are kept too.
-- Kept for 30 days by default (1 to 90 days, set in the ACP), then erased by an hourly cron task.
-- Attachment files (and thumbnails) are copied to `<upload_path>/recyclebin/<item>/`, protected by a `.htaccess` denying all HTTP access and an empty `index.htm`. Each copy is checked; a file that cannot be copied cancels the deletion before phpBB erases anything, with a critical log entry.
-- ACP › Extensions › Recycle Bin: list of the deleted items (newest first, 25 per page), Restore and Erase with phpBB's confirmation box, retention period. Private messages are listed for founders only, without their content.
-- Restore puts the rows back with their original ids in a transaction, the files before the commit; any failure cancels everything and the item stays restorable. Authors whose account no longer exists are restored as guests under their username; forum, topic, user and statistics counters and the search index are recounted.
-- Only one action at a time on an item (restore, erase, purge); an interrupted action or forum deletion is settled by the purge task after an hour.
-- Deleted members are never kept; when an account is deleted, the private messages kept for that member are erased.
-- Deleting the extension data removes the tables, the settings, the ACP module and every kept file and folder.
+- Corbeille pour les contenus supprimés définitivement : sujets, messages, pièces jointes retirées seules, messages privés retirés d’un dossier, et forums ou catégories supprimés dans l’ACP. Les lignes des tables d’extensions listées par phpBB (`table_ary`) sont gardées aussi.
+- Conservation de 30 jours par défaut (1 à 90 jours, réglable dans l’ACP), puis effacement par une tâche cron horaire.
+- Les fichiers joints (et vignettes) sont copiés dans `<upload_path>/recyclebin/<élément>/`, protégés par un `.htaccess` qui refuse tout accès HTTP et un `index.htm` vide. Chaque copie est vérifiée ; un fichier impossible à copier annule la suppression avant que phpBB n’efface quoi que ce soit, avec une entrée dans le journal critique.
+- ACP › Extensions › Corbeille : liste des éléments supprimés (les plus récents d’abord, 25 par page), Restaurer et Effacer avec la boîte de confirmation de phpBB, durée de conservation. Les messages privés ne sont listés que pour les fondateurs, sans leur contenu.
+- La restauration remet les lignes avec leurs identifiants d’origine dans une transaction, les fichiers avant la validation ; tout échec annule l’ensemble et l’élément reste restaurable. Les auteurs dont le compte n’existe plus sont restaurés comme invités sous leur nom ; les compteurs de forums, sujets, utilisateurs et statistiques et l’index de recherche sont recalculés.
+- Une seule action à la fois sur un élément (restauration, effacement, purge) ; une action ou une suppression de forum interrompue est réglée par la tâche de purge au bout d’une heure.
+- Les membres supprimés ne sont jamais gardés ; quand un compte est supprimé, les messages privés gardés pour ce membre sont effacés.
+- La suppression des données de l’extension retire les tables, les réglages, le module ACP et tous les fichiers et dossiers gardés.

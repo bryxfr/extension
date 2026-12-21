@@ -1,80 +1,84 @@
-# Changelog
+# Journal des modifications
+
+## 1.0.19
+
+- Documentation en français : `README.md` et ce journal (issue #17). Aucun changement du code.
 
 ## 1.0.18
 
-- The ACP page no longer passes an `icon` value to `acp_bryxfr_header.html`: the header never used it. Audit of the extension on phpBB 3.3.20: no other change needed.
+- La page de l’ACP ne transmet plus de valeur `icon` à `acp_bryxfr_header.html` : l’en-tête ne l’utilisait jamais. Audit de l’extension sur phpBB 3.3.20 : aucun autre changement nécessaire.
 
 ## 1.0.17
 
-- Documentation: `README.md` states three behaviours of the design: guests and members without "Can create polls" still get the poll; nobody, moderators included, can change or delete a poll in a selected forum, polls created by hand before the forum was selected included; the poll question keeps its text when the topic title is edited later.
+- Documentation : `README.md` décrit trois comportements voulus : les invités et les membres sans « Peut créer des sondages » reçoivent quand même le sondage ; personne, modérateurs compris, ne peut modifier ni supprimer un sondage dans un forum choisi, y compris les sondages créés à la main avant que le forum soit choisi ; la question du sondage garde son texte quand le titre du sujet est modifié plus tard.
 
 ## 1.0.16
 
-- Minimum phpBB lowered to 3.3.0 (`composer.json` and `depends_on()` of `v100`): the events used exist since 3.1/3.2. `ext::is_enableable()` refuses older boards with phpBB's message instead of a migration error.
+- Version minimale de phpBB abaissée à 3.3.0 (`composer.json` et `depends_on()` de `v100`) : les événements utilisés existent depuis 3.1/3.2. `ext::is_enableable()` refuse les forums plus anciens avec le message de phpBB au lieu d’une erreur de migration.
 
 ## 1.0.15
 
-- The listener receives the `language`, `log` and `user` services instead of `global $language`. The two strings of the posting page have their own language file (`posting.php`); the ACP file is no longer loaded there. Code comments in English, phpBB file headers.
+- L’écouteur reçoit les services `language`, `log` et `user` au lieu de `global $language`. Les deux textes de la page de rédaction ont leur propre fichier de langue (`posting.php`) ; le fichier de l’ACP n’y est plus chargé. Commentaires du code en anglais, en-têtes de fichiers de phpBB.
 
 ## 1.0.14
 
-- Migrations use phpBB's standard `module.add` tool, which core reverts by itself: the `db\modules` trait and the custom steps are removed, as is `revert_data()` of `v100` (it removed `hs_feature_autopolls_options_translations`, a key the extension never created).
+- Les migrations utilisent l’outil standard `module.add` de phpBB, que le cœur annule lui-même : le trait `db\modules` et les étapes personnalisées sont retirés, ainsi que `revert_data()` de `v100` (il retirait `hs_feature_autopolls_options_translations`, une clé que l’extension n’a jamais créée).
 
 ## 1.0.13
 
-- Correction: an emoji in "Available choices" ended in an SQL error on MySQL. The shared list and the lists per forum are encoded with `utf8_encode_ucr()`, like phpBB does for posts.
+- Correction : un émoji dans « Choix disponibles » finissait en erreur SQL sous MySQL. La liste commune et les listes par forum sont encodées avec `utf8_encode_ucr()`, comme phpBB le fait pour les messages.
 
 ## 1.0.12
 
-- An entry is written to the admin log (`LOG_BRYXFR_AUTOPOLLS_REFUSED`, forum and phpBB's reasons) when phpBB refuses the automatic poll of a new topic, for example after the board's maximum number of poll options was lowered below the saved list.
+- Une entrée est écrite dans le journal d’administration (`LOG_BRYXFR_AUTOPOLLS_REFUSED`, forum et motifs de phpBB) quand phpBB refuse le sondage automatique d’un nouveau sujet, par exemple après une baisse du nombre maximal d’options de sondage du forum sous la liste enregistrée.
 
 ## 1.0.11
 
-- Correction: the poll question is also bounded in bytes (phpBB refuses a compiled title over 255 bytes): topic titles of 83 Japanese or 100 Thai characters now get their poll (82 characters kept).
+- Correction : la question du sondage est aussi bornée en octets (phpBB refuse un titre compilé de plus de 255 octets) : les titres de sujet de 83 caractères japonais ou 100 caractères thaïs reçoivent désormais leur sondage (82 caractères gardés).
 
 ## 1.0.10
 
-- Vendor prefix on every name (phpBB.com validation notes): settings `bryxfr_autopolls_*`, ACP module `ACP_BRYXFR_AUTOPOLLS_*`, language keys `BRYXFR_AUTOPOLLS_*`, form key, admin log `LOG_BRYXFR_AUTOPOLLS_SAVED`, ACP template `acp_bryxfr_autopolls.html`. Migration `v1_0_10` takes over the values of the former `hs_*` settings, removes them and renames the ACP module. The settings are no longer shared with the autopolls module of the bryxfr/phpbb platform.
-- Correction: the list of forums is stored in `config_text` (`bryxfr_autopolls_forum_ids`): a config value holds 255 characters and saving about 70 forums ended in an SQL error.
+- Préfixe du fournisseur sur tous les noms (notes de validation de phpBB.com) : réglages `bryxfr_autopolls_*`, module ACP `ACP_BRYXFR_AUTOPOLLS_*`, clés de langue `BRYXFR_AUTOPOLLS_*`, clé de formulaire, journal d’administration `LOG_BRYXFR_AUTOPOLLS_SAVED`, gabarit ACP `acp_bryxfr_autopolls.html`. La migration `v1_0_10` reprend les valeurs des anciens réglages `hs_*`, les retire et renomme le module ACP. Les réglages ne sont plus partagés avec le module autopolls de la plateforme bryxfr/phpbb.
+- Correction : la liste des forums est enregistrée dans `config_text` (`bryxfr_autopolls_forum_ids`) : une valeur de config contient 255 caractères et enregistrer environ 70 forums finissait en erreur SQL.
 
 ## 1.0.9
 
-- Documentation: `README.md` (requirements, installation, behaviour, permissions, disabling and data deletion, limits). Shared helpers (ACP module trait, ACP header) stay copied in each extension on purpose, so that no bryxfr extension depends on another.
+- Documentation : `README.md` (prérequis, installation, fonctionnement, permissions, désactivation et suppression des données, limites). Les aides partagées (trait du module ACP, en-tête ACP) restent copiées dans chaque extension exprès, pour qu’aucune extension bryxfr ne dépende d’une autre.
 
 ## 1.0.8
 
-- Migration `v101`: the global template (`hs_feature_autopolls_options`) is declared by a migration; it was only created by the ACP. An existing template is kept.
+- Migration `v101` : le modèle global (`hs_feature_autopolls_options`) est déclaré par une migration ; il n’était créé que par l’ACP. Un modèle existant est gardé.
 
 ## 1.0.7
 
-- One validation rule for the ACP and posting (`listener::parse_poll()`, phpBB's `parse_poll`): the global template and each forum template are checked with phpBB's own limits (title, number of choices, votes per member) and refused in the ACP with phpBB's messages.
+- Une seule règle de validation pour l’ACP et la rédaction (`listener::parse_poll()`, `parse_poll` de phpBB) : le modèle global et le modèle de chaque forum sont contrôlés avec les limites de phpBB (titre, nombre de choix, votes par membre) et refusés dans l’ACP avec les messages de phpBB.
 
 ## 1.0.6
 
-- Permission policy made explicit (issue #6): the automatic poll is a forum setting chosen by an administrator and is created for every new topic of these forums, whatever `f_poll`; voting, vote change and moderation stay phpBB's. Editing the first post keeps the stored poll and its votes (automatic poll, or manual poll created before activation); checked on phpBB 3.3.20.
-- The `hs_feature_autopolls_*` configuration keys are kept: they are shared with the autopolls module of the bryxfr/phpbb platform.
+- Politique des permissions précisée (issue #6) : le sondage automatique est un réglage du forum choisi par un administrateur et il est créé pour chaque nouveau sujet de ces forums, quel que soit `f_poll` ; le vote, le changement de vote et la modération restent ceux de phpBB. Modifier le premier message garde le sondage enregistré et ses votes (sondage automatique, ou sondage manuel créé avant l’activation) ; vérifié sur phpBB 3.3.20.
+- Les clés de configuration `hs_feature_autopolls_*` sont gardées : elles sont partagées avec le module autopolls de la plateforme bryxfr/phpbb.
 
 ## 1.0.5
 
-- Correction: the composer.json version check pointing to the discontinued www.phpbbhost.com server is removed (no remote check until a bryx.fr endpoint is validated).
+- Correction : la vérification de version de composer.json qui pointait vers le serveur arrêté www.phpbbhost.com est retirée (pas de vérification à distance tant qu’une adresse bryx.fr n’est pas validée).
 
 ## 1.0.4
 
-- Correction: the ACP refuses a forum template offering fewer choices than the number of votes allowed per member, like the global template.
+- Correction : l’ACP refuse un modèle de forum qui propose moins de choix que le nombre de votes permis par membre, comme pour le modèle global.
 
 ## 1.0.3
 
-- Correction: a new topic whose automatic poll is refused by phpBB (too many choices, invalid title…) is no longer posted silently without a poll: posting is blocked with an explicit message and phpBB's reasons (`core.posting_modify_submission_errors`).
+- Correction : un nouveau sujet dont le sondage automatique est refusé par phpBB (trop de choix, titre invalide…) n’est plus publié en silence sans sondage : la publication est bloquée avec un message explicite et les motifs de phpBB (`core.posting_modify_submission_errors`).
 
 ## 1.0.2
 
-- Correction: composer.json version check now points to this extension's file (bryxfr-autopolls.json on www.phpbbhost.com), like the other bryxfr extensions; phpBB is only listed in soft-require.
+- Correction : la vérification de version de composer.json pointe désormais vers le fichier de cette extension (bryxfr-autopolls.json sur www.phpbbhost.com), comme les autres extensions bryxfr ; phpBB n’est listé que dans soft-require.
 
 ## 1.0.1
 
-- Correction: composer.json description and name, and this changelog, translated into English.
+- Correction : description et nom de composer.json, et ce journal, traduits en anglais.
 
 ## 1.0.0
 
-- Pre-filled poll for new topics in the chosen forums.
-- Poll options per forum and a read-only preview while writing.
+- Sondage pré-rempli pour les nouveaux sujets des forums choisis.
+- Options du sondage par forum et aperçu en lecture seule pendant la rédaction.

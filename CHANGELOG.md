@@ -1,145 +1,157 @@
-# Changelog
+# Journal des modifications
 
-All notable changes to the test environment of the `bryxfr/extension`
-repository are recorded here.
-Version format: `major.minor.patch`.
+Les changements notables de l’environnement de test du dépôt
+`bryxfr/extension` sont notés ici.
+Format de version : `majeure.mineure.correctif`.
+
+## [0.0.12] - 2026-12-21
+
+### Modifié
+- Documentation du dépôt en français (issue #17) : `README.md`, `CLAUDE.md` et
+  ce journal à la racine, README et CHANGELOG de `bryxfr/autopolls`
+  (1.0.19), `bryxfr/recyclebin` (1.0.2) et `bryxfr/seourls` (1.0.1). Le code
+  et ses commentaires restent en anglais.
+- `CLAUDE.md` indique qu’un démon Docker arrêté dans une session cloud peut
+  être démarré avec `dockerd`.
 
 ## [0.0.11] - 2026-12-21
 
-### Added
-- Four new extensions, written from scratch (issues #15 and #16):
-  `bryxfr/memberavatar`, `bryxfr/seometa`, `bryxfr/sitemap` and
-  `bryxfr/avatarresize`, each at 1.0.0, listed in `README.md`.
+### Ajouté
+- Quatre nouvelles extensions écrites de zéro (issues #15 et #16) :
+  `bryxfr/memberavatar`, `bryxfr/seometa`, `bryxfr/sitemap` et
+  `bryxfr/avatarresize`, chacune en 1.0.0, listées dans `README.md`.
 
-### Changed
-- `CLAUDE.md`: the code and its comments stay in English; the rest of the
-  repository may be in French.
+### Modifié
+- `CLAUDE.md` : le code et ses commentaires restent en anglais ; le reste du
+  dépôt peut être en français.
 
 ## [0.0.10] - 2026-12-20
 
-### Changed
-- The repository is renamed from `bryxfr/phpbb_ext` to `bryxfr/extension`
-  (issue #14): `CLAUDE.md`, `README.md` and this changelog use the new name.
-- The Docker Compose project `phpbb_ext` becomes `extension`, so its volumes
-  are now `extension_mariadb_data` and `extension_phpbb_data`. The old
-  `phpbb_ext_*` volumes are no longer used: a fresh board is installed, and
-  the old volumes can be removed with `docker volume rm
+### Modifié
+- Le dépôt `bryxfr/phpbb_ext` est renommé `bryxfr/extension` (issue #14) :
+  `CLAUDE.md`, `README.md` et ce journal utilisent le nouveau nom.
+- Le projet Docker Compose `phpbb_ext` devient `extension` : ses volumes sont
+  désormais `extension_mariadb_data` et `extension_phpbb_data`. Les anciens
+  volumes `phpbb_ext_*` ne servent plus : un nouveau forum est installé, et les
+  anciens volumes peuvent être supprimés avec `docker volume rm
   phpbb_ext_mariadb_data phpbb_ext_phpbb_data`.
 
 ## [0.0.9] - 2026-12-20
 
-### Changed
-- The phpBB image files move from `docker/phpbb/` to the root of `docker/`
-  (`Dockerfile`, `docker-entrypoint.sh`, `conf/`, `archives/`), since the
-  folder only holds this image. `docker-compose.yml` builds from `./docker`;
-  `.gitignore`, `README.md` and the `Dockerfile` comment point to
-  `docker/archives/` (issue #13). An archive already placed in
-  `docker/phpbb/archives/` must be moved to `docker/archives/`.
+### Modifié
+- Les fichiers de l’image phpBB passent de `docker/phpbb/` à la racine de
+  `docker/` (`Dockerfile`, `docker-entrypoint.sh`, `conf/`, `archives/`), le
+  dossier ne contenant que cette image. `docker-compose.yml` construit depuis
+  `./docker` ; `.gitignore`, `README.md` et le commentaire du `Dockerfile`
+  pointent vers `docker/archives/` (issue #13). Une archive déjà placée dans
+  `docker/phpbb/archives/` doit être déplacée dans `docker/archives/`.
 
 ## [0.0.8] - 2026-12-20
 
-### Fixed
-- In GitHub Codespaces, the board used `localhost` for its absolute URLs
-  (redirections after login or logout, e-mails, feeds): phpBB builds them from
-  the `server_name` stored in the board, and the installation always wrote
-  `localhost`, `http://` and port 8080. The phpBB container now works out the
-  public URL of the board (`PHPBB_PUBLIC_URL`, else the Codespaces forwarded
-  URL from `CODESPACE_NAME` and `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`,
-  else `http://localhost:<PHPBB_PORT>/`), installs phpBB with it and writes it
-  into the server and cookie settings of the board on every start, so an
-  existing board follows a new Codespace or a return to a local computer
+### Corrigé
+- Dans GitHub Codespaces, le forum utilisait `localhost` pour ses adresses
+  absolues (redirections après connexion ou déconnexion, e-mails, flux) :
+  phpBB les construit à partir du `server_name` enregistré dans le forum, et
+  l’installation écrivait toujours `localhost`, `http://` et le port 8080. Le
+  conteneur phpBB détermine maintenant l’adresse publique du forum
+  (`PHPBB_PUBLIC_URL`, sinon l’adresse redirigée du Codespace à partir de
+  `CODESPACE_NAME` et `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`, sinon
+  `http://localhost:<PHPBB_PORT>/`), installe phpBB avec elle et l’écrit dans
+  les paramètres du serveur et des cookies du forum à chaque démarrage : un
+  forum existant suit un nouveau Codespace ou un retour sur un ordinateur
   (issue #12).
 
-### Changed
-- `docker-compose.yml` passes `PHPBB_PUBLIC_URL`, `CODESPACE_NAME` and
-  `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` to the phpBB container;
-  `.env.example` documents `PHPBB_PUBLIC_URL`.
-- The Codespace rebuilds the phpBB image on start (`docker compose up -d
-  --build`), so a change to the image is applied without a manual rebuild.
-- `README.md` describes the board URL and points to `CLAUDE.md`, the new
-  name of the working rules.
+### Modifié
+- `docker-compose.yml` transmet `PHPBB_PUBLIC_URL`, `CODESPACE_NAME` et
+  `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN` au conteneur phpBB ;
+  `.env.example` documente `PHPBB_PUBLIC_URL`.
+- Le Codespace reconstruit l’image phpBB au démarrage (`docker compose up -d
+  --build`) : une modification de l’image s’applique sans reconstruction
+  manuelle.
+- `README.md` décrit l’adresse du forum et renvoie vers `CLAUDE.md`, nouveau
+  nom des règles de travail.
 
 ## [0.0.7] - 2026-12-20
 
-### Changed
-- `AGENTS.md` translated into English and brought up to date: the obsolete
-  Codex Cloud section (`/workspace/...` paths, MariaDB helper scripts) is
-  replaced by the Docker test environment of this repository, and the
-  missing `Tools` folder is stated as such.
+### Modifié
+- `AGENTS.md` traduit en anglais et mis à jour : la section obsolète Codex
+  Cloud (chemins `/workspace/...`, scripts d’aide MariaDB) est remplacée par
+  l’environnement de test Docker du dépôt, et l’absence du dossier `Tools` est
+  signalée.
 
 ## [0.0.6] - 2026-12-20
 
-### Fixed
-- `docker-compose.yml` mounted `./autopolls`, `./recyclebin` and `./seourls`,
-  which no longer exist since the extensions moved to `bryxfr/`: Docker would
-  have created empty folders. The whole `bryxfr/` folder is now mounted as
-  `ext/bryxfr/`, so a new extension is available without editing the file.
-- The first installation no longer changes the owner of the mounted
-  extension files (`chown -R` on the web root skipped `ext/bryxfr/`), which
-  could make the repository files read-only for the user on Linux and in
-  GitHub Codespaces.
+### Corrigé
+- `docker-compose.yml` montait `./autopolls`, `./recyclebin` et `./seourls`,
+  qui n’existent plus depuis le déplacement des extensions dans `bryxfr/` :
+  Docker aurait créé des dossiers vides. Tout le dossier `bryxfr/` est
+  désormais monté comme `ext/bryxfr/` : une nouvelle extension est disponible
+  sans modifier le fichier.
+- La première installation ne change plus le propriétaire des fichiers
+  d’extension montés (le `chown -R` de la racine web saute `ext/bryxfr/`), ce
+  qui pouvait rendre les fichiers du dépôt en lecture seule pour l’utilisateur
+  sous Linux et dans GitHub Codespaces.
 
-### Changed
-- Leftover "Code Ami" names of the source repository `bryxfr/codeami`
-  replaced by neutral names: Docker Compose project `phpbb_ext`, image
-  `bryxfr/phpbb-test`, files and log prefix `phpbb-test`, board name
-  "phpBB extensions test". Because the Compose project name changed, the old
-  `codeami_*` volumes are no longer used: a fresh board is installed, and the
-  old volumes can be removed with `docker volume rm codeami_mariadb_data
-  codeami_phpbb_data`.
-- `README.md`, `CHANGELOG.md`, comments and log messages translated into
-  English. The README lists the display names of the extensions and the
-  version rules.
+### Modifié
+- Les noms « Code Ami » restés du dépôt source `bryxfr/codeami` sont remplacés
+  par des noms neutres : projet Docker Compose `phpbb_ext`, image
+  `bryxfr/phpbb-test`, fichiers et préfixe de journal `phpbb-test`, nom du
+  forum « phpBB extensions test ». Le nom du projet Compose ayant changé, les
+  anciens volumes `codeami_*` ne servent plus : un nouveau forum est installé,
+  et les anciens volumes peuvent être supprimés avec `docker volume rm
+  codeami_mariadb_data codeami_phpbb_data`.
+- `README.md`, `CHANGELOG.md`, commentaires et messages de journal traduits en
+  anglais. Le README liste les noms affichés des extensions et les règles de
+  version.
 
 ## [0.0.5] - 2026-12-20
 
-### Changed
-- Docker test environment copied from the `bryxfr/codeami` repository to the
-  root of the `bryxfr/phpbb_ext` repository, next to the extensions.
-- `docker-compose.yml` mounts `autopolls/`, `recyclebin/` and `seourls/`
-  directly in `ext/bryxfr/`: no need to clone `phpbb_ext` next to it any more.
+### Modifié
+- Environnement de test Docker copié du dépôt `bryxfr/codeami` à la racine du
+  dépôt `bryxfr/phpbb_ext`, à côté des extensions.
+- `docker-compose.yml` monte `autopolls/`, `recyclebin/` et `seourls/`
+  directement dans `ext/bryxfr/` : plus besoin de cloner `phpbb_ext` à côté.
 
-### Removed
-- `docker-compose.ext.yml` and the `PHPBB_EXT_PATH` variable, no longer
-  needed.
+### Supprimé
+- `docker-compose.ext.yml` et la variable `PHPBB_EXT_PATH`, devenus inutiles.
 
 ## [0.0.4] - 2026-12-20
 
-### Added
-- `docker-compose.ext.yml`: mounts a local copy of the `bryxfr/phpbb_ext`
-  repository in `ext/bryxfr/` (location set by `PHPBB_EXT_PATH`), to test the
-  extensions live.
+### Ajouté
+- `docker-compose.ext.yml` : monte une copie locale du dépôt
+  `bryxfr/phpbb_ext` dans `ext/bryxfr/` (emplacement défini par
+  `PHPBB_EXT_PATH`), pour tester les extensions en direct.
 
-### Fixed
-- Apache: `mod_rewrite` enabled and `.htaccess` files read (`AllowOverride
-  All` on `/var/www/`), like a shared host. The phpBB protections
-  (`config.php`, `store/`...) and the rewritten URLs of the extensions now
-  apply.
+### Corrigé
+- Apache : `mod_rewrite` activé et fichiers `.htaccess` lus (`AllowOverride
+  All` sur `/var/www/`), comme un hébergement mutualisé. Les protections de
+  phpBB (`config.php`, `store/`…) et les adresses réécrites des extensions
+  s’appliquent désormais.
 
 ## [0.0.3] - 2026-12-20
 
-### Removed
-- References to former projects (README, comments, Docker image) and the
-  extensions folder mounted in phpBB.
-- Test administrator address replaced by `admin@example.com`.
+### Supprimé
+- Références à d’anciens projets (README, commentaires, image Docker) et le
+  dossier d’extensions monté dans phpBB.
+- Adresse de l’administrateur de test remplacée par `admin@example.com`.
 
 ## [0.0.2] - 2026-12-20
 
-### Fixed
-- phpBB error 500 in the `development` environment: the official archive does
-  not contain `config/development/`. This folder is taken from the phpBB
-  repository (`release-3.3.20`) with `require_dev_dependencies: false`,
-  copied into the image and restored on start if missing.
+### Corrigé
+- Erreur 500 de phpBB dans l’environnement `development` : l’archive
+  officielle ne contient pas `config/development/`. Ce dossier est repris du
+  dépôt phpBB (`release-3.3.20`) avec `require_dev_dependencies: false`, copié
+  dans l’image et restauré au démarrage s’il manque.
 
 ## [0.0.1] - 2026-12-20
 
-### Added
-- Docker Compose test environment: phpBB 3.3.20 (PHP 8.1 + Apache),
-  MariaDB 10.11, phpMyAdmin 5 and Mailpit.
-- Automatic phpBB installation on first start (command line installer),
-  e-mails sent to Mailpit over SMTP.
-- GitHub Codespaces configuration (`.devcontainer/`) with Docker-in-Docker
-  and forwarding of ports 8080, 8081 and 8025.
-- Support for the `X-Forwarded-*` headers so that the URLs generated by phpBB
-  are correct behind the Codespaces proxy.
-- `README.md`, `VERSION`, `.env.example`, `.editorconfig` files.
+### Ajouté
+- Environnement de test Docker Compose : phpBB 3.3.20 (PHP 8.1 + Apache),
+  MariaDB 10.11, phpMyAdmin 5 et Mailpit.
+- Installation automatique de phpBB au premier démarrage (installateur en
+  ligne de commande), e-mails envoyés à Mailpit en SMTP.
+- Configuration GitHub Codespaces (`.devcontainer/`) avec Docker-in-Docker et
+  redirection des ports 8080, 8081 et 8025.
+- Prise en charge des en-têtes `X-Forwarded-*` pour que les adresses générées
+  par phpBB soient correctes derrière le proxy de Codespaces.
+- Fichiers `README.md`, `VERSION`, `.env.example` et `.editorconfig`.
