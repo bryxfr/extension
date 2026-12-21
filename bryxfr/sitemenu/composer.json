@@ -1,0 +1,23 @@
+{
+    "name": "bryxfr/sitemenu",
+    "type": "phpbb-extension",
+    "description": "Adds a menu of custom links under the header of the board, with sub-menus, buttons, icons and visibility by member level, managed from the ACP.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.0",
+    "time": "2026-12-21",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0"
+    },
+    "extra": {
+        "display-name": "Site Menu",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+        }
+    }
+}

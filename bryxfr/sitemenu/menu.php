@@ -1,0 +1,385 @@
+<?php
+/**
+ *
+ * Site Menu. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\sitemenu;
+
+/**
+ * Links of the menu: storage, tree, and who sees them.
+ */
+class menu
+{
+	/** @var string Cache entry of the links */
+	const CACHE_KEY = '_bryxfr_sitemenu';
+
+	/** @var int Most links in the menu */
+	const MAX_ITEMS = 100;
+
+	/** @var int Deepest level: links, sub-links and their own sub-links */
+	const MAX_DEPTH = 3;
+
+	/** Zones of the bar */
+	const ZONE_LEFT = 0;
+	const ZONE_RIGHT = 1;
+
+	/** Ways to show a link */
+	const STYLE_LINK = 0;
+	const STYLE_BUTTON = 1;
+	const STYLE_ICON = 2;
+
+	/** Who sees a link, each level including the next ones */
+	const AUDIENCE_ALL = 0;
+	const AUDIENCE_MEMBERS = 1;
+	const AUDIENCE_MODERATORS = 2;
+	const AUDIENCE_ADMINISTRATORS = 3;
+	const AUDIENCE_FOUNDERS = 4;
+
+	/** @var \phpbb\cache\driver\driver_interface */
+	protected $cache;
+
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
+	/** @var string */
+	protected $table;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\cache\driver\driver_interface	$cache
+	 * @param \phpbb\db\driver\driver_interface		$db
+	 * @param string								$table
+	 */
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\db\driver\driver_interface $db, $table)
+	{
+		$this->cache = $cache;
+		$this->db = $db;
+		$this->table = $table;
+	}
+
+	/**
+	 * All links, by ID, in their order.
+	 *
+	 * @return array
+	 */
+	public function all()
+	{
+		$items = $this->cache->get(self::CACHE_KEY);
+
+		if ($items === false)
+		{
+			$items = array();
+
+			$sql = 'SELECT *
+				FROM ' . $this->table . '
+				ORDER BY item_zone ASC, parent_id ASC, item_order ASC, item_id ASC';
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$items[(int) $row['item_id']] = array(
+					'id'			=> (int) $row['item_id'],
+					'parent_id'		=> (int) $row['parent_id'],
+					'order'			=> (int) $row['item_order'],
+					'label'			=> $row['item_label'],
+					'url'			=> $row['item_url'],
+					'icon'			=> $row['item_icon'],
+					'audience'		=> (int) $row['item_audience'],
+					'visible'		=> (bool) $row['item_visible'],
+					'new_window'	=> (bool) $row['item_new_window'],
+					'zone'			=> (int) $row['item_zone'],
+					'style'			=> (int) $row['item_style'],
+				);
+			}
+			$this->db->sql_freeresult($result);
+
+			$this->cache->put(self::CACHE_KEY, $items);
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Links of a zone as a tree: each link with its 'children' and its 'depth'.
+	 *
+	 * @param array	$items	From all()
+	 * @param int	$zone
+	 * @return array
+	 */
+	public function tree(array $items, $zone)
+	{
+		$children = array();
+		foreach ($items as $item)
+		{
+			$children[$item['parent_id']][] = $item;
+		}
+
+		$build = function ($parent_id, $depth) use (&$build, $children, $zone) {
+			$branch = array();
+
+			if (isset($children[$parent_id]))
+			{
+				foreach ($children[$parent_id] as $item)
+				{
+					if ($item['zone'] !== $zone)
+					{
+						continue;
+					}
+
+					$item['depth'] = $depth;
+					$item['children'] = $build($item['id'], $depth + 1);
+					$branch[] = $item;
+				}
+			}
+
+			return $branch;
+		};
+
+		return $build(0, 1);
+	}
+
+	/**
+	 * Part of a tree a visitor sees: shown links of their level, a hidden link taking its sub-links with it.
+	 *
+	 * @param array	$tree
+	 * @param int	$level
+	 * @return array
+	 */
+	public function visible(array $tree, $level)
+	{
+		$branch = array();
+
+		foreach ($tree as $item)
+		{
+			if ($item['visible'] && $item['audience'] <= $level)
+			{
+				$item['children'] = $this->visible($item['children'], $level);
+				$branch[] = $item;
+			}
+		}
+
+		return $branch;
+	}
+
+	/**
+	 * Level of the visitor: guest or bot, member, moderator, administrator or founder.
+	 *
+	 * @param \phpbb\user		$user
+	 * @param \phpbb\auth\auth	$auth
+	 * @return int
+	 */
+	public static function level(\phpbb\user $user, \phpbb\auth\auth $auth)
+	{
+		if (empty($user->data['is_registered']) || !empty($user->data['is_bot']))
+		{
+			return self::AUDIENCE_ALL;
+		}
+
+		if ((int) $user->data['user_type'] === USER_FOUNDER)
+		{
+			return self::AUDIENCE_FOUNDERS;
+		}
+
+		if ($auth->acl_get('a_'))
+		{
+			return self::AUDIENCE_ADMINISTRATORS;
+		}
+
+		if ($auth->acl_get('m_') || $auth->acl_getf_global('m_'))
+		{
+			return self::AUDIENCE_MODERATORS;
+		}
+
+		return self::AUDIENCE_MEMBERS;
+	}
+
+	/**
+	 * Adds or changes a link.
+	 *
+	 * @param array	$data		Columns of the table
+	 * @param int	$item_id	0 to add
+	 * @return int	ID of the link
+	 */
+	public function save(array $data, $item_id = 0)
+	{
+		if ($item_id)
+		{
+			$sql = 'UPDATE ' . $this->table . '
+				SET ' . $this->db->sql_build_array('UPDATE', $data) . '
+				WHERE item_id = ' . (int) $item_id;
+			$this->db->sql_query($sql);
+		}
+		else
+		{
+			$this->db->sql_query('INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', $data));
+			$item_id = (int) $this->db->sql_nextid();
+		}
+
+		$this->cache->destroy(self::CACHE_KEY);
+
+		return (int) $item_id;
+	}
+
+	/**
+	 * Deletes a link that has no sub-link.
+	 *
+	 * @param int $item_id
+	 * @return void
+	 */
+	public function delete($item_id)
+	{
+		$sql = 'DELETE FROM ' . $this->table . '
+			WHERE item_id = ' . (int) $item_id;
+		$this->db->sql_query($sql);
+
+		$this->cache->destroy(self::CACHE_KEY);
+	}
+
+	/**
+	 * Swaps a link with the previous or next one of the same parent and zone, and numbers them again.
+	 *
+	 * @param int $item_id
+	 * @param int $direction -1 up, 1 down
+	 * @return void
+	 */
+	public function move($item_id, $direction)
+	{
+		$items = $this->all();
+		$item = $items[$item_id];
+
+		$siblings = array();
+		foreach ($items as $other)
+		{
+			if ($other['parent_id'] === $item['parent_id'] && $other['zone'] === $item['zone'])
+			{
+				$siblings[] = $other['id'];
+			}
+		}
+
+		$position = array_search($item_id, $siblings, true);
+		$target = $position + $direction;
+		if ($target < 0 || $target >= count($siblings))
+		{
+			return;
+		}
+
+		$siblings[$position] = $siblings[$target];
+		$siblings[$target] = $item_id;
+
+		$this->db->sql_transaction('begin');
+		foreach ($siblings as $order => $id)
+		{
+			$sql = 'UPDATE ' . $this->table . '
+				SET item_order = ' . ($order + 1) . '
+				WHERE item_id = ' . (int) $id;
+			$this->db->sql_query($sql);
+		}
+		$this->db->sql_transaction('commit');
+
+		$this->cache->destroy(self::CACHE_KEY);
+	}
+
+	/**
+	 * Order for a link placed last under a parent, in a zone.
+	 *
+	 * @param int $parent_id
+	 * @param int $zone
+	 * @return int
+	 */
+	public function next_order($parent_id, $zone)
+	{
+		$order = 0;
+
+		foreach ($this->all() as $item)
+		{
+			if ($item['parent_id'] === (int) $parent_id && $item['zone'] === (int) $zone)
+			{
+				$order = max($order, $item['order']);
+			}
+		}
+
+		return $order + 1;
+	}
+
+	/**
+	 * Level of a link in the tree, 1 for a link of the bar.
+	 *
+	 * @param array	$items
+	 * @param int	$item_id
+	 * @return int
+	 */
+	public static function depth(array $items, $item_id)
+	{
+		$depth = 0;
+
+		for ($id = (int) $item_id; $id && isset($items[$id]) && $depth <= self::MAX_DEPTH; $id = $items[$id]['parent_id'])
+		{
+			$depth++;
+		}
+
+		return $depth;
+	}
+
+	/**
+	 * How many levels of sub-links a link carries, 0 without sub-link.
+	 *
+	 * @param array	$items
+	 * @param int	$item_id
+	 * @return int
+	 */
+	public static function height(array $items, $item_id)
+	{
+		$height = 0;
+
+		foreach ($items as $item)
+		{
+			if ($item['parent_id'] === (int) $item_id)
+			{
+				$height = max($height, 1 + self::height($items, $item['id']));
+			}
+		}
+
+		return $height;
+	}
+
+	/**
+	 * Whether an address can be used: http(s) address, or path of the site starting with one slash.
+	 * No space, no control character, no backslash, 255 characters at most.
+	 *
+	 * @param string $url
+	 * @return bool
+	 */
+	public static function valid_url($url)
+	{
+		if ($url === '' || strlen($url) > 255 || preg_match('/[\x00-\x20\x7f\\\\]/', $url))
+		{
+			return false;
+		}
+
+		if ($url[0] === '/')
+		{
+			return !isset($url[1]) || $url[1] !== '/';
+		}
+
+		return (bool) preg_match('#^https?://[a-z0-9.-]+(?::[0-9]{1,5})?(?:[/?\#].*)?$#iD', $url);
+	}
+
+	/**
+	 * Font Awesome icon name, from "home", "fa-home" or "fa fa-home"; empty when the name is not usable.
+	 *
+	 * @param string $icon
+	 * @return string
+	 */
+	public static function icon($icon)
+	{
+		$icon = strtolower(trim($icon));
+		$icon = preg_replace('#^(?:fa\s+)?fa-#', '', $icon);
+
+		return preg_match('#^[a-z0-9]+(?:-[a-z0-9]+)*$#', $icon) && strlen($icon) <= 40 ? $icon : '';
+	}
+}

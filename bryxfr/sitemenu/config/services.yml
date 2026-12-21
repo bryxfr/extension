@@ -1,0 +1,17 @@
+services:
+    bryxfr.sitemenu.menu:
+        class: bryxfr\sitemenu\menu
+        arguments:
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '%core.table_prefix%bryxfr_sitemenu'
+
+    bryxfr.sitemenu.listener:
+        class: bryxfr\sitemenu\event\listener
+        arguments:
+            - '@auth'
+            - '@template'
+            - '@user'
+            - '@bryxfr.sitemenu.menu'
+        tags:
+            - { name: event.listener }

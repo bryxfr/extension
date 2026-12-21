@@ -1,0 +1,12 @@
+{% if S_BRYXFR_SITEMENU %}
+	<nav class="bryxfr-sitemenu" aria-label="{{ lang('BRYXFR_SITEMENU')|e('html_attr') }}">
+		<ul class="bryxfr-sitemenu-zone bryxfr-sitemenu-left">
+			{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': bryxfr_sitemenu_left} %}
+		</ul>
+		{% if bryxfr_sitemenu_right %}
+			<ul class="bryxfr-sitemenu-zone bryxfr-sitemenu-right">
+				{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': bryxfr_sitemenu_right} %}
+			</ul>
+		{% endif %}
+	</nav>
+{% endif %}

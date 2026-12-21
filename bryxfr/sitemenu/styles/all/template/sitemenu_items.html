@@ -1,0 +1,21 @@
+{% for item in items %}
+	<li class="bryxfr-sitemenu-item">
+		{% if item.S_CHILDREN %}
+			<details class="bryxfr-sitemenu-parent">
+				<summary>{% if item.ICON %}<i class="icon fa-{{ item.ICON }} fa-fw" aria-hidden="true"></i> {% endif %}{{ item.LABEL|e }}</summary>
+				<ul class="bryxfr-sitemenu-sub">
+					{% if item.URL %}
+						<li class="bryxfr-sitemenu-item"><a href="{{ item.URL|e('html_attr') }}"{% if item.S_NEW_WINDOW %} target="_blank" rel="noopener"{% endif %}>{{ item.LABEL|e }}</a></li>
+					{% endif %}
+					{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': item.sub} %}
+				</ul>
+			</details>
+		{% elseif item.URL %}
+			<a href="{{ item.URL|e('html_attr') }}" class="{% if item.S_BUTTON %}button {% endif %}bryxfr-sitemenu-link"{% if item.S_ICON_ONLY %} title="{{ item.LABEL|e('html_attr') }}" aria-label="{{ item.LABEL|e('html_attr') }}"{% endif %}{% if item.S_NEW_WINDOW %} target="_blank" rel="noopener"{% endif %}>
+				{% if item.ICON %}<i class="icon fa-{{ item.ICON }} fa-fw" aria-hidden="true"></i>{% endif %}{% if not item.S_ICON_ONLY %}<span>{{ item.LABEL|e }}</span>{% endif %}
+			</a>
+		{% else %}
+			<span class="bryxfr-sitemenu-text">{% if item.ICON %}<i class="icon fa-{{ item.ICON }} fa-fw" aria-hidden="true"></i> {% endif %}{{ item.LABEL|e }}</span>
+		{% endif %}
+	</li>
+{% endfor %}

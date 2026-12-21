@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.29] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/sitemenu` (Site Menu) 1.0.0, menu de liens personnalisés
+  sous l’en-tête, vide à l’installation (issue #26), listée dans `README.md`.
+
 ## [0.0.28] - 2026-12-21
 
 ### Ajouté

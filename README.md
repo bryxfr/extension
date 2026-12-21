@@ -27,6 +27,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
 | `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |
 | `bryxfr/sitemap/`         | `bryxfr/sitemap`         | Sitemap           |
+| `bryxfr/sitemenu/`        | `bryxfr/sitemenu`        | Site Menu         |
 | `bryxfr/theme/`           | `bryxfr/theme`           | Theme Editor      |
 | `bryxfr/whois/`           | `bryxfr/whois`           | Whois             |
 
