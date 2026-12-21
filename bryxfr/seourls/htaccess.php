@@ -16,7 +16,9 @@ if (!defined('IN_PHPBB'))
 }
 
 /**
- * Web server rules (contrib/htaccess.txt) in the .htaccess file of the board, right after "RewriteEngine on".
+ * Web server rules (contrib/htaccess.txt) in the .htaccess file of the board, right after the "RewriteEngine on" of
+ * phpBB: the last one before the phpBB rule that sends other requests to app.php, so a "RewriteEngine On" added above
+ * by the host (HTTPS redirection, cache) is never used.
  *
  * Enabled extension: the rules are between the BEGIN and END markers.
  * Disabled or removed extension: the same addresses are sent by a 301 redirection to their phpBB page, between the
@@ -25,7 +27,8 @@ if (!defined('IN_PHPBB'))
  * one, which would bring them back here in a loop.
  *
  * Writing also takes out what is left of earlier rules: a marker alone, or lines of contrib/htaccess.txt pasted
- * by hand. The file is read and written under an exclusive lock, copied first to BACKUP, then read again: a write that
+ * by hand. Lines that the host panel added inside a block of the extension are kept, right above the new block.
+ * The file is read and written under an exclusive lock, copied first to BACKUP, then read again: a write that
  * cannot be checked puts the file back as it was. Nothing happens when the file is missing or cannot be written, or
  * when the board path cannot be written safely in a redirection rule.
  */
@@ -46,6 +49,21 @@ class htaccess
 	const FAILED = 0;
 	const PRESENT = 1;
 	const WRITTEN = 2;
+
+	/** States of the rules of the enabled extension, given by state(). */
+	const STATE_INTACT = 'INTACT';
+	const STATE_MISSING = 'MISSING';
+	const STATE_ALTERED = 'ALTERED';
+	const STATE_UNREADABLE = 'UNREADABLE';
+
+	/** phpBB rule that sends the other requests to app.php: the rules of the extension must come before it. */
+	const PHPBB_RULE = '~^[ \t]*RewriteRule[ \t]+.*\bapp\.php\b~mi';
+
+	/** Place of the removed block in the cleaned content, while it is written. */
+	const PLACE = "\0bryxfr/seourls\0\n";
+
+	/** "RewriteEngine on" line. */
+	const ENGINE = '~^[ \t]*RewriteEngine[ \t]+on[ \t]*\R~mi';
 
 	/** @var string */
 	private $root_path;
@@ -71,6 +89,18 @@ class htaccess
 	}
 
 	/**
+	 * Object for the board of the configuration.
+	 *
+	 * @param \phpbb\config\config $config	Configuration
+	 * @param string $root_path				phpBB root path
+	 * @return self
+	 */
+	public static function create(\phpbb\config\config $config, string $root_path): self
+	{
+		return new self($root_path, __DIR__ . '/', (string) $config['script_path']);
+	}
+
+	/**
 	 * Rules of the enabled extension.
 	 *
 	 * @return int FAILED, PRESENT (already in the file) or WRITTEN
@@ -88,6 +118,59 @@ class htaccess
 	public function keep(): int
 	{
 		return $this->write(self::KEPT_BEGIN, self::KEPT_END, true);
+	}
+
+	/**
+	 * State of the rules of the enabled extension in the .htaccess file.
+	 *
+	 * INTACT: one block, as in contrib/htaccess.txt, after "RewriteEngine on" and before the phpBB rule (or the
+	 * lines pasted by hand without markers); MISSING: no rule and no marker; ALTERED: anything else (lines changed,
+	 * added or taken out, marker alone, block moved, redirections of the disabled extension); UNREADABLE: no file.
+	 *
+	 * @return string STATE_INTACT, STATE_MISSING, STATE_ALTERED or STATE_UNREADABLE
+	 */
+	public function state(): string
+	{
+		$file = $this->root_path . '.htaccess';
+		$rules = $this->rules($this->lines());
+
+		if ($rules === array() || !is_file($file) || !is_readable($file))
+		{
+			return self::STATE_UNREADABLE;
+		}
+		$content = (string) @file_get_contents($file);
+		$counts = array_map(function ($marker) use ($content)
+		{
+			return preg_match_all($this->marker($marker), $content);
+		}, array(self::BEGIN, self::END, self::KEPT_BEGIN, self::KEPT_END));
+
+		if ($counts === array(0, 0, 0, 0))
+		{
+			return $this->present($content, $rules) ? self::STATE_INTACT : self::STATE_MISSING;
+		}
+
+		if ($counts !== array(1, 1, 0, 0) || !preg_match($this->block(self::BEGIN, self::END), $content, $match, PREG_OFFSET_CAPTURE))
+		{
+			return self::STATE_ALTERED;
+		}
+		$block = array_values(array_filter(array_map('trim', preg_split('~\R~', $match[1][0])), 'strlen'));
+		$at = $match[0][1];
+		$engine = preg_match(self::ENGINE, substr($content, 0, $at));
+		$phpbb = preg_match(self::PHPBB_RULE, $content, $rule, PREG_OFFSET_CAPTURE) ? $rule[0][1] : PHP_INT_MAX;
+
+		return $block === $rules && $engine && $at < $phpbb ? self::STATE_INTACT : self::STATE_ALTERED;
+	}
+
+	/**
+	 * Lines to paste by hand when the file cannot be written: the block of the enabled extension.
+	 *
+	 * @return string
+	 */
+	public function expected(): string
+	{
+		$rules = $this->rules($this->lines());
+
+		return $rules === array() ? '' : implode("\n", array_merge(array(self::BEGIN), $rules, array(self::END)));
 	}
 
 	/**
@@ -113,10 +196,7 @@ class htaccess
 			return self::FAILED;
 		}
 		$lines = $this->lines();
-		$rules = array_values(array_filter($lines, static function ($line)
-		{
-			return strpos($line, 'Rewrite') === 0;
-		}));
+		$rules = $this->rules($lines);
 		$written = $redirect ? array_map(array($this, 'redirection'), $rules) : $rules;
 		$handle = is_writable($file) ? @fopen($file, 'r+') : false;
 
@@ -138,14 +218,20 @@ class htaccess
 		{
 			$content = (string) stream_get_contents($handle);
 			$eol = strpos($content, "\r\n") !== false ? "\r\n" : "\n";
-			$cleaned = $this->clean($content, $lines);
+			$host = array();
+			$cleaned = $this->clean($content, $lines, $host);
+			$place = strpos($cleaned, self::PLACE);
+			$cleaned = str_replace(self::PLACE, '', $cleaned);
+			$at = $this->anchor($cleaned, $place === false ? null : $place);
 
-			if ($rules === array() || !preg_match('~^[ \t]*RewriteEngine[ \t]+on[ \t]*\R~mi', $cleaned, $match, PREG_OFFSET_CAPTURE))
+			if ($rules === array() || $at === null)
 			{
 				return self::FAILED;
 			}
-			$at = $match[0][1] + strlen($match[0][0]);
-			$cleaned = substr($cleaned, 0, $at) . $begin . $eol . implode($eol, $written) . $eol . $end . $eol . substr($cleaned, $at);
+
+			// Lines of the host found inside a block stay above the new block.
+			$added = array_merge($host, array($begin), $written, array($end));
+			$cleaned = substr($cleaned, 0, $at) . implode($eol, $added) . $eol . substr($cleaned, $at);
 
 			if ($cleaned === $content)
 			{
@@ -212,22 +298,40 @@ class htaccess
 	/**
 	 * Content without the rules: blocks between markers, markers left alone, and lines of contrib/htaccess.txt.
 	 *
+	 * The other lines found inside a block (added by the host panel or by hand) are taken out with the block and
+	 * given back in $host, so they are never lost. The first block of the enabled or disabled extension is replaced
+	 * by PLACE, so the new block can be written at the same place.
+	 *
 	 * @param string $content	Content of the .htaccess file
 	 * @param array $lines		Lines of contrib/htaccess.txt
+	 * @param array $host		Lines of the host found inside the blocks (output)
 	 * @return string
 	 */
-	private function clean(string $content, array $lines): string
+	private function clean(string $content, array $lines, array &$host): string
 	{
 		$markers = array(
 			array(self::BEGIN, self::END),
 			array(self::KEPT_BEGIN, self::KEPT_END),
 		);
+		$own = array_merge($lines, array_merge(...$markers), array_map(array($this, 'redirection'), $this->rules($lines)));
+		$place = self::PLACE;
 
 		foreach ($markers as $pair)
 		{
-			$begin = preg_quote($pair[0], '~');
-			$end = preg_quote($pair[1], '~');
-			$content = (string) preg_replace('~^[ \t]*' . $begin . '[ \t]*\R.*?^[ \t]*' . $end . '[ \t]*(?:\R|$)~ms', '', $content);
+			$content = (string) preg_replace_callback($this->block($pair[0], $pair[1]), static function ($match) use ($own, &$host, &$place)
+			{
+				foreach (preg_split('~\R~', $match[1]) as $line)
+				{
+					if (trim($line) !== '' && !in_array(trim($line), $own, true))
+					{
+						$host[] = rtrim($line);
+					}
+				}
+				$replaced = $place;
+				$place = '';
+
+				return $replaced;
+			}, $content);
 		}
 		$lines = array_merge(array_merge(...$markers), $lines);
 
@@ -260,6 +364,73 @@ class htaccess
 		}
 
 		return $rules !== array();
+	}
+
+	/**
+	 * Position of the block: right after the "RewriteEngine on" line of phpBB (the last one before the phpBB rule that
+	 * sends other requests to app.php, or the first one of the file when there is no such rule), or the place of the
+	 * former block when it is between that line and the phpBB rule.
+	 *
+	 * @param string $content	Content of the .htaccess file, without the blocks
+	 * @param int|null $place	Place of the former block
+	 * @return int|null Offset, null without "RewriteEngine on"
+	 */
+	private function anchor(string $content, ?int $place): ?int
+	{
+		$phpbb = preg_match(self::PHPBB_RULE, $content, $rule, PREG_OFFSET_CAPTURE) ? $rule[0][1] : null;
+
+		if (!preg_match_all(self::ENGINE, $content, $matches, PREG_OFFSET_CAPTURE))
+		{
+			return null;
+		}
+		$at = null;
+
+		foreach ($matches[0] as $match)
+		{
+			if ($at === null || ($phpbb !== null && $match[1] < $phpbb))
+			{
+				$at = $match[1] + strlen($match[0]);
+			}
+		}
+
+		return $place !== null && $place >= $at && ($phpbb === null || $place <= $phpbb) ? $place : $at;
+	}
+
+	/**
+	 * Pattern of a block between two markers; the lines inside are in the first group.
+	 *
+	 * @param string $begin	First marker
+	 * @param string $end	Last marker
+	 * @return string
+	 */
+	private function block(string $begin, string $end): string
+	{
+		return '~^[ \t]*' . preg_quote($begin, '~') . '[ \t]*\R(.*?)^[ \t]*' . preg_quote($end, '~') . '[ \t]*(?:\R|$)~ms';
+	}
+
+	/**
+	 * Pattern of a marker alone on its line.
+	 *
+	 * @param string $marker	Marker
+	 * @return string
+	 */
+	private function marker(string $marker): string
+	{
+		return '~^[ \t]*' . preg_quote($marker, '~') . '[ \t]*\r?$~m';
+	}
+
+	/**
+	 * Rewrite lines (RewriteCond, RewriteRule) of contrib/htaccess.txt.
+	 *
+	 * @param array $lines	Lines of contrib/htaccess.txt
+	 * @return array
+	 */
+	private function rules(array $lines): array
+	{
+		return array_values(array_filter($lines, static function ($line)
+		{
+			return strpos($line, 'Rewrite') === 0;
+		}));
 	}
 
 	/**

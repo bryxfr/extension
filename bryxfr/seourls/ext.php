@@ -95,7 +95,7 @@ class ext extends \phpbb\extension\base
 	private function htaccess(bool $add): void
 	{
 		$config = $this->container->get('config');
-		$rules = new htaccess($this->container->getParameter('core.root_path'), $this->extension_path, (string) $config['script_path']);
+		$rules = htaccess::create($config, $this->container->getParameter('core.root_path'));
 
 		$result = $add ? $rules->add() : $rules->keep();
 		$config->set(event\listener::RULES, $add && $result !== htaccess::FAILED ? 1 : 0);

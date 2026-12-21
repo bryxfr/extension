@@ -19,6 +19,23 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_BRYXFR_SEOURLS'						=> 'SEO Urls',
+	'ACP_BRYXFR_SEOURLS_HTACCESS'				=> 'Règles du .htaccess',
+	'ACP_BRYXFR_SEOURLS_HTACCESS_EXPLAIN'		=> 'Les adresses lisibles ont besoin des règles de l’extension dans le fichier .htaccess du forum, entre « # BEGIN bryxfr/seourls » et « # END bryxfr/seourls ». Le panneau d’un hébergeur (version de PHP, redirection HTTPS, cache) peut réécrire ce fichier et les retirer. La régénération ne remplace que le bloc de l’extension : toutes les autres lignes sont gardées, et les lignes ajoutées dans le bloc sont déplacées au-dessus.',
+	'ACP_BRYXFR_SEOURLS_STATE_INTACT'			=> 'Les règles de SEO Urls sont en place dans le fichier .htaccess.',
+	'ACP_BRYXFR_SEOURLS_STATE_MISSING'			=> 'Les règles de SEO Urls sont absentes du fichier .htaccess : les adresses lisibles aboutissent à une erreur « Page non trouvée ».',
+	'ACP_BRYXFR_SEOURLS_STATE_ALTERED'			=> 'Les règles de SEO Urls ont été modifiées dans le fichier .htaccess (lignes changées ou déplacées, marqueur seul) : certaines adresses lisibles peuvent ne plus fonctionner.',
+	'ACP_BRYXFR_SEOURLS_STATE_UNREADABLE'		=> 'Le fichier .htaccess du forum ne peut pas être lu : les règles de SEO Urls ne peuvent pas être vérifiées.',
+	'ACP_BRYXFR_SEOURLS_LINKS_OFF'				=> 'Les liens lisibles sont désactivés car les règles n’ont pas pu être écrites. Régénérez les règles pour les activer.',
+	'ACP_BRYXFR_SEOURLS_CHECK'					=> 'Vérifier les règles',
+	'ACP_BRYXFR_SEOURLS_RULES'					=> 'Règles de l’extension',
+	'ACP_BRYXFR_SEOURLS_EXPECTED'				=> 'Bloc attendu',
+	'ACP_BRYXFR_SEOURLS_EXPECTED_EXPLAIN'		=> 'Si le fichier ne peut pas être écrit, collez ces lignes à la main juste après la ligne « RewriteEngine on » de phpBB, avant la règle qui envoie les requêtes vers app.php.',
+	'ACP_BRYXFR_SEOURLS_REGENERATE'				=> 'Régénérer les règles',
+	'ACP_BRYXFR_SEOURLS_REGENERATED'			=> 'Les règles de SEO Urls sont en place dans le fichier .htaccess.',
+	'ACP_BRYXFR_SEOURLS_REGENERATE_FAILED'		=> 'Le fichier .htaccess n’a pas pu être écrit : les liens lisibles sont désactivés. Collez le bloc attendu à la main, puis régénérez de nouveau les règles.',
+
+	'LOG_BRYXFR_SEOURLS_HTACCESS_REGENERATED'	=> '<strong>SEO Urls : règles du fichier .htaccess régénérées</strong>',
 	'LOG_BRYXFR_SEOURLS_HTACCESS_ADD_FAILED'	=> '<strong>SEO Urls : les règles n’ont pas pu être écrites dans le fichier .htaccess</strong><br />» Les liens lisibles restent désactivés. Ajoutez à la main les lignes de contrib/htaccess.txt, puis réactivez l’extension.',
 	'LOG_BRYXFR_SEOURLS_HTACCESS_KEEP_FAILED'	=> '<strong>SEO Urls : les redirections n’ont pas pu être écrites dans le fichier .htaccess</strong><br />» Les adresses lisibles déjà partagées peuvent ne plus fonctionner.',
 ));

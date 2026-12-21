@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Protection des règles du `.htaccess` contre les panneaux d’hébergeur (LWS, o2switch…) qui réécrivent ce fichier (issue #23) :
+  - les lignes ajoutées par l’hébergeur à l’intérieur du bloc `# BEGIN/END bryxfr/seourls` ne sont plus supprimées : elles sont gardées juste au-dessus du nouveau bloc ;
+  - le bloc est écrit après le `RewriteEngine on` de phpBB (le dernier avant la règle `app.php`), et non après un `RewriteEngine On` ajouté plus haut par l’hébergeur ; un bloc déjà bien placé reste à sa place.
+- Nouveau module ACP « SEO Urls › Règles du .htaccess » (permission `a_server`) : état des règles (en place, absentes, modifiées ou déplacées, fichier illisible), bloc attendu à copier à la main, bouton « Régénérer les règles » protégé par une clé de formulaire et noté dans le journal d’administration (`LOG_BRYXFR_SEOURLS_HTACCESS_REGENERATED`). La régénération réactive les liens lisibles s’ils avaient été coupés par un échec d’écriture.
+- Avertissement sur l’index de l’ACP quand les règles sont absentes ou modifiées, avec un lien vers le module.
+- Migration `v102` (module ACP), service `bryxfr.seourls.htaccess`.
+
 ## 1.0.1
 
 - Documentation en français : `README.md` et ce journal (issue #17). Aucun changement du code.

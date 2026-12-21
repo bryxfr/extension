@@ -16,3 +16,22 @@ services:
             - '%core.php_ext%'
         tags:
             - { name: event.listener }
+
+    bryxfr.seourls.htaccess:
+        class: bryxfr\seourls\htaccess
+        factory: ['bryxfr\seourls\htaccess', 'create']
+        arguments:
+            - '@config'
+            - '%core.root_path%'
+
+    bryxfr.seourls.acp_listener:
+        class: bryxfr\seourls\event\acp_listener
+        arguments:
+            - '@bryxfr.seourls.htaccess'
+            - '@auth'
+            - '@template'
+            - '%core.root_path%'
+            - '%core.adm_relative_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
