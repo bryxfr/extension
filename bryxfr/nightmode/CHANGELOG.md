@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Correction : en apparence claire, le bouton de l’en-tête affichait la lune et le soleil ; seule la lune s’affiche désormais (le soleil en apparence sombre).
+
 ## 1.0.0
 
 - Feuille de style sombre pour prosilver (et les styles qui en héritent) et pour l’ACP, appliquée dès le premier affichage par une requête média, sans script ; l’impression reste claire.

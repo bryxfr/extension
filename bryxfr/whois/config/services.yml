@@ -1,0 +1,34 @@
+services:
+    bryxfr.whois.client:
+        class: bryxfr\whois\client
+
+    bryxfr.whois.lookup:
+        class: bryxfr\whois\lookup
+        arguments:
+            - '@bryxfr.whois.client'
+            - '@cache.driver'
+            - '@config'
+
+    bryxfr.whois.summary:
+        class: bryxfr\whois\summary
+
+    bryxfr.whois.controller:
+        class: bryxfr\whois\controller\main
+        arguments:
+            - '@bryxfr.whois.lookup'
+            - '@bryxfr.whois.summary'
+            - '@auth'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+
+    bryxfr.whois.listener:
+        class: bryxfr\whois\event\listener
+        arguments:
+            - '@auth'
+            - '@controller.helper'
+            - '@language'
+        tags:
+            - { name: event.listener }

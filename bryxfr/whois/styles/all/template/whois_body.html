@@ -1,0 +1,56 @@
+{% include 'overall_header.html' %}
+
+<h2 class="bryxfr-whois-title">{{ lang('BRYXFR_WHOIS') }}</h2>
+
+<form method="get" action="{{ U_BRYXFR_WHOIS }}" id="bryxfr-whois-form">
+	<div class="panel">
+		<div class="inner">
+			<fieldset>
+				<dl>
+					<dt><label for="bryxfr-whois-q">{{ lang('BRYXFR_WHOIS_QUERY') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_WHOIS_QUERY_EXPLAIN') }}</span></dt>
+					<dd><input type="text" name="q" id="bryxfr-whois-q" class="inputbox autowidth" size="40" maxlength="255" value="{{ BRYXFR_WHOIS_QUERY }}" /> <input type="submit" class="button1" value="{{ lang('BRYXFR_WHOIS_SUBMIT') }}" /></dd>
+				</dl>
+			</fieldset>
+		</div>
+	</div>
+</form>
+
+{% if BRYXFR_WHOIS_ERROR %}
+	<div class="panel">
+		<div class="inner"><p class="error">{{ BRYXFR_WHOIS_ERROR }}</p></div>
+	</div>
+{% endif %}
+
+{% if S_BRYXFR_WHOIS_RESULT %}
+	<div class="panel bg2">
+		<div class="inner">
+			<h3>{{ BRYXFR_WHOIS_NAME }}</h3>
+			<fieldset>
+				{% for field in bryxfr_whois_fields %}
+					<dl><dt>{{ field.LABEL ~ lang('COLON') }}</dt><dd>{{ field.VALUE }}</dd></dl>
+				{% endfor %}
+				{% if BRYXFR_WHOIS_NAMESERVERS %}
+					<dl><dt>{{ lang('BRYXFR_WHOIS_NAMESERVERS') ~ lang('COLON') }}</dt><dd>{{ BRYXFR_WHOIS_NAMESERVERS }}</dd></dl>
+				{% endif %}
+			</fieldset>
+
+			{% if bryxfr_whois_contacts %}
+				<h3>{{ lang('BRYXFR_WHOIS_CONTACTS') }}</h3>
+				<fieldset>
+					{% for contact in bryxfr_whois_contacts %}
+						<dl>
+							<dt>{{ contact.ROLES ?: lang('BRYXFR_WHOIS_CONTACT') }}</dt>
+							<dd>{{ contact.NAME }}{% if contact.ORGANISATION %}{% if contact.NAME %} &bull; {% endif %}{{ contact.ORGANISATION }}{% endif %}{% if contact.EMAIL %} &bull; {{ contact.EMAIL }}{% endif %}{% if contact.PHONE %} &bull; {{ contact.PHONE }}{% endif %}</dd>
+						</dl>
+					{% endfor %}
+				</fieldset>
+			{% endif %}
+
+			<h3>{{ lang('BRYXFR_WHOIS_TEXT') }}</h3>
+			<textarea class="inputbox" rows="8" cols="76" readonly="readonly" onfocus="this.select();">{{ BRYXFR_WHOIS_TEXT }}</textarea>
+			<p>{{ lang('BRYXFR_WHOIS_SOURCE', BRYXFR_WHOIS_SOURCE, BRYXFR_WHOIS_CHECKED) }}</p>
+		</div>
+	</div>
+{% endif %}
+
+{% include 'overall_footer.html' %}

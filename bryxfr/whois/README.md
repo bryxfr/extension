@@ -1,0 +1,49 @@
+# Whois (bryxfr/whois)
+
+Recherche Whois moderne (RDAP) d’un nom de domaine ou d’une adresse IP, pour les administrateurs et les modérateurs.
+
+## Prérequis
+
+- phpBB 3.3.0 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extensions PHP cURL et JSON (intl conseillée pour les noms de domaine accentués).
+- Le serveur doit pouvoir joindre en HTTPS `data.iana.org` et les serveurs RDAP des registres.
+
+## Installation
+
+1. Copier l’extension dans `ext/bryxfr/whois/`.
+2. ACP › Personnaliser › Gestion des extensions : activer **Whois**.
+3. ACP › Configuration du serveur › Paramètres de sécurité, section **Recherches Whois** : limites par heure.
+
+## Fonctionnement
+
+- Page `/whois` (`app.php/whois` sans réécriture des adresses) : saisir un nom de domaine (`exemple.fr`, `www.exemple.fr`, une adresse web complète, un nom accentué) ou une adresse IPv4 / IPv6.
+- Le serveur RDAP du registre est trouvé dans les fichiers d’amorçage de l’IANA (gardés en cache un jour). Pour un nom d’hôte inconnu du registre (`www.exemple.fr`), le domaine parent est essayé.
+- Domaine : identifiant, état, DNSSEC, dates d’enregistrement, d’expiration et de modification, serveurs de noms, contacts publiés (bureau d’enregistrement, signalement d’abus…).
+- Adresse IP : nom et identifiant du réseau, plage, réseaux CIDR, type, pays, réseau parent, dates, contacts (propriétaire, signalement d’abus…).
+- Un résumé en texte brut, prêt à copier, accompagne chaque fiche, avec l’adresse RDAP d’origine.
+- Dans « Qui est en ligne » et dans le détail d’un message du MCP, le lien Whois d’une adresse IP ouvre cette page.
+
+## Sécurité
+
+- Seul HTTPS est utilisé, y compris pour les redirections (trois au plus) ; délai de dix secondes ; réponse limitée à 1 Mio.
+- Les adresses privées, locales et réservées ne sont jamais envoyées aux registres.
+- Les textes reçus des registres sont nettoyés et échappés avant affichage.
+- Limites par heure : 30 recherches par utilisateur et 300 pour tout le forum par défaut. Les résultats déjà en cache (six heures) ne sont pas comptés.
+
+## Permissions
+
+- Administrateurs (toute permission `a_`) et modérateurs (toute permission `m_`, globale ou locale) : accès toujours permis.
+- `u_bryxfr_whois` (onglet Divers des permissions utilisateur) : à accorder pour ouvrir la page à d’autres utilisateurs. Elle n’est accordée à personne à l’installation.
+
+## Noms
+
+- Route `bryxfr_whois_lookup`, réglages `bryxfr_whois_user_limit` et `bryxfr_whois_board_limit`, permission `u_bryxfr_whois`, entrées de cache `_bryxfr_whois_*`.
+
+## Désactivation et suppression des données
+
+- La désactivation retire la page et rend aux liens Whois leur comportement d’origine. La suppression des données retire les réglages et la permission ; le cache se vide à son expiration ou avec « Purger le cache ».
+
+## Limites
+
+- Les registres masquent souvent les coordonnées des particuliers (RGPD) : seules les données publiées apparaissent.
+- Quelques extensions de domaine n’ont pas encore de serveur RDAP : la page l’indique.
+- Les adresses IP des journaux de l’ACP et la liste des autres adresses d’un auteur dans le MCP gardent le lien Whois de phpBB, faute d’événement pour les modifier.

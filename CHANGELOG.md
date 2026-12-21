@@ -4,6 +4,16 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.15] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/whois` (Whois) 1.0.0, écrite de zéro (lot 2, issue #18),
+  listée dans `README.md`.
+
+### Corrigé
+- `bryxfr/nightmode` 1.0.1 : en apparence claire, le bouton de l’en-tête
+  n’affiche plus que la lune.
+
 ## [0.0.14] - 2026-12-21
 
 ### Ajouté

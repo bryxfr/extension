@@ -1,0 +1,3 @@
+bryxfr_whois_lookup:
+    path: /whois
+    defaults: { _controller: bryxfr.whois.controller:lookup }

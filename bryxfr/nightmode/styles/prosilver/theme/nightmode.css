@@ -14,13 +14,13 @@
 	--bryxfr-nightmode-link: #9DC8EC;
 }
 
-/* Switch of the header: the sun brings the light back. */
-.bryxfr-nightmode-moon {
+/* Switch of the header: the sun brings the light back. The sun is hidden by an inline style outside this sheet. */
+.bryxfr-nightmode-switch .bryxfr-nightmode-moon {
 	display: none;
 }
 
-.bryxfr-nightmode-sun {
-	display: inline-block;
+.bryxfr-nightmode-switch .bryxfr-nightmode-sun {
+	display: inline-block !important;
 }
 
 /* Colours of prosilver */

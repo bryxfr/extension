@@ -17,6 +17,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
 | `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |
 | `bryxfr/sitemap/`         | `bryxfr/sitemap`         | Sitemap           |
+| `bryxfr/whois/`           | `bryxfr/whois`           | Whois             |
 
 Chaque extension a son propre `README.md` et son propre `CHANGELOG.md`, et sa
 version dans son `composer.json`.
