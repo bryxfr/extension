@@ -24,6 +24,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/postmodels/`      | `bryxfr/postmodels`      | Post Templates    |
 | `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
+| `bryxfr/robots/`          | `bryxfr/robots`          | Robots            |
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
 | `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |
 | `bryxfr/sitemap/`         | `bryxfr/sitemap`         | Sitemap           |

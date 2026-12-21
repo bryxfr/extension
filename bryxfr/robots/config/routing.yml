@@ -1,0 +1,3 @@
+bryxfr_robots_txt:
+    path: /robots.txt
+    defaults: { _controller: bryxfr.robots.controller:robots }

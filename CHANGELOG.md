@@ -4,6 +4,13 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.30] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/robots` (Robots) 1.0.0 : fichier `robots.txt` généré par
+  le forum et gestion des robots (robots d’IA, robots indésirables, refus
+  d’accès facultatif) depuis l’ACP (issue #33), listée dans `README.md`.
+
 ## [0.0.29] - 2026-12-21
 
 ### Ajouté
