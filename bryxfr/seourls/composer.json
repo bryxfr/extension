@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Readable addresses for phpBB: /f3-forum-name, /t12-topic-title, /u5, /g7-group-name, /search, /login... Former addresses are redirected with a 301.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

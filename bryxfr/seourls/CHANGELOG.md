@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Index du forum à la racine (issue #27) : les liens vers `index.php` deviennent `./` (paramètres gardés, par exemple `./?sid=…` ou « marquer les forums lus »), et une demande GET de `/index.php` est redirigée par une 301 vers `/`, paramètres gardés. Aucune nouvelle règle `.htaccess` : Apache sert déjà `index.php` pour `/`. Jamais pour un formulaire, une requête AJAX ou quand les liens lisibles sont coupés.
+
 ## 1.0.3
 
 - Liens lisibles coupés automatiquement quand les règles disparaissent du `.htaccess` (bloc effacé par l’hébergeur, fichier supprimé ou illisible), puis réactivés tout seuls quand elles reviennent (régénération dans l’ACP ou lignes collées à la main) : plus d’erreurs 404 en attendant le passage d’un administrateur (issue #24).

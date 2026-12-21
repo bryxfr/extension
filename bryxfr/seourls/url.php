@@ -70,7 +70,7 @@ class url
 	 */
 	public static function scripts(): array
 	{
-		return array('viewforum.php', 'viewtopic.php', 'memberlist.php', 'viewonline.php', 'search.php', 'ucp.php',
+		return array('index.php', 'viewforum.php', 'viewtopic.php', 'memberlist.php', 'viewonline.php', 'search.php', 'ucp.php',
 			'posting.php', 'report.php', 'mcp.php');
 	}
 
@@ -223,6 +223,10 @@ class url
 
 		switch ($script)
 		{
+			case 'index.php':
+				// Board index: the board root, served by the web server's DirectoryIndex (no rule needed).
+				return array('path' => '', 'rest' => $params);
+
 			case 'viewforum.php':
 				$forum = self::number(self::param($params, 'f'));
 

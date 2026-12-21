@@ -99,7 +99,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Readable path received (t12-topic-title, login...), or null when a phpBB URL was requested.
+	 * Readable path received (t12-topic-title, login..., empty for the board root), or null when a phpBB URL was requested.
 	 *
 	 * @return string|null
 	 */
@@ -108,6 +108,12 @@ class listener implements EventSubscriberInterface
 		$path = rawurldecode((string) parse_url($this->uri(), PHP_URL_PATH));
 		$base = $this->base_path() . '/';
 		$tail = strpos($path, $base) === 0 ? substr($path, strlen($base)) : '';
+
+		// Board root: readable address of the board index.
+		if ($path === $base)
+		{
+			return '';
+		}
 
 		return $tail !== '' && url::parse($tail) !== null ? $tail : null;
 	}
@@ -173,11 +179,13 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 		$rest = url::query($pretty['rest'], (bool) $event['is_amp']);
+		$path = $parts['prefix'] . $pretty['path'];
 		$this->busy = true;
 
 		try
 		{
-			$event['append_sid_overwrite'] = append_sid($parts['prefix'] . $pretty['path'] . $parts['anchor'], $rest === '' ? false : $rest,
+			// Board index without relative root ("index.php" alone): "./".
+			$event['append_sid_overwrite'] = append_sid(($path === '' ? './' : $path) . $parts['anchor'], $rest === '' ? false : $rest,
 				$event['is_amp'], $event['session_id']);
 		}
 		finally
@@ -446,8 +454,8 @@ class listener implements EventSubscriberInterface
 
 	/**
 	 * Pages without title to read: a badly written readable address (/Login/, /U5/) goes to its exact address; the phpBB
-	 * address of public pages (profile, team, members, who is online, search, contact, login, register, terms, privacy)
-	 * goes to the readable address.
+	 * address of public pages (board index, profile, team, members, who is online, search, contact, login, register,
+	 * terms, privacy) goes to the readable address.
 	 *
 	 * @return void
 	 */
@@ -472,7 +480,7 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		if ($this->received() === null && !($script === 'viewonline.php' || $script === 'search.php'
+		if ($this->received() === null && !($script === 'index.php' || $script === 'viewonline.php' || $script === 'search.php'
 			|| ($script === 'memberlist.php' && in_array($mode, array('', 'viewprofile', 'team', 'contactadmin'), true))
 			|| ($script === 'ucp.php' && !isset($get['i']) && in_array($mode, array('login', 'register', 'terms', 'privacy'), true))))
 		{
