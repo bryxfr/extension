@@ -4,6 +4,12 @@ services:
         arguments:
             - '@config_text'
 
+    bryxfr.bbcodebox.editor:
+        class: bryxfr\bbcodebox\editor
+        arguments:
+            - '@config'
+            - '@language'
+
     bryxfr.bbcodebox.controller:
         class: bryxfr\bbcodebox\controller\main
         arguments:
@@ -17,6 +23,7 @@ services:
         class: bryxfr\bbcodebox\event\listener
         arguments:
             - '@bryxfr.bbcodebox.settings'
+            - '@bryxfr.bbcodebox.editor'
             - '@auth'
             - '@config'
             - '@controller.helper'

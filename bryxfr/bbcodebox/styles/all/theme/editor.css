@@ -1,0 +1,173 @@
+/**
+ * BBCode Box: frame of the WYSIWYG editor (SCEditor), drawn in the colours of the text area it replaces.
+ *
+ * The script sets --bbcb-ed-bg, --bbcb-ed-fg and --bbcb-ed-border from the text area of phpBB, so the editor
+ * follows prosilver, its children and dark styles.
+ */
+
+.sceditor-container {
+	box-sizing: border-box;
+	max-width: 100%;
+	border: 1px solid var(--bbcb-ed-border, #b4bac0);
+	border-radius: 4px;
+	background: var(--bbcb-ed-bg, #ffffff);
+	color: var(--bbcb-ed-fg, #333333);
+	font-family: inherit;
+	font-weight: normal;
+}
+
+.sceditor-container iframe,
+.sceditor-container textarea {
+	box-sizing: border-box;
+	width: 100% !important;
+	margin: 0;
+	border-radius: 0 0 4px 4px;
+	background: var(--bbcb-ed-bg, #ffffff);
+	color: var(--bbcb-ed-fg, #333333);
+}
+
+.sceditor-container textarea {
+	padding: 8px 10px;
+	font-family: Monaco, "Andale Mono", "Courier New", monospace;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+/* Toolbar */
+
+div.sceditor-toolbar {
+	padding: 4px 6px 2px;
+	border-bottom: 1px solid var(--bbcb-ed-border, #b4bac0);
+	background: rgba(127, 127, 127, 0.08);
+}
+
+div.sceditor-group {
+	margin: 0 6px 2px 0;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+}
+
+.sceditor-button {
+	box-sizing: content-box;
+	border-radius: 4px;
+}
+
+.sceditor-button svg {
+	fill: currentColor;
+}
+
+.sceditor-button.disabled svg {
+	fill: currentColor;
+	opacity: 0.4;
+}
+
+.sceditor-button:hover,
+.sceditor-button:active,
+.sceditor-button.active {
+	background: rgba(127, 127, 127, 0.2);
+	box-shadow: none;
+}
+
+.sceditor-button.active {
+	background: rgba(127, 127, 127, 0.3);
+}
+
+.sceditor-button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+/* Lists of the box, shown with their name instead of an icon */
+
+.sceditor-button-bbcbtext,
+.sceditor-button-bbcblayout,
+.sceditor-button-bbcbblocks {
+	width: auto;
+	padding: 3px 6px;
+}
+
+.sceditor-button-bbcbtext div,
+.sceditor-button-bbcblayout div,
+.sceditor-button-bbcbblocks div {
+	display: none;
+}
+
+.sceditor-button-bbcbtext::after,
+.sceditor-button-bbcblayout::after,
+.sceditor-button-bbcbblocks::after {
+	content: attr(title) " \25BE";
+	display: inline-block;
+	font-size: 12px;
+	font-weight: bold;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+/* Drop-down lists and forms */
+
+div.sceditor-dropdown {
+	border: 1px solid var(--bbcb-ed-border, #b4bac0);
+	border-radius: 4px;
+	background: var(--bbcb-ed-bg, #ffffff);
+	color: var(--bbcb-ed-fg, #333333);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	font-size: 13px;
+}
+
+div.sceditor-dropdown a,
+div.sceditor-dropdown a:link,
+div.sceditor-dropdown label,
+.sceditor-font-option,
+.sceditor-fontsize-option {
+	color: inherit;
+}
+
+div.sceditor-dropdown input,
+div.sceditor-dropdown textarea {
+	border: 1px solid var(--bbcb-ed-border, #b4bac0);
+	border-radius: 3px;
+	background: transparent;
+	color: inherit;
+}
+
+div.sceditor-dropdown .button {
+	border: 1px solid var(--bbcb-ed-border, #b4bac0);
+	border-radius: 4px;
+	background: rgba(127, 127, 127, 0.12);
+	color: inherit;
+}
+
+div.sceditor-dropdown .button:hover,
+.sceditor-dropdown a:hover {
+	background: rgba(127, 127, 127, 0.2);
+}
+
+.sceditor-bbcb-option {
+	display: block;
+	padding: 6px 12px;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+div.sceditor-dropdown.sceditor-bbcb-text,
+div.sceditor-dropdown.sceditor-bbcb-layout,
+div.sceditor-dropdown.sceditor-bbcb-blocks,
+div.sceditor-dropdown.sceditor-bbcb-size {
+	padding: 4px 0;
+}
+
+.sceditor-more {
+	border-top-color: var(--bbcb-ed-border, #b4bac0);
+}
+
+.sceditor-maximize {
+	z-index: 10000;
+}
+
+@media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
+	.sceditor-button {
+		padding: 5px;
+	}
+}

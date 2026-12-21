@@ -21,6 +21,8 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACP_BRYXFR_BBCB_EXPLAIN'			=> 'BBCodes added to those of phpBB. Their attributes only take values from fixed lists, colours or plain text: no free style, no address, no script. A BBCode that is not offered can no longer be used in new messages, but still shows in existing ones.',
 	'ACP_BRYXFR_BBCB_EDITOR'			=> 'Editor',
+	'ACP_BRYXFR_BBCB_WYSIWYG'			=> 'Visual editor',
+	'ACP_BRYXFR_BBCB_WYSIWYG_EXPLAIN'	=> 'Members write in a visual editor (SCEditor) that shows the formatting, with a button to switch to BBCode. Without JavaScript, the usual text area of phpBB stays.',
 	'ACP_BRYXFR_BBCB_PREVIEW'			=> 'Live preview',
 	'ACP_BRYXFR_BBCB_PREVIEW_EXPLAIN'	=> 'Members can show, under the message, a preview updated while they write.',
 	'ACP_BRYXFR_BBCB_CODES'				=> 'BBCodes',

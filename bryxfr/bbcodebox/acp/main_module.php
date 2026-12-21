@@ -81,6 +81,7 @@ class main_module
 			}
 
 			$store->set($settings);
+			$config->set('bryxfr_bbcodebox_editor', $request->variable('editor', 0) ? 1 : 0);
 			$config->set('bryxfr_bbcodebox_preview', $request->variable('preview', 0) ? 1 : 0);
 
 			$user = $phpbb_container->get('user');
@@ -118,6 +119,7 @@ class main_module
 		}
 
 		$template->assign_vars(array(
+			'BRYXFR_BBCB_EDITOR'	=> (int) $config['bryxfr_bbcodebox_editor'],
 			'BRYXFR_BBCB_PREVIEW'	=> (int) $config['bryxfr_bbcodebox_preview'],
 			'U_ACTION'				=> $this->u_action,
 		));

@@ -11,6 +11,7 @@
 namespace bryxfr\bbcodebox\event;
 
 use bryxfr\bbcodebox\definitions;
+use bryxfr\bbcodebox\editor;
 use bryxfr\bbcodebox\settings;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -23,6 +24,9 @@ class listener implements EventSubscriberInterface
 {
 	/** @var settings */
 	protected $settings;
+
+	/** @var editor */
+	protected $editor;
 
 	/** @var \phpbb\auth\auth */
 	protected $auth;
@@ -58,6 +62,7 @@ class listener implements EventSubscriberInterface
 	 * Constructor
 	 *
 	 * @param settings							$settings
+	 * @param editor							$editor
 	 * @param \phpbb\auth\auth					$auth
 	 * @param \phpbb\config\config				$config
 	 * @param \phpbb\controller\helper			$helper
@@ -68,9 +73,10 @@ class listener implements EventSubscriberInterface
 	 * @param string							$root_path
 	 * @param string							$php_ext
 	 */
-	public function __construct(settings $settings, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\db\driver\driver_interface $db, EventDispatcherInterface $dispatcher, \phpbb\template\template $template, \phpbb\user $user, $root_path, $php_ext)
+	public function __construct(settings $settings, editor $editor, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\db\driver\driver_interface $db, EventDispatcherInterface $dispatcher, \phpbb\template\template $template, \phpbb\user $user, $root_path, $php_ext)
 	{
 		$this->settings = $settings;
+		$this->editor = $editor;
 		$this->auth = $auth;
 		$this->config = $config;
 		$this->helper = $helper;
@@ -195,7 +201,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Toolbar and live preview in the editor of posts and private messages.
+	 * Toolbar, WYSIWYG editor and live preview in the editor of posts and private messages.
 	 *
 	 * @return void
 	 */
@@ -203,6 +209,7 @@ class listener implements EventSubscriberInterface
 	{
 		$taken = $this->board_bbcodes();
 		$group_ids = $this->group_ids();
+		$codes = array();
 
 		foreach (definitions::GROUPS as $group)
 		{
@@ -219,13 +226,29 @@ class listener implements EventSubscriberInterface
 						'OPEN'	=> $definition[3][0],
 						'CLOSE'	=> $definition[3][1],
 					));
+
+					$codes[] = array(
+						'name'	=> $name,
+						'group'	=> $group,
+						'label'	=> $this->user->lang('BRYXFR_BBCB_LABEL_' . strtoupper($name)),
+						'open'	=> $definition[3][0],
+						'close'	=> $definition[3][1],
+					);
 				}
 			}
+		}
+
+		$editor = '';
+		if ($this->config['bryxfr_bbcodebox_editor'])
+		{
+			$known = array_diff(array_keys(definitions::all()), $taken);
+			$editor = json_encode($this->editor->settings($codes, $known));
 		}
 
 		$this->template->assign_vars(array(
 			'S_BRYXFR_BBCB'				=> true,
 			'S_BRYXFR_BBCB_PREVIEW'		=> (bool) $this->config['bryxfr_bbcodebox_preview'],
+			'BRYXFR_BBCB_EDITOR'		=> $editor,
 			'U_BRYXFR_BBCB_PREVIEW'		=> $this->helper->route('bryxfr_bbcodebox_preview', array('hash' => generate_link_hash('bryxfr_bbcodebox_preview'))),
 		));
 	}

@@ -12,4 +12,19 @@
 			{% endif %}
 		{% endfor %}
 	</span>
+	{% if BRYXFR_BBCB_EDITOR %}
+		{% INCLUDECSS '@bryxfr_bbcodebox/sceditor/default.min.css' %}
+		{% INCLUDECSS '@bryxfr_bbcodebox/editor.css' %}
+		{% INCLUDEJS '@bryxfr_bbcodebox/sceditor/sceditor.min.js' %}
+		{% INCLUDEJS '@bryxfr_bbcodebox/sceditor/bbcode.min.js' %}
+		{% INCLUDEJS '@bryxfr_bbcodebox/sceditor/monocons.min.js' %}
+		{% INCLUDEJS '@bryxfr_bbcodebox/editor.js' %}
+		<span id="bbcb-editor" hidden
+			data-config="{{ BRYXFR_BBCB_EDITOR|e('html_attr') }}"
+			data-css="{{ ROOT_PATH ~ 'ext/bryxfr/bbcodebox/styles/all/theme/'|e('html_attr') }}"
+			data-version="{{ T_ASSETS_VERSION }}"
+			data-img="{{ S_BBCODE_IMG ? 1 : 0 }}"
+			data-url="{{ S_LINKS_ALLOWED ? 1 : 0 }}"
+			data-quote="{{ S_BBCODE_QUOTE ? 1 : 0 }}"></span>
+	{% endif %}
 {% endif %}

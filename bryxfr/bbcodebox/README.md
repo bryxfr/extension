@@ -29,6 +29,7 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 ## Réglages (ACP)
 
+- **Éditeur visuel** : oui (défaut) ou non.
 - **Aperçu en direct** : oui ou non.
 - Pour chaque BBCode : **Proposé** (un BBCode retiré n’est plus reconnu dans les nouveaux messages mais reste affiché dans les anciens) et **Réservé aux groupes** (aucun groupe : tout le monde).
 - Un BBCode personnalisé du forum qui porte le même nom passe avant celui de l’extension ; l’ACP le signale.
@@ -36,6 +37,7 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 ## Éditeur
 
+- **Éditeur visuel** (SCEditor 3.2.3, licence MIT, fourni dans `styles/all/template/sceditor/` et `styles/all/theme/sceditor/`) à la place de la zone de texte, pour les messages et les messages privés. Le message reste du BBCode phpBB ; le bouton `<>` passe au BBCode brut et le navigateur retient ce choix. Sa barre d’outils suit les droits du membre ; les boutons des BBCodes personnalisés du forum restent au-dessus. Désactivable dans l’ACP ; sans JavaScript, la zone de texte de phpBB reste.
 - Trois listes (**Texte**, **Mise en page**, **Blocs**) après les boutons de phpBB insèrent le BBCode autour de la sélection.
 - **Aperçu en direct** sous le message : rendu par phpBB, rafraîchi pendant la frappe, membres inscrits seulement, 60 aperçus par minute et 60 000 caractères au plus.
 
@@ -47,7 +49,7 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 ## Noms
 
-- Réglages `bryxfr_bbcodebox_preview` et `bryxfr_bbcodebox_settings` (texte de configuration), route `/bbcodebox/preview`, module ACP `ACP_BRYXFR_BBCB`, classes CSS `bbcb-*`.
+- Réglages `bryxfr_bbcodebox_editor`, `bryxfr_bbcodebox_preview` et `bryxfr_bbcodebox_settings` (texte de configuration), route `/bbcodebox/preview`, module ACP `ACP_BRYXFR_BBCB`, classes CSS `bbcb-*`.
 
 ## Désactivation et suppression des données
 
@@ -57,4 +59,5 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 - Une fois l’extension désactivée, le contenu de `[hidden]` est visible par tous dans les messages existants.
 - L’index de recherche natif exclut le contenu caché ; les index plein texte MySQL et PostgreSQL l’indexent toujours.
+- L’éditeur visuel ne connaît pas les BBCodes personnalisés du forum : ils restent en texte dans l’éditeur et sont rendus normalement dans le message. `[flash]` ne s’écrit qu’en mode BBCode.
 - La barre d’outils est placée par l’événement `posting_editor_buttons_custom_tags_before` et l’aperçu par `posting_editor_message_after` (prosilver et styles qui en héritent) ; ils n’apparaissent pas dans la réponse rapide.

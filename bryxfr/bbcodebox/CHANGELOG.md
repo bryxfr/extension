@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.1.0
+
+- Éditeur visuel (WYSIWYG) SCEditor 3.2.3 à la place de la zone de texte de phpBB, sur la rédaction des messages et des messages privés (issue #35) :
+  - les messages restent du BBCode phpBB ; bouton pour passer au BBCode brut, choix gardé par le navigateur ;
+  - barre d’outils selon les droits du membre (images, liens, citations, BBCodes de la box proposés ou réservés), listes **Texte**, **Mise en page** et **Blocs** de la box ;
+  - BBCodes de phpBB (`[quote]` avec ses attributs, `[code=…]`, `[list]`, `[size]` en pourcentage, `[attachment]`…) et de la box affichés mis en forme ;
+  - émoticônes, pièces jointes (insertion et renumérotation), citations de la revue du sujet, aperçu de phpBB et aperçu en direct branchés sur l’éditeur ; les boutons des BBCodes personnalisés du forum restent ;
+  - couleurs de la zone de texte du style, en clair comme en sombre (Night Mode).
+- ACP : réglage **Éditeur visuel** (oui par défaut). Sans JavaScript, la zone de texte de phpBB reste.
+- Migration `v110` : réglage `bryxfr_bbcodebox_editor`.
+
 ## 1.0.2
 
 - Revue du design (issue #31) :
