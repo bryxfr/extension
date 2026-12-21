@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Shows Google AdSense units or image advertisements in set places of the board index, forums and topics, with options to hide them from members or groups.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

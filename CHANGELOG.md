@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.52] - 2026-12-21
+
+### Modifié
+Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique, choix de Bryx : advertisements 1.0.3, autopolls 1.0.21, bbcodebox 1.1.5, contactadmin 1.0.3, homepage 1.0.4, imagehost 1.0.3, postmodels 1.0.5, recyclebin 1.0.4, robots 1.0.2, seourls 1.0.6, sitemenu 1.0.2, theme 1.0.4 (issue #58).
+
 ## [0.0.51] - 2026-12-21
 
 ### Modifié
