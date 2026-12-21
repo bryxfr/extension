@@ -1,0 +1,1 @@
+{% if BRYXFR_ADS.list and not topicrow.S_LAST_ROW and (topicrow.S_ROW_COUNT + 1) % BRYXFR_ADS_LIST_EVERY == 0 %}<li class="row bryxfr-ads-row">{% include '@bryxfr_advertisements/advertisement.html' with {'ad': BRYXFR_ADS.list, 'place': 'list'} %}</li>{% endif %}

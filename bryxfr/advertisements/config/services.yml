@@ -1,0 +1,18 @@
+services:
+    bryxfr.advertisements.slots:
+        class: bryxfr\advertisements\slots
+        arguments:
+            - '@config_text'
+
+    bryxfr.advertisements.listener:
+        class: bryxfr\advertisements\event\listener
+        arguments:
+            - '@bryxfr.advertisements.slots'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

@@ -1,0 +1,62 @@
+<?php
+/**
+ *
+ * Advertisements. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+if (!defined('IN_PHPBB'))
+{
+	exit;
+}
+
+if (empty($lang) || !is_array($lang))
+{
+	$lang = array();
+}
+
+$lang = array_merge($lang, array(
+	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'	=> 'Choose a Google AdSense unit or an image for each place. Advertisements never show on login pages, in the ACP, in AJAX answers or in printed topics. Set up the consent of your visitors in your AdSense account.',
+	'ACP_BRYXFR_ADVERTISEMENTS_GENERAL'				=> 'General',
+	'ACP_BRYXFR_ADVERTISEMENTS_ENABLED'				=> 'Show advertisements',
+	'ACP_BRYXFR_ADVERTISEMENTS_CLIENT'				=> 'AdSense publisher ID',
+	'ACP_BRYXFR_ADVERTISEMENTS_CLIENT_EXPLAIN'		=> 'ca-pub- followed by 16 digits, from your AdSense account. Needed only for AdSense units.',
+	'ACP_BRYXFR_ADVERTISEMENTS_CLIENT_INVALID'		=> 'The publisher ID must be ca-pub- followed by 16 digits.',
+	'ACP_BRYXFR_ADVERTISEMENTS_MEMBERS'				=> 'Show to members',
+	'ACP_BRYXFR_ADVERTISEMENTS_MEMBERS_EXPLAIN'		=> 'No: only guests see advertisements.',
+	'ACP_BRYXFR_ADVERTISEMENTS_HIDE_GROUPS'			=> 'Hide from these groups',
+	'ACP_BRYXFR_ADVERTISEMENTS_HIDE_GROUPS_EXPLAIN'	=> 'Members of a selected group never see advertisements. Hold Ctrl (Cmd on a Mac) to select several groups.',
+	'ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY'			=> 'Frequency in the topic lists',
+	'ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY_EXPLAIN'	=> 'The topic list advertisement shows after every so many topics (1 to 50).',
+	'ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY_INVALID'	=> 'The frequency in the topic lists must be between 1 and 50.',
+	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK'				=> 'Notice for ad blockers',
+	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN'		=> 'When AdSense is blocked, a small notice asks the visitor to allow advertising. Closed, it comes back after a week at the earliest.',
+
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_TOP'			=> 'Top of the page',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_TOP_EXPLAIN'	=> 'Board index, forums and topics.',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_BOTTOM'		=> 'Bottom of the page',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_BOTTOM_EXPLAIN'	=> 'Board index, forums and topics.',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_POST'			=> 'After the first post',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_POST_EXPLAIN'	=> 'Topics, after the first post of each page when another post follows.',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_LIST'			=> 'In the topic lists',
+	'ACP_BRYXFR_ADVERTISEMENTS_PLACE_LIST_EXPLAIN'	=> 'Forums, between the topics, at the set frequency.',
+
+	'ACP_BRYXFR_ADVERTISEMENTS_SOURCE'				=> 'Advertisement',
+	'ACP_BRYXFR_ADVERTISEMENTS_SOURCE_NONE'			=> 'None',
+	'ACP_BRYXFR_ADVERTISEMENTS_SOURCE_ADSENSE'		=> 'Google AdSense unit',
+	'ACP_BRYXFR_ADVERTISEMENTS_SOURCE_IMAGE'		=> 'Image',
+	'ACP_BRYXFR_ADVERTISEMENTS_UNIT'				=> 'AdSense unit ID',
+	'ACP_BRYXFR_ADVERTISEMENTS_UNIT_EXPLAIN'		=> 'Digits only: the ID of a display unit of your AdSense account.',
+	'ACP_BRYXFR_ADVERTISEMENTS_UNIT_INVALID'		=> '%s: the AdSense unit ID must have digits only.',
+	'ACP_BRYXFR_ADVERTISEMENTS_DESKTOP'				=> 'Image',
+	'ACP_BRYXFR_ADVERTISEMENTS_IMAGE_EXPLAIN'		=> 'HTTPS address, or an address of this site starting with /.',
+	'ACP_BRYXFR_ADVERTISEMENTS_MOBILE'				=> 'Image on small screens',
+	'ACP_BRYXFR_ADVERTISEMENTS_MOBILE_EXPLAIN'		=> 'Optional: shown instead of the image on screens up to 700 pixels wide.',
+	'ACP_BRYXFR_ADVERTISEMENTS_IMAGE_INVALID'		=> '%s: the image addresses must start with https:// or /.',
+	'ACP_BRYXFR_ADVERTISEMENTS_LINK'				=> 'Link',
+	'ACP_BRYXFR_ADVERTISEMENTS_LINK_INVALID'		=> '%s: the link must start with https://, http:// or /.',
+	'ACP_BRYXFR_ADVERTISEMENTS_ALT'					=> 'Image description',
+));

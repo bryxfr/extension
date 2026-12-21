@@ -1,0 +1,57 @@
+/* Advertisements: places of the board index, forums and topics. */
+.bryxfr-ads {
+	margin: 6px 0;
+	padding: 4px 0;
+	text-align: center;
+	overflow: hidden;
+}
+
+.bryxfr-ads-label {
+	display: block;
+	margin-bottom: 2px;
+	font-size: 0.85em;
+	opacity: 0.7;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.bryxfr-ads-image {
+	max-width: 100%;
+	max-height: 400px;
+	height: auto;
+	vertical-align: middle;
+}
+
+.bryxfr-ads-row {
+	padding: 4px 0;
+}
+
+.bryxfr-ads-row .bryxfr-ads {
+	margin: 0;
+}
+
+.bryxfr-ads-notice {
+	position: fixed;
+	z-index: 50;
+	right: 12px;
+	bottom: 12px;
+	max-width: 360px;
+	padding: 10px 14px;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-radius: 6px;
+	background-color: #ffffff;
+	background-color: Canvas;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.bryxfr-ads-notice p {
+	margin: 0 0 8px;
+}
+
+@media print {
+	.bryxfr-ads,
+	.bryxfr-ads-row,
+	.bryxfr-ads-notice {
+		display: none !important;
+	}
+}

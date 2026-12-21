@@ -1,0 +1,1 @@
+{% if BRYXFR_ADS.post and postrow.S_FIRST_ROW and not postrow.S_LAST_ROW %}{% include '@bryxfr_advertisements/advertisement.html' with {'ad': BRYXFR_ADS.post, 'place': 'post'} %}{% endif %}

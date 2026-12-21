@@ -1,0 +1,8 @@
+<div class="bryxfr-ads bryxfr-ads-{{ place }}">
+	<span class="bryxfr-ads-label">{{ lang('BRYXFR_ADS_LABEL') }}</span>
+	{% if ad.SOURCE == 'adsense' %}
+		<ins class="adsbygoogle bryxfr-ads-unit" style="display: block;" data-ad-client="{{ BRYXFR_ADS_CLIENT }}" data-ad-slot="{{ ad.UNIT }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+	{% else %}
+		{% if ad.LINK %}<a href="{{ ad.LINK }}" rel="sponsored noopener" target="_blank">{% endif %}<picture>{% if ad.MOBILE %}<source media="(max-width: 700px)" srcset="{{ ad.MOBILE }}" />{% endif %}<img src="{{ ad.DESKTOP }}" alt="{{ ad.ALT }}" loading="lazy" class="bryxfr-ads-image" /></picture>{% if ad.LINK %}</a>{% endif %}
+	{% endif %}
+</div>

@@ -9,6 +9,7 @@ Les extensions sont dans `bryxfr/` :
 | Dossier                   | Extension                | Nom affiché       |
 |---------------------------|--------------------------|-------------------|
 | `bryxfr/activity24hours/` | `bryxfr/activity24hours` | Activity Overview |
+| `bryxfr/advertisements/`  | `bryxfr/advertisements`  | Advertisements    |
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
 | `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
