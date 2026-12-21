@@ -142,3 +142,14 @@ code[data-bbcb-label]::before {
 	filter: none;
 	opacity: 0.6;
 }
+
+/* Moving text stays still while writing */
+
+.bbcb-fx-fade {
+	opacity: 0.6;
+}
+
+.bbcb-scroll-edit {
+	padding: 2px 4px;
+	border: 1px dashed rgba(127, 127, 127, 0.5);
+}

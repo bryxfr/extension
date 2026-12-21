@@ -4,6 +4,13 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.34] - 2026-12-21
+
+### Modifié
+- Extension `bryxfr/bbcodebox` (BBCode Box) 1.1.3 : effets `[fx=fade|fliph|flipv]`,
+  texte défilant `[scroll]`, alias `[strike]` et trois polices de plus
+  (issue #42).
+
 ## [0.0.33] - 2026-12-21
 
 ### Modifié

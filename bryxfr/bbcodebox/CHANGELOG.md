@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.1.3
+
+- Nouveaux effets `[fx=fade]` (fondu), `[fx=fliph]` (miroir) et `[fx=flipv]` (à l’envers) ; nouveau BBCode `[scroll=left|up]` (texte défilant), arrêtés au survol et immobiles quand l’appareil demande moins d’animations (issue #42).
+- `[strike]` reconnu comme `[s]`, avec les mêmes réglages.
+- Polices Arial Black, Comic Sans MS et Impact ajoutées à `[font]` et à l’éditeur visuel.
+
 ## 1.1.2
 
 - Éditeur visuel : chaque BBCode a son propre bouton dans la barre d’outils, à la place des listes **Texte**, **Mise en page** et **Blocs** :

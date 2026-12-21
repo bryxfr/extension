@@ -1,6 +1,6 @@
 # BBCode Box (bryxfr/bbcodebox)
 
-Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un aperçu en direct du message. Aucun attribut libre : les valeurs viennent de listes fixes, de couleurs ou de texte simple, jamais de style, d’adresse ni de script.
+Ajoute 29 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un aperçu en direct du message. Aucun attribut libre : les valeurs viennent de listes fixes, de couleurs ou de texte simple, jamais de style, d’adresse ni de script.
 
 ## Prérequis
 
@@ -16,14 +16,15 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 | Groupe | BBCodes |
 |---|---|
-| Texte | `[s]`, `[sub]`, `[sup]`, `[highlight]`, `[bgcolor=couleur]`, `[font=police]` (Arial, Georgia, Verdana, Tahoma, Trebuchet MS, Times New Roman, Courier New), `[fx=glow\|shadow\|outline\|blur]`, `[icode]`, `[kbd]`, `[abbr=sens]` |
-| Mise en page | `[h1]`, `[h2]`, `[h3]` (rendus en `h3` à `h5` pour rester sous le titre du sujet), `[align=left\|center\|right\|justify]`, `[float=left\|right]`, `[indent]`, `[dir=ltr\|rtl]`, `[hr]` (sans balise de fin) |
+| Texte | `[s]` (ou `[strike]`), `[sub]`, `[sup]`, `[highlight]`, `[bgcolor=couleur]`, `[font=police]` (Arial, Arial Black, Comic Sans MS, Courier New, Georgia, Impact, Tahoma, Times New Roman, Trebuchet MS, Verdana), `[fx=glow\|shadow\|outline\|blur\|fade\|fliph\|flipv]`, `[icode]`, `[kbd]`, `[abbr=sens]` |
+| Mise en page | `[h1]`, `[h2]`, `[h3]` (rendus en `h3` à `h5` pour rester sous le titre du sujet), `[align=left\|center\|right\|justify]`, `[float=left\|right]`, `[indent]`, `[dir=ltr\|rtl]`, `[scroll=left\|up]`, `[hr]` (sans balise de fin) |
 | Blocs | `[box=info\|success\|warning\|error]`, `[spoiler]` ou `[spoiler=titre]`, `[hidden]`, `[offtopic]`, `[mod]` ou `[mod=nom]`, `[table]` avec `[tr]`, `[th]` et `[td]`, `[noparse]` |
 
 - Une valeur hors liste laisse le BBCode en texte brut.
 - `[icode]`, `[kbd]` et `[noparse]` affichent leur contenu tel qu’il est écrit, BBCodes, émoticônes et liens compris.
 - `[tr]` n’est reconnu que dans `[table]`, `[th]` et `[td]` que dans `[tr]`.
 - `[spoiler]` utilise `<details>` : il s’ouvre sans JavaScript.
+- `[fx=fade]` (fondu) et `[scroll]` (texte défilant de droite à gauche ou vers le haut) sont animés en CSS seul, arrêtés au survol et immobiles quand l’appareil demande moins d’animations ; `[fx=fliph]` et `[fx=flipv]` retournent le texte en miroir ou à l’envers.
 - `[hidden]` n’est montré qu’aux membres inscrits ; les invités et les robots voient un message à la place. Pour eux, le contenu caché est aussi retiré des textes de citation et de modification, de l’index de recherche natif, et les pièces jointes d’un message dont le contenu caché contient une pièce jointe ne sont pas listées.
 - `[mod]` est réservé, à l’installation, aux groupes Administrateurs et Modérateurs globaux.
 
@@ -37,7 +38,7 @@ Ajoute 28 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 ## Éditeur
 
-- **Éditeur visuel** (SCEditor 3.2.3, licence MIT, fourni dans `styles/all/template/sceditor/` et `styles/all/theme/sceditor/`) à la place de la zone de texte, pour les messages et les messages privés. Le message reste du BBCode phpBB ; le bouton `<>` passe au BBCode brut et le navigateur retient ce choix. Sa barre d’outils, aux icônes Font Awesome de prosilver, a un bouton par BBCode : ceux de phpBB, ceux de la box proposés au membre (`[box]`, `[fx]`, `[float]` et `[dir]` ouvrent la liste de leurs valeurs, `[bgcolor]` une palette) et les BBCodes personnalisés du forum. Désactivable dans l’ACP ; sans JavaScript, la zone de texte de phpBB reste.
+- **Éditeur visuel** (SCEditor 3.2.3, licence MIT, fourni dans `styles/all/template/sceditor/` et `styles/all/theme/sceditor/`) à la place de la zone de texte, pour les messages et les messages privés. Le message reste du BBCode phpBB ; le bouton `<>` passe au BBCode brut et le navigateur retient ce choix. Sa barre d’outils, aux icônes Font Awesome de prosilver, a un bouton par BBCode : ceux de phpBB, ceux de la box proposés au membre (`[box]`, `[fx]`, `[float]`, `[dir]` et `[scroll]` ouvrent la liste de leurs valeurs, `[bgcolor]` une palette) et les BBCodes personnalisés du forum. Désactivable dans l’ACP ; sans JavaScript, la zone de texte de phpBB reste.
 - Sans l’éditeur visuel, trois listes (**Texte**, **Mise en page**, **Blocs**) après les boutons de phpBB insèrent le BBCode autour de la sélection.
 - **Aperçu en direct** sous le message : rendu par phpBB, rafraîchi pendant la frappe, membres inscrits seulement, 60 aperçus par minute et 60 000 caractères au plus.
 

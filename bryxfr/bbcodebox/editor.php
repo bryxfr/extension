@@ -65,10 +65,11 @@ class editor
 
 	/** @var array Values of the BBCodes of the box offered as a list by their toolbar button */
 	const CHOICES = array(
-		'fx'	=> array('glow', 'shadow', 'outline', 'blur'),
-		'float'	=> array('left', 'right'),
-		'dir'	=> array('ltr', 'rtl'),
-		'box'	=> array('info', 'success', 'warning', 'error'),
+		'fx'		=> array('glow', 'shadow', 'outline', 'blur', 'fade', 'fliph', 'flipv'),
+		'scroll'	=> array('left', 'up'),
+		'float'		=> array('left', 'right'),
+		'dir'		=> array('ltr', 'rtl'),
+		'box'		=> array('info', 'success', 'warning', 'error'),
 	);
 
 	/** @var \phpbb\config\config */

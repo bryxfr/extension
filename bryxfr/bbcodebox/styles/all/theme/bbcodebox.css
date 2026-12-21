@@ -74,6 +74,63 @@
 	filter: none;
 }
 
+.bbcb-fx-fliph,
+.bbcb-fx-flipv {
+	display: inline-block;
+}
+
+.bbcb-fx-fliph { transform: scaleX(-1); }
+.bbcb-fx-flipv { transform: scaleY(-1); }
+
+/* Animated effects pause on hover and stay still when the device asks for less motion. */
+
+.bbcb-fx-fade {
+	animation: bbcb-fade 2s ease-in-out infinite alternate;
+}
+
+.bbcb-scroll {
+	margin: 4px 0;
+	overflow: hidden;
+}
+
+.bbcb-scroll-left {
+	white-space: nowrap;
+}
+
+.bbcb-scroll-left .bbcb-scroll-inner {
+	display: inline-block;
+	padding-left: 100%;
+	animation: bbcb-scroll-left 12s linear infinite;
+}
+
+.bbcb-scroll-up {
+	height: 6em;
+}
+
+.bbcb-scroll-up .bbcb-scroll-inner {
+	animation: bbcb-scroll-up 8s linear infinite;
+}
+
+.bbcb-fx-fade:hover,
+.bbcb-scroll:hover .bbcb-scroll-inner {
+	animation-play-state: paused;
+}
+
+@keyframes bbcb-fade {
+	from { opacity: 1; }
+	to { opacity: 0.2; }
+}
+
+@keyframes bbcb-scroll-left {
+	from { transform: translateX(0); }
+	to { transform: translateX(-100%); }
+}
+
+@keyframes bbcb-scroll-up {
+	from { transform: translateY(6em); }
+	to { transform: translateY(-100%); }
+}
+
 /* Layout: prosilver styles every h3 of a post as its subject, these rules put the headings back in the flow */
 
 .postbody .content .bbcb-h,
@@ -384,6 +441,23 @@
 	.bbcb-fx-blur,
 	.bbcb-preview-box {
 		transition: none;
+	}
+
+	.bbcb-fx-fade,
+	.bbcb-scroll .bbcb-scroll-inner {
+		animation: none;
+	}
+
+	.bbcb-scroll-left .bbcb-scroll-inner {
+		padding-left: 0;
+	}
+
+	.bbcb-scroll-left {
+		white-space: normal;
+	}
+
+	.bbcb-scroll-up {
+		height: auto;
 	}
 }
 

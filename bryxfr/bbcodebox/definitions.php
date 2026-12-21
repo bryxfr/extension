@@ -31,12 +31,13 @@ class definitions
 	{
 		return array(
 			's'			=> array('text', '[s]{TEXT}[/s]', '<s>{TEXT}</s>', array('[s]', '[/s]')),
+			'strike'	=> array('', '[strike]{TEXT}[/strike]', '<s>{TEXT}</s>', array()),
 			'sub'		=> array('text', '[sub]{TEXT}[/sub]', '<sub>{TEXT}</sub>', array('[sub]', '[/sub]')),
 			'sup'		=> array('text', '[sup]{TEXT}[/sup]', '<sup>{TEXT}</sup>', array('[sup]', '[/sup]')),
 			'highlight'	=> array('text', '[highlight]{TEXT}[/highlight]', '<mark class="bbcb-mark">{TEXT}</mark>', array('[highlight]', '[/highlight]')),
 			'bgcolor'	=> array('text', '[bgcolor={COLOR}]{TEXT}[/bgcolor]', '<span class="bbcb-bgcolor" style="background-color:{COLOR}">{TEXT}</span>', array('[bgcolor=#ffff66]', '[/bgcolor]')),
-			'font'		=> array('text', '[font={CHOICE=Arial,Georgia,Verdana,Tahoma,Trebuchet MS,Times New Roman,Courier New}]{TEXT}[/font]', '<span style="font-family:{CHOICE}">{TEXT}</span>', array('[font=Georgia]', '[/font]')),
-			'fx'		=> array('text', '[fx={CHOICE=glow,shadow,outline,blur}]{TEXT}[/fx]', '<span class="bbcb-fx bbcb-fx-{CHOICE}">{TEXT}</span>', array('[fx=glow]', '[/fx]')),
+			'font'		=> array('text', '[font={CHOICE=Arial,Arial Black,Comic Sans MS,Courier New,Georgia,Impact,Tahoma,Times New Roman,Trebuchet MS,Verdana}]{TEXT}[/font]', '<span style="font-family:{CHOICE}">{TEXT}</span>', array('[font=Georgia]', '[/font]')),
+			'fx'		=> array('text', '[fx={CHOICE=glow,shadow,outline,blur,fade,fliph,flipv}]{TEXT}[/fx]', '<span class="bbcb-fx bbcb-fx-{CHOICE}">{TEXT}</span>', array('[fx=glow]', '[/fx]')),
 			'icode'		=> array('text', '[icode]{TEXT}[/icode]', '<code class="bbcb-icode">{TEXT}</code>', array('[icode]', '[/icode]'), true),
 			'kbd'		=> array('text', '[kbd]{TEXT}[/kbd]', '<kbd class="bbcb-kbd">{TEXT}</kbd>', array('[kbd]', '[/kbd]'), true),
 			'abbr'		=> array('text', '[abbr={TEXT1}]{TEXT2}[/abbr]', '<abbr class="bbcb-abbr" title="{TEXT1}">{TEXT2}</abbr>', array('[abbr=]', '[/abbr]')),
@@ -48,6 +49,7 @@ class definitions
 			'float'		=> array('layout', '[float={CHOICE=left,right}]{TEXT}[/float]', '<div class="bbcb-float bbcb-float-{CHOICE}">{TEXT}</div>', array('[float=left]', '[/float]')),
 			'indent'	=> array('layout', '[indent]{TEXT}[/indent]', '<div class="bbcb-indent">{TEXT}</div>', array('[indent]', '[/indent]')),
 			'dir'		=> array('layout', '[dir={CHOICE=ltr,rtl}]{TEXT}[/dir]', '<div dir="{CHOICE}">{TEXT}</div>', array('[dir=rtl]', '[/dir]')),
+			'scroll'	=> array('layout', '[scroll={CHOICE=left,up}]{TEXT}[/scroll]', '<div class="bbcb-scroll bbcb-scroll-{CHOICE}"><div class="bbcb-scroll-inner">{TEXT}</div></div>', array('[scroll=left]', '[/scroll]')),
 			'hr'		=> array('layout', '[hr]', '<hr class="bbcb-hr"/>', array('[hr]', '')),
 
 			'box'		=> array('blocks', '[box={CHOICE=info,success,warning,error}]{TEXT}[/box]', '<div class="bbcb-box bbcb-box-{CHOICE}">{TEXT}</div>', array('[box=info]', '[/box]')),
@@ -64,7 +66,7 @@ class definitions
 	}
 
 	/**
-	 * BBCodes shown in the ACP and the toolbar: the table parts follow [table].
+	 * BBCodes shown in the ACP and the toolbar: the table parts follow [table], [strike] follows [s].
 	 *
 	 * @return array
 	 */
@@ -83,6 +85,11 @@ class definitions
 	 */
 	public static function owner($name)
 	{
+		if ($name === 'strike')
+		{
+			return 's';
+		}
+
 		return in_array($name, array('tr', 'th', 'td'), true) ? 'table' : $name;
 	}
 }

@@ -45,6 +45,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_BBCB_LABEL_ALIGN'		=> 'Alignement',
 	'BRYXFR_BBCB_LABEL_FLOAT'		=> 'Flottant',
 	'BRYXFR_BBCB_LABEL_INDENT'		=> 'Retrait',
+	'BRYXFR_BBCB_LABEL_SCROLL'		=> 'Texte défilant',
 	'BRYXFR_BBCB_LABEL_DIR'			=> 'Sens du texte',
 	'BRYXFR_BBCB_LABEL_HR'			=> 'Ligne horizontale',
 	'BRYXFR_BBCB_LABEL_BOX'			=> 'Encadré',

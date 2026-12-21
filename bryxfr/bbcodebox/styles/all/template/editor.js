@@ -12,7 +12,7 @@
 	var SOURCE_KEY = 'bryxfr_bbcodebox_source';
 
 	/** Fonts of [font], as accepted by the BBCode */
-	var FONTS = 'Arial,Georgia,Verdana,Tahoma,Trebuchet MS,Times New Roman,Courier New';
+	var FONTS = 'Arial,Arial Black,Comic Sans MS,Courier New,Georgia,Impact,Tahoma,Times New Roman,Trebuchet MS,Verdana';
 
 	/** Buttons of phpBB that the editor replaces; buttons of the board's own BBCodes stay */
 	var REPLACED = '.bbcode-b, .bbcode-i, .bbcode-u, .bbcode-quote, .bbcode-code, .bbcode-list, .bbcode-list-, ' +
@@ -67,6 +67,7 @@
 		float: 'clone',
 		indent: 'indent',
 		dir: 'exchange',
+		scroll: 'arrows-h',
 		hr: 'minus',
 		box: 'info-circle',
 		spoiler: 'eye-slash',
@@ -81,7 +82,8 @@
 	var CHOICE_ICONS = {
 		box: { info: 'info-circle', success: 'check-circle', warning: 'exclamation-triangle', error: 'times-circle' },
 		float: { left: 'align-left', right: 'align-right' },
-		dir: { ltr: 'long-arrow-right', rtl: 'long-arrow-left' }
+		dir: { ltr: 'long-arrow-right', rtl: 'long-arrow-left' },
+		scroll: { left: 'arrows-h', up: 'arrows-v' }
 	};
 
 	/** BBCodes of the box written by a button of SCEditor itself */
@@ -172,6 +174,7 @@
 		float:		['div', 'bbcb-float bbcb-float-{a}'],
 		indent:		['div', 'bbcb-indent'],
 		dir:		['div', 'bbcb-dir'],
+		scroll:		['div', 'bbcb-scroll-edit'],
 		box:		['div', 'bbcb-box bbcb-box-{a}'],
 		spoiler:	['div', 'bbcb-wys-block bbcb-wys-spoiler'],
 		hidden:		['div', 'bbcb-hidden'],
