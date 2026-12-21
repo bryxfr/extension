@@ -19,7 +19,7 @@ const EXIT_PROBLEMS = 1;
 const EXIT_FAILURE = 2;
 
 $usage = <<<'USAGE'
-Usage: php Tools/check.php [extension ...]
+Usage: php tools/check.php [extension ...]
 
 Checks the extensions of the bryxfr/ folder, or only the named ones:
   - PHP syntax of every file (php -l, with the PHP version that runs the script)
@@ -27,7 +27,7 @@ Checks the extensions of the bryxfr/ folder, or only the named ones:
   - EPV, the phpBB extension pre validator
   - en and fr language packs (files, keys, placeholders, plural forms)
 
-Example: php Tools/check.php badges seourls
+Example: php tools/check.php badges seourls
 
 Exit codes: 0 nothing to fix, 1 errors or warnings found, 2 the script could not run.
 
@@ -55,7 +55,7 @@ if (!is_file($autoload) || filemtime($autoload) < filemtime(__DIR__ . '/composer
 
 	if ($status !== 0 || !is_file($autoload))
 	{
-		fwrite(STDERR, "composer install failed in Tools/, no check was run.\n");
+		fwrite(STDERR, "composer install failed in tools/, no check was run.\n");
 		exit(EXIT_FAILURE);
 	}
 

@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.55] - 2026-12-21
+
+### Modifié
+Dossier `Tools/` renommé `tools/`, en minuscules, choix de Bryx : lancer désormais `php tools/check.php` (issue #60).
+
 ## [0.0.54] - 2026-12-21
 
 ### Modifié

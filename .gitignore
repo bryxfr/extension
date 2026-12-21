@@ -6,4 +6,4 @@ docker/archives/*
 !docker/archives/.gitkeep
 
 # Dependencies of the checks
-Tools/vendor/
+tools/vendor/

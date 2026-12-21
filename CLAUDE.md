@@ -17,8 +17,8 @@ Ces règles s’appliquent à tout agent ou toute personne qui modifie ce dépô
 * Travailler uniquement sur `master`, sans créer de branche ni de worktree.
 * Lire les fichiers `README.md` et `AGENTS.md` applicables avant tout
   changement.
-* Faire les contrôles dans le cloud avec les outils du dossier `Tools` du
-  dépôt (`php Tools/check.php`, voir `README.md`), puis les autres contrôles
+* Faire les contrôles dans le cloud avec les outils du dossier `tools` du
+  dépôt (`php tools/check.php`, voir `README.md`), puis les autres contrôles
   décrits ci-dessous.
 * Ne pas ajouter de tests aux workflows GitHub Actions existants et ne créer
   aucune nouvelle action ni aucun nouveau workflow.

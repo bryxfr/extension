@@ -37,12 +37,12 @@ version dans son `composer.json`.
 
 ## Contrôle des extensions
 
-Le script `Tools/check.php` contrôle toutes les extensions de `bryxfr/`, ou
+Le script `tools/check.php` contrôle toutes les extensions de `bryxfr/`, ou
 seulement celles qui sont nommées :
 
 ```sh
-php Tools/check.php                  # toutes les extensions
-php Tools/check.php badges seourls   # seulement celles-ci
+php tools/check.php                  # toutes les extensions
+php tools/check.php badges seourls   # seulement celles-ci
 ```
 
 | Contrôle   | Contenu                                                                  |
@@ -53,8 +53,8 @@ php Tools/check.php badges seourls   # seulement celles-ci
 | `language` | packs `en` et `fr` : fichiers, clés, variables, formes du pluriel, modèles d’e-mail |
 
 Il faut PHP 8.1 ou plus récent et Composer. Au premier lancement, le script
-installe dans `Tools/vendor/` les dépendances figées par
-`Tools/composer.lock`, dont EPV. Il ne modifie jamais les extensions.
+installe dans `tools/vendor/` les dépendances figées par
+`tools/composer.lock`, dont EPV. Il ne modifie jamais les extensions.
 
 Code de sortie : `0` si rien n’est à corriger (les lignes `notice` sont
 données pour information), `1` s’il y a des erreurs ou des avertissements, `2`
