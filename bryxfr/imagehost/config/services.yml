@@ -1,0 +1,37 @@
+services:
+    bryxfr.imagehost.images:
+        class: bryxfr\imagehost\images
+        arguments:
+            - '@dbal.conn'
+            - '%core.root_path%'
+            - '%core.table_prefix%'
+
+    bryxfr.imagehost.processor:
+        class: bryxfr\imagehost\processor
+
+    bryxfr.imagehost.controller:
+        class: bryxfr\imagehost\controller\main
+        arguments:
+            - '@bryxfr.imagehost.images'
+            - '@bryxfr.imagehost.processor'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+
+    bryxfr.imagehost.listener:
+        class: bryxfr\imagehost\event\listener
+        arguments:
+            - '@bryxfr.imagehost.images'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

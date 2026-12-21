@@ -1,0 +1,24 @@
+{
+    "name": "bryxfr/imagehost",
+    "type": "phpbb-extension",
+    "description": "Members send images from the editor of posts and private messages. Images are re-encoded without their metadata and kept on the board, within quotas per file, per member and for the board.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.0",
+    "time": "2026-12-21",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0",
+        "ext-gd": "*"
+    },
+    "extra": {
+        "display-name": "Image Hosting",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+        }
+    }
+}

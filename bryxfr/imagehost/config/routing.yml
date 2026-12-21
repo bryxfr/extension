@@ -1,0 +1,15 @@
+bryxfr_imagehost_upload:
+    path: /imagehost/upload
+    defaults: { _controller: bryxfr.imagehost.controller:upload }
+    methods: [POST]
+
+bryxfr_imagehost_mine:
+    path: /imagehost/mine
+    defaults: { _controller: bryxfr.imagehost.controller:mine }
+
+bryxfr_imagehost_view:
+    path: /imagehost/{key}.{ext}
+    defaults: { _controller: bryxfr.imagehost.controller:view }
+    requirements:
+        key: '[a-f0-9]{32}'
+        ext: jpg|png|gif|webp

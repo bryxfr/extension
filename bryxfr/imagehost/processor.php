@@ -1,0 +1,284 @@
+<?php
+/**
+ *
+ * Image Hosting. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\imagehost;
+
+/**
+ * Checks a sent image and draws it again with GD: what is kept holds only pixels, without metadata nor anything
+ * hidden in the original file. Photos are turned upright and large images made smaller.
+ */
+class processor
+{
+	/** @var int Most pixels read, to keep memory use bounded */
+	const MAX_PIXELS = 16000000;
+
+	/** @var int Longest side read */
+	const MAX_SIDE = 8000;
+
+	/** @var int Quality of JPEG and WebP images */
+	const QUALITY = 85;
+
+	/** @var array Format kept for each image type */
+	const FORMATS = array(
+		IMAGETYPE_JPEG	=> 'jpg',
+		IMAGETYPE_PNG	=> 'png',
+		IMAGETYPE_GIF	=> 'gif',
+		IMAGETYPE_WEBP	=> 'webp',
+	);
+
+	/**
+	 * Reads, checks and encodes an image again.
+	 *
+	 * @param string	$file		Sent file
+	 * @param int		$max_side	Longest side kept, 0 to keep the size
+	 * @return array data, ext, width, height
+	 * @throws \RuntimeException With a language key when the image is refused
+	 */
+	public function process($file, $max_side)
+	{
+		$info = @getimagesize($file);
+		if ($info === false || !isset(self::FORMATS[$info[2]]) || ($info[2] === IMAGETYPE_WEBP && !function_exists('imagewebp')))
+		{
+			throw new \RuntimeException('BRYXFR_IMAGEHOST_INVALID');
+		}
+
+		list($width, $height) = $info;
+		if ($width < 1 || $height < 1 || $width > self::MAX_SIDE || $height > self::MAX_SIDE || $width * $height > self::MAX_PIXELS)
+		{
+			throw new \RuntimeException('BRYXFR_IMAGEHOST_TOO_WIDE');
+		}
+
+		$image = @imagecreatefromstring((string) file_get_contents($file));
+		if ($image === false)
+		{
+			throw new \RuntimeException('BRYXFR_IMAGEHOST_INVALID');
+		}
+
+		$ext = self::FORMATS[$info[2]];
+		if ($ext === 'jpg')
+		{
+			$image = self::upright($image, self::orientation($file));
+		}
+
+		$image = self::shrink($image, (int) $max_side, $ext);
+		$result = array(
+			'data'		=> self::encode($image, $ext),
+			'ext'		=> $ext,
+			'width'		=> imagesx($image),
+			'height'	=> imagesy($image),
+		);
+		imagedestroy($image);
+
+		if ($result['data'] === '')
+		{
+			throw new \RuntimeException('BRYXFR_IMAGEHOST_INVALID');
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Makes the image smaller when its longest side is over the limit, keeping transparency.
+	 *
+	 * @param resource	$image
+	 * @param int		$max_side
+	 * @param string	$ext
+	 * @return resource
+	 */
+	protected static function shrink($image, $max_side, $ext)
+	{
+		$width = imagesx($image);
+		$height = imagesy($image);
+
+		if ($max_side < 1 || max($width, $height) <= $max_side)
+		{
+			return $image;
+		}
+
+		$ratio = $max_side / max($width, $height);
+		$new_width = max(1, (int) round($width * $ratio));
+		$new_height = max(1, (int) round($height * $ratio));
+		$resized = imagecreatetruecolor($new_width, $new_height);
+
+		if ($ext === 'gif')
+		{
+			$transparent = imagecolorallocatealpha($resized, 0, 0, 0, 127);
+			imagecolortransparent($resized, $transparent);
+			imagefill($resized, 0, 0, $transparent);
+		}
+		else if ($ext !== 'jpg')
+		{
+			imagealphablending($resized, false);
+			imagesavealpha($resized, true);
+			imagefill($resized, 0, 0, imagecolorallocatealpha($resized, 0, 0, 0, 127));
+		}
+
+		imagecopyresampled($resized, $image, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+		imagedestroy($image);
+
+		return $resized;
+	}
+
+	/**
+	 * Encodes the image in its format.
+	 *
+	 * @param resource	$image
+	 * @param string	$ext
+	 * @return string
+	 */
+	protected static function encode($image, $ext)
+	{
+		ob_start();
+
+		switch ($ext)
+		{
+			case 'jpg':
+				imageinterlace($image, true);
+				imagejpeg($image, null, self::QUALITY);
+			break;
+
+			case 'png':
+				imagesavealpha($image, true);
+				imagepng($image, null, 6);
+			break;
+
+			case 'gif':
+				imagegif($image);
+			break;
+
+			case 'webp':
+				imagesavealpha($image, true);
+				imagewebp($image, null, self::QUALITY);
+			break;
+		}
+
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Turns a photo the way its camera recorded it, since the record itself is not kept.
+	 *
+	 * @param resource	$image
+	 * @param int		$orientation	EXIF orientation, 1 to 8
+	 * @return resource
+	 */
+	protected static function upright($image, $orientation)
+	{
+		$rotations = array(3 => 180, 5 => 270, 6 => 270, 7 => 90, 8 => 90);
+
+		if (isset($rotations[$orientation]))
+		{
+			$rotated = imagerotate($image, $rotations[$orientation], 0);
+			if ($rotated !== false)
+			{
+				imagedestroy($image);
+				$image = $rotated;
+			}
+		}
+
+		if (in_array($orientation, array(2, 5, 7), true))
+		{
+			imageflip($image, IMG_FLIP_HORIZONTAL);
+		}
+		else if ($orientation === 4)
+		{
+			imageflip($image, IMG_FLIP_VERTICAL);
+		}
+
+		return $image;
+	}
+
+	/**
+	 * EXIF orientation of a JPEG file, read from its first segments without the exif extension of PHP.
+	 *
+	 * @param string $file
+	 * @return int 1 (upright) to 8
+	 */
+	protected static function orientation($file)
+	{
+		$data = (string) @file_get_contents($file, false, null, 0, 131072);
+		$length = strlen($data);
+		$position = 2;
+
+		if (substr($data, 0, 2) !== "\xFF\xD8")
+		{
+			return 1;
+		}
+
+		while ($position + 4 <= $length && $data[$position] === "\xFF")
+		{
+			$marker = ord($data[$position + 1]);
+			$size = unpack('n', substr($data, $position + 2, 2))[1];
+
+			if ($marker === 0xE1 && $size > 8 && substr($data, $position + 4, 6) === "Exif\0\0")
+			{
+				return self::exif_orientation(substr($data, $position + 10, $size - 8));
+			}
+
+			// Start of the image data: no EXIF segment before it
+			if ($marker === 0xDA || $size < 2)
+			{
+				break;
+			}
+
+			$position += 2 + $size;
+		}
+
+		return 1;
+	}
+
+	/**
+	 * Orientation tag of the first EXIF directory.
+	 *
+	 * @param string $tiff EXIF data, from its TIFF header
+	 * @return int
+	 */
+	protected static function exif_orientation($tiff)
+	{
+		$order = (string) substr($tiff, 0, 2);
+		if ($order !== 'II' && $order !== 'MM')
+		{
+			return 1;
+		}
+
+		$short = $order === 'II' ? 'v' : 'n';
+		$long = $order === 'II' ? 'V' : 'N';
+		$length = strlen($tiff);
+
+		if ($length < 8)
+		{
+			return 1;
+		}
+
+		$directory = unpack($long, substr($tiff, 4, 4))[1];
+		if ($directory + 2 > $length)
+		{
+			return 1;
+		}
+
+		$entries = unpack($short, substr($tiff, $directory, 2))[1];
+		for ($i = 0; $i < $entries; $i++)
+		{
+			$entry = $directory + 2 + $i * 12;
+			if ($entry + 12 > $length)
+			{
+				break;
+			}
+
+			if (unpack($short, substr($tiff, $entry, 2))[1] === 0x0112)
+			{
+				$value = unpack($short, substr($tiff, $entry + 8, 2))[1];
+				return ($value >= 1 && $value <= 8) ? $value : 1;
+			}
+		}
+
+		return 1;
+	}
+}

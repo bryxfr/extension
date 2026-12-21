@@ -16,6 +16,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/contactadmin/`    | `bryxfr/contactadmin`    | Contact Admin     |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
+| `bryxfr/imagehost/`       | `bryxfr/imagehost`       | Image Hosting     |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
 | `bryxfr/mentions/`        | `bryxfr/mentions`        | Mentions          |
 | `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |

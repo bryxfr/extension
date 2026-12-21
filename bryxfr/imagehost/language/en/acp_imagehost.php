@@ -1,0 +1,58 @@
+<?php
+/**
+ *
+ * Image Hosting. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+if (!defined('IN_PHPBB'))
+{
+	exit;
+}
+
+if (empty($lang) || !is_array($lang))
+{
+	$lang = array();
+}
+
+$lang = array_merge($lang, array(
+	'BRYXFR_IMAGEHOST_ACP_EXPLAIN'		=> 'Members with the permission send images from the editor of posts and private messages. Each image is checked, drawn again without its metadata (place, camera…) and kept in files/bryxfr_imagehost/.',
+	'BRYXFR_IMAGEHOST_ACP_SETTINGS'		=> 'Settings',
+	'BRYXFR_IMAGEHOST_ACP_ENABLED'		=> 'Allow sending images',
+	'BRYXFR_IMAGEHOST_ACP_ENABLED_EXPLAIN'	=> 'Turned off, nobody can send images, but the images already sent stay visible.',
+	'BRYXFR_IMAGEHOST_ACP_FILE_LIMIT'	=> 'Largest file sent',
+	'BRYXFR_IMAGEHOST_ACP_FILE_LIMIT_EXPLAIN'	=> 'In MiB, from 1 to 100, before it is drawn again.',
+	'BRYXFR_IMAGEHOST_ACP_USER_LIMIT'	=> 'Space per member',
+	'BRYXFR_IMAGEHOST_ACP_USER_LIMIT_EXPLAIN'	=> 'In MiB. Members free space by deleting images in “My images”.',
+	'BRYXFR_IMAGEHOST_ACP_BOARD_LIMIT'	=> 'Space for the board',
+	'BRYXFR_IMAGEHOST_ACP_BOARD_LIMIT_EXPLAIN'	=> 'In MiB, for all the images together.',
+	'BRYXFR_IMAGEHOST_ACP_MAX_SIDE'		=> 'Longest side kept',
+	'BRYXFR_IMAGEHOST_ACP_MAX_SIDE_EXPLAIN'	=> 'In pixels, from 320 to 8000: larger images are made smaller. 0 keeps their size.',
+	'BRYXFR_IMAGEHOST_ACP_PHP_LIMIT'	=> 'PHP accepts files of %s at most (upload_max_filesize and post_max_size): larger images are refused before this setting applies.',
+	'BRYXFR_IMAGEHOST_ACP_FILE_LIMIT_INVALID'	=> 'The largest file must be between %d and %d MiB.',
+	'BRYXFR_IMAGEHOST_ACP_USER_LIMIT_INVALID'	=> 'The space per member must be between %d and %d MiB.',
+	'BRYXFR_IMAGEHOST_ACP_BOARD_LIMIT_INVALID'	=> 'The space for the board must be between %d and %d MiB.',
+	'BRYXFR_IMAGEHOST_ACP_MAX_SIDE_INVALID'	=> 'The longest side must be 0, or between %d and %d pixels.',
+	'BRYXFR_IMAGEHOST_ACP_LIMITS_ORDER'	=> 'The largest file may not be over the space per member, nor the space per member over the space for the board.',
+
+	'BRYXFR_IMAGEHOST_ACP_IMAGES'		=> 'Latest images',
+	'BRYXFR_IMAGEHOST_ACP_TOTAL'		=> array(
+		1	=> '%1$d image, %2$s used out of %3$s.',
+		2	=> '%1$d images, %2$s used out of %3$s.',
+	),
+	'BRYXFR_IMAGEHOST_ACP_NONE'			=> 'No image has been sent yet.',
+	'BRYXFR_IMAGEHOST_ACP_IMAGE'		=> 'Image',
+	'BRYXFR_IMAGEHOST_ACP_DETAILS'		=> 'Size',
+	'BRYXFR_IMAGEHOST_ACP_DELETE'		=> 'Delete the marked images',
+	'BRYXFR_IMAGEHOST_ACP_DELETE_CONFIRM'	=> array(
+		1	=> 'Delete this image for good? It will disappear from every post that shows it.',
+		2	=> 'Delete these %d images for good? They will disappear from every post that shows them.',
+	),
+	'BRYXFR_IMAGEHOST_ACP_DELETED'		=> array(
+		1	=> 'The image has been deleted.',
+		2	=> '%d images have been deleted.',
+	),
+));
