@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Shows on the board index the members active over a period, the guests, the new posts, topics and members, and the record of users active over that period.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

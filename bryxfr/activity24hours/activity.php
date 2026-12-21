@@ -11,11 +11,14 @@
 namespace bryxfr\activity24hours;
 
 /**
- * Activity of the board over the configured period, kept in the cache for a few minutes.
+ * Activity of the board over the configured period, refreshed by a cron task and kept in the cache.
  *
  * Posts, topics and members are counted from an id marker found on the primary key, so that no query scans
  * a whole table. A marker is the first id created at or after a given time: ids grow with time on a board, which
  * is what the search relies on.
+ *
+ * Each refresh notes its total in a history, the highest per hour and per period length. The record of a period
+ * length is the highest total of the last six weeks: going back to a period used before finds its record again.
  */
 class activity
 {
@@ -25,11 +28,18 @@ class activity
 	/** Cache entry of the activity. */
 	public const CACHE_KEY = '_bryxfr_activity24hours';
 
-	/** Lifetime of the cache entry, in seconds. */
-	public const CACHE_TTL = 300;
+	/** Shortest and longest time between two refreshes of the activity, in seconds. */
+	public const TTL_MIN = 300;
+	public const TTL_MAX = 3600;
 
 	/** Format of the cached activity: an entry kept in another format is built again. */
-	public const DATA_FORMAT = 2;
+	public const DATA_FORMAT = 3;
+
+	/** Time kept in the history of the totals, in seconds (six weeks). */
+	public const HISTORY_KEEP = 3628800;
+
+	/** Length of one slot of the history, in seconds. */
+	public const HISTORY_SLOT = 3600;
 
 	/** Length of one unit of the period, in seconds. */
 	public const UNITS = array(
@@ -50,18 +60,28 @@ class activity
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
+	/** @var visits */
+	protected $visits;
+
+	/** @var string */
+	protected $history;
+
 	/**
 	 * Constructor
 	 *
 	 * @param \phpbb\cache\driver\driver_interface	$cache
 	 * @param \phpbb\config\config					$config
 	 * @param \phpbb\db\driver\driver_interface		$db
+	 * @param visits								$visits
+	 * @param string								$history	Table of the history of the totals
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, visits $visits, $history)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
 		$this->db = $db;
+		$this->visits = $visits;
+		$this->history = $history;
 	}
 
 	/**
@@ -84,23 +104,75 @@ class activity
 	}
 
 	/**
-	 * Activity of the period, from the cache when it is recent.
+	 * Time between two refreshes: five minutes for a day, longer for a long period, one hour at most.
+	 *
+	 * @param int $period Length of the period, in seconds
+	 * @return int
+	 */
+	public static function ttl($period)
+	{
+		return max(self::TTL_MIN, min(self::TTL_MAX, (int) ($period / 288)));
+	}
+
+	/**
+	 * Activity of the period, from the cache. It is only built here when the cron task has not done it yet.
 	 *
 	 * @return array users (id, name, colour, hidden, bot), guests, posts, topics, members, record (count, time),
 	 *               period and time
 	 */
 	public function get()
 	{
-		$period = $this->period();
 		$data = $this->cache->get(self::CACHE_KEY);
 
-		if ($data === false || !isset($data['format']) || $data['format'] !== self::DATA_FORMAT || $data['period'] !== $period['seconds'])
-		{
-			$data = $this->build($period['seconds']);
-			$this->cache->put(self::CACHE_KEY, $data, self::CACHE_TTL);
-		}
+		return $this->valid($data) ? $data : $this->refresh();
+	}
+
+	/**
+	 * Whether the cron task has to refresh the activity: missing, or as old as the time between two refreshes.
+	 *
+	 * @return bool
+	 */
+	public function due()
+	{
+		$data = $this->cache->get(self::CACHE_KEY);
+
+		return !$this->valid($data) || $data['time'] <= time() - self::ttl($data['period']);
+	}
+
+	/**
+	 * Builds the activity and keeps it in the cache twice the time between two refreshes: the cron task replaces it
+	 * before; without the cron task, it expires and the board index builds it again.
+	 *
+	 * @return array
+	 */
+	public function refresh()
+	{
+		$period = $this->period()['seconds'];
+		$data = $this->build($period);
+		$this->cache->put(self::CACHE_KEY, $data, 2 * self::ttl($period));
 
 		return $data;
+	}
+
+	/**
+	 * Notes the visit of the current user.
+	 *
+	 * @return void
+	 */
+	public function record_visit()
+	{
+		$this->visits->record($this->period()['seconds']);
+	}
+
+	/**
+	 * Whether a cached activity can be shown: current format and configured period.
+	 *
+	 * @param mixed $data
+	 * @return bool
+	 */
+	protected function valid($data)
+	{
+		return is_array($data) && isset($data['format'], $data['period'], $data['time']) && $data['format'] === self::DATA_FORMAT && $data['period'] === $this->period()['seconds'];
 	}
 
 	/**
@@ -117,7 +189,7 @@ class activity
 		$data = array(
 			'format'	=> self::DATA_FORMAT,
 			'users'		=> $this->active_users($since),
-			'guests'	=> $this->active_guests($since),
+			'guests'	=> $this->visits->guests($since),
 			'period'	=> $period,
 			'time'		=> $now,
 		);
@@ -127,13 +199,15 @@ class activity
 			$data[$name] = $this->count_since($table, $this->first_id_since($table, $since));
 		}
 
-		$data['record'] = $this->update_record(count($data['users']) + $data['guests'], $period, $now);
+		$this->remember(count($data['users']) + $data['guests'], $period, $now);
+		$data['record'] = $this->best($period, $now);
 
 		return $data;
 	}
 
 	/**
-	 * Members and bots seen during the period: their last visit, or a session still open.
+	 * Members and bots seen during the period: their last visit, a visit noted by the extension, or a session still
+	 * open.
 	 *
 	 * @param int $since
 	 * @return array Keyed by user id: id, name, clean name, colour, whether the member is hidden and whether it is
@@ -141,7 +215,7 @@ class activity
 	 */
 	protected function active_users($since)
 	{
-		$users = array();
+		$rows = $shown = array();
 		$user_types = array(USER_NORMAL, USER_FOUNDER, USER_IGNORE);
 
 		$sql = 'SELECT user_id, user_type, username, username_clean, user_colour, user_allow_viewonline
@@ -151,9 +225,16 @@ class activity
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$users[(int) $row['user_id']] = $this->user_entry($row, true);
+			$rows[(int) $row['user_id']] = $row;
+			$shown[(int) $row['user_id']] = true;
 		}
 		$this->db->sql_freeresult($result);
+
+		// A noted visit tells whether the member was hidden, which the last visit does not.
+		foreach ($this->visits->members($since) as $user_id => $hidden)
+		{
+			$shown[$user_id] = !$hidden;
+		}
 
 		$sql = 'SELECT u.user_id, u.user_type, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline, MAX(s.session_viewonline) AS viewonline
 			FROM ' . SESSIONS_TABLE . ' s, ' . USERS_TABLE . ' u
@@ -166,10 +247,31 @@ class activity
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$user_id = (int) $row['user_id'];
-			$entry = $this->user_entry($row, (bool) $row['viewonline']);
-			$users[$user_id] = isset($users[$user_id]) ? array_merge($entry, array('hidden' => $users[$user_id]['hidden'] && $entry['hidden'])) : $entry;
+			$rows[$user_id] = $row;
+			$shown[$user_id] = !empty($shown[$user_id]) || (bool) $row['viewonline'];
 		}
 		$this->db->sql_freeresult($result);
+
+		$missing = array_keys(array_diff_key($shown, $rows));
+		if ($missing)
+		{
+			$sql = 'SELECT user_id, user_type, username, username_clean, user_colour, user_allow_viewonline
+				FROM ' . USERS_TABLE . '
+				WHERE ' . $this->db->sql_in_set('user_id', $missing) . '
+					AND ' . $this->db->sql_in_set('user_type', $user_types);
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$rows[(int) $row['user_id']] = $row;
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		$users = array();
+		foreach ($rows as $user_id => $row)
+		{
+			$users[$user_id] = $this->user_entry($row, $shown[$user_id]);
+		}
 
 		uasort($users, function ($a, $b) {
 			return ($a['bot'] !== $b['bot']) ? ($a['bot'] ? 1 : -1) : strcmp($a['clean'], $b['clean']);
@@ -197,26 +299,6 @@ class activity
 			'hidden'	=> !$bot && (!$row['user_allow_viewonline'] || !$session_shown),
 			'bot'		=> $bot,
 		);
-	}
-
-	/**
-	 * Guests with a session during the period, one per address. phpBB deletes guest sessions when they expire,
-	 * so only guests whose session is still kept are counted.
-	 *
-	 * @param int $since
-	 * @return int
-	 */
-	protected function active_guests($since)
-	{
-		$sql = 'SELECT COUNT(DISTINCT session_ip) AS guests
-			FROM ' . SESSIONS_TABLE . '
-			WHERE session_user_id = ' . ANONYMOUS . '
-				AND session_time >= ' . (int) $since;
-		$result = $this->db->sql_query($sql);
-		$guests = (int) $this->db->sql_fetchfield('guests');
-		$this->db->sql_freeresult($result);
-
-		return $guests;
 	}
 
 	/**
@@ -299,27 +381,74 @@ class activity
 	}
 
 	/**
-	 * Updates the record of users active over the period. A record kept for another period length starts again.
+	 * Notes a total in the history: the highest of its hour, for its period length.
 	 *
 	 * @param int $total	Members, bots and guests active now
 	 * @param int $period	Length of the period, in seconds
 	 * @param int $now
+	 * @return void
+	 */
+	protected function remember($total, $period, $now)
+	{
+		$slot = $now - $now % self::HISTORY_SLOT;
+		$where = 'history_span = ' . (int) $period . '
+				AND history_slot = ' . (int) $slot;
+
+		$sql = 'SELECT history_total
+			FROM ' . $this->history . '
+			WHERE ' . $where;
+		$result = $this->db->sql_query($sql);
+		$best = $this->db->sql_fetchfield('history_total');
+		$this->db->sql_freeresult($result);
+
+		if ($best === false)
+		{
+			// Two refreshes at the same time: the second insert fails on the key without disturbing the page.
+			$this->db->sql_return_on_error(true);
+			$this->db->sql_query('INSERT INTO ' . $this->history . ' ' . $this->db->sql_build_array('INSERT', array(
+				'history_span'	=> (int) $period,
+				'history_slot'	=> (int) $slot,
+				'history_total'	=> (int) $total,
+				'history_time'	=> (int) $now,
+			)));
+			$this->db->sql_return_on_error(false);
+		}
+		else if ($total > (int) $best)
+		{
+			$sql = 'UPDATE ' . $this->history . '
+				SET ' . $this->db->sql_build_array('UPDATE', array(
+					'history_total'	=> (int) $total,
+					'history_time'	=> (int) $now,
+				)) . '
+				WHERE ' . $where;
+			$this->db->sql_query($sql);
+		}
+	}
+
+	/**
+	 * Record of a period length: highest total of the last six weeks, the latest one on a tie. Older totals are
+	 * removed.
+	 *
+	 * @param int $period	Length of the period, in seconds
+	 * @param int $now
 	 * @return array count and time of the record
 	 */
-	protected function update_record($total, $period, $now)
+	protected function best($period, $now)
 	{
-		$same_period = (int) $this->config[self::CONFIG_PREFIX . 'record_period'] === $period;
+		$this->db->sql_query('DELETE FROM ' . $this->history . '
+			WHERE history_slot < ' . (int) ($now - self::HISTORY_KEEP));
 
-		if (!$same_period || $total > (int) $this->config[self::CONFIG_PREFIX . 'record'])
-		{
-			$this->config->set(self::CONFIG_PREFIX . 'record', $total, false);
-			$this->config->set(self::CONFIG_PREFIX . 'record_time', $now, false);
-			$this->config->set(self::CONFIG_PREFIX . 'record_period', $period, false);
-		}
+		$sql = 'SELECT history_total, history_time
+			FROM ' . $this->history . '
+			WHERE history_span = ' . (int) $period . '
+			ORDER BY history_total DESC, history_time DESC';
+		$result = $this->db->sql_query_limit($sql, 1);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
 
 		return array(
-			'count'	=> (int) $this->config[self::CONFIG_PREFIX . 'record'],
-			'time'	=> (int) $this->config[self::CONFIG_PREFIX . 'record_time'],
+			'count'	=> $row ? (int) $row['history_total'] : 0,
+			'time'	=> $row ? (int) $row['history_time'] : 0,
 		);
 	}
 }

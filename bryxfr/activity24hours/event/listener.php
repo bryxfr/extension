@@ -68,6 +68,7 @@ class listener implements EventSubscriberInterface
 			'core.permissions'					=> 'add_permission',
 			'core.acp_board_config_edit_add'	=> 'add_acp_settings',
 			'core.index_modify_page_title'		=> 'show_activity',
+			'core.page_header'					=> 'record_visit',
 		);
 	}
 
@@ -125,6 +126,16 @@ class listener implements EventSubscriberInterface
 		}
 
 		return $options;
+	}
+
+	/**
+	 * Every page of the board: the visit of the user, kept for the whole period.
+	 *
+	 * @return void
+	 */
+	public function record_visit()
+	{
+		$this->activity->record_visit();
 	}
 
 	/**

@@ -24,31 +24,35 @@ Idée inspirée de l’extension GPL `rmcgirr83/activity24hours` ; le code est e
   4. la liste des utilisateurs connectés sur la période : membres puis robots, triés par nom, avec la couleur de leur groupe.
 - Membres et robots actifs : leur dernière visite ou une session encore ouverte tombe dans la période. Au-delà de 200 noms, les suivants sont comptés (« et N autres »).
 - Membres invisibles : comptés pour tous ; leur nom, en italique, n’est affiché qu’aux utilisateurs qui ont la permission phpBB **Peut voir les utilisateurs invisibles** (`u_viewonline`), et à eux-mêmes.
-- Invités : adresses IP distinctes des sessions d’invités encore enregistrées sur la période.
-- Record : plus grand nombre de membres, robots et invités actifs sur une période ; il repart de zéro quand la durée de la période change.
+- Invités : visiteurs distincts de la période, d’après les visites que l’extension enregistre elle-même. Un invité n’est connu que par une clé anonyme de 8 caractères tirée de son adresse et de son navigateur avec un sel changé chaque jour : ni l’adresse ni le navigateur ne sont enregistrés, et un invité revenu un autre jour compte une fois par jour.
+- Visites : une ligne par visiteur, écrite à l’affichage d’une page puis mise à jour au plus toutes les 15 minutes ; les appels qui ne sont pas une navigation (scripts, préchargements) sont ignorés. Les visites plus anciennes que la période sont retirées une fois par jour.
+- Record : plus grand nombre de membres, robots et invités actifs sur une période, pris dans un historique qui garde le plus grand total de chaque heure, par durée de période, pendant six semaines. Revenir à une durée déjà utilisée retrouve son record.
 - Période : 24 heures par défaut, réglable en heures, jours ou semaines, 31 jours au plus (7 jours pour un bloc « Activité au cours des 7 derniers jours »).
 
 ## Performances
 
-- Les chiffres sont calculés au plus une fois toutes les cinq minutes et gardés en cache ; rien n’est calculé pour un utilisateur qui n’a pas la permission.
+- Les chiffres sont recalculés en arrière-plan par la tâche planifiée de phpBB `bryxfr.activity24hours.cron.task.refresh` : toutes les 5 minutes pour une période d’un jour, moins souvent pour une longue période (une heure au plus). L’index les lit dans le cache et ne les calcule lui-même que s’ils manquent (cache vidé, tâches planifiées arrêtées).
 - Messages, sujets et membres sont comptés à partir d’un repère d’identifiant trouvé par recherche dichotomique sur la clé primaire, sans parcourir toute la table.
 - La migration ajoute un index `bryxfr_a24h_lastvisit` sur `users.user_lastvisit`, retiré à la suppression des données.
+- L’enregistrement d’une visite coûte une lecture par clé primaire, et une écriture au plus toutes les 15 minutes par visiteur.
 
 ## Permissions et vie privée
 
 - `u_bryxfr_activity24hours_view` : accordée à l’installation aux rôles « Fonctionnalités standards » et « Toutes les fonctionnalités » et au groupe des utilisateurs inscrits. À donner aux invités si le bloc doit être public.
-- Les membres invisibles restent invisibles pour ceux qui ne peuvent pas les voir.
+- Les membres invisibles restent invisibles pour ceux qui ne peuvent pas les voir, y compris après la fin de leur session.
+- Aucune adresse IP ni aucun navigateur n’est enregistré pour les invités ; le sel du jour précédent est remplacé, donc détruit.
 
 ## Noms
 
-- Réglages `bryxfr_activity24hours_period`, `bryxfr_activity24hours_unit`, `bryxfr_activity24hours_record`, `bryxfr_activity24hours_record_time` et `bryxfr_activity24hours_record_period`, permission `u_bryxfr_activity24hours_view`, index `bryxfr_a24h_lastvisit`, entrée de cache `_bryxfr_activity24hours`.
+- Réglages `bryxfr_activity24hours_period`, `bryxfr_activity24hours_unit`, `bryxfr_activity24hours_salt` et `bryxfr_activity24hours_salt_day`, tables `bryxfr_a24h_visits` et `bryxfr_a24h_history`, permission `u_bryxfr_activity24hours_view`, index `bryxfr_a24h_lastvisit`, tâche planifiée `bryxfr.activity24hours.cron.task.refresh`, entrée de cache `_bryxfr_activity24hours`.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire le bloc. La suppression des données retire les réglages, le record, la permission et l’index.
+- La désactivation retire le bloc et arrête l’enregistrement des visites. La suppression des données retire les réglages, les tables des visites et de l’historique, la permission, l’index et le cache.
 
 ## Limites
 
-- phpBB supprime les sessions d’invités à leur expiration : seuls les invités dont la session est encore conservée sont comptés.
+- Juste après l’installation ou la mise à jour, les invités ne sont comptés qu’à partir de leur première visite enregistrée.
+- Un invité qui change d’adresse ou de navigateur compte deux fois ; deux invités peuvent, très rarement, partager une clé.
 - Le comptage suppose que les identifiants des messages, sujets et membres croissent avec leur date, ce qui est le cas sur un forum. Après une importation qui crée des messages anciens avec de nouveaux identifiants, les chiffres peuvent être approximatifs pendant une période.
-- Les chiffres peuvent avoir jusqu’à cinq minutes de retard.
+- Les chiffres peuvent avoir le retard de la durée entre deux calculs (5 minutes pour un jour, une heure au plus).

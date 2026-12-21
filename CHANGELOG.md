@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.41] - 2026-12-21
+
+### Modifié
+bryxfr/activity24hours 1.0.3 : visites enregistrées, historique des records sur six semaines et tâche planifiée (issue #49).
+
 ## [0.0.40] - 2026-12-21
 
 ### Modifié
