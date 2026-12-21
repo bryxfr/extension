@@ -18,18 +18,20 @@ Ajoute une description, des aperçus de partage (Open Graph, carte Twitter) et d
   - index : la description du forum (Paramètres du forum) ;
   - forum : la description du forum, sinon celle du forum entier ;
   - sujet : un extrait du premier message (celui de la page quand le premier message n’y est pas), sans citations, pièces jointes, smileys ni BBCode, censuré, coupé sur un mot à 160 caractères.
-- Aperçus de partage (réglables) : `og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:image` si une image est réglée, et carte Twitter (`summary`, ou `summary_large_image` avec une image).
-- Données structurées (réglables) : `WebSite` sur l’index, `DiscussionForumPosting` sur la page qui affiche le premier message d’un sujet (titre, extrait, date, auteur, nombre de réponses).
+- Aperçus de partage (réglables) : `og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:image` et carte Twitter (`summary`, ou `summary_large_image` avec une image).
+- Image de partage d’un sujet : la première image `[img]` (adresse `http(s)`) des messages de la page, sinon l’image réglée. Les pièces jointes ne sont jamais retenues : elles passent par `download/file.php`, que les robots ne lisent pas.
+- Données structurées (réglables) : `WebSite` sur l’index, `DiscussionForumPosting` sur la page qui affiche le premier message d’un sujet (titre, extrait, date, auteur, image, nombre de réponses et de vues, et les réponses qui suivent sur la page en `Comment`, extraits de 300 caractères). L’auteur n’est donné que par son nom : les profils ne sont pas destinés aux moteurs de recherche.
+- Pages minces : une catégorie, un lien ou un forum sans sujet visible reçoit `<meta name="robots" content="noindex, follow">` et perd son adresse canonique, qui contredirait la consigne ; ses liens restent suivis.
 - L’adresse de la page est l’adresse canonique de phpBB (`U_CANONICAL`) : une extension qui réécrit les liens de phpBB réécrit aussi celle-ci.
 - Aucune requête SQL n’est ajoutée : tout vient des données déjà chargées par phpBB pour la page.
 
 ## Contenus jamais repris
 
-- Le contenu des BBCodes `quote`, `attachment`, `spoiler` et `hidden` ne va jamais dans une description. Une autre extension peut changer cette liste avec l’événement `bryxfr.seometa.removed_bbcodes` (variable `removed_bbcodes`).
+- Le contenu des BBCodes `quote`, `attachment`, `img`, `spoiler` et `hidden` ne va jamais dans une description. Une autre extension peut changer cette liste avec l’événement `bryxfr.seometa.removed_bbcodes` (variable `removed_bbcodes`).
 
 ## Noms
 
-- Réglages `bryxfr_seometa_opengraph`, `bryxfr_seometa_jsonld` et `bryxfr_seometa_image`, bloc de template `bryxfr_seometa`, variable `BRYXFR_SEOMETA_JSONLD`.
+- Réglages `bryxfr_seometa_opengraph`, `bryxfr_seometa_jsonld` et `bryxfr_seometa_image`, bloc de template `bryxfr_seometa`, variables `BRYXFR_SEOMETA_JSONLD` et `S_BRYXFR_SEOMETA_NOINDEX`.
 
 ## Désactivation et suppression des données
 

@@ -29,8 +29,11 @@ class listener implements EventSubscriberInterface
 	/** Length of the post text given in the structured data, in characters. */
 	public const ARTICLE_LENGTH = 500;
 
-	/** BBCodes whose content never goes into a description: quotes, attachments and content meant for some users. */
-	public const REMOVED_BBCODES = array('quote', 'attachment', 'spoiler', 'hidden');
+	/** Length of the text of a reply given in the structured data, in characters. */
+	public const COMMENT_LENGTH = 300;
+
+	/** BBCodes whose content never goes into a description: quotes, attachments, image addresses and content meant for some users. */
+	public const REMOVED_BBCODES = array('quote', 'attachment', 'img', 'spoiler', 'hidden');
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -47,11 +50,6 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\textformatter\utils_interface */
 	protected $text_utils;
 
-	/** @var string */
-	protected $root_path;
-
-	/** @var string */
-	protected $php_ext;
 
 	/** @var array|null Page being described: type, title, description and more; null on other pages */
 	protected $page;
@@ -64,18 +62,14 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\language\language				$language
 	 * @param \phpbb\template\template				$template
 	 * @param \phpbb\textformatter\utils_interface	$text_utils
-	 * @param string								$root_path
-	 * @param string								$php_ext
 	 */
-	public function __construct(\phpbb\config\config $config, \phpbb\event\dispatcher_interface $dispatcher, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\textformatter\utils_interface $text_utils, $root_path, $php_ext)
+	public function __construct(\phpbb\config\config $config, \phpbb\event\dispatcher_interface $dispatcher, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\textformatter\utils_interface $text_utils)
 	{
 		$this->config = $config;
 		$this->dispatcher = $dispatcher;
 		$this->language = $language;
 		$this->template = $template;
 		$this->text_utils = $text_utils;
-		$this->root_path = $root_path;
-		$this->php_ext = $php_ext;
 	}
 
 	/**
@@ -149,15 +143,26 @@ class listener implements EventSubscriberInterface
 			$description = $this->plain_text(strip_tags($description), self::DESCRIPTION_LENGTH, true);
 		}
 
+		// A category, a link or a forum without visible topic is a thin page: kept out of the search results, its
+		// links still followed, and without a canonical address that would contradict it.
+		$thin = (int) $forum_data['forum_type'] !== FORUM_POST || (int) $forum_data['forum_topics_approved'] === 0;
+
+		if ($thin)
+		{
+			$this->template->assign_var('U_CANONICAL', '');
+		}
+
 		$this->page = array(
 			'type'			=> 'forum',
 			'title'			=> $this->plain_text((string) $forum_data['forum_name'], 0, true),
 			'description'	=> ($description !== '') ? $description : $this->plain_text((string) $this->config['site_desc'], self::DESCRIPTION_LENGTH, true),
+			'noindex'		=> $thin,
 		);
 	}
 
 	/**
-	 * Topic page: the first post of the topic is read when it is shown, otherwise the first post of the page.
+	 * Topic page: the first post of the topic is read when it is shown, otherwise the first post of the page; the
+	 * replies that follow the first post of the topic on the page, and the first image of the posts of the page.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -168,21 +173,38 @@ class listener implements EventSubscriberInterface
 		$topic_data = $event['topic_data'];
 		$is_first_post = (int) $row['post_id'] === (int) $topic_data['topic_first_post_id'];
 
-		if ((isset($this->page['post']) && !$is_first_post) || !empty($row['hide_post']) || (int) $row['post_visibility'] !== ITEM_APPROVED)
+		if (!empty($row['hide_post']) || (int) $row['post_visibility'] !== ITEM_APPROVED)
 		{
 			return;
 		}
 
-		$this->page = array(
-			'type'	=> 'topic',
-			'post'	=> array(
-				'first'		=> $is_first_post,
-				'text'		=> $this->post_text((string) $row['post_text']),
-				'time'		=> (int) $row['post_time'],
-				'user_id'	=> (int) $row['user_id'],
-				'username'	=> ((int) $row['user_id'] === ANONYMOUS && $row['post_username'] !== '') ? $row['post_username'] : $row['username'],
-			),
+		if (!isset($this->page['type']) || $this->page['type'] !== 'topic')
+		{
+			$this->page = array('type' => 'topic', 'comments' => array(), 'image' => '');
+		}
+
+		// Share image: the first [img] of the posts of the page. Attachments go through download/file.php, which
+		// robots do not read: they are never taken.
+		if ($this->page['image'] === '' && preg_match('~<IMG\b[^>]*\ssrc="(https?://[^"]+)"~', (string) $row['post_text'], $match))
+		{
+			$this->page['image'] = htmlspecialchars_decode($match[1], ENT_QUOTES);
+		}
+
+		$post = array(
+			'first'		=> $is_first_post,
+			'text'		=> $this->post_text((string) $row['post_text']),
+			'time'		=> (int) $row['post_time'],
+			'username'	=> ((int) $row['user_id'] === ANONYMOUS && $row['post_username'] !== '') ? $row['post_username'] : $row['username'],
 		);
+
+		if (!isset($this->page['post']) || $is_first_post)
+		{
+			$this->page['post'] = $post;
+		}
+		else if (!empty($this->page['post']['first']))
+		{
+			$this->page['comments'][] = $post;
+		}
 	}
 
 	/**
@@ -195,6 +217,8 @@ class listener implements EventSubscriberInterface
 	{
 		$topic_data = $event['topic_data'];
 		$post = isset($this->page['post']) ? $this->page['post'] : null;
+		$comments = isset($this->page['comments']) ? $this->page['comments'] : array();
+		$image = isset($this->page['image']) ? $this->page['image'] : '';
 		$title = $this->plain_text(censor_text((string) $topic_data['topic_title']), 0, true);
 		$description = ($post !== null) ? $this->shorten($post['text'], self::DESCRIPTION_LENGTH) : '';
 
@@ -203,7 +227,10 @@ class listener implements EventSubscriberInterface
 			'title'			=> $title,
 			'description'	=> ($description !== '') ? $description : $title,
 			'post'			=> $post,
+			'comments'		=> $comments,
+			'image'			=> $image,
 			'replies'		=> max(0, (int) $topic_data['topic_posts_approved'] - 1),
+			'views'			=> (int) $topic_data['topic_views'],
 			'topic_time'	=> (int) $topic_data['topic_time'],
 		);
 	}
@@ -221,13 +248,16 @@ class listener implements EventSubscriberInterface
 		}
 
 		$url = htmlspecialchars_decode((string) $this->template->retrieve_var('U_CANONICAL'), ENT_COMPAT);
+		$url = preg_match('~\Ahttps?://~i', $url) ? $url : '';
+
+		$this->template->assign_var('S_BRYXFR_SEOMETA_NOINDEX', !empty($this->page['noindex']));
 		$tags = array(
 			array('name', 'description', $this->page['description']),
 		);
 
 		if (!empty($this->config[self::CONFIG_PREFIX . 'opengraph']))
 		{
-			$image = (string) $this->config[self::CONFIG_PREFIX . 'image'];
+			$image = !empty($this->page['image']) ? $this->page['image'] : (string) $this->config[self::CONFIG_PREFIX . 'image'];
 			$tags = array_merge($tags, array(
 				array('property', 'og:site_name', $this->plain_text((string) $this->config['sitename'], 0, true)),
 				array('property', 'og:type', ($this->page['type'] === 'topic') ? 'article' : 'website'),
@@ -301,30 +331,67 @@ class listener implements EventSubscriberInterface
 		}
 
 		$post = $this->page['post'];
-		$author = array(
-			'@type'	=> 'Person',
-			'name'	=> $this->plain_text((string) $post['username'], 0, true),
-		);
-
-		if ($post['user_id'] !== ANONYMOUS)
-		{
-			$author['url'] = generate_board_url() . '/' . htmlspecialchars_decode(append_sid('memberlist.' . $this->php_ext, 'mode=viewprofile&amp;u=' . $post['user_id'], true, ''), ENT_COMPAT);
-		}
-
-		return array(
+		$data = array(
 			'@context'				=> 'https://schema.org',
 			'@type'					=> 'DiscussionForumPosting',
+			'mainEntityOfPage'		=> $url,
+			'url'					=> $url,
 			'headline'				=> $this->page['title'],
 			'text'					=> $this->shorten($post['text'], self::ARTICLE_LENGTH),
-			'url'					=> $url,
 			'datePublished'			=> gmdate('c', $post['time']),
-			'author'				=> $author,
+			'author'				=> $this->person($post['username']),
 			'commentCount'			=> $this->page['replies'],
 			'interactionStatistic'	=> array(
-				'@type'					=> 'InteractionCounter',
-				'interactionType'		=> 'https://schema.org/CommentAction',
-				'userInteractionCount'	=> $this->page['replies'],
+				$this->counter('CommentAction', $this->page['replies']),
+				$this->counter('ViewAction', $this->page['views']),
 			),
+		);
+
+		if ($this->page['image'] !== '')
+		{
+			$data['image'] = $this->page['image'];
+		}
+
+		foreach ($this->page['comments'] as $comment)
+		{
+			$data['comment'][] = array(
+				'@type'			=> 'Comment',
+				'text'			=> $this->shorten($comment['text'], self::COMMENT_LENGTH),
+				'datePublished'	=> gmdate('c', $comment['time']),
+				'author'		=> $this->person($comment['username']),
+			);
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Author of a post: the name only, the profiles of the members are not meant for search engines.
+	 *
+	 * @param string $username
+	 * @return array
+	 */
+	protected function person($username)
+	{
+		return array(
+			'@type'	=> 'Person',
+			'name'	=> $this->plain_text((string) $username, 0, true),
+		);
+	}
+
+	/**
+	 * Interaction counter of schema.org.
+	 *
+	 * @param string	$type	CommentAction or ViewAction
+	 * @param int		$count
+	 * @return array
+	 */
+	protected function counter($type, $count)
+	{
+		return array(
+			'@type'					=> 'InteractionCounter',
+			'interactionType'		=> 'https://schema.org/' . $type,
+			'userInteractionCount'	=> (int) $count,
 		);
 	}
 

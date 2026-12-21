@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Pages minces (catégorie, lien, forum sans sujet visible) : `noindex, follow` et pas d’adresse canonique.
+- Image de partage d’un sujet : première image `[img]` des messages de la page, sinon l’image réglée ; reprise dans les données structurées.
+- `DiscussionForumPosting` : `mainEntityOfPage`, nombre de vues (`ViewAction`) en plus des réponses, et réponses de la page en `Comment` (300 caractères) ; l’auteur n’est plus donné que par son nom (sans lien vers son profil).
+- Les adresses des images `[img]` ne vont plus dans les descriptions.
+- `og:url` et les données structurées ne sont donnés qu’avec une adresse canonique absolue.
+
 ## 1.0.0
 
 - Balise `description` sur l’index, les forums et les sujets (extrait du premier message nettoyé, censuré, coupé sur un mot à 160 caractères).

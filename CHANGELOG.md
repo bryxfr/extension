@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.46] - 2026-12-21
+
+### Modifié
+bryxfr/seometa 1.0.1 : pages minces en noindex, image de partage tirée du sujet, données structurées complètes (issue #53).
+
 ## [0.0.45] - 2026-12-21
 
 ### Modifié
