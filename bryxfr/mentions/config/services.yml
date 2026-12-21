@@ -11,6 +11,7 @@ services:
             - '@config'
             - '@dbal.conn'
             - '@notification_manager'
+            - '@user'
 
     bryxfr.mentions.controller:
         class: bryxfr\mentions\controller\main

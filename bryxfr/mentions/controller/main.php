@@ -92,7 +92,7 @@ class main
 		}
 
 		$users = array();
-		$sql = 'SELECT username, user_colour
+		$sql = 'SELECT user_id, username, user_colour, user_avatar, user_avatar_type, user_avatar_width, user_avatar_height
 			FROM ' . USERS_TABLE . '
 			WHERE username_clean ' . $this->db->sql_like_expression($name . $this->db->get_any_char()) . '
 				AND ' . $this->db->sql_in_set('user_type', array(USER_NORMAL, USER_FOUNDER)) . '
@@ -103,11 +103,43 @@ class main
 			$users[] = array(
 				'name'		=> htmlspecialchars_decode($row['username'], ENT_COMPAT),
 				'colour'	=> $row['user_colour'] ? '#' . $row['user_colour'] : '',
+				'avatar'	=> $this->avatar($row),
 			);
 		}
 		$this->db->sql_freeresult($result);
 
 		return new JsonResponse(array('users' => $users));
+	}
+
+	/**
+	 * Absolute address of the avatar of a member, empty without avatar or when avatars are disabled. The list is shown
+	 * on another page than this route, where a relative address would not be valid.
+	 *
+	 * @param array $row User row with the avatar columns
+	 * @return string
+	 */
+	protected function avatar(array $row)
+	{
+		if (empty($row['user_avatar']) || !function_exists('phpbb_get_user_avatar'))
+		{
+			return '';
+		}
+
+		$html = (string) phpbb_get_user_avatar($row, 'USER_AVATAR', false, false);
+
+		if (!preg_match('/\ssrc="([^"]+)"/', $html, $match))
+		{
+			return '';
+		}
+
+		$src = htmlspecialchars_decode($match[1], ENT_COMPAT);
+
+		if (preg_match('#\A(?:https?:)?//#i', $src))
+		{
+			return $src;
+		}
+
+		return generate_board_url() . '/' . preg_replace('#\A(?:\.{1,2}/)+#', '', ltrim($src, '/'));
 	}
 
 	/**

@@ -61,6 +61,25 @@ class mention extends \phpbb\notification\type\post
 			return array();
 		}
 
+		// Members who have the author as foe are never notified.
+		$sql = 'SELECT user_id
+			FROM ' . ZEBRA_TABLE . '
+			WHERE zebra_id = ' . (int) $post['poster_id'] . '
+				AND foe = 1
+				AND ' . $this->db->sql_in_set('user_id', array_values($users));
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$users = array_diff($users, array((int) $row['user_id']));
+		}
+		$this->db->sql_freeresult($result);
+
+		if (!$users)
+		{
+			return array();
+		}
+
 		return $this->get_authorised_recipients($users, (int) $post['forum_id'], $options, true);
 	}
 

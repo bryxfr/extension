@@ -33,6 +33,9 @@ class notifier
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
+	/** @var \phpbb\user */
+	protected $user;
+
 	/** @var \phpbb\notification\manager */
 	protected $notification_manager;
 
@@ -43,9 +46,11 @@ class notifier
 	 * @param \phpbb\config\config					$config
 	 * @param \phpbb\db\driver\driver_interface		$db
 	 * @param \phpbb\notification\manager			$notification_manager
+	 * @param \phpbb\user							$user
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\notification\manager $notification_manager)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\notification\manager $notification_manager, \phpbb\user $user)
 	{
+		$this->user = $user;
 		$this->cache = $cache;
 		$this->config = $config;
 		$this->db = $db;
@@ -124,6 +129,82 @@ class notifier
 		if ($post_ids)
 		{
 			$this->notification_manager->delete_notifications(self::TYPE, array_map('intval', $post_ids));
+		}
+	}
+
+	/**
+	 * Mention notifications marked read when the member marks topics, forums or the whole board read, or reads a
+	 * topic up to its last post.
+	 *
+	 * @param string	$mode		all, topics (forums) or topic
+	 * @param int|array	$forum_id	Forum IDs for topics
+	 * @param int|array	$topic_id	Topic ID for topic
+	 * @param int		$post_time	Notifications up to this time
+	 * @param int		$user_id	Member, 0 for the current user
+	 * @return void
+	 */
+	public function mark_read($mode, $forum_id, $topic_id, $post_time, $user_id)
+	{
+		$user_id = $user_id ?: (int) $this->user->data['user_id'];
+
+		if ($user_id === ANONYMOUS)
+		{
+			return;
+		}
+
+		$post_time = $post_time ?: false;
+
+		switch ($mode)
+		{
+			case 'all':
+				$this->notification_manager->mark_notifications(self::TYPE, false, $user_id, $post_time);
+			break;
+
+			case 'topic':
+				$this->notification_manager->mark_notifications_by_parent(self::TYPE, array_map('intval', (array) $topic_id), $user_id, $post_time);
+			break;
+
+			case 'topics':
+				$this->mark_forums_read(array_map('intval', (array) $forum_id), $user_id, $post_time);
+			break;
+		}
+	}
+
+	/**
+	 * Mention notifications of forums marked read: only the topics where the member has an unread mention are read
+	 * from their notifications, instead of every topic of the forums.
+	 *
+	 * @param array		$forum_ids
+	 * @param int		$user_id
+	 * @param int|false	$post_time
+	 * @return void
+	 */
+	protected function mark_forums_read(array $forum_ids, $user_id, $post_time)
+	{
+		if (!$forum_ids)
+		{
+			return;
+		}
+
+		$sql = 'SELECT DISTINCT n.item_parent_id
+			FROM ' . NOTIFICATIONS_TABLE . ' n, ' . TOPICS_TABLE . ' t
+			WHERE n.user_id = ' . (int) $user_id . '
+				AND n.notification_read = 0
+				AND n.notification_type_id = ' . (int) $this->notification_manager->get_notification_type_id(self::TYPE) . '
+				AND t.topic_id = n.item_parent_id
+				AND ' . $this->db->sql_in_set('t.forum_id', $forum_ids);
+		$result = $this->db->sql_query($sql);
+		$topic_ids = array();
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$topic_ids[] = (int) $row['item_parent_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		if ($topic_ids)
+		{
+			$this->notification_manager->mark_notifications_by_parent(self::TYPE, $topic_ids, $user_id, $post_time);
 		}
 	}
 

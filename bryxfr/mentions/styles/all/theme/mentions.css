@@ -26,6 +26,15 @@
 	text-overflow: ellipsis;
 }
 
+.bryxfr-mentions-avatar {
+	width: 20px;
+	height: 20px;
+	margin-right: 6px;
+	border-radius: 50%;
+	object-fit: cover;
+	vertical-align: middle;
+}
+
 .bryxfr-mentions-list li[aria-selected="true"] {
 	background: #d1d7dc;
 	color: #000;

@@ -89,6 +89,8 @@ class listener implements EventSubscriberInterface
 			'core.text_formatter_s9e_configure_after'		=> 'add_tag',
 			'core.text_formatter_s9e_renderer_setup'		=> 'set_profile_url',
 			'core.text_formatter_s9e_parse_after'			=> 'link_mentions',
+			'core.text_formatter_s9e_render_after'			=> 'refresh_mentions',
+			'core.markread_before'							=> 'mark_read',
 			'core.modify_submit_notification_data'			=> 'keep_post',
 			'core.submit_post_end'							=> 'notify_post',
 			'core.approve_posts_after'						=> 'notify_approved_posts',
@@ -186,6 +188,31 @@ class listener implements EventSubscriberInterface
 		if ($this->allowed())
 		{
 			$event['xml'] = $this->parser->link($event['xml'], (int) $this->config['bryxfr_mentions_per_post']);
+		}
+	}
+
+	/**
+	 * Mentions shown with the current name and colour of each member.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function refresh_mentions($event)
+	{
+		$event['html'] = $this->parser->refresh($event['html']);
+	}
+
+	/**
+	 * Mention notifications marked read with the topics, the forums or the whole board.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function mark_read($event)
+	{
+		if ($event['should_markread'])
+		{
+			$this->notifier->mark_read((string) $event['mode'], $event['forum_id'], $event['topic_id'], (int) $event['post_time'], (int) $event['user_id']);
 		}
 	}
 

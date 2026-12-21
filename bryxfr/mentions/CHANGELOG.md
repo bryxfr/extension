@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Mentions affichées avec le pseudo actuel et la couleur du membre (issue #43).
+- Membre qui a l’auteur en ennemi jamais averti.
+- Notification marquée lue avec le sujet, le forum ou tout le forum.
+- Suggestions avec l’avatar des membres ; suggestions aussi dans le mode BBCode de l’éditeur visuel SCEditor.
+
 ## 1.0.1
 
 - La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).

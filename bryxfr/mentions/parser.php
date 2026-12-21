@@ -33,6 +33,9 @@ class parser
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
+	/** @var array Current name and colour of the members already read, null for a deleted member */
+	protected $members = array();
+
 	/**
 	 * Constructor
 	 *
@@ -254,5 +257,78 @@ class parser
 	protected static function clean($name)
 	{
 		return utf8_clean_string(utf8_htmlspecialchars(htmlspecialchars_decode($name, ENT_NOQUOTES)));
+	}
+
+	/**
+	 * Mentions of rendered text shown with the current name and colour of each member: the link follows the member
+	 * even after a change of name. Members are read once per request; a deleted member keeps the written name.
+	 *
+	 * @param string $html Rendered text
+	 * @return string
+	 */
+	public function refresh($html)
+	{
+		$pattern = '#<a class="bryxfr-mention" href="([^"]*)">(.*?)</a>#s';
+
+		if (strpos($html, 'bryxfr-mention') === false || !preg_match_all($pattern, $html, $matches))
+		{
+			return $html;
+		}
+
+		$ids = array();
+
+		foreach ($matches[1] as $href)
+		{
+			if (preg_match('#u=(\d+)\z#', $href, $id))
+			{
+				$ids[] = (int) $id[1];
+			}
+		}
+
+		$members = $this->members($ids);
+
+		return (string) preg_replace_callback($pattern, function ($match) use ($members) {
+			if (!preg_match('#u=(\d+)\z#', $match[1], $id) || !isset($members[(int) $id[1]]))
+			{
+				return $match[0];
+			}
+
+			$member = $members[(int) $id[1]];
+			$style = ($member['user_colour'] !== '') ? ' style="color: #' . $member['user_colour'] . ';"' : '';
+
+			return '<a class="bryxfr-mention" href="' . $match[1] . '"' . $style . '>@' . $member['username'] . '</a>';
+		}, $html);
+	}
+
+	/**
+	 * Current name and colour of members, kept for the rest of the request.
+	 *
+	 * @param array $ids User IDs
+	 * @return array Rows by user ID
+	 */
+	protected function members(array $ids)
+	{
+		$missing = array_diff(array_unique($ids), array_keys($this->members));
+
+		if ($missing)
+		{
+			foreach ($missing as $user_id)
+			{
+				$this->members[$user_id] = null;
+			}
+
+			$sql = 'SELECT user_id, username, user_colour
+				FROM ' . USERS_TABLE . '
+				WHERE ' . $this->db->sql_in_set('user_id', array_values($missing));
+			$result = $this->db->sql_query($sql);
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$this->members[(int) $row['user_id']] = $row;
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		return array_filter(array_intersect_key($this->members, array_flip($ids)));
 	}
 }

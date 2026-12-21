@@ -4,6 +4,13 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.35] - 2026-12-21
+
+### Modifié
+- Extension `bryxfr/mentions` (Mentions) 1.0.2 : pseudo et couleur actuels,
+  ennemis jamais avertis, notifications lues avec le sujet, avatars dans les
+  suggestions (issue #43).
+
 ## [0.0.34] - 2026-12-21
 
 ### Modifié

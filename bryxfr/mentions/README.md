@@ -14,14 +14,16 @@ Permet de mentionner des membres avec `@pseudo` dans les messages : suggestions 
 
 ## Utilisation
 
-- Écrire `@pseudo`, ou `@"pseudo avec espaces"` pour un pseudo qui contient des espaces ou finit par une ponctuation. Dans l’éditeur des messages, des messages privés et de la réponse rapide, les membres dont le pseudo commence par le texte tapé sont proposés : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
+- Écrire `@pseudo`, ou `@"pseudo avec espaces"` pour un pseudo qui contient des espaces ou finit par une ponctuation. Dans l’éditeur des messages, des messages privés et de la réponse rapide (et dans le mode BBCode d’un éditeur visuel SCEditor), les membres dont le pseudo commence par le texte tapé sont proposés avec leur avatar et la couleur de leur groupe : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
 - À l’envoi, chaque `@pseudo` d’un membre existant (actif ou fondateur, sans tenir compte des majuscules) devient un lien vers son profil. Les guillemets ne s’affichent pas et reviennent à la modification du message.
+- À l’affichage, la mention montre le pseudo actuel du membre dans la couleur de son groupe, même s’il a changé de pseudo depuis.
 - Jamais de mention dans les citations, le code, les liens, les adresses e-mail ni les images.
 - La ponctuation qui suit un pseudo (`@admin,`) n’en fait pas partie.
 
 ## Notifications
 
-- Le membre mentionné reçoit la notification « Mentionné par … » (sur le forum, et par e-mail s’il le choisit dans ses préférences), s’il peut lire le forum. L’auteur ne se notifie jamais lui-même ; un membre mentionné plusieurs fois dans un message n’est averti qu’une fois.
+- Le membre mentionné reçoit la notification « Mentionné par … » (sur le forum, et par e-mail s’il le choisit dans ses préférences), s’il peut lire le forum. L’auteur ne se notifie jamais lui-même ; un membre qui a l’auteur dans ses ennemis n’est jamais averti ; un membre mentionné plusieurs fois dans un message n’est averti qu’une fois.
+- La notification passe en lue quand le membre lit le sujet, ou marque le forum ou tout le forum comme lu.
 - Message modifié : seuls les membres nouvellement mentionnés sont avertis ; la notification de ceux qui ne sont plus mentionnés est retirée.
 - Message en attente de validation : les membres sont avertis quand un modérateur l’approuve.
 - Message supprimé : ses notifications sont retirées.
@@ -53,5 +55,4 @@ La recherche de membres est limitée à 60 requêtes par minute et par membre.
 
 ## Limites
 
-- Le texte d’une mention garde le pseudo tel qu’il a été écrit ; le lien suit le membre même s’il change de pseudo.
 - La liste des suggestions s’ouvre sous la zone de texte, pas à côté du curseur.

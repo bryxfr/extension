@@ -87,10 +87,19 @@
 			users.forEach(function (user, index) {
 				var item = document.createElement('li');
 				item.setAttribute('role', 'option');
-				item.textContent = user.name;
-				if (user.colour) {
-					item.style.color = user.colour;
+				if (user.avatar) {
+					var avatar = document.createElement('img');
+					avatar.className = 'bryxfr-mentions-avatar';
+					avatar.src = user.avatar;
+					avatar.alt = '';
+					item.appendChild(avatar);
 				}
+				var name = document.createElement('span');
+				name.textContent = user.name;
+				if (user.colour) {
+					name.style.color = user.colour;
+				}
+				item.appendChild(name);
 				item.addEventListener('mousedown', function (event) {
 					event.preventDefault();
 					choose(index);
@@ -183,6 +192,16 @@
 
 		Array.prototype.forEach.call(document.querySelectorAll('textarea[name="message"]'), function (textarea) {
 			setup(textarea, config);
+		});
+
+		// Text box of a visual editor that replaces the message box (source mode of SCEditor), wired on first focus.
+		document.addEventListener('focusin', function (event) {
+			var textarea = event.target;
+
+			if (textarea.tagName === 'TEXTAREA' && !textarea.hasAttribute('data-bryxfr-mentions') && textarea.closest && textarea.closest('.sceditor-container')) {
+				textarea.setAttribute('data-bryxfr-mentions', '1');
+				setup(textarea, config);
+			}
 		});
 	}
 
