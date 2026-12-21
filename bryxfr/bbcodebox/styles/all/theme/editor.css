@@ -54,12 +54,7 @@ div.sceditor-group {
 	border-radius: 4px;
 }
 
-.sceditor-button svg {
-	fill: currentColor;
-}
-
-.sceditor-button.disabled svg {
-	fill: currentColor;
+.sceditor-button.disabled .fa {
 	opacity: 0.4;
 }
 
@@ -79,19 +74,29 @@ div.sceditor-group {
 	outline-offset: -2px;
 }
 
-/* Lists of the box, shown with their name instead of an icon */
+/* Icons of Font Awesome, in place of the icons of SCEditor */
+
+.sceditor-button {
+	width: 18px;
+	height: 18px;
+	padding: 4px 5px;
+	text-align: center;
+}
+
+.sceditor-button .fa {
+	display: inline-block;
+	font-size: 15px;
+	line-height: 18px;
+	pointer-events: none;
+}
+
+/* Lists of the box: icon and name */
 
 .sceditor-button-bbcbtext,
 .sceditor-button-bbcblayout,
 .sceditor-button-bbcbblocks {
 	width: auto;
-	padding: 3px 6px;
-}
-
-.sceditor-button-bbcbtext div,
-.sceditor-button-bbcblayout div,
-.sceditor-button-bbcbblocks div {
-	display: none;
+	white-space: nowrap;
 }
 
 .sceditor-button-bbcbtext::after,
@@ -99,10 +104,11 @@ div.sceditor-group {
 .sceditor-button-bbcbblocks::after {
 	content: attr(title) " \25BE";
 	display: inline-block;
+	margin-left: 2px;
 	font-size: 12px;
 	font-weight: bold;
-	line-height: 16px;
-	white-space: nowrap;
+	line-height: 18px;
+	vertical-align: top;
 }
 
 /* Drop-down lists and forms */
@@ -146,9 +152,14 @@ div.sceditor-dropdown .button:hover,
 
 .sceditor-bbcb-option {
 	display: block;
-	padding: 6px 12px;
+	padding: 6px 14px 6px 10px;
 	white-space: nowrap;
 	text-decoration: none;
+}
+
+.sceditor-bbcb-option .fa {
+	margin-right: 6px;
+	opacity: 0.75;
 }
 
 div.sceditor-dropdown.sceditor-bbcb-text,
@@ -168,6 +179,6 @@ div.sceditor-dropdown.sceditor-bbcb-size {
 
 @media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
 	.sceditor-button {
-		padding: 5px;
+		padding: 6px;
 	}
 }

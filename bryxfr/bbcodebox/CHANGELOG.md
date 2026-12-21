@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.1
+
+- Éditeur visuel : icônes Font Awesome de prosilver sur tous les boutons de la barre d’outils, comme les boutons de phpBB, et sur chaque BBCode des listes **Texte**, **Mise en page** et **Blocs**. Les icônes SVG de SCEditor (`monocons`) sont retirées.
+
 ## 1.1.0
 
 - Éditeur visuel (WYSIWYG) SCEditor 3.2.3 à la place de la zone de texte de phpBB, sur la rédaction des messages et des messages privés (issue #35) :

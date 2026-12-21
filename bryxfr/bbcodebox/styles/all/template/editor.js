@@ -18,6 +18,96 @@
 	var REPLACED = '.bbcode-b, .bbcode-i, .bbcode-u, .bbcode-quote, .bbcode-code, .bbcode-list, .bbcode-list-, ' +
 		'.bbcode-asterisk, .bbcode-img, .bbcode-url, .bbcode-flash, .bbcode-color, .bbcode-size, .bbcb-toolbar';
 
+	/** Font Awesome 4.7 icons (loaded by prosilver) of the toolbar buttons */
+	var BUTTON_ICONS = {
+		bold: 'bold',
+		italic: 'italic',
+		underline: 'underline',
+		strike: 'strikethrough',
+		subscript: 'subscript',
+		superscript: 'superscript',
+		font: 'font',
+		size: 'text-height',
+		color: 'tint',
+		removeformat: 'eraser',
+		left: 'align-left',
+		center: 'align-center',
+		right: 'align-right',
+		justify: 'align-justify',
+		bulletlist: 'list-ul',
+		orderedlist: 'list-ol',
+		table: 'table',
+		horizontalrule: 'minus',
+		quote: 'quote-left',
+		code: 'code',
+		image: 'image',
+		link: 'link',
+		unlink: 'chain-broken',
+		email: 'envelope-o',
+		bbcbtext: 'paint-brush',
+		bbcblayout: 'columns',
+		bbcbblocks: 'cubes',
+		source: 'file-code-o',
+		maximize: 'arrows-alt'
+	};
+
+	/** Font Awesome 4.7 icons of the BBCodes of the box, in their lists */
+	var CODE_ICONS = {
+		s: 'strikethrough',
+		sub: 'subscript',
+		sup: 'superscript',
+		highlight: 'pencil',
+		bgcolor: 'square',
+		font: 'font',
+		fx: 'magic',
+		icode: 'terminal',
+		kbd: 'keyboard-o',
+		abbr: 'book',
+		h1: 'header',
+		h2: 'header',
+		h3: 'header',
+		align: 'align-center',
+		float: 'clone',
+		indent: 'indent',
+		dir: 'exchange',
+		hr: 'minus',
+		box: 'info-circle',
+		spoiler: 'eye-slash',
+		hidden: 'lock',
+		offtopic: 'comment-o',
+		mod: 'shield',
+		table: 'table',
+		noparse: 'ban'
+	};
+
+	/**
+	 * An icon of Font Awesome.
+	 *
+	 * @param {string} name
+	 * @return {HTMLElement}
+	 */
+	function icon(name) {
+		var element = document.createElement('i');
+
+		element.className = 'icon fa fa-' + name + ' fa-fw';
+		element.setAttribute('aria-hidden', 'true');
+
+		return element;
+	}
+
+	/**
+	 * Icons of the toolbar for SCEditor, taken from Font Awesome like the buttons of phpBB.
+	 */
+	function setupIcons() {
+		window.sceditor.icons.bbcb = function () {
+			return {
+				create: function (command) {
+					return BUTTON_ICONS[command] ? icon(BUTTON_ICONS[command]) : null;
+				}
+			};
+		};
+	}
+
 	/**
 	 * BBCodes of the box shown in the editor: element, CSS class ({a} is the attribute), and whether the content
 	 * is left as written. Blocks with a label show it through a CSS pseudo element, outside the text.
@@ -306,7 +396,7 @@
 	 * @param {Object}		editor
 	 * @param {HTMLElement}	caller
 	 * @param {string}		name		Name of the list, for its CSS class
-	 * @param {Array}		choices		Label and callback of each choice
+	 * @param {Array}		choices		Label, callback and optional icon of each choice
 	 */
 	function dropDown(editor, caller, name, choices) {
 		var content = document.createElement('div');
@@ -316,7 +406,10 @@
 
 			link.href = '#';
 			link.className = 'sceditor-bbcb-option';
-			link.textContent = choice[0];
+			if (choice[2]) {
+				link.appendChild(icon(choice[2]));
+			}
+			link.appendChild(document.createTextNode(choice[0]));
 			link.addEventListener('click', function (event) {
 				event.preventDefault();
 				editor.closeDropDown(true);
@@ -374,7 +467,7 @@
 					}).map(function (code) {
 						return [code.label, function () {
 							wrap(editor, code.open, code.close, code.label);
-						}];
+						}, CODE_ICONS[code.name] || 'tag'];
 					}));
 				}
 			});
@@ -606,11 +699,12 @@
 
 		setupFormat(settings);
 		setupCommands(settings);
+		setupIcons();
 		window.sceditor.locale.bbcb = settings.locale;
 
 		window.sceditor.create(textarea, {
 			format: 'bbcode',
-			icons: 'monocons',
+			icons: 'bbcb',
 			locale: 'bbcb',
 			style: base + 'editor_content.css' + (version ? '?assets_version=' + version : ''),
 			toolbar: toolbar(settings, holder.dataset),
