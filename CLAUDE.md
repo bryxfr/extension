@@ -22,6 +22,9 @@ Ces règles s’appliquent à tout agent ou toute personne qui modifie ce dépô
   les contrôles disponibles décrits ci-dessous.
 * Ne pas ajouter de tests aux workflows GitHub Actions existants et ne créer
   aucune nouvelle action ni aucun nouveau workflow.
+  Seule exception, accordée par Bryx le 21/12/2026 : le workflow
+  `.github/workflows/deploy-ftp.yml`, qui envoie uniquement le dossier
+  `bryxfr/` en FTP (issue #25). Il ne contient aucun test.
 
 ## Objectifs du projet
 

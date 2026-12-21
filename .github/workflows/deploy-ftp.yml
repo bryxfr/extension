@@ -1,0 +1,90 @@
+# Deploys only the bryxfr/ folder of the repository to the web host over FTP.
+#
+# Required repository secrets:
+#   FTP_SERVER      FTP host name (for example ftp.example.com)
+#   FTP_USERNAME    FTP account name
+#   FTP_PASSWORD    FTP account password
+#   FTP_SERVER_DIR  Remote folder that receives bryxfr/, with a trailing slash
+#                   (for example /public_html/forum/ext/bryxfr/)
+#
+# Optional repository variables:
+#   FTP_PROTOCOL    ftp, ftps or ftps-legacy (default: ftps)
+#   FTP_PORT        Server port (default: 21)
+#   FTP_SECURITY    strict or loose TLS certificate check (default: strict)
+
+name: Deploy bryxfr over FTP
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'bryxfr/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ftp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Upload bryxfr/
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check FTP settings
+        id: settings
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          missing=""
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_SERVER_DIR; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+
+          if [ -n "$missing" ]; then
+            echo "::warning::Deployment skipped, missing repository secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          case "$FTP_SERVER_DIR" in
+            */) ;;
+            *)
+              echo "::error::FTP_SERVER_DIR must end with a trailing slash."
+              exit 1
+              ;;
+          esac
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out repository
+        if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v7
+
+      - name: Upload bryxfr/ over FTP
+        if: steps.settings.outputs.ready == 'true'
+        # SamKirkland/FTP-Deploy-Action v4.4.0
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: ./bryxfr/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+          log-level: standard

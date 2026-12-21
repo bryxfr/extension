@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.28] - 2026-12-21
+
+### Ajouté
+- Workflow GitHub Actions `deploy-ftp.yml` (issue #25) : envoi FTP du seul
+  dossier `bryxfr/` à chaque push sur `master` qui le modifie, ou à la
+  demande. Identifiants dans les secrets du dépôt ; exception à la règle
+  « aucune GitHub Action » accordée par Bryx.
+
 ## [0.0.27] - 2026-12-21
 
 ### Corrigé

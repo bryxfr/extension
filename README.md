@@ -33,6 +33,35 @@ Les extensions sont dans `bryxfr/` :
 Chaque extension a son propre `README.md` et son propre `CHANGELOG.md`, et sa
 version dans son `composer.json`.
 
+## Déploiement FTP
+
+Le workflow `.github/workflows/deploy-ftp.yml` envoie **uniquement** le
+dossier `bryxfr/` sur le serveur, en FTP :
+
+- automatiquement à chaque push sur `master` qui modifie `bryxfr/` ;
+- à la demande, depuis l’onglet « Actions » du dépôt (« Deploy bryxfr over
+  FTP », bouton « Run workflow »).
+
+L’envoi est incrémental : l’action garde un fichier d’état
+(`.ftp-deploy-sync-state.json`) dans le dossier distant et n’envoie que les
+fichiers modifiés. Un fichier supprimé du dépôt est aussi supprimé du
+serveur. Le premier envoi transfère tout le dossier.
+
+Réglages dans *Settings → Secrets and variables → Actions* du dépôt :
+
+| Type     | Nom              | Valeur                                                      |
+|----------|------------------|-------------------------------------------------------------|
+| Secret   | `FTP_SERVER`     | hôte FTP (par exemple `ftp.example.com`)                    |
+| Secret   | `FTP_USERNAME`   | compte FTP                                                  |
+| Secret   | `FTP_PASSWORD`   | mot de passe FTP                                            |
+| Secret   | `FTP_SERVER_DIR` | dossier distant terminé par `/` (ex. `/public_html/forum/ext/bryxfr/`) |
+| Variable | `FTP_PROTOCOL`   | `ftp`, `ftps` ou `ftps-legacy` (défaut : `ftps`)            |
+| Variable | `FTP_PORT`       | port du serveur (défaut : `21`)                             |
+| Variable | `FTP_SECURITY`   | contrôle du certificat `strict` ou `loose` (défaut : `strict`) |
+
+Tant qu’un secret manque, le workflow s’arrête avec un avertissement sans rien
+envoyer. Après un envoi, purger le cache de phpBB si besoin.
+
 ## Environnement de test Docker
 
 L’environnement fonctionne de la même façon dans le cloud, dans GitHub
