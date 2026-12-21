@@ -143,58 +143,52 @@ class listener implements EventSubscriberInterface
 
 		$period = $this->activity->period();
 		$data = $this->activity->get();
+		$during = $this->language->lang('BRYXFR_ACTIVITY24HOURS_DURING_' . strtoupper($period['unit']), $period['value']);
 
 		$see_hidden = (bool) $this->auth->acl_get('u_viewonline');
+		$counts = array('registered' => 0, 'hidden' => 0, 'bots' => 0);
 		$names = array();
-		$hidden = $listed = 0;
+		$listed = 0;
 
 		foreach ($data['users'] as $user)
 		{
-			if ($user['hidden'])
-			{
-				$hidden++;
+			$counts[$user['bot'] ? 'bots' : ($user['hidden'] ? 'hidden' : 'registered')]++;
 
-				if (!$see_hidden && $user['id'] !== (int) $this->user->data['user_id'])
-				{
-					continue;
-				}
+			if ($user['hidden'] && !$see_hidden && $user['id'] !== (int) $this->user->data['user_id'])
+			{
+				continue;
 			}
 
 			$listed++;
 
 			if (count($names) < self::MAX_NAMES)
 			{
-				$name = get_username_string('full', $user['id'], $user['name'], $user['colour']);
+				$name = get_username_string($user['bot'] ? 'no_profile' : 'full', $user['id'], $user['name'], $user['colour']);
 				$names[] = $user['hidden'] ? '<em>' . $name . '</em>' : $name;
 			}
 		}
 
-		$more = max(0, $listed - count($names));
-		$unit = strtoupper($period['unit']);
+		$more = $listed - count($names);
 
 		$this->template->assign_vars(array(
-			'S_BRYXFR_ACTIVITY24HOURS'				=> true,
-			'BRYXFR_ACTIVITY24HOURS_TITLE'			=> $this->language->lang('BRYXFR_ACTIVITY24HOURS_TITLE_' . $unit, $period['value']),
-			'BRYXFR_ACTIVITY24HOURS_TOTAL'			=> $this->language->lang('BRYXFR_ACTIVITY24HOURS_TOTAL', $this->language->lang('BRYXFR_ACTIVITY24HOURS_MEMBERS', count($data['users'])), $this->language->lang('BRYXFR_ACTIVITY24HOURS_HIDDEN', $hidden), $this->language->lang('BRYXFR_ACTIVITY24HOURS_GUESTS', $data['guests'])),
-			'BRYXFR_ACTIVITY24HOURS_NAMES'			=> implode($this->language->lang('COMMA_SEPARATOR'), $names),
-			'BRYXFR_ACTIVITY24HOURS_MORE'			=> $more ? $this->language->lang('BRYXFR_ACTIVITY24HOURS_MORE', $more) : '',
-			'BRYXFR_ACTIVITY24HOURS_POSTS'			=> $this->count_text('POSTS', $data['posts'], $data['previous']['posts']),
-			'BRYXFR_ACTIVITY24HOURS_TOPICS'			=> $this->count_text('TOPICS', $data['topics'], $data['previous']['topics']),
-			'BRYXFR_ACTIVITY24HOURS_NEW_MEMBERS'	=> $this->count_text('NEW_MEMBERS', $data['members'], $data['previous']['members']),
-			'BRYXFR_ACTIVITY24HOURS_RECORD'			=> $data['record']['count'] ? $this->language->lang('BRYXFR_ACTIVITY24HOURS_RECORD', $data['record']['count'], $this->user->format_date($data['record']['time'])) : '',
+			'S_BRYXFR_ACTIVITY24HOURS'			=> true,
+			'BRYXFR_ACTIVITY24HOURS_TITLE'		=> $this->language->lang('BRYXFR_ACTIVITY24HOURS_TITLE', $during),
+			'BRYXFR_ACTIVITY24HOURS_TOTAL'		=> $this->language->lang('BRYXFR_ACTIVITY24HOURS_TOTAL',
+				count($data['users']) + $data['guests'],
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_REGISTERED', $counts['registered']),
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_HIDDEN', $counts['hidden']),
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_BOTS', $counts['bots']),
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_GUESTS', $data['guests'])
+			),
+			'BRYXFR_ACTIVITY24HOURS_NEW'		=> $this->language->lang('BRYXFR_ACTIVITY24HOURS_NEW',
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_NEW_MEMBERS', $data['members']),
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_POSTS', $data['posts']),
+				$this->language->lang('BRYXFR_ACTIVITY24HOURS_TOPICS', $data['topics'])
+			),
+			'BRYXFR_ACTIVITY24HOURS_RECORD'		=> $data['record']['count'] ? $this->language->lang('BRYXFR_ACTIVITY24HOURS_RECORD', $data['record']['count'], $during, $this->user->format_date($data['record']['time'])) : '',
+			'BRYXFR_ACTIVITY24HOURS_CONNECTED'	=> $this->language->lang('BRYXFR_ACTIVITY24HOURS_CONNECTED', $during),
+			'BRYXFR_ACTIVITY24HOURS_NAMES'		=> implode($this->language->lang('COMMA_SEPARATOR'), $names),
+			'BRYXFR_ACTIVITY24HOURS_MORE'		=> $more ? $this->language->lang('BRYXFR_ACTIVITY24HOURS_MORE', $more) : '',
 		));
-	}
-
-	/**
-	 * Count of the period with the count of the previous period.
-	 *
-	 * @param string	$key		Language key suffix
-	 * @param int		$count
-	 * @param int		$previous
-	 * @return string
-	 */
-	protected function count_text($key, $count, $previous)
-	{
-		return $this->language->lang('BRYXFR_ACTIVITY24HOURS_' . $key, $count) . ' ' . $this->language->lang('BRYXFR_ACTIVITY24HOURS_PREVIOUS', $previous);
 	}
 }

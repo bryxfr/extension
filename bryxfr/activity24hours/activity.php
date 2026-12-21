@@ -13,7 +13,7 @@ namespace bryxfr\activity24hours;
 /**
  * Activity of the board over the configured period, kept in the cache for a few minutes.
  *
- * Posts, topics and members are counted between two id markers found on the primary key, so that no query scans
+ * Posts, topics and members are counted from an id marker found on the primary key, so that no query scans
  * a whole table. A marker is the first id created at or after a given time: ids grow with time on a board, which
  * is what the search relies on.
  */
@@ -27,6 +27,9 @@ class activity
 
 	/** Lifetime of the cache entry, in seconds. */
 	public const CACHE_TTL = 300;
+
+	/** Format of the cached activity: an entry kept in another format is built again. */
+	public const DATA_FORMAT = 2;
 
 	/** Length of one unit of the period, in seconds. */
 	public const UNITS = array(
@@ -83,15 +86,15 @@ class activity
 	/**
 	 * Activity of the period, from the cache when it is recent.
 	 *
-	 * @return array users (id, name, colour, hidden), guests, posts, topics, members, previous (posts, topics,
-	 *               members), record (count, time), period and time
+	 * @return array users (id, name, colour, hidden, bot), guests, posts, topics, members, record (count, time),
+	 *               period and time
 	 */
 	public function get()
 	{
 		$period = $this->period();
 		$data = $this->cache->get(self::CACHE_KEY);
 
-		if ($data === false || $data['period'] !== $period['seconds'])
+		if ($data === false || !isset($data['format']) || $data['format'] !== self::DATA_FORMAT || $data['period'] !== $period['seconds'])
 		{
 			$data = $this->build($period['seconds']);
 			$this->cache->put(self::CACHE_KEY, $data, self::CACHE_TTL);
@@ -110,51 +113,41 @@ class activity
 	{
 		$now = time();
 		$since = $now - $period;
-		$before = $since - $period;
 
-		$users = $this->active_users($since);
-		$guests = $this->active_guests($since);
-
-		$markers = array();
-		foreach ($this->counted_tables() as $name => $table)
-		{
-			$markers[$name] = array(
-				'before'	=> $this->first_id_since($table, $before),
-				'since'		=> $this->first_id_since($table, $since),
-			);
-		}
-
-		$current = $previous = array();
-		foreach ($this->counted_tables() as $name => $table)
-		{
-			$current[$name] = $this->count_between($table, $markers[$name]['since']);
-			$previous[$name] = $this->count_between($table, $markers[$name]['before'], $markers[$name]['since']);
-		}
-
-		return array_merge($current, array(
-			'users'		=> $users,
-			'guests'	=> $guests,
-			'previous'	=> $previous,
-			'record'	=> $this->update_record(count($users) + $guests, $period, $now),
+		$data = array(
+			'format'	=> self::DATA_FORMAT,
+			'users'		=> $this->active_users($since),
+			'guests'	=> $this->active_guests($since),
 			'period'	=> $period,
 			'time'		=> $now,
-		));
+		);
+
+		foreach ($this->counted_tables() as $name => $table)
+		{
+			$data[$name] = $this->count_since($table, $this->first_id_since($table, $since));
+		}
+
+		$data['record'] = $this->update_record(count($data['users']) + $data['guests'], $period, $now);
+
+		return $data;
 	}
 
 	/**
-	 * Members (bots excluded) seen during the period: their last visit, or a session still open.
+	 * Members and bots seen during the period: their last visit, or a session still open.
 	 *
 	 * @param int $since
-	 * @return array Keyed by user id: id, name, clean name, colour and whether the member is hidden
+	 * @return array Keyed by user id: id, name, clean name, colour, whether the member is hidden and whether it is
+	 *               a bot; members first, then bots, each sorted by name
 	 */
 	protected function active_users($since)
 	{
 		$users = array();
+		$user_types = array(USER_NORMAL, USER_FOUNDER, USER_IGNORE);
 
-		$sql = 'SELECT user_id, username, username_clean, user_colour, user_allow_viewonline
+		$sql = 'SELECT user_id, user_type, username, username_clean, user_colour, user_allow_viewonline
 			FROM ' . USERS_TABLE . '
 			WHERE user_lastvisit >= ' . (int) $since . '
-				AND ' . $this->db->sql_in_set('user_type', array(USER_NORMAL, USER_FOUNDER));
+				AND ' . $this->db->sql_in_set('user_type', $user_types);
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -162,13 +155,13 @@ class activity
 		}
 		$this->db->sql_freeresult($result);
 
-		$sql = 'SELECT u.user_id, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline, MAX(s.session_viewonline) AS viewonline
+		$sql = 'SELECT u.user_id, u.user_type, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline, MAX(s.session_viewonline) AS viewonline
 			FROM ' . SESSIONS_TABLE . ' s, ' . USERS_TABLE . ' u
 			WHERE s.session_time >= ' . (int) $since . '
 				AND s.session_user_id <> ' . ANONYMOUS . '
 				AND u.user_id = s.session_user_id
-				AND ' . $this->db->sql_in_set('u.user_type', array(USER_NORMAL, USER_FOUNDER)) . '
-			GROUP BY u.user_id, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline';
+				AND ' . $this->db->sql_in_set('u.user_type', $user_types) . '
+			GROUP BY u.user_id, u.user_type, u.username, u.username_clean, u.user_colour, u.user_allow_viewonline';
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -179,14 +172,14 @@ class activity
 		$this->db->sql_freeresult($result);
 
 		uasort($users, function ($a, $b) {
-			return strcmp($a['clean'], $b['clean']);
+			return ($a['bot'] !== $b['bot']) ? ($a['bot'] ? 1 : -1) : strcmp($a['clean'], $b['clean']);
 		});
 
 		return $users;
 	}
 
 	/**
-	 * Entry of an active member.
+	 * Entry of an active member or bot. A bot is never hidden.
 	 *
 	 * @param array	$row			User row
 	 * @param bool	$session_shown	Whether the session of the member is shown in Who is online
@@ -194,12 +187,15 @@ class activity
 	 */
 	protected function user_entry(array $row, $session_shown)
 	{
+		$bot = (int) $row['user_type'] === USER_IGNORE;
+
 		return array(
 			'id'		=> (int) $row['user_id'],
 			'name'		=> $row['username'],
 			'clean'		=> $row['username_clean'],
 			'colour'	=> $row['user_colour'],
-			'hidden'	=> !$row['user_allow_viewonline'] || !$session_shown,
+			'hidden'	=> !$bot && (!$row['user_allow_viewonline'] || !$session_shown),
+			'bot'		=> $bot,
 		);
 	}
 
@@ -281,26 +277,19 @@ class activity
 	}
 
 	/**
-	 * Counted rows of a table between two ids.
+	 * Counted rows of a table from an id.
 	 *
-	 * @param array		$table	Table, id column, time column and condition
-	 * @param int		$from	First id
-	 * @param int|null	$to		Id after the last one, null for no end
+	 * @param array	$table	Table, id column, time column and condition
+	 * @param int	$from	First id
 	 * @return int
 	 */
-	protected function count_between(array $table, $from, $to = null)
+	protected function count_since(array $table, $from)
 	{
 		list($name, $id_column, , $condition) = $table;
 
-		if ($to !== null && $to <= $from)
-		{
-			return 0;
-		}
-
 		$sql = 'SELECT COUNT(' . $id_column . ') AS total
 			FROM ' . $name . '
-			WHERE ' . $id_column . ' >= ' . (int) $from .
-				($to !== null ? ' AND ' . $id_column . ' < ' . (int) $to : '') . '
+			WHERE ' . $id_column . ' >= ' . (int) $from . '
 				AND ' . $condition;
 		$result = $this->db->sql_query($sql);
 		$total = (int) $this->db->sql_fetchfield('total');
@@ -312,7 +301,7 @@ class activity
 	/**
 	 * Updates the record of users active over the period. A record kept for another period length starts again.
 	 *
-	 * @param int $total	Members and guests active now
+	 * @param int $total	Members, bots and guests active now
 	 * @param int $period	Length of the period, in seconds
 	 * @param int $now
 	 * @return array count and time of the record

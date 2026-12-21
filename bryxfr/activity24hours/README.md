@@ -1,6 +1,6 @@
 # Activity Overview (bryxfr/activity24hours)
 
-Bloc « Activité des dernières 24 heures » sur l’index du forum : qui est passé, ce qui a été écrit, et le record.
+Bloc « Activité au cours des dernières 24 heures » (ou de la période choisie) sur l’index du forum : combien d’utilisateurs sont passés, ce qui a été écrit, le record, et qui est passé.
 
 Idée inspirée de l’extension GPL `rmcgirr83/activity24hours` ; le code est entièrement nouveau.
 
@@ -17,17 +17,21 @@ Idée inspirée de l’extension GPL `rmcgirr83/activity24hours` ; le code est e
 ## Fonctionnement
 
 - Le bloc s’affiche sous les statistiques de l’index, pour les utilisateurs qui ont la permission **Peut voir l’aperçu de l’activité** (onglet Divers des permissions utilisateur).
-- Membres actifs : membres (robots exclus) dont la dernière visite ou une session encore ouverte tombe dans la période, triés par nom, avec la couleur de leur groupe. Au-delà de 200 noms, les suivants sont comptés (« et N autres »).
+- Le bloc reprend, dans l’ordre :
+  1. le total des utilisateurs en ligne sur la période, détaillé en membres enregistrés, membres invisibles, robots et invités ;
+  2. les nouveaux membres (comptes actifs), messages et sujets approuvés de la période ;
+  3. le record d’utilisateurs en ligne sur la période, avec sa date ;
+  4. la liste des utilisateurs connectés sur la période : membres puis robots, triés par nom, avec la couleur de leur groupe.
+- Membres et robots actifs : leur dernière visite ou une session encore ouverte tombe dans la période. Au-delà de 200 noms, les suivants sont comptés (« et N autres »).
 - Membres invisibles : comptés pour tous ; leur nom, en italique, n’est affiché qu’aux utilisateurs qui ont la permission phpBB **Peut voir les utilisateurs invisibles** (`u_viewonline`), et à eux-mêmes.
 - Invités : adresses IP distinctes des sessions d’invités encore enregistrées sur la période.
-- Nouveaux messages et sujets approuvés, et nouveaux membres (comptes actifs), avec le chiffre de la période précédente de même durée.
-- Record : plus grand nombre de membres et d’invités actifs sur une période ; il repart de zéro quand la durée de la période change.
-- Période : 24 heures par défaut, réglable en heures, jours ou semaines, 31 jours au plus.
+- Record : plus grand nombre de membres, robots et invités actifs sur une période ; il repart de zéro quand la durée de la période change.
+- Période : 24 heures par défaut, réglable en heures, jours ou semaines, 31 jours au plus (7 jours pour un bloc « Activité au cours des 7 derniers jours »).
 
 ## Performances
 
 - Les chiffres sont calculés au plus une fois toutes les cinq minutes et gardés en cache ; rien n’est calculé pour un utilisateur qui n’a pas la permission.
-- Messages, sujets et membres sont comptés entre deux repères d’identifiants trouvés par recherche dichotomique sur la clé primaire, sans parcourir toute la table.
+- Messages, sujets et membres sont comptés à partir d’un repère d’identifiant trouvé par recherche dichotomique sur la clé primaire, sans parcourir toute la table.
 - La migration ajoute un index `bryxfr_a24h_lastvisit` sur `users.user_lastvisit`, retiré à la suppression des données.
 
 ## Permissions et vie privée
