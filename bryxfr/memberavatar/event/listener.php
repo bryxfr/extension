@@ -26,9 +26,6 @@ class listener implements EventSubscriberInterface
 	/** Displayed size of the thumbnail, in pixels. */
 	public const SIZE = 32;
 
-	/** @var \phpbb\avatar\manager */
-	protected $avatar_manager;
-
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -47,15 +44,13 @@ class listener implements EventSubscriberInterface
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\avatar\manager				$avatar_manager
 	 * @param \phpbb\config\config				$config
 	 * @param \phpbb\request\request_interface	$request
 	 * @param \phpbb\template\template			$template
 	 * @param \phpbb\user						$user
 	 */
-	public function __construct(\phpbb\avatar\manager $avatar_manager, \phpbb\config\config $config, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
+	public function __construct(\phpbb\config\config $config, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
 	{
-		$this->avatar_manager = $avatar_manager;
 		$this->config = $config;
 		$this->request = $request;
 		$this->template = $template;
@@ -166,24 +161,27 @@ class listener implements EventSubscriberInterface
 			$avatar[$column] = isset($row[$column]) ? $row[$column] : '';
 		}
 
-		$avatar = \phpbb\avatar\manager::clean_row($avatar, 'user');
-		$driver = ($avatar['avatar'] !== '') ? $this->avatar_manager->get_driver($avatar['avatar_type']) : null;
-
-		if ($driver)
+		if ($avatar['user_avatar'] !== '')
 		{
-			// A driver may build its own markup (for example a remote service).
-			$html = $driver->get_custom_html($this->user, $avatar, '');
+			// Scaled down to the thumbnail, keeping the proportions of the avatar
+			$width = max(1, (int) $avatar['user_avatar_width']);
+			$height = max(1, (int) $avatar['user_avatar_height']);
+			$scale = min(1, self::SIZE / max($width, $height));
+			$avatar['user_avatar_width'] = max(1, (int) round($width * $scale));
+			$avatar['user_avatar_height'] = max(1, (int) round($height * $scale));
+
+			// phpBB's own function: every avatar driver and the core.get_avatar_after event apply, as elsewhere
+			$html = phpbb_get_user_avatar($avatar, '');
 
 			if ($html !== '')
 			{
+				// Long lists stay light: images are loaded when they come into view
+				if (!preg_match('/\sloading=/i', $html))
+				{
+					$html = preg_replace('/<img\b/i', '<img loading="lazy" decoding="async"', $html, 1);
+				}
+
 				return '<span class="bryxfr-memberavatar">' . $html . '</span>';
-			}
-
-			$data = $driver->get_data($avatar);
-
-			if (!empty($data['src']))
-			{
-				return '<span class="bryxfr-memberavatar"><img class="bryxfr-memberavatar-img" src="' . $data['src'] . '" width="' . self::SIZE . '" height="' . self::SIZE . '" alt="" loading="lazy" decoding="async" /></span>';
 			}
 		}
 

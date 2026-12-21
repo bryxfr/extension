@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Shows a small avatar before each username on the member list and the team page.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "time": "2026-12-21",
     "license": "GPL-2.0-only",
     "authors": [

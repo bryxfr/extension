@@ -2,7 +2,6 @@ services:
     bryxfr.memberavatar.listener:
         class: bryxfr\memberavatar\event\listener
         arguments:
-            - '@avatar.manager'
             - '@config'
             - '@request'
             - '@template'

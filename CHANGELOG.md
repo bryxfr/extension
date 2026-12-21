@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.50] - 2026-12-21
+
+### Modifié
+bryxfr/memberavatar 1.0.1 : vignette produite par la fonction d’avatar de phpBB, aux proportions gardées (issue #57).
+
 ## [0.0.49] - 2026-12-21
 
 ### Modifié

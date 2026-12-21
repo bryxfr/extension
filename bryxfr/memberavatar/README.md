@@ -19,6 +19,7 @@ Il n’y a rien à régler.
 - Le réglage du forum **Activer les avatars** (ACP › Configuration générale › Paramètres des avatars) et la préférence du membre **Afficher les avatars** (UCP › Préférences du forum) sont respectés : si l’un des deux est désactivé, rien n’est affiché.
 - Un membre sans avatar reçoit une pastille ronde avec la première lettre de son nom, dans la couleur de son groupe par défaut.
 - La page de profil d’un membre ne change pas : elle affiche déjà l’avatar en grand.
+- La vignette est produite par la fonction d’avatar de phpBB : tous les types d’avatars (envoyé, galerie, distant, Gravatar ou ajouté par une extension) et l’événement `core.get_avatar_after` s’appliquent comme ailleurs. Ses dimensions sont réduites à 32 pixels en gardant les proportions (un Gravatar est demandé directement à cette taille).
 - Les images sont chargées en différé par le navigateur (`loading="lazy"`) : les longues listes restent légères.
 
 ## Styles
