@@ -151,7 +151,7 @@ class reaction extends \phpbb\notification\type\base
 	 */
 	public function get_email_template()
 	{
-		return false;
+		return '@bryxfr_reactions/reaction';
 	}
 
 	/**
@@ -159,7 +159,15 @@ class reaction extends \phpbb\notification\type\base
 	 */
 	public function get_email_template_variables()
 	{
-		return array();
+		$type = (string) $this->get_data('reaction_type');
+		$post_id = (int) $this->item_id;
+
+		return array(
+			'REACTOR_NAME'	=> htmlspecialchars_decode($this->user_loader->get_username((int) $this->get_data('user_id'), 'username'), ENT_COMPAT),
+			'REACTION'		=> isset(manager::TYPES[$type]) ? manager::TYPES[$type] : '',
+			'POST_SUBJECT'	=> htmlspecialchars_decode(censor_text($this->get_data('post_subject')), ENT_COMPAT),
+			'U_VIEW_POST'	=> generate_board_url() . '/viewtopic.' . $this->php_ext . '?p=' . $post_id . '#p' . $post_id,
+		);
 	}
 
 	/**
@@ -174,5 +182,18 @@ class reaction extends \phpbb\notification\type\base
 		$this->set_data('total', (int) $data['total']);
 
 		parent::create_insert_array($data, $pre_create_data);
+	}
+
+	/**
+	 * An unread notification updated by a new reaction moves to the top of the list.
+	 *
+	 * {@inheritdoc}
+	 */
+	public function create_update_array($type_data)
+	{
+		$data = parent::create_update_array($type_data);
+		$data['notification_time'] = time();
+
+		return $data;
 	}
 }

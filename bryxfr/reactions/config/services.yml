@@ -18,6 +18,7 @@ services:
             - '@controller.helper'
             - '@language'
             - '@user'
+            - '@text_formatter.utils'
 
     bryxfr.reactions.controller:
         class: bryxfr\reactions\controller\main

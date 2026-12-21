@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.49] - 2026-12-21
+
+### Modifié
+bryxfr/reactions 1.0.2 : formulaires POST, panneau « Qui a réagi ? », notifications mises à jour et courriel en option, encadré avec extraits (issue #56).
+
 ## [0.0.48] - 2026-12-21
 
 ### Modifié

@@ -6,11 +6,14 @@
 	<div class="panel bryxfr-reactions-top">
 		<div class="inner">
 			<h3>{{ lang('BRYXFR_REACTIONS_TOP') }}</h3>
-			<ul>
+			<ol>
 				{% for top in bryxfr_reactions_top %}
-					<li><a href="{{ top.U_POST }}">{{ lang('BRYXFR_REACTIONS_TOP_POST', top.TIME) }}</a> {{ lang('POST_BY_AUTHOR') }} {{ top.AUTHOR }} &bull; {{ top.TOTAL }}</li>
+					<li>
+						<a href="{{ top.U_POST }}">{{ top.EXCERPT }}</a>
+						<span class="bryxfr-reactions-top-meta">{{ lang('POST_BY_AUTHOR') }} {{ top.AUTHOR }} &raquo; {{ top.TIME }} &bull; {{ top.TOTAL }}</span>
+					</li>
 				{% endfor %}
-			</ul>
+			</ol>
 		</div>
 	</div>
 {% endif %}

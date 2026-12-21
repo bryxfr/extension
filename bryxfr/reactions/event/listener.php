@@ -132,7 +132,7 @@ class listener implements EventSubscriberInterface
 		$topic_data = $event['topic_data'];
 		$min_posts = (int) $this->config[manager::CONFIG_PREFIX . 'top_posts'];
 
-		if ($min_posts <= 0 || (int) $event['start'] !== 0 || (int) $topic_data['topic_posts_approved'] < $min_posts)
+		if ($min_posts <= 0 || !empty($this->user->data['is_bot']) || (int) $event['start'] !== 0 || (int) $topic_data['topic_posts_approved'] < $min_posts)
 		{
 			return;
 		}
@@ -141,7 +141,10 @@ class listener implements EventSubscriberInterface
 		{
 			$post_id = (int) $row['post_id'];
 
+			$excerpt = $this->bar->excerpt((string) $row['post_text'], (string) $row['bbcode_uid']);
+
 			$this->template->assign_block_vars('bryxfr_reactions_top', array(
+				'EXCERPT'	=> ($excerpt !== '') ? $excerpt : censor_text($row['post_subject']),
 				'AUTHOR'	=> get_username_string('full', $row['poster_id'], $row['username'], $row['user_colour'], $row['post_username']),
 				'TIME'		=> $this->user->format_date((int) $row['post_time']),
 				'TOTAL'		=> $this->language->lang('BRYXFR_REACTIONS_COUNT', (int) $row['total']),

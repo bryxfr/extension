@@ -24,6 +24,15 @@ class manager
 	/** @var int Lifetime of the most appreciated posts of a topic in the cache */
 	const TOP_TTL = 300;
 
+	/** @var int Reactions a post needs to be listed among the most appreciated posts */
+	const TOP_MIN_REACTIONS = 2;
+
+	/** @var string Results of a change: added, changed, removed, or nothing done (double click, concurrent request) */
+	const ADDED = 'added';
+	const CHANGED = 'changed';
+	const REMOVED = 'removed';
+	const UNCHANGED = 'unchanged';
+
 	/** @var array Reaction types and their emoji, in display order */
 	const TYPES = array(
 		'like'	=> '👍',
@@ -127,15 +136,17 @@ class manager
 	}
 
 	/**
-	 * Whether the current user may react to a post: members with the permission, never on their own posts, only on
-	 * approved posts, and outside locked topics and forums unless they moderate the forum.
+	 * Whether the current user may react to a post: members with the permission, in their own session, never on
+	 * their own posts, only on approved posts, and outside locked topics and forums unless they moderate the forum.
 	 *
 	 * @param array $post Fields poster_id, forum_id, post_visibility, topic_status and forum_status
 	 * @return bool
 	 */
 	public function can_react(array $post)
 	{
-		if (empty($this->user->data['is_registered']) || !empty($this->user->data['is_bot']) || !$this->auth->acl_get('u_bryxfr_reactions'))
+		// Never while testing the permissions of another member: the reaction would be theirs
+		if (empty($this->user->data['is_registered']) || !empty($this->user->data['is_bot']) || !empty($this->user->data['user_perm_from'])
+			|| !$this->auth->acl_get('u_bryxfr_reactions'))
 		{
 			return false;
 		}
@@ -207,11 +218,12 @@ class manager
 
 	/**
 	 * Adds, changes or removes the reaction of the current user, then notifies the author and lets other
-	 * extensions know.
+	 * extensions know. Each query only applies to the reaction read just before, so that a double click or two
+	 * concurrent requests change it once.
 	 *
 	 * @param array		$post	Row of post()
 	 * @param string	$type	Reaction type, empty to remove it
-	 * @return string The former reaction type, empty when there was none
+	 * @return string self::ADDED, self::CHANGED, self::REMOVED or self::UNCHANGED
 	 */
 	public function set(array $post, $type)
 	{
@@ -221,38 +233,48 @@ class manager
 
 		if ($old === $type)
 		{
-			return $old;
+			return self::UNCHANGED;
 		}
+
+		$where = ' WHERE post_id = ' . (int) $post_id . '
+				AND user_id = ' . (int) $user_id . "
+				AND reaction_type = '" . $this->db->sql_escape($old) . "'";
 
 		if ($type === '')
 		{
-			$sql = 'DELETE FROM ' . $this->table . '
-				WHERE post_id = ' . (int) $post_id . '
-					AND user_id = ' . (int) $user_id;
+			$status = self::REMOVED;
+			$this->db->sql_query('DELETE FROM ' . $this->table . $where);
 		}
 		else if ($old === '')
 		{
-			$sql = 'INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', array(
+			// A concurrent insert hits the primary key: nothing more to do
+			$status = self::ADDED;
+			$this->db->sql_return_on_error(true);
+			$this->db->sql_query('INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', array(
 				'post_id'		=> $post_id,
 				'user_id'		=> $user_id,
 				'reaction_type'	=> $type,
 				'reaction_time'	=> time(),
-			));
+			)));
+			$this->db->sql_return_on_error(false);
 		}
 		else
 		{
-			$sql = 'UPDATE ' . $this->table . '
+			$status = self::CHANGED;
+			$this->db->sql_query('UPDATE ' . $this->table . '
 				SET ' . $this->db->sql_build_array('UPDATE', array(
 					'reaction_type'	=> $type,
 					'reaction_time'	=> time(),
-				)) . '
-				WHERE post_id = ' . (int) $post_id . '
-					AND user_id = ' . (int) $user_id;
+				)) . $where);
 		}
-		$this->db->sql_query($sql);
+
+		if ($this->db->sql_affectedrows() < 1)
+		{
+			return self::UNCHANGED;
+		}
 
 		$this->cache->destroy(self::CACHE_PREFIX . 'top_' . (int) $post['topic_id']);
-		$this->notify($post, $type);
+		$this->notify($post, $status);
 
 		$poster_id = (int) $post['poster_id'];
 		$new = $type;
@@ -271,7 +293,7 @@ class manager
 		$vars = array('post_id', 'poster_id', 'user_id', 'old', 'new');
 		extract($this->dispatcher->trigger_event('bryxfr.reactions.reaction_after', compact($vars)));
 
-		return $old;
+		return $status;
 	}
 
 	/**
@@ -377,10 +399,12 @@ class manager
 	}
 
 	/**
-	 * Most appreciated approved posts of a topic, kept a few minutes in the cache.
+	 * Most appreciated approved posts of a topic (at least self::TOP_MIN_REACTIONS reactions), kept a few minutes
+	 * in the cache.
 	 *
 	 * @param int $topic_id
-	 * @return array Rows with post_id, total, poster_id, post_username, post_time, username and user_colour
+	 * @return array Rows with post_id, total, poster_id, post_username, post_time, post_subject, post_text,
+	 *               bbcode_uid, username and user_colour
 	 */
 	public function top($topic_id)
 	{
@@ -403,6 +427,7 @@ class manager
 				AND p.post_visibility = ' . ITEM_APPROVED . '
 				AND r.post_id = p.post_id
 			GROUP BY r.post_id
+			HAVING COUNT(r.user_id) >= ' . self::TOP_MIN_REACTIONS . '
 			ORDER BY total DESC, r.post_id ASC';
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$totals = array();
@@ -415,7 +440,7 @@ class manager
 		$top = array();
 		if ($totals)
 		{
-			$sql = 'SELECT p.post_id, p.poster_id, p.post_username, p.post_time, u.username, u.user_colour
+			$sql = 'SELECT p.post_id, p.poster_id, p.post_username, p.post_time, p.post_subject, p.post_text, p.bbcode_uid, u.username, u.user_colour
 				FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
 				WHERE ' . $this->db->sql_in_set('p.post_id', array_keys($totals)) . '
 					AND u.user_id = p.poster_id';
@@ -442,7 +467,7 @@ class manager
 	}
 
 	/**
-	 * Forgets the reactions to deleted posts.
+	 * Forgets the reactions to deleted posts and the notifications about them.
 	 *
 	 * @param array $post_ids
 	 * @return void
@@ -454,9 +479,14 @@ class manager
 			return;
 		}
 
+		$post_ids = array_map('intval', $post_ids);
+
 		$sql = 'DELETE FROM ' . $this->table . '
-			WHERE ' . $this->db->sql_in_set('post_id', array_map('intval', $post_ids));
+			WHERE ' . $this->db->sql_in_set('post_id', $post_ids);
 		$this->db->sql_query($sql);
+
+		// Notifications of the authors about these posts go too
+		$this->notifications->delete_notifications(ext::NOTIFICATION_TYPE, $post_ids);
 	}
 
 	/**
@@ -501,43 +531,84 @@ class manager
 	}
 
 	/**
-	 * Notifies the author of a new reaction, or withdraws the notification once no reaction is left.
+	 * Keeps the notification of the author up to date: one notification per post, showing the latest members.
+	 * An unread notification is updated in place (and moves to the top of the list); a read one is replaced only by
+	 * a new reaction, so that the author is told again. It is withdrawn once no reaction is left.
 	 *
 	 * @param array		$post
-	 * @param string	$type New reaction type, empty when removed
+	 * @param string	$status self::ADDED, self::CHANGED or self::REMOVED
 	 * @return void
 	 */
-	protected function notify(array $post, $type)
+	protected function notify(array $post, $status)
 	{
 		$post_id = (int) $post['post_id'];
+		$poster_id = (int) $post['poster_id'];
 
-		if ($type === '')
+		if ($poster_id === ANONYMOUS)
 		{
-			if (!$this->counts(array($post_id)))
-			{
-				$this->notifications->delete_notifications(ext::NOTIFICATION_TYPE, $post_id);
-			}
+			return;
+		}
+
+		$counts = $this->counts(array($post_id));
+		if (empty($counts[$post_id]))
+		{
+			$this->notifications->delete_notifications(ext::NOTIFICATION_TYPE, $post_id);
 
 			return;
 		}
 
 		$latest = $this->latest($post_id, 3);
-		$counts = $this->counts(array($post_id));
-		$total = isset($counts[$post_id]) ? array_sum($counts[$post_id]) : 0;
-
-		// One notification per post, renewed on each reaction so that it shows the latest members.
-		$this->notifications->delete_notifications(ext::NOTIFICATION_TYPE, $post_id);
-		$this->notifications->add_notifications(ext::NOTIFICATION_TYPE, array(
+		$data = array(
 			'post_id'		=> $post_id,
 			'topic_id'		=> (int) $post['topic_id'],
 			'forum_id'		=> (int) $post['forum_id'],
-			'poster_id'		=> (int) $post['poster_id'],
+			'poster_id'		=> $poster_id,
 			'post_subject'	=> $post['post_subject'],
-			'user_id'		=> (int) $this->user->data['user_id'],
-			'reaction_type'	=> $type,
+			'user_id'		=> (int) $latest[0]['user_id'],
+			'reaction_type'	=> (string) $latest[0]['reaction_type'],
 			'reactor_ids'	=> array_map('intval', array_column($latest, 'user_id')),
-			'total'			=> $total,
-		));
+			'total'			=> array_sum($counts[$post_id]),
+		);
+
+		if ($this->unread($post_id, $poster_id))
+		{
+			$this->notifications->update_notifications(ext::NOTIFICATION_TYPE, $data, array(
+				'item_id'	=> $post_id,
+				'user_id'	=> $poster_id,
+				'read'		=> 0,
+			));
+
+			return;
+		}
+
+		if ($status === self::ADDED)
+		{
+			// phpBB sends nothing to a member already notified for the item: the read notification is replaced
+			$this->notifications->delete_notifications(ext::NOTIFICATION_TYPE, $post_id, false, $poster_id);
+			$this->notifications->add_notifications(ext::NOTIFICATION_TYPE, $data);
+		}
+	}
+
+	/**
+	 * Whether the author has an unread notification for the post.
+	 *
+	 * @param int $post_id
+	 * @param int $poster_id
+	 * @return bool
+	 */
+	protected function unread($post_id, $poster_id)
+	{
+		$sql = 'SELECT notification_id
+			FROM ' . NOTIFICATIONS_TABLE . '
+			WHERE notification_type_id = ' . (int) $this->notifications->get_notification_type_id(ext::NOTIFICATION_TYPE) . '
+				AND item_id = ' . (int) $post_id . '
+				AND user_id = ' . (int) $poster_id . '
+				AND notification_read = 0';
+		$result = $this->db->sql_query_limit($sql, 1);
+		$found = (bool) $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $found;
 	}
 
 	/**

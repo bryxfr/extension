@@ -16,14 +16,14 @@ Permet aux membres de réagir aux messages avec six émojis, montre qui a réagi
 
 - Six réactions : J’aime 👍, J’adore ❤️, Drôle 😂, Waouh 😮, Triste 😢 et En colère 😠. Un membre a au plus une réaction par message : il peut l’ajouter, la changer ou la retirer (un clic sur sa réaction la retire).
 - Sous chaque message, une barre montre le nombre de chaque réaction ; au survol, les noms des derniers membres qui l’ont choisie. Le bouton **Réagir** ouvre le choix des émojis.
-- Les réactions s’enregistrent sans recharger la page. Sans JavaScript, les liens fonctionnent aussi et ramènent au message.
-- **Qui a réagi ?** ouvre la liste des membres, du plus récent au plus ancien, filtrable par réaction et paginée (50 par page). Adresse `/reactions/{id}` (`app.php/reactions/{id}` sans réécriture des adresses).
-- Sur la première page d’un sujet d’au moins 20 messages (réglable), un encadré **Messages les plus appréciés** liste les trois messages qui ont reçu le plus de réactions (réglable). La liste est gardée cinq minutes en cache et renouvelée à chaque réaction dans le sujet.
-- L’auteur du message reçoit une notification « Quelqu’un a réagi à l’un de mes messages » (désactivable dans son panneau de l’utilisateur). Une seule notification par message, renouvelée à chaque réaction avec les derniers membres ; elle disparaît si toutes les réactions sont retirées.
+- Les réactions s’enregistrent sans recharger la page, par un formulaire (POST) : le focus reste sur le bouton utilisé et le résultat est annoncé aux lecteurs d’écran. Sans JavaScript, le formulaire fonctionne aussi et ramène au message. Un double clic ne change la réaction qu’une fois.
+- **Qui a réagi ?** ouvre sous le message un panneau avec les derniers membres de chaque réaction, chargé à la première ouverture. Son lien mène à la liste complète, du plus récent au plus ancien, filtrable par réaction et paginée (50 par page). Adresse `/reactions/{id}` (`app.php/reactions/{id}` sans réécriture des adresses). Un seul panneau reste ouvert ; un clic ailleurs ou Échap le ferme.
+- Sur la première page d’un sujet d’au moins 20 messages (réglable), un encadré **Messages les plus appréciés** liste, avec un extrait, les trois messages qui ont reçu le plus de réactions (réglable, au moins deux réactions par message). Les citations et le contenu masqué ne figurent pas dans l’extrait. La liste est gardée cinq minutes en cache et renouvelée à chaque réaction dans le sujet.
+- L’auteur du message reçoit une notification « Quelqu’un a réagi à l’un de mes messages » (désactivable dans son panneau de l’utilisateur). Une seule notification par message : tant qu’elle n’est pas lue, elle est mise à jour avec les derniers membres et remonte en tête de liste ; une fois lue, seule une nouvelle réaction la renouvelle. Elle disparaît si toutes les réactions sont retirées, ou avec le message. L’auteur peut aussi la recevoir par courriel en l’activant dans ses préférences de notification.
 
 ## Règles
 
-- Réservé aux membres inscrits ayant la permission `u_bryxfr_reactions`, jamais aux robots ni aux invités.
+- Réservé aux membres inscrits ayant la permission `u_bryxfr_reactions`, jamais aux robots ni aux invités, ni pendant le test des permissions d’un autre membre.
 - Pas de réaction à ses propres messages.
 - Seulement sur les messages approuvés des forums lisibles. Dans un sujet ou un forum verrouillé, seuls les modérateurs du forum peuvent encore réagir.
 - Limite de 30 réactions ajoutées, changées ou retirées par minute et par membre (réglable, 0 sans limite).
@@ -39,7 +39,7 @@ L’événement `bryxfr.reactions.reaction_after` est déclenché après chaque 
 
 ## Noms
 
-- Table `phpbb_bryxfr_reactions`, routes `bryxfr_reactions_react` et `bryxfr_reactions_who`, réglages `bryxfr_reactions_top_posts`, `bryxfr_reactions_top_count` et `bryxfr_reactions_rate`, permission `u_bryxfr_reactions`, notification `bryxfr.reactions.notification.type.reaction`, entrées de cache `_bryxfr_reactions_*`.
+- Table `phpbb_bryxfr_reactions`, routes `bryxfr_reactions_react` (`/reactions/{id}/react`, POST) et `bryxfr_reactions_who`, réglages `bryxfr_reactions_top_posts`, `bryxfr_reactions_top_count` et `bryxfr_reactions_rate`, permission `u_bryxfr_reactions`, notification `bryxfr.reactions.notification.type.reaction`, entrées de cache `_bryxfr_reactions_*`.
 
 ## Suppressions
 
@@ -47,9 +47,8 @@ L’événement `bryxfr.reactions.reaction_after` est déclenché après chaque 
 
 ## Désactivation et suppression des données
 
-- La désactivation retire la barre, la liste et les notifications. La suppression des données retire la table, les réglages, la permission et les notifications.
+- La désactivation retire la barre, la liste et les notifications. La suppression des données retire la table, les réglages, la permission, les notifications, les préférences de notification des membres et les courriels de notification gardés par phpBB.
 
 ## Limites
 
-- Les réactions ne sont pas envoyées par courriel.
 - La barre s’affiche dans les styles basés sur prosilver ; un style très différent peut demander une adaptation de la feuille de style.

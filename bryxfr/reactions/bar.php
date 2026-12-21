@@ -18,6 +18,9 @@ class bar
 	/** @var int Latest members named in the tooltips of a post */
 	const NAMES = 10;
 
+	/** @var int Length of the excerpts of the most appreciated posts, in characters */
+	const EXCERPT_LENGTH = 120;
+
 	/** @var manager */
 	protected $manager;
 
@@ -30,6 +33,9 @@ class bar
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var \phpbb\textformatter\utils_interface */
+	protected $utils;
+
 	/**
 	 * Constructor
 	 *
@@ -37,13 +43,15 @@ class bar
 	 * @param \phpbb\controller\helper	$helper
 	 * @param \phpbb\language\language	$language
 	 * @param \phpbb\user				$user
+	 * @param \phpbb\textformatter\utils_interface	$utils
 	 */
-	public function __construct(manager $manager, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\user $user)
+	public function __construct(manager $manager, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\user $user, \phpbb\textformatter\utils_interface $utils)
 	{
 		$this->manager = $manager;
 		$this->helper = $helper;
 		$this->language = $language;
 		$this->user = $user;
+		$this->utils = $utils;
 	}
 
 	/**
@@ -84,17 +92,20 @@ class bar
 		foreach (manager::TYPES as $type => $emoji)
 		{
 			$label = $this->language->lang('BRYXFR_REACTIONS_' . strtoupper($type));
-			$url = $can_react ? $this->url($post_id, ($own === $type) ? 'none' : $type) : '';
+
+			// A click on the reaction already chosen removes it
+			$action = ($own === $type) ? 'none' : $type;
 
 			if (!empty($counts[$type]))
 			{
 				$items[] = array(
 					'TYPE'		=> $type,
+					'ACTION'	=> $action,
 					'EMOJI'		=> $emoji,
 					'COUNT'		=> $counts[$type],
+					'LABEL'		=> $label,
 					'TITLE'		=> $label . $this->language->lang('COLON') . ' ' . $this->names($type, $counts[$type], $latest),
 					'S_OWN'		=> $own === $type,
-					'U_REACT'	=> $url,
 				);
 			}
 
@@ -102,38 +113,25 @@ class bar
 			{
 				$choices[] = array(
 					'TYPE'		=> $type,
+					'ACTION'	=> $action,
 					'EMOJI'		=> $emoji,
 					'LABEL'		=> $label,
 					'S_OWN'		=> $own === $type,
-					'U_REACT'	=> $url,
 				);
 			}
 		}
 
 		return array(
-			'POST_ID'	=> (int) $post_id,
-			'TOTAL'		=> array_sum($counts),
-			'S_SHOW'	=> $items || $can_react,
-			'U_WHO'		=> $this->helper->route('bryxfr_reactions_who', array('post_id' => (int) $post_id)),
-			'items'		=> $items,
-			'choices'	=> $choices,
+			'POST_ID'		=> (int) $post_id,
+			'TOTAL'			=> array_sum($counts),
+			'S_SHOW'		=> $items || $can_react,
+			'S_CAN_REACT'	=> (bool) $can_react,
+			'U_ACTION'		=> $can_react ? $this->helper->route('bryxfr_reactions_react', array('post_id' => (int) $post_id)) : '',
+			'HASH'			=> $can_react ? generate_link_hash('bryxfr_reactions_' . (int) $post_id) : '',
+			'U_WHO'			=> $this->helper->route('bryxfr_reactions_who', array('post_id' => (int) $post_id)),
+			'items'			=> $items,
+			'choices'		=> $choices,
 		);
-	}
-
-	/**
-	 * Link that adds, changes or removes a reaction.
-	 *
-	 * @param int		$post_id
-	 * @param string	$type
-	 * @return string
-	 */
-	public function url($post_id, $type)
-	{
-		return $this->helper->route('bryxfr_reactions_react', array(
-			'post_id'	=> (int) $post_id,
-			'type'		=> $type,
-			'hash'		=> generate_link_hash('bryxfr_reactions_' . (int) $post_id),
-		));
 	}
 
 	/**
@@ -164,5 +162,25 @@ class bar
 		}
 
 		return $text;
+	}
+
+	/**
+	 * Plain text excerpt of a post: quotes and hidden content removed, words censored, shortened. Escaped for the page.
+	 *
+	 * @param string $text	Stored text of the post
+	 * @param string $uid	BBCode uid of the post
+	 * @return string
+	 */
+	public function excerpt($text, $uid)
+	{
+		// Quotes, and hidden content of BBCodes that other extensions may add: the box is also shown to guests
+		foreach (array('quote', 'hidden') as $bbcode)
+		{
+			$text = $this->utils->remove_bbcode($text, $bbcode);
+		}
+		strip_bbcode($text, $uid);
+		$text = trim(preg_replace('/\s+/u', ' ', censor_text($text)));
+
+		return truncate_string($text, self::EXCERPT_LENGTH, 255, false, $this->language->lang('ELLIPSIS'));
 	}
 }

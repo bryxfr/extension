@@ -76,14 +76,13 @@ class main
 	}
 
 	/**
-	 * Adds, changes or removes the reaction of the current user. Answers with the new bar to AJAX requests and
-	 * goes back to the post otherwise.
+	 * Adds, changes or removes the reaction of the current user (form sent with POST: type is a reaction type, or
+	 * none to remove the reaction). Answers with the new bar to AJAX requests and goes back to the post otherwise.
 	 *
-	 * @param int		$post_id
-	 * @param string	$type Reaction type, or none to remove the reaction
+	 * @param int $post_id
 	 * @return \Symfony\Component\HttpFoundation\Response
 	 */
-	public function react($post_id, $type)
+	public function react($post_id)
 	{
 		$this->language->add_lang('common', 'bryxfr/reactions');
 		$post_id = (int) $post_id;
@@ -98,7 +97,7 @@ class main
 			return $this->error('BRYXFR_REACTIONS_NOT_ALLOWED', 403);
 		}
 
-		if (!check_link_hash($this->request->variable('hash', ''), 'bryxfr_reactions_' . $post_id))
+		if (!check_link_hash($this->request->variable('hash', '', false, \phpbb\request\request_interface::POST), 'bryxfr_reactions_' . $post_id))
 		{
 			return $this->error('FORM_INVALID', 400);
 		}
@@ -119,7 +118,13 @@ class main
 			return $this->error('BRYXFR_REACTIONS_RATE_LIMIT', 429);
 		}
 
-		$type = ($type === 'none' || !isset(manager::TYPES[$type])) ? '' : $type;
+		$type = $this->request->variable('type', '', false, \phpbb\request\request_interface::POST);
+		if ($type !== 'none' && !isset(manager::TYPES[$type]))
+		{
+			return $this->error('FORM_INVALID', 400);
+		}
+
+		$type = ($type === 'none') ? '' : $type;
 		$this->manager->set($post, $type);
 
 		if (!$this->request->is_ajax())
@@ -171,11 +176,16 @@ class main
 			return $this->helper->message('NOT_AUTHORISED', array(), 'INFORMATION', 403);
 		}
 
-		$type = $this->request->variable('type', '');
-		$type = isset(manager::TYPES[$type]) ? $type : '';
-
 		$counts = $this->manager->counts(array($post_id));
 		$counts = isset($counts[$post_id]) ? $counts[$post_id] : array();
+
+		if ($this->request->is_ajax())
+		{
+			return $this->who_panel($post_id, $counts);
+		}
+
+		$type = $this->request->variable('type', '');
+		$type = isset(manager::TYPES[$type]) ? $type : '';
 		$total = ($type !== '') ? (isset($counts[$type]) ? $counts[$type] : 0) : array_sum($counts);
 
 		$this->template->assign_block_vars('bryxfr_reactions_tabs', array(
@@ -223,6 +233,49 @@ class main
 		));
 
 		return $this->helper->render('@bryxfr_reactions/reactions_who.html', $title);
+	}
+
+	/**
+	 * Short list of the members who reacted, for the panel under the post: the latest members of each reaction,
+	 * then the number of the others, with a link to the full list.
+	 *
+	 * @param int	$post_id
+	 * @param array	$counts [type => count]
+	 * @return JsonResponse
+	 */
+	protected function who_panel($post_id, array $counts)
+	{
+		foreach (manager::TYPES as $key => $emoji)
+		{
+			if (empty($counts[$key]))
+			{
+				continue;
+			}
+
+			$names = array();
+			foreach ($this->manager->who($post_id, $key, 0, bar::NAMES) as $row)
+			{
+				$names[] = get_username_string('full', $row['user_id'], $row['username'], $row['user_colour']);
+			}
+
+			$others = $counts[$key] - count($names);
+
+			$this->template->assign_block_vars('bryxfr_reactions_who', array(
+				'EMOJI'		=> $emoji,
+				'LABEL'		=> $this->language->lang('BRYXFR_REACTIONS_' . strtoupper($key)),
+				'COUNT'		=> $counts[$key],
+				'NAMES'		=> implode($this->language->lang('COMMA_SEPARATOR'), $names),
+				'OTHERS'	=> ($others > 0) ? $this->language->lang('BRYXFR_REACTIONS_OTHERS', $others) : '',
+			));
+		}
+
+		$this->template->assign_var('U_BRYXFR_REACTIONS_ALL', $this->helper->route('bryxfr_reactions_who', array('post_id' => (int) $post_id)));
+		$this->template->set_filenames(array('bryxfr_reactions_who_panel' => '@bryxfr_reactions/reactions_who_panel.html'));
+
+		$response = new JsonResponse(array('html' => $this->template->assign_display('bryxfr_reactions_who_panel')));
+		$response->headers->set('X-Robots-Tag', 'noindex');
+
+		return $response;
 	}
 
 	/**

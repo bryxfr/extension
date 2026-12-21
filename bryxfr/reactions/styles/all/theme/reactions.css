@@ -9,6 +9,27 @@
 	font-size: 1.1em;
 }
 
+.bryxfr-reactions-form {
+	display: contents;
+}
+
+.bryxfr-reactions-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bryxfr-reactions button {
+	margin: 0;
+	color: inherit;
+	font: inherit;
+	background: none;
+	cursor: pointer;
+}
+
 .bryxfr-reactions-item {
 	display: inline-flex;
 	align-items: center;
@@ -20,8 +41,8 @@
 	text-decoration: none;
 }
 
-a.bryxfr-reactions-item:hover,
-a.bryxfr-reactions-item:focus {
+button.bryxfr-reactions-item:hover,
+button.bryxfr-reactions-item:focus {
 	border-color: currentColor;
 	text-decoration: none;
 }
@@ -35,12 +56,14 @@ a.bryxfr-reactions-item:focus {
 	font-size: 1.15em;
 }
 
-.bryxfr-reactions-picker {
+.bryxfr-reactions-picker,
+.bryxfr-reactions-who {
 	position: relative;
 	display: inline-block;
 }
 
-.bryxfr-reactions-picker summary {
+.bryxfr-reactions-picker summary,
+.bryxfr-reactions-who summary {
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
@@ -51,7 +74,8 @@ a.bryxfr-reactions-item:focus {
 	line-height: 1.6;
 }
 
-.bryxfr-reactions-picker summary::-webkit-details-marker {
+.bryxfr-reactions-picker summary::-webkit-details-marker,
+.bryxfr-reactions-who summary::-webkit-details-marker {
 	display: none;
 }
 
@@ -73,6 +97,7 @@ a.bryxfr-reactions-item:focus {
 
 .bryxfr-reactions-choice {
 	padding: 2px 4px;
+	border: 0;
 	border-radius: 50%;
 	font-size: 1.5em;
 	line-height: 1.2;
@@ -94,13 +119,55 @@ a.bryxfr-reactions-item:focus {
 	font-size: 0.9em;
 }
 
+.bryxfr-reactions-who-panel {
+	position: absolute;
+	z-index: 10;
+	bottom: 100%;
+	left: 0;
+	min-width: 220px;
+	max-width: 360px;
+	padding: 6px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 6px;
+	background-color: #ffffff;
+	background-color: Canvas;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.bryxfr-reactions-who-list {
+	margin: 0 0 4px;
+	padding: 0;
+	list-style: none;
+}
+
+.bryxfr-reactions-who-list li {
+	margin-bottom: 3px;
+}
+
+.bryxfr-reactions-who-head {
+	font-weight: bold;
+}
+
+.bryxfr-reactions-who-panel p {
+	margin: 0;
+}
+
 .bryxfr-reactions-busy {
 	opacity: 0.6;
 	pointer-events: none;
 }
 
-.bryxfr-reactions-top ul {
+.bryxfr-reactions-top ol {
 	margin: 0.5em 0 0 1.5em;
+}
+
+.bryxfr-reactions-top li {
+	margin-bottom: 0.3em;
+}
+
+.bryxfr-reactions-top-meta {
+	display: block;
+	font-size: 0.9em;
 }
 
 .bryxfr-reactions-tabs {
