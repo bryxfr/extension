@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Modification : mode sombre encore plus clair et harmonisé, sur le forum et dans l’ACP. Les fonds sombres sont éclaircis davantage (le fond de page passe à `#343B46`) et les gris neutres prennent une teinte ardoise commune ; le fond de l’ACP n’est plus brun. Le texte courant passe à `#BCC6D4` pour garder un contraste de lecture d’au moins 4,5:1 (issue #36).
+
 ## 1.0.4
 
 - Modification : mode sombre moins foncé, sur le forum et dans l’ACP. Les fonds et les bordures sombres sont éclaircis en gardant leur teinte (le fond de page passe de `#171A1F` à `#2A2F38`) et le texte courant est un peu plus clair (`#B3BDCD`) pour garder un contraste de lecture d’au moins 4,5:1 (WCAG AA) (issue #34).
