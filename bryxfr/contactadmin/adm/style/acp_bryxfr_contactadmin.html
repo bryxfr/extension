@@ -1,0 +1,69 @@
+{% include 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BRYXFR_CONTACTADMIN_SETTINGS') }}</h1>
+<p>{{ lang('ACP_BRYXFR_CONTACTADMIN_SETTINGS_EXPLAIN') }}</p>
+
+{% if BRYXFR_CONTACTADMIN_ERRORS %}
+	<div class="errorbox"><p>{{ BRYXFR_CONTACTADMIN_ERRORS }}</p></div>
+{% endif %}
+
+<form id="bryxfr_contactadmin" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_CONTACTADMIN_PAGE') }}</legend>
+		<dl>
+			<dt><label for="enabled">{{ lang('ACP_BRYXFR_CONTACTADMIN_ENABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_ENABLED_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_CONTACTADMIN_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_CONTACTADMIN_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+		</dl>
+		<dl>
+			<dt><label for="reasons">{{ lang('ACP_BRYXFR_CONTACTADMIN_REASONS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_REASONS_EXPLAIN') }}</span></dt>
+			<dd><textarea name="reasons" id="reasons" rows="6" cols="40">{{ BRYXFR_CONTACTADMIN_REASONS }}</textarea></dd>
+		</dl>
+		<dl>
+			<dt><label for="captcha">{{ lang('ACP_BRYXFR_CONTACTADMIN_CAPTCHA') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_CAPTCHA_EXPLAIN') }}</span></dt>
+			<dd><select name="captcha" id="captcha">{% for option in bryxfr_contactadmin_captcha %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected="selected"{% endif %}>{{ option.LABEL }}</option>{% endfor %}</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="consent">{{ lang('ACP_BRYXFR_CONTACTADMIN_CONSENT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_CONSENT_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="consent" id="consent" value="1"{% if BRYXFR_CONTACTADMIN_CONSENT %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="consent" value="0"{% if not BRYXFR_CONTACTADMIN_CONSENT %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+		</dl>
+		<dl>
+			<dt><label for="hourly_limit">{{ lang('ACP_BRYXFR_CONTACTADMIN_HOURLY_LIMIT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_HOURLY_LIMIT_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="hourly_limit" id="hourly_limit" min="1" max="50" value="{{ BRYXFR_CONTACTADMIN_HOURLY_LIMIT }}" /></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_CONTACTADMIN_DELIVERY') }}</legend>
+		<dl>
+			<dt><label for="method">{{ lang('ACP_BRYXFR_CONTACTADMIN_METHOD') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_METHOD_EXPLAIN') }}</span></dt>
+			<dd><select name="method" id="method">{% for option in bryxfr_contactadmin_method %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected="selected"{% endif %}>{{ option.LABEL }}</option>{% endfor %}</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="recipients">{{ lang('ACP_BRYXFR_CONTACTADMIN_RECIPIENTS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_RECIPIENTS_EXPLAIN') }}</span></dt>
+			<dd><select name="recipients" id="recipients">{% for option in bryxfr_contactadmin_recipients %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected="selected"{% endif %}>{{ option.LABEL }}</option>{% endfor %}</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="bot_name">{{ lang('ACP_BRYXFR_CONTACTADMIN_BOT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_BOT_EXPLAIN') }}</span></dt>
+			<dd><input type="text" name="bot_name" id="bot_name" maxlength="255" value="{{ BRYXFR_CONTACTADMIN_BOT_NAME }}" /></dd>
+		</dl>
+		<dl>
+			<dt><label for="forum_id">{{ lang('ACP_BRYXFR_CONTACTADMIN_FORUM') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_FORUM_EXPLAIN') }}</span></dt>
+			<dd><select name="forum_id" id="forum_id"><option value="0">{{ lang('ACP_BRYXFR_CONTACTADMIN_FORUM_NONE') }}</option>{{ BRYXFR_CONTACTADMIN_FORUMS }}</select></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_CONTACTADMIN_LOG') }}</legend>
+		<dl>
+			<dt><label for="retention">{{ lang('ACP_BRYXFR_CONTACTADMIN_RETENTION') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_CONTACTADMIN_RETENTION_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="retention" id="retention" min="1" max="365" value="{{ BRYXFR_CONTACTADMIN_RETENTION }}" /> {{ lang('DAYS') }}</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include 'overall_footer.html' %}

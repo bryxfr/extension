@@ -1,0 +1,18 @@
+Subject: Formulaire de contact : {SUBJECT}
+
+Bonjour,
+
+Un message a été envoyé avec la page de contact de « {SITENAME} ».
+
+De : {SENDER_NAME} <{SENDER_EMAIL}>
+Adresse IP : {SENDER_IP}
+Motif : {REASON}
+Sujet : {SUBJECT}
+
+----------------------------------------
+{MESSAGE}
+----------------------------------------
+
+Répondez à cet e-mail pour répondre à l’expéditeur.
+
+{EMAIL_SIG}

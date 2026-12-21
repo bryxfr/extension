@@ -1,0 +1,18 @@
+Subject: Contact form: {SUBJECT}
+
+Hello,
+
+A message was sent with the contact page of "{SITENAME}".
+
+From: {SENDER_NAME} <{SENDER_EMAIL}>
+IP address: {SENDER_IP}
+Reason: {REASON}
+Subject: {SUBJECT}
+
+----------------------------------------
+{MESSAGE}
+----------------------------------------
+
+Answer this email to reply to the sender.
+
+{EMAIL_SIG}

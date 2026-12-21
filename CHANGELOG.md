@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.16] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/contactadmin` (Contact Admin) 1.0.0, écrite de zéro
+  (lot 2, issue #18), listée dans `README.md`. Le lot 2 est complet.
+
 ## [0.0.15] - 2026-12-21
 
 ### Ajouté
