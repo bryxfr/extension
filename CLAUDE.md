@@ -18,8 +18,8 @@ Ces règles s’appliquent à tout agent ou toute personne qui modifie ce dépô
 * Lire les fichiers `README.md` et `AGENTS.md` applicables avant tout
   changement.
 * Faire les contrôles dans le cloud avec les outils du dossier `Tools` du
-  dépôt. Ce dossier n’existe pas encore : le signaler dans le bilan et faire
-  les contrôles disponibles décrits ci-dessous.
+  dépôt (`php Tools/check.php`, voir `README.md`), puis les autres contrôles
+  décrits ci-dessous.
 * Ne pas ajouter de tests aux workflows GitHub Actions existants et ne créer
   aucune nouvelle action ni aucun nouveau workflow.
   Seule exception, accordée par Bryx le 21/12/2026 : le workflow

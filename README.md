@@ -35,6 +35,31 @@ Les extensions sont dans `bryxfr/` :
 Chaque extension a son propre `README.md` et son propre `CHANGELOG.md`, et sa
 version dans son `composer.json`.
 
+## Contrôle des extensions
+
+Le script `Tools/check.php` contrôle toutes les extensions de `bryxfr/`, ou
+seulement celles qui sont nommées :
+
+```sh
+php Tools/check.php                  # toutes les extensions
+php Tools/check.php badges seourls   # seulement celles-ci
+```
+
+| Contrôle   | Contenu                                                                  |
+|------------|--------------------------------------------------------------------------|
+| `syntax`   | `php -l` sur chaque fichier PHP, avec la version de PHP qui lance le script |
+| `composer` | `composer validate --no-check-publish` sur chaque `composer.json`        |
+| `epv`      | [EPV](https://github.com/phpbb/epv), le validateur d’extensions de phpBB |
+| `language` | packs `en` et `fr` : fichiers, clés, variables, formes du pluriel, modèles d’e-mail |
+
+Il faut PHP 8.1 ou plus récent et Composer. Au premier lancement, le script
+installe dans `Tools/vendor/` les dépendances figées par
+`Tools/composer.lock`, dont EPV. Il ne modifie jamais les extensions.
+
+Code de sortie : `0` si rien n’est à corriger (les lignes `notice` sont
+données pour information), `1` s’il y a des erreurs ou des avertissements, `2`
+si le script n’a pas pu fonctionner.
+
 ## Déploiement FTP
 
 Le workflow `.github/workflows/deploy-ftp.yml` envoie **uniquement** le

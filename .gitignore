@@ -4,3 +4,6 @@
 # phpBB archives provided for an offline build
 docker/archives/*
 !docker/archives/.gitkeep
+
+# Dependencies of the checks
+Tools/vendor/

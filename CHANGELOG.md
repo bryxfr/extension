@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.53] - 2026-12-21
+
+### Ajouté
+Dossier `Tools/` : le script `check.php` contrôle la syntaxe PHP, les `composer.json`, EPV et les packs de langue `en` et `fr` de toutes les extensions (issue #60).
+
 ## [0.0.52] - 2026-12-21
 
 ### Modifié
