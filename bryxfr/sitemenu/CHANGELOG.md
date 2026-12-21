@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Mode nuit : la barre et ses sous-menus prennent les couleurs de Night Mode (1.0.7 ou supérieur pour la barre). Les liens clairs restaient illisibles sur la barre claire (issue #61).
+
 ## 1.0.2
 
 - Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique des noms affichés, dans la langue par défaut du forum (sans tenir compte des majuscules ni des accents). Les pages d’une même extension restent ensemble. Toute la catégorie est triée à chaque installation d’une extension bryxfr : l’ordre ne dépend plus de l’ordre d’installation.

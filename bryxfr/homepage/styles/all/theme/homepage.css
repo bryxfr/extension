@@ -1,13 +1,13 @@
 /* Home Panel: blocks above the board index. Colours of prosilver, or of Night Mode when its variables are set. */
 .bryxfr-homepage {
-	--bryxfr-homepage-border: #cadceb;
+	--bryxfr-homepage-border: var(--bryxfr-nightmode-border, #cadceb);
 	--bryxfr-homepage-page: var(--bryxfr-nightmode-background, #f4f7fa);
 	--bryxfr-homepage-block: var(--bryxfr-nightmode-surface, #ffffff);
-	--bryxfr-homepage-bar: #e1ebf2;
+	--bryxfr-homepage-bar: var(--bryxfr-nightmode-bar, #e1ebf2);
 	--bryxfr-homepage-text: var(--bryxfr-nightmode-text, #333333);
-	--bryxfr-homepage-muted: #536482;
+	--bryxfr-homepage-muted: var(--bryxfr-nightmode-muted, #536482);
 	--bryxfr-homepage-link: var(--bryxfr-nightmode-link, #105289);
-	--bryxfr-homepage-hover: #d31141;
+	--bryxfr-homepage-hover: var(--bryxfr-nightmode-hover, #d31141);
 	margin: 0 0 12px;
 	padding: 0 0 12px;
 	overflow: hidden;
@@ -107,7 +107,7 @@
 
 .bryxfr-homepage-links a:hover {
 	border-color: #98b5cb;
-	background: #f6f4d0;
+	background: var(--bryxfr-nightmode-background, #f6f4d0);
 	color: var(--bryxfr-homepage-hover);
 	text-decoration: none;
 }

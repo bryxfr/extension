@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.7
+
+- Nouvelles variables CSS pour les autres extensions : `--bryxfr-nightmode-hover`, `--bryxfr-nightmode-muted`, `--bryxfr-nightmode-border` et `--bryxfr-nightmode-bar`, reprises par Home Panel et Site Menu (issue #61).
+
 ## 1.0.6
 
 - Icônes sombres des forums et des sujets de prosilver et de l’avatar par défaut, chargées par la feuille sombre.

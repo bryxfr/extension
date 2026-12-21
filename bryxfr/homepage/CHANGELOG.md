@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Mode nuit : bordures, barre de liens, dates et survol prennent les couleurs de Night Mode (1.0.7 ou supérieur). Les dates étaient presque illisibles (issue #61).
+
 ## 1.0.4
 
 - Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique des noms affichés, dans la langue par défaut du forum (sans tenir compte des majuscules ni des accents). Les pages d’une même extension restent ensemble. Toute la catégorie est triée à chaque installation d’une extension bryxfr : l’ordre ne dépend plus de l’ordre d’installation.

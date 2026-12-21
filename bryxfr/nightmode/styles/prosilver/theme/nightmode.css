@@ -12,6 +12,10 @@
 	--bryxfr-nightmode-surface: #37404D;
 	--bryxfr-nightmode-text: #C9D1DC;
 	--bryxfr-nightmode-link: #9DC8EC;
+	--bryxfr-nightmode-hover: #E97390;
+	--bryxfr-nightmode-muted: #A3AFBF;
+	--bryxfr-nightmode-border: #47505D;
+	--bryxfr-nightmode-bar: #364653;
 }
 
 /* Switch of the header: the sun brings the light back. The sun is hidden by an inline style outside this sheet. */

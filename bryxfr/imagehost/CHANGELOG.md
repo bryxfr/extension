@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Images WebP fixes acceptées aussi sous PHP 7.2 : elles étaient refusées comme illisibles, car GD ne les reconnaît par leur contenu qu’à partir de PHP 7.3 (issue #61).
+
 ## 1.0.3
 
 - Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique des noms affichés, dans la langue par défaut du forum (sans tenir compte des majuscules ni des accents). Les pages d’une même extension restent ensemble. Toute la catégorie est triée à chaque installation d’une extension bryxfr : l’ordre ne dépend plus de l’ordre d’installation.

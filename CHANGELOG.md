@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.56] - 2026-12-21
+
+### Corrigé
+Défauts trouvés par les tests élargis (issue #61) : imagehost 1.0.4 accepte les images WebP sous PHP 7.2 ; sitemenu 1.0.3, homepage 1.0.5 et nightmode 1.0.7 rendent la barre de liens et le panneau d’accueil lisibles en mode nuit.
+
 ## [0.0.55] - 2026-12-21
 
 ### Modifié

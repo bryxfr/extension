@@ -88,7 +88,7 @@ class processor
 		}
 
 		$icc = profile::read($bytes, $type);
-		$image = @imagecreatefromstring($bytes);
+		$image = self::decode($file, $bytes, $type);
 		unset($bytes);
 
 		if ($image === false)
@@ -118,6 +118,19 @@ class processor
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Reads an image with GD. PHP 7.2 does not recognise WebP in imagecreatefromstring(), only in its own function.
+	 *
+	 * @param string	$file	Sent file
+	 * @param string	$bytes	Its content
+	 * @param int		$type	IMAGETYPE_* constant
+	 * @return resource|false
+	 */
+	protected static function decode($file, $bytes, $type)
+	{
+		return ($type === IMAGETYPE_WEBP) ? @imagecreatefromwebp($file) : @imagecreatefromstring($bytes);
 	}
 
 	/**
