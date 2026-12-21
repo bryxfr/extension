@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_ADVERTISEMENTS'				=> 'Advertisements',
-	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS'	=> 'Settings',
+	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS'	=> 'Advertisements',
 	'LOG_BRYXFR_ADVERTISEMENTS_SETTINGS'	=> '<strong>Advertisement settings changed</strong>',
 	'LOG_BRYXFR_ADVERTISEMENTS_STATS_RESET'	=> '<strong>Advertisement counters reset</strong>',
 ));

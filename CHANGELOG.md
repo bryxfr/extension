@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.51] - 2026-12-21
+
+### Modifié
+Pages ACP des extensions bryxfr regroupées dans la catégorie « Bryxfr » de l’onglet Extensions : advertisements 1.0.2, autopolls 1.0.20, bbcodebox 1.1.4, contactadmin 1.0.2, homepage 1.0.3, imagehost 1.0.2, postmodels 1.0.4, recyclebin 1.0.3, robots 1.0.1, seourls 1.0.5, sitemenu 1.0.1, theme 1.0.3 (issue #58).
+
 ## [0.0.50] - 2026-12-21
 
 ### Modifié

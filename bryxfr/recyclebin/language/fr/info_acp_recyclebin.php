@@ -19,6 +19,8 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_RECYCLEBIN'			=> 'Corbeille',
 	'LOG_BRYXFR_RECYCLEBIN_RESTORED'	=> '<strong>Élément restauré depuis la corbeille</strong><br />» %s',
 	'LOG_BRYXFR_RECYCLEBIN_DELETED'	=> '<strong>Élément effacé définitivement de la corbeille</strong><br />» %s',

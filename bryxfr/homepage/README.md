@@ -10,7 +10,7 @@ Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs
 
 1. Copier l’extension dans `ext/bryxfr/homepage/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Home Panel**.
-3. ACP › Extensions › Home Panel › Réglages.
+3. ACP › Extensions › Bryxfr › Home Panel.
 
 À l’installation, les textes d’exemple des blocs Bienvenue et Présentation sont écrits dans la langue par défaut du forum (anglais quand l’extension n’a pas cette langue). Le panneau est affiché d’emblée avec les blocs Bienvenue et Derniers sujets.
 
@@ -42,7 +42,7 @@ Le bas de la page de réglages montre le panneau enregistré en largeur mobile e
 
 ## Noms
 
-- Réglage `bryxfr_homepage_enabled`, `config_text` `bryxfr_homepage_settings` (JSON), route `bryxfr_homepage_preview`, module ACP `ACP_BRYXFR_HOMEPAGE`, entrées de cache `_bryxfr_homepage_settings` et `_bryxfr_homepage_news_*`.
+- Réglage `bryxfr_homepage_enabled`, `config_text` `bryxfr_homepage_settings` (JSON), route `bryxfr_homepage_preview`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, entrées de cache `_bryxfr_homepage_settings` et `_bryxfr_homepage_news_*`.
 
 ## Désactivation et suppression des données
 

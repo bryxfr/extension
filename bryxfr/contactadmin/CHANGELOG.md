@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Pages de l’ACP rangées dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Liens du menu « Contact Admin » et « Demandes de contact ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v102`.
+
 ## 1.0.1
 
 - Suivi des demandes dans l’ACP : état (ouverte, répondue, close), note de l’équipe (3 000 caractères au plus), lien vers la réponse (adresse http(s) ou chemin du forum), date du suivi ; filtres par état avec leur nombre, page de suivi d’une demande, suppression d’une demande ; lien vers le sujet créé pour la demande. Suivis et suppressions inscrits au journal d’administration.

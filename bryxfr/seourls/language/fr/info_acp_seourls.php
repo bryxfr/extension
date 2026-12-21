@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_SEOURLS'						=> 'SEO Urls',
-	'ACP_BRYXFR_SEOURLS_HTACCESS'				=> 'Règles du .htaccess',
+	'ACP_BRYXFR_SEOURLS_HTACCESS'				=> 'SEO Urls',
 	'ACP_BRYXFR_SEOURLS_HTACCESS_EXPLAIN'		=> 'Les adresses lisibles ont besoin des règles de l’extension dans le fichier .htaccess du forum, entre « # BEGIN bryxfr/seourls » et « # END bryxfr/seourls ». Le panneau d’un hébergeur (version de PHP, redirection HTTPS, cache) peut réécrire ce fichier et les retirer. La régénération ne remplace que le bloc de l’extension : toutes les autres lignes sont gardées, et les lignes ajoutées dans le bloc sont déplacées au-dessus.',
 	'ACP_BRYXFR_SEOURLS_STATE_INTACT'			=> 'Les règles de SEO Urls sont en place dans le fichier .htaccess.',
 	'ACP_BRYXFR_SEOURLS_STATE_MISSING'			=> 'Les règles de SEO Urls sont absentes du fichier .htaccess : les liens lisibles sont coupés (adresses phpBB) jusqu’au retour des règles.',

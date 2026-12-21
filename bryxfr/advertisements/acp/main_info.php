@@ -24,7 +24,7 @@ class main_info
 				'settings'	=> array(
 					'title'	=> 'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS',
 					'auth'	=> 'ext_bryxfr/advertisements && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_ADVERTISEMENTS'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

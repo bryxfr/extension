@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_IMAGEHOST'			=> 'Image Hosting',
-	'ACP_BRYXFR_IMAGEHOST_MANAGE'	=> 'Settings and images',
+	'ACP_BRYXFR_IMAGEHOST_MANAGE'	=> 'Image Hosting',
 
 	'LOG_BRYXFR_IMAGEHOST_SETTINGS'	=> '<strong>Altered image hosting settings</strong>',
 	'LOG_BRYXFR_IMAGEHOST_DELETED'	=> '<strong>Deleted hosted images</strong><br />» %d',

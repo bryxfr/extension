@@ -10,7 +10,7 @@ Propose des modèles de messages prêts à l’emploi, insérés depuis l’édi
 
 1. Copier l’extension dans `ext/bryxfr/postmodels/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Post Templates**.
-3. ACP › Extensions › Post Templates › Gérer les modèles. Deux modèles d’exemple sont créés dans la langue par défaut du forum (« Se présenter » et « Signaler un problème ») ; ils peuvent être modifiés ou supprimés.
+3. ACP › Extensions › Bryxfr › Modèles de messages. Deux modèles d’exemple sont créés dans la langue par défaut du forum (« Se présenter » et « Signaler un problème ») ; ils peuvent être modifiés ou supprimés.
 
 ## Utilisation
 
@@ -50,7 +50,7 @@ La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éd
 
 ## Noms
 
-- Table `phpbb_bryxfr_postmodels`, réglage `bryxfr_postmodels_enabled`, cache `_bryxfr_postmodels_catalog`, route `/postmodels/{model_id}`, module ACP `ACP_BRYXFR_POSTMODELS`.
+- Table `phpbb_bryxfr_postmodels`, réglage `bryxfr_postmodels_enabled`, cache `_bryxfr_postmodels_catalog`, route `/postmodels/{model_id}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 

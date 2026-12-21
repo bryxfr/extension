@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Hébergement d’images ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v102`.
+
 ## 1.0.1
 
 - Images fixes converties en WebP (qualité 82), réglable dans l’ACP ; format d’origine gardé si GD ne sait pas écrire le WebP.

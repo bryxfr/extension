@@ -13,7 +13,7 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 
 1. Copier l’extension dans `ext/bryxfr/contactadmin/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Contact Admin**.
-3. ACP › Extensions › Contact Admin › Réglages : motifs, envoi, compte d’envoi, forum, conservation.
+3. ACP › Extensions › Bryxfr › Contact Admin : motifs, envoi, compte d’envoi, forum, conservation.
 
 ## Fonctionnement
 
@@ -39,7 +39,7 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 
 ## Journal des demandes
 
-- ACP › Extensions › Contact Admin › Demandes : date, sujet, motif, expéditeur, adresse e-mail et IP, mode d’envoi ou « Non remise » avec le lien vers le sujet créé, message dépliable, état ; filtres Toutes, Ouvertes, Répondues, Closes avec leur nombre ; suppression des demandes cochées.
+- ACP › Extensions › Bryxfr › Demandes de contact : date, sujet, motif, expéditeur, adresse e-mail et IP, mode d’envoi ou « Non remise » avec le lien vers le sujet créé, message dépliable, état ; filtres Toutes, Ouvertes, Répondues, Closes avec leur nombre ; suppression des demandes cochées.
 - Suivi d’une demande : état, note de l’équipe (3 000 caractères au plus, visible seulement dans l’ACP), lien vers la réponse (adresse `http(s)://` ou chemin du forum commençant par `/`), date du suivi ; suppression de la demande. Suivis et suppressions sont inscrits au journal d’administration.
 - Les demandes sont supprimées automatiquement après la durée de conservation (30 jours par défaut, 1 à 365), par une tâche cron quotidienne.
 
@@ -50,7 +50,7 @@ Idée inspirée de l’extension GPL `rmcgirr83/contactadmin` ; le code est enti
 
 ## Noms
 
-- Table `phpbb_bryxfr_contactadmin_requests`, réglages `bryxfr_contactadmin_*`, événement `bryxfr.contactadmin.submit_before`, réglage long `bryxfr_contactadmin_reasons`, route `bryxfr_contactadmin_form`, module ACP `ACP_BRYXFR_CONTACTADMIN`, tâche cron `bryxfr.contactadmin.cron.purge`, modèle d’e-mail `language/{langue}/email/contactadmin.txt`.
+- Table `phpbb_bryxfr_contactadmin_requests`, réglages `bryxfr_contactadmin_*`, événement `bryxfr.contactadmin.submit_before`, réglage long `bryxfr_contactadmin_reasons`, route `bryxfr_contactadmin_form`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, tâche cron `bryxfr.contactadmin.cron.purge`, modèle d’e-mail `language/{langue}/email/contactadmin.txt`.
 
 ## Désactivation et suppression des données
 

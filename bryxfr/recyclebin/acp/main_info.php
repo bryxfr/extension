@@ -29,7 +29,7 @@ class main_info
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_RECYCLEBIN',
 					'auth'	=> 'ext_bryxfr/recyclebin && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_RECYCLEBIN'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

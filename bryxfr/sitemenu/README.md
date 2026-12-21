@@ -10,7 +10,7 @@ Ajoute sous l’en-tête du forum une barre de liens personnalisés, avec sous-m
 
 1. Copier l’extension dans `ext/bryxfr/sitemenu/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Site Menu**.
-3. ACP › Extensions › Site Menu › Liens du menu : ajouter les liens.
+3. ACP › Extensions › Bryxfr › Site Menu : ajouter les liens.
 
 ## Menu
 
@@ -41,7 +41,7 @@ Ajoute sous l’en-tête du forum une barre de liens personnalisés, avec sous-m
 
 ## Noms
 
-- Table `phpbb_bryxfr_sitemenu`, cache `_bryxfr_sitemenu`, module ACP `ACP_BRYXFR_SITEMENU`, classes CSS `bryxfr-sitemenu-*`.
+- Table `phpbb_bryxfr_sitemenu`, cache `_bryxfr_sitemenu`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, classes CSS `bryxfr-sitemenu-*`.
 
 ## Désactivation et suppression des données
 

@@ -11,7 +11,7 @@ Permet aux membres d’envoyer des images depuis l’éditeur des messages et de
 
 1. Copier l’extension dans `ext/bryxfr/imagehost/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Image Hosting**. Le dossier `files/bryxfr_imagehost/` est créé.
-3. ACP › Extensions › Hébergement d’images › Réglages et images.
+3. ACP › Extensions › Bryxfr › Hébergement d’images.
 
 ## Utilisation
 
@@ -66,7 +66,7 @@ Taille par fichier ≤ espace par membre ≤ espace du forum. La même page mont
 
 ## Noms
 
-- Table `phpbb_bryxfr_imagehost`, dossier `files/bryxfr_imagehost/`, réglages `bryxfr_imagehost_enabled`, `bryxfr_imagehost_file_limit`, `bryxfr_imagehost_user_limit`, `bryxfr_imagehost_board_limit`, `bryxfr_imagehost_max_side`, `bryxfr_imagehost_webp` et `bryxfr_imagehost_daily_limit`, routes `/imagehost/upload`, `/imagehost/mine`, `/imagehost/panel`, `/imagehost/delete/{id}` et `/imagehost/{clé}.{ext}`, module ACP `ACP_BRYXFR_IMAGEHOST`.
+- Table `phpbb_bryxfr_imagehost`, dossier `files/bryxfr_imagehost/`, réglages `bryxfr_imagehost_enabled`, `bryxfr_imagehost_file_limit`, `bryxfr_imagehost_user_limit`, `bryxfr_imagehost_board_limit`, `bryxfr_imagehost_max_side`, `bryxfr_imagehost_webp` et `bryxfr_imagehost_daily_limit`, routes `/imagehost/upload`, `/imagehost/mine`, `/imagehost/panel`, `/imagehost/delete/{id}` et `/imagehost/{clé}.{ext}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 

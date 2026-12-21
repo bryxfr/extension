@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_BBCB'			=> 'BBCode Box',
-	'ACP_BRYXFR_BBCB_MANAGE'	=> 'BBCodes',
+	'ACP_BRYXFR_BBCB_MANAGE'	=> 'BBCode Box',
 
 	'LOG_BRYXFR_BBCB_SETTINGS'	=> '<strong>Altered BBCode Box settings</strong>',
 ));

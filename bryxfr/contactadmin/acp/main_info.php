@@ -24,12 +24,12 @@ class main_info
 				'settings'	=> array(
 					'title'	=> 'ACP_BRYXFR_CONTACTADMIN_SETTINGS',
 					'auth'	=> 'ext_bryxfr/contactadmin && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_CONTACTADMIN'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 				'requests'	=> array(
 					'title'	=> 'ACP_BRYXFR_CONTACTADMIN_REQUESTS',
 					'auth'	=> 'ext_bryxfr/contactadmin && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_CONTACTADMIN'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

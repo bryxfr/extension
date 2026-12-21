@@ -29,7 +29,7 @@ class main_info
 				'htaccess'	=> array(
 					'title'	=> 'ACP_BRYXFR_SEOURLS_HTACCESS',
 					'auth'	=> 'ext_bryxfr/seourls && acl_a_server',
-					'cat'	=> array('ACP_BRYXFR_SEOURLS'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

@@ -10,7 +10,7 @@ Ajoute 29 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 1. Copier l’extension dans `ext/bryxfr/bbcodebox/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **BBCode Box**.
-3. ACP › Extensions › BBCode Box › BBCodes : choisir les BBCodes proposés, les groupes qui y ont droit et l’aperçu en direct.
+3. ACP › Extensions › Bryxfr › BBCode Box : choisir les BBCodes proposés, les groupes qui y ont droit et l’aperçu en direct.
 
 ## BBCodes
 
@@ -50,7 +50,7 @@ Ajoute 29 BBCodes à ceux de phpBB, une barre d’outils pour les insérer et un
 
 ## Noms
 
-- Réglages `bryxfr_bbcodebox_editor`, `bryxfr_bbcodebox_preview` et `bryxfr_bbcodebox_settings` (texte de configuration), route `/bbcodebox/preview`, module ACP `ACP_BRYXFR_BBCB`, classes CSS `bbcb-*`.
+- Réglages `bryxfr_bbcodebox_editor`, `bryxfr_bbcodebox_preview` et `bryxfr_bbcodebox_settings` (texte de configuration), route `/bbcodebox/preview`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, classes CSS `bbcb-*`.
 
 ## Désactivation et suppression des données
 

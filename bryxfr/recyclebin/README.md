@@ -11,7 +11,7 @@ Garde un temps les sujets, messages, pièces jointes, messages privés et forums
 
 1. Copier l’extension dans `ext/bryxfr/recyclebin/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Recycle Bin**.
-3. ACP › Extensions › Corbeille : durée de conservation (1 à 90 jours, 30 par défaut).
+3. ACP › Extensions › Bryxfr › Corbeille : durée de conservation (1 à 90 jours, 30 par défaut).
 
 ## Fonctionnement
 
@@ -30,7 +30,7 @@ Garde un temps les sujets, messages, pièces jointes, messages privés et forums
 
 ## Noms
 
-- Tables `phpbb_bryxfr_recyclebin` et `phpbb_bryxfr_recyclebin_rows`, réglages `bryxfr_recyclebin_days` et `bryxfr_recyclebin_purge_last`, module ACP `ACP_BRYXFR_RECYCLEBIN`.
+- Tables `phpbb_bryxfr_recyclebin` et `phpbb_bryxfr_recyclebin_rows`, réglages `bryxfr_recyclebin_days` et `bryxfr_recyclebin_purge_last`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 

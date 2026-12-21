@@ -24,7 +24,7 @@ class main_info
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_IMAGEHOST_MANAGE',
 					'auth'	=> 'ext_bryxfr/imagehost && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_IMAGEHOST'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

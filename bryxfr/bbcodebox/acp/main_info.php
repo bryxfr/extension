@@ -24,7 +24,7 @@ class main_info
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_BBCB_MANAGE',
 					'auth'	=> 'ext_bryxfr/bbcodebox && acl_a_bbcode',
-					'cat'	=> array('ACP_BRYXFR_BBCB'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

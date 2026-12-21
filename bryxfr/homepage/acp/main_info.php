@@ -24,7 +24,7 @@ class main_info
 				'settings'	=> array(
 					'title'	=> 'ACP_BRYXFR_HOMEPAGE_SETTINGS',
 					'auth'	=> 'ext_bryxfr/homepage && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_HOMEPAGE'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

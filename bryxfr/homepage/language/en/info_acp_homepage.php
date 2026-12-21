@@ -19,7 +19,9 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_HOMEPAGE'				=> 'Home Panel',
-	'ACP_BRYXFR_HOMEPAGE_SETTINGS'		=> 'Settings',
+	'ACP_BRYXFR_HOMEPAGE_SETTINGS'		=> 'Home Panel',
 	'LOG_BRYXFR_HOMEPAGE_SETTINGS'		=> '<strong>Home panel settings changed</strong>',
 ));

@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_SITEMENU'			=> 'Site Menu',
-	'ACP_BRYXFR_SITEMENU_MANAGE'	=> 'Liens du menu',
+	'ACP_BRYXFR_SITEMENU_MANAGE'	=> 'Site Menu',
 
 	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Lien du menu du site ajouté</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Lien du menu du site modifié</strong><br />» %s',

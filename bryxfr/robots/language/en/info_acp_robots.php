@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_ROBOTS'				=> 'Robots',
-	'ACP_BRYXFR_ROBOTS_SETTINGS'	=> 'robots.txt and crawlers',
+	'ACP_BRYXFR_ROBOTS_SETTINGS'	=> 'Robots',
 
 	'LOG_BRYXFR_ROBOTS_SAVED'		=> '<strong>Robots settings changed</strong>',
 ));

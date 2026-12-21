@@ -24,7 +24,7 @@ class main_info
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_POSTMODELS_MANAGE',
 					'auth'	=> 'ext_bryxfr/postmodels && acl_a_bryxfr_postmodels',
-					'cat'	=> array('ACP_BRYXFR_POSTMODELS'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

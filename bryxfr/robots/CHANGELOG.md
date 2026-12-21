@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Robots ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v101`.
+
 ## 1.0.0
 
 - Fichier `robots.txt` servi par le forum (route `/robots.txt`, texte brut, ETag et réponse 304, mis en cache une heure), activable ou non.

@@ -11,7 +11,7 @@ Affiche des blocs d’annonces Google AdSense ou des publicités image à des em
 
 1. Copier l’extension dans `ext/bryxfr/advertisements/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Advertisements**.
-3. ACP › Extensions › Advertisements › Réglages. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
+3. ACP › Extensions › Bryxfr › Advertisements. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
 
 ## Emplacements
 
@@ -50,7 +50,7 @@ Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, e
 
 ## Noms
 
-- Réglages `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every` `bryxfr_advertisements_adblock` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (réglages dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON), module ACP `ACP_BRYXFR_ADVERTISEMENTS`.
+- Réglages `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every` `bryxfr_advertisements_adblock` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (réglages dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON), pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 

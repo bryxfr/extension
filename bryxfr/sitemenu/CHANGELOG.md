@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Site Menu ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v101`.
+
 ## 1.0.0
 
 - Barre de liens personnalisés sous l’en-tête, vide à l’installation : zone de gauche avec sous-menus sur trois niveaux, zone de droite sans sous-menu.

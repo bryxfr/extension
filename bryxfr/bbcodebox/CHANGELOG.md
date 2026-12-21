@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.1.4
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « BBCode Box ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v114`.
+
 ## 1.1.3
 
 - Nouveaux effets `[fx=fade]` (fondu), `[fx=fliph]` (miroir) et `[fx=flipv]` (à l’envers) ; nouveau BBCode `[scroll=left|up]` (texte défilant), arrêtés au survol et immobiles quand l’appareil demande moins d’animations (issue #42).

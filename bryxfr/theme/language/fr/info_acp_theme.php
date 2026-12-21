@@ -19,10 +19,12 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_THEME'			=> 'Theme Editor',
 	'ACP_BRYXFR_THEME_MANAGE'	=> 'Thèmes',
 
-	'ACP_BRYXFR_THEME_THEMES'				=> 'Thèmes',
+	'ACP_BRYXFR_THEME_THEMES'				=> 'Theme Editor',
 	'ACP_BRYXFR_THEME_TAB_COLOURS'			=> 'Couleurs',
 	'ACP_BRYXFR_THEME_TAB_IMAGES'			=> 'Images',
 	'ACP_BRYXFR_THEME_TAB_STYLESHEETS'		=> 'CSS',

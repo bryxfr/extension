@@ -25,7 +25,7 @@ class main_info
 				'title'		=> 'ACP_BRYXFR_THEME_' . ($mode === 'themes' ? 'THEMES' : 'TAB_' . strtoupper($mode)),
 				'auth'		=> 'ext_bryxfr/theme && acl_a_bryxfr_theme',
 				'display'	=> $mode === 'themes',
-				'cat'		=> array('ACP_BRYXFR_THEME'),
+				'cat'		=> array('ACP_CAT_BRYXFR'),
 			);
 		}
 
@@ -34,7 +34,7 @@ class main_info
 			'title'		=> 'ACP_BRYXFR_THEME_MANAGE',
 			'auth'		=> 'ext_bryxfr/theme && acl_a_bryxfr_theme',
 			'display'	=> false,
-			'cat'		=> array('ACP_BRYXFR_THEME'),
+			'cat'		=> array('ACP_CAT_BRYXFR'),
 		);
 
 		return array(

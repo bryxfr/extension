@@ -11,7 +11,7 @@ Génère le fichier `robots.txt` du forum et gère les robots : pages privées d
 
 1. Copier l’extension dans `ext/bryxfr/robots/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Robots**.
-3. ACP › Extensions › Robots › robots.txt et robots : vérifier les réglages et l’aperçu.
+3. ACP › Extensions › Bryxfr › Robots : vérifier les réglages et l’aperçu.
 4. Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le serveur web le sert à la place de celui de l’extension.
 
 ## Fichier robots.txt
@@ -49,7 +49,7 @@ Chaque enregistrement est inscrit dans le journal d’administration.
 
 ## Noms
 
-- Réglages `bryxfr_robots_*` (tables `config` et `config_text`), cache `_bryxfr_robots`, route `bryxfr_robots_txt`, module ACP `ACP_BRYXFR_ROBOTS`.
+- Réglages `bryxfr_robots_*` (tables `config` et `config_text`), cache `_bryxfr_robots`, route `bryxfr_robots_txt`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 

@@ -24,7 +24,7 @@ class main_info
 				'settings'	=> array(
 					'title'	=> 'ACP_BRYXFR_ROBOTS_SETTINGS',
 					'auth'	=> 'ext_bryxfr/robots && acl_a_bryxfr_robots',
-					'cat'	=> array('ACP_BRYXFR_ROBOTS'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

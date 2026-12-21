@@ -24,7 +24,7 @@ class main_info
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_AUTOPOLLS_MANAGE',
 					'auth'	=> 'ext_bryxfr/autopolls && acl_a_board',
-					'cat'	=> array('ACP_BRYXFR_AUTOPOLLS_TITLE'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

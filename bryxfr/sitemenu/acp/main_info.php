@@ -24,7 +24,7 @@ class main_info
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_SITEMENU_MANAGE',
 					'auth'	=> 'ext_bryxfr/sitemenu && acl_a_bryxfr_sitemenu',
-					'cat'	=> array('ACP_BRYXFR_SITEMENU'),
+					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),
 		);

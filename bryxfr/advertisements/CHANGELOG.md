@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Advertisements ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v102`.
+
 ## 1.0.1
 
 - AdSense chargé seulement après l’accord du visiteur dans le message de consentement de Google (TCF : finalité 1, fournisseur 755), ou hors RGPD ; plus aucune annonce demandée si l’accord est retiré.

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Modèles de messages ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v104`.
+
 ## 1.0.3
 
 - Nouvelles variables : `{RECIPIENT_USERNAME}` (auteur cité, dernier auteur du sujet ou destinataire du message privé), `{POST_URL}`, `{FORUM_LINK}`, `{TOPIC_LINK}`, `{POST_LINK}`, et les noms `{POSTER_USERNAME}`, `{BOARD_NAME}`, `{CURRENT_DATE}`, `{CURRENT_TIME}` à côté des anciens.

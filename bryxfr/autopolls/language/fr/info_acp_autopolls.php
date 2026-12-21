@@ -19,6 +19,8 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_AUTOPOLLS_TITLE'	=> 'Sondages automatiques',
 	'ACP_BRYXFR_AUTOPOLLS_MANAGE'	=> 'Sondages automatiques',
 

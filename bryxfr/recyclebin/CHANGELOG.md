@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Corbeille ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v103`.
+
 ## 1.0.2
 
 - Documentation en français : `README.md` et ce journal (issue #17). Aucun changement du code.

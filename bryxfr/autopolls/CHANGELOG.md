@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.20
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Sondages automatiques ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v1_0_20`.
+
 ## 1.0.19
 
 - Documentation en français : `README.md` et ce journal (issue #17). Aucun changement du code.

@@ -20,7 +20,7 @@ Le panneau de certains hébergeurs (LWS, o2switch…) écrit ses propres lignes 
 
 - Seul le bloc entre `# BEGIN bryxfr/seourls` et `# END bryxfr/seourls` est remplacé ; toutes les autres lignes sont gardées. Une ligne ajoutée par l’hébergeur à l’intérieur du bloc est déplacée juste au-dessus.
 - Le bloc est placé après le `RewriteEngine on` de phpBB, avant la règle qui envoie les requêtes vers `app.php`, même si l’hébergeur ajoute son propre `RewriteEngine On` plus haut.
-- ACP › Extensions › SEO Urls › Règles du .htaccess : état des règles, bloc attendu et bouton « Régénérer les règles ». Un avertissement apparaît sur l’index de l’ACP quand les règles sont absentes ou modifiées.
+- ACP › Extensions › Bryxfr › SEO Urls : état des règles, bloc attendu et bouton « Régénérer les règles ». Un avertissement apparaît sur l’index de l’ACP quand les règles sont absentes ou modifiées.
 - Si les règles disparaissent (bloc effacé, fichier supprimé ou illisible), les liens lisibles sont coupés automatiquement : le forum utilise les adresses phpBB au lieu de renvoyer des erreurs 404. Ils reviennent tout seuls dès que les règles sont de retour (bouton « Régénérer les règles » ou lignes collées à la main). Chaque changement est noté dans le journal. Le contrôle ne relit le `.htaccess` que lorsque sa date de modification ou sa taille change.
 - Des règles modifiées ou déplacées laissent les liens actifs : seul l’avertissement de l’ACP le signale.
 

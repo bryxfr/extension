@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Pages de l’ACP rangées dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « Theme Editor ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v103`.
+
 ## 1.0.2
 
 - Nouvel éditeur par ressources (issue #39) : les couleurs, les images, chaque feuille de style, chaque script et chaque template ont leur propre brouillon, publié, abandonné ou ramené à l’original séparément ; un enregistrement concurrent est refusé au lieu d’écraser le travail d’un autre administrateur.

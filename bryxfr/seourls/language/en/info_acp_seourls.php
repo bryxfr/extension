@@ -19,8 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
+
 	'ACP_BRYXFR_SEOURLS'						=> 'SEO Urls',
-	'ACP_BRYXFR_SEOURLS_HTACCESS'				=> '.htaccess rules',
+	'ACP_BRYXFR_SEOURLS_HTACCESS'				=> 'SEO Urls',
 	'ACP_BRYXFR_SEOURLS_HTACCESS_EXPLAIN'		=> 'The readable addresses need the rules of the extension in the .htaccess file of the board, between “# BEGIN bryxfr/seourls” and “# END bryxfr/seourls”. A host panel (PHP version, HTTPS redirection, cache) may rewrite this file and take them out. Regenerating only replaces the block of the extension: every other line is kept, and lines added inside the block are moved above it.',
 	'ACP_BRYXFR_SEOURLS_STATE_INTACT'			=> 'The rules of SEO Urls are in place in the .htaccess file.',
 	'ACP_BRYXFR_SEOURLS_STATE_MISSING'			=> 'The rules of SEO Urls are missing from the .htaccess file: readable links are switched off (phpBB addresses) until the rules are back.',
