@@ -25,6 +25,10 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTMODELS_ENABLED_EXPLAIN'	=> 'Qui peut les utiliser dépend de la permission de forum « Peut insérer des modèles de messages » et, pour les messages privés, de la permission d’utilisateur correspondante.',
 	'ACP_BRYXFR_POSTMODELS_NONE'			=> 'Aucun modèle pour le moment.',
 	'ACP_BRYXFR_POSTMODELS_PM_SHORT'		=> 'Messages privés',
+	'ACP_BRYXFR_POSTMODELS_DUPLICATE'		=> 'Dupliquer',
+	'ACP_BRYXFR_POSTMODELS_COPY_OF'			=> 'Copie de %s',
+	'ACP_BRYXFR_POSTMODELS_PREVIEW_EXPLAIN'	=> 'Les variables et les champs sont remplis avec des valeurs d’exemple.',
+	'ACP_BRYXFR_POSTMODELS_SAMPLE'			=> 'Exemple %d',
 
 	'ACP_BRYXFR_POSTMODELS_ADD'				=> 'Ajouter un modèle',
 	'ACP_BRYXFR_POSTMODELS_EDIT'			=> 'Modifier un modèle',
@@ -33,10 +37,14 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTMODELS_TITLE'			=> 'Titre',
 	'ACP_BRYXFR_POSTMODELS_CONTENT'			=> 'Texte',
 	'ACP_BRYXFR_POSTMODELS_CONTENT_EXPLAIN'	=> '<strong>Variables</strong>, remplacées à l’insertion du modèle, ou laissées vides quand elles ne s’appliquent pas :<br />
-		<code>{USERNAME}</code> membre qui rédige, <code>{SITE_NAME}</code> et <code>{BOARD_URL}</code> nom et adresse du forum,<br />
-		<code>{FORUM_NAME}</code> et <code>{FORUM_URL}</code> forum, <code>{TOPIC_TITLE}</code> et <code>{TOPIC_URL}</code> sujet auquel on répond,<br />
-		<code>{DATE}</code> et <code>{TIME}</code> date et heure selon le fuseau horaire du membre.<br /><br />
-		<strong>Champs à remplir</strong> : <code>{{Nom}}</code> demande une valeur au membre avant d’insérer le modèle (20 noms de 60 caractères au plus). Un nom utilisé deux fois reçoit la même valeur.',
+		<code>{RECIPIENT_USERNAME}</code> membre à qui l’on répond : auteur du message cité, du dernier message du sujet ou destinataire du message privé,<br />
+		<code>{POSTER_USERNAME}</code> ou <code>{USERNAME}</code> membre qui rédige,<br />
+		<code>{BOARD_NAME}</code> ou <code>{SITE_NAME}</code>, et <code>{BOARD_URL}</code> nom et adresse du forum,<br />
+		<code>{FORUM_NAME}</code>, <code>{TOPIC_TITLE}</code> forum et sujet,<br />
+		<code>{FORUM_URL}</code>, <code>{TOPIC_URL}</code>, <code>{POST_URL}</code> adresses du forum, du sujet et du message auquel on répond,<br />
+		<code>{FORUM_LINK}</code>, <code>{TOPIC_LINK}</code>, <code>{POST_LINK}</code> les mêmes en liens BBCode prêts à l’emploi,<br />
+		<code>{CURRENT_DATE}</code> ou <code>{DATE}</code>, <code>{CURRENT_TIME}</code> ou <code>{TIME}</code> date et heure selon le fuseau horaire du membre.<br /><br />
+		<strong>Champs à remplir</strong> : <code>{{Nom}}</code> demande une valeur au membre avant d’insérer le modèle (20 noms de 60 caractères au plus). Un nom utilisé deux fois reçoit la même valeur. Les valeurs sont insérées comme du texte : elles ne peuvent ni ouvrir ni fermer un BBCode. Dans un attribut, comme <code>[url={{Adresse}}]{{Titre}}[/url]</code>, la valeur est mise entre guillemets si besoin.',
 	'ACP_BRYXFR_POSTMODELS_WHERE'			=> 'Pour qui et où',
 	'ACP_BRYXFR_POSTMODELS_LEVEL'			=> 'Réservé aux',
 	'ACP_BRYXFR_POSTMODELS_LEVEL_EXPLAIN'	=> 'Les modérateurs voient les modèles réservés aux modérateurs dans les forums qu’ils modèrent ; administrateurs et fondateurs voient tous les modèles jusqu’à leur niveau.',

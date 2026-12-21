@@ -10,6 +10,14 @@
 		<div class="errorbox"><p>{{ BRYXFR_POSTMODELS_ERRORS }}</p></div>
 	{% endif %}
 
+	{% if BRYXFR_POSTMODELS_PREVIEW %}
+		<fieldset>
+			<legend>{{ lang('PREVIEW') }}</legend>
+			<p>{{ lang('ACP_BRYXFR_POSTMODELS_PREVIEW_EXPLAIN') }}</p>
+			<div class="content">{{ BRYXFR_POSTMODELS_PREVIEW }}</div>
+		</fieldset>
+	{% endif %}
+
 	<form id="bryxfr_postmodels_edit" method="post" action="{{ U_ACTION }}">
 		<fieldset>
 			<legend>{{ lang('ACP_BRYXFR_POSTMODELS_TEMPLATE') }}</legend>
@@ -37,6 +45,7 @@
 
 		<fieldset class="submit-buttons">
 			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+			<input class="button2" type="submit" id="preview" name="preview" value="{{ lang('PREVIEW') }}" />&nbsp;
 			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 			{{ S_FORM_TOKEN }}
 		</fieldset>
@@ -78,6 +87,7 @@
 						{% if not loop.first %}<a href="{{ model.U_UP }}">{{ ICON_MOVE_UP }}</a>{% else %}{{ ICON_MOVE_UP_DISABLED }}{% endif %}
 						{% if not loop.last %}<a href="{{ model.U_DOWN }}">{{ ICON_MOVE_DOWN }}</a>{% else %}{{ ICON_MOVE_DOWN_DISABLED }}{% endif %}
 						{% if model.U_EDIT %}<a href="{{ model.U_EDIT }}">{{ ICON_EDIT }}</a>{% else %}{{ ICON_EDIT_DISABLED }}{% endif %}
+						{% if model.U_COPY %}<a href="{{ model.U_COPY }}" title="{{ lang('ACP_BRYXFR_POSTMODELS_DUPLICATE') }}"><i class="icon fa-clone fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('ACP_BRYXFR_POSTMODELS_DUPLICATE') }}</span></a>{% endif %}
 						{% if model.U_DELETE %}<a href="{{ model.U_DELETE }}">{{ ICON_DELETE }}</a>{% else %}{{ ICON_DELETE_DISABLED }}{% endif %}
 					</td>
 				</tr>

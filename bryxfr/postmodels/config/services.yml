@@ -8,17 +8,25 @@ services:
             - '@user'
             - '%core.table_prefix%'
 
-    bryxfr.postmodels.controller:
-        class: bryxfr\postmodels\controller\main
+    bryxfr.postmodels.variables:
+        class: bryxfr\postmodels\variables
         arguments:
-            - '@bryxfr.postmodels.catalog'
             - '@auth'
             - '@config'
             - '@dbal.conn'
             - '@language'
-            - '@request'
             - '@user'
             - '%core.php_ext%'
+
+    bryxfr.postmodels.controller:
+        class: bryxfr\postmodels\controller\main
+        arguments:
+            - '@bryxfr.postmodels.catalog'
+            - '@bryxfr.postmodels.variables'
+            - '@auth'
+            - '@config'
+            - '@language'
+            - '@request'
 
     bryxfr.postmodels.listener:
         class: bryxfr\postmodels\event\listener
@@ -27,7 +35,9 @@ services:
             - '@auth'
             - '@config'
             - '@controller.helper'
+            - '@dbal.conn'
             - '@language'
             - '@template'
+            - '@user'
         tags:
             - { name: event.listener }

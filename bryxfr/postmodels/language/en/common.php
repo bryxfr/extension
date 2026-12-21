@@ -27,6 +27,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTMODELS_FIELDS'		=> 'Fill in the template:',
 	'BRYXFR_POSTMODELS_NOT_FOUND'	=> 'This template does not exist or is not available here.',
 	'BRYXFR_POSTMODELS_DATE_FORMAT'	=> 'Y-m-d',
+	'BRYXFR_POSTMODELS_SAMPLE_RECIPIENT'	=> 'Alex',
 
 	'BRYXFR_POSTMODELS_LEVEL_MEMBERS'			=> 'Members',
 	'BRYXFR_POSTMODELS_LEVEL_MODERATORS'		=> 'Moderators',

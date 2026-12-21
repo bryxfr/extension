@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.37] - 2026-12-21
+
+### Modifié
+- Post Templates 1.0.3 : variables du destinataire, de l’adresse du message et liens BBCode, champs sécurisés, réponse rapide, aperçu et duplication dans l’ACP (#45).
+
 ## [0.0.36] - 2026-12-21
 
 ### Modifié

@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Nouvelles variables : `{RECIPIENT_USERNAME}` (auteur cité, dernier auteur du sujet ou destinataire du message privé), `{POST_URL}`, `{FORUM_LINK}`, `{TOPIC_LINK}`, `{POST_LINK}`, et les noms `{POSTER_USERNAME}`, `{BOARD_NAME}`, `{CURRENT_DATE}`, `{CURRENT_TIME}` à côté des anciens.
+- Adresses des variables produites par phpBB, donc réécrites par les extensions d’adresses lisibles.
+- Valeurs des champs rendues sûres : elles ne peuvent ni ouvrir ni fermer un BBCode, et sont mises entre guillemets dans un attribut.
+- Liste des modèles aussi dans la réponse rapide ; texte d’un modèle demandé dès son choix et gardé pour la page.
+- ACP : aperçu avec des valeurs d’exemple, duplication d’un modèle.
+- Le choix des forums d’un modèle reste retiré (décision de la 1.0.2).
+
 ## 1.0.2
 
 - Retrait du choix des forums d’un modèle : un modèle est proposé dans tous les forums où le membre peut insérer des modèles, selon son niveau d’accès (issue #28).

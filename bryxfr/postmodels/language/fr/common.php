@@ -27,6 +27,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTMODELS_FIELDS'		=> 'Compléter le modèle :',
 	'BRYXFR_POSTMODELS_NOT_FOUND'	=> 'Ce modèle n’existe pas ou n’est pas proposé ici.',
 	'BRYXFR_POSTMODELS_DATE_FORMAT'	=> 'd/m/Y',
+	'BRYXFR_POSTMODELS_SAMPLE_RECIPIENT'	=> 'Alex',
 
 	'BRYXFR_POSTMODELS_LEVEL_MEMBERS'			=> 'Membres',
 	'BRYXFR_POSTMODELS_LEVEL_MODERATORS'		=> 'Modérateurs',

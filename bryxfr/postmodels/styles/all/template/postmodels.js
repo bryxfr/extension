@@ -10,22 +10,66 @@
 	/** Most fields asked for in one template */
 	var MAX_FIELDS = 20;
 
+	/** Longest value of a field */
+	var MAX_VALUE = 255;
+
+	/** Texts of the templates already loaded on this page: address => promise of the template */
+	var loaded = {};
+
 	/**
-	 * Inserts text at the caret of the message, with the editor of phpBB when it is there.
+	 * Inserts text at the caret of the message of the panel's form: with the editor of phpBB on the posting page,
+	 * straight in the text area elsewhere, such as in the quick reply.
 	 *
+	 * @param {HTMLElement} panel
 	 * @param {string} text
 	 */
-	function insert(text) {
-		if (typeof window.insert_text === 'function') {
+	function insert(panel, text) {
+		var form = panel.closest('form');
+		var textarea = form ? form.querySelector('textarea[name="message"]') : document.getElementById('message');
+
+		if (typeof window.insert_text === 'function' && form && form.id === 'postform') {
 			window.insert_text(text);
 			return;
 		}
 
-		var textarea = document.getElementById('message');
-		if (textarea) {
-			textarea.value += text;
-			textarea.focus();
+		if (!textarea) {
+			return;
 		}
+
+		var start = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : textarea.value.length;
+		var end = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : start;
+
+		textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+		textarea.selectionStart = textarea.selectionEnd = start + text.length;
+		textarea.focus();
+	}
+
+	/**
+	 * Text of a template, asked once per page and kept; a failed request is asked again next time.
+	 *
+	 * @param {string} url
+	 * @returns {Promise}
+	 */
+	function load(url) {
+		if (!loaded[url]) {
+			loaded[url] = fetch(url, {
+				credentials: 'same-origin',
+				headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			}).then(function (response) {
+				return response.json().then(function (data) {
+					if (!response.ok || typeof data.content !== 'string') {
+						throw new Error(data.MESSAGE_TEXT || '');
+					}
+					return data;
+				});
+			});
+
+			loaded[url].catch(function () {
+				delete loaded[url];
+			});
+		}
+
+		return loaded[url];
 	}
 
 	/**
@@ -50,16 +94,95 @@
 	}
 
 	/**
-	 * Replaces each field by its value. Fields left out of the form stay as they are.
+	 * Where a field stands in the BBCode of the template: in the text, or in the attribute of an opening tag such as
+	 * [url={{Address}}] or [quote="{{Name}}"], inside quotes or not.
+	 *
+	 * @param {string} content
+	 * @param {number} start	Start of the field
+	 * @param {number} end		End of the field
+	 * @returns {Object}
+	 */
+	function place(content, start, end) {
+		var before = content.slice(0, start);
+		var open = before.lastIndexOf('[');
+		var quote = '';
+		var tag;
+		var i;
+
+		if (open === -1 || before.lastIndexOf(']') > open) {
+			return { attribute: false };
+		}
+
+		tag = before.slice(open);
+		if (!/^\[[a-z*][a-z0-9_*-]*[=\s]/i.test(tag)) {
+			return { attribute: false };
+		}
+
+		for (i = 1; i < tag.length; i++) {
+			var character = tag.charAt(i);
+
+			if (quote && character === '\\') {
+				i++;
+			} else if (quote && character === quote) {
+				quote = '';
+			} else if (!quote && (character === '"' || character === "'")) {
+				quote = character;
+			}
+		}
+
+		return {
+			attribute: true,
+			quote: quote,
+			// The field is the whole value of the attribute: it can be put between quotes
+			whole: !quote && /(?:^\[[a-z*][a-z0-9_*-]*|\s[a-z_][a-z0-9_-]*)=\s*$/i.test(tag) && /^(?:\]|\s|$)/.test(content.slice(end))
+		};
+	}
+
+	/**
+	 * Value of a field made safe for the BBCode of the template: plain text cannot open nor close a tag, a value in
+	 * an attribute cannot leave it.
+	 *
+	 * @param {string} value
+	 * @param {Object} where	Place of the field
+	 * @returns {string}
+	 */
+	function escape(value, where) {
+		value = String(value).slice(0, MAX_VALUE);
+
+		if (!where.attribute) {
+			// A zero width space after the bracket keeps the text from being read as a tag
+			return value.replace(/\[(?=\/?[a-z*])/gi, '[\u200B');
+		}
+
+		value = value.replace(/[\r\n]+/g, ' ');
+
+		if (where.quote) {
+			return value.replace(/\\/g, '\\\\').split(where.quote).join('\\' + where.quote);
+		}
+
+		if (where.whole) {
+			return '"' + value.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+		}
+
+		return value.replace(/[\[\]"']/g, '');
+	}
+
+	/**
+	 * Replaces each field by its value, made safe for its place. Fields left out of the form stay as they are.
 	 *
 	 * @param {string} content
 	 * @param {Object} values
 	 * @returns {string}
 	 */
 	function fill(content, values) {
-		return content.replace(FIELD, function (token, name) {
+		return content.replace(FIELD, function (token, name, offset) {
 			name = name.trim();
-			return Object.prototype.hasOwnProperty.call(values, name) ? values[name] : token;
+
+			if (!Object.prototype.hasOwnProperty.call(values, name)) {
+				return token;
+			}
+
+			return escape(values[name], place(content, offset, offset + token.length));
 		});
 	}
 
@@ -87,7 +210,7 @@
 			input.type = 'text';
 			input.className = 'inputbox autowidth';
 			input.id = 'bryxfr_postmodels_field_' + index;
-			input.maxLength = 255;
+			input.maxLength = MAX_VALUE;
 			label.htmlFor = input.id;
 			label.textContent = name;
 
@@ -124,7 +247,7 @@
 			});
 
 			close();
-			insert(fill(model.content, values));
+			insert(panel, fill(model.content, values));
 			done();
 		}
 
@@ -161,6 +284,17 @@
 			select.value = '';
 		}
 
+		// The text of the chosen template is asked for at once, to be ready when it is inserted
+		select.addEventListener('change', function () {
+			box.hidden = true;
+			box.textContent = '';
+			status.textContent = '';
+
+			if (select.value !== '') {
+				load(select.value).catch(function () {});
+			}
+		});
+
 		button.addEventListener('click', function () {
 			if (select.value === '') {
 				select.focus();
@@ -170,23 +304,13 @@
 			status.textContent = '';
 			button.disabled = true;
 
-			fetch(select.value, {
-				credentials: 'same-origin',
-				headers: { 'X-Requested-With': 'XMLHttpRequest' }
-			}).then(function (response) {
-				return response.json().then(function (data) {
-					if (!response.ok || typeof data.content !== 'string') {
-						throw new Error(data.MESSAGE_TEXT || '');
-					}
-					return data;
-				});
-			}).then(function (model) {
+			load(select.value).then(function (model) {
 				var names = fieldNames(model.content);
 
 				if (names.length) {
 					askFields(panel, box, model, names, inserted);
 				} else {
-					insert(model.content);
+					insert(panel, model.content);
 					inserted();
 				}
 			}).catch(function (error) {
@@ -198,6 +322,10 @@
 	}
 
 	function start() {
+		if (!window.fetch || !Element.prototype.closest) {
+			return;
+		}
+
 		Array.prototype.forEach.call(document.querySelectorAll('.bryxfr-postmodels'), setup);
 	}
 

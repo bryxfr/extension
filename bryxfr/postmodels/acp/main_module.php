@@ -87,6 +87,10 @@ class main_module
 				$this->edit($model_id);
 			break;
 
+			case 'duplicate':
+				$this->edit(0, $model_id);
+			break;
+
 			case 'delete':
 				$this->delete($model_id);
 			break;
@@ -138,6 +142,7 @@ class main_module
 				'LEVEL'		=> $this->language->lang(catalog::LEVELS[$model['level']]),
 				'S_PM'		=> $model['pm'],
 				'U_EDIT'	=> $editable ? $this->u_action . '&amp;action=edit&amp;id=' . $model['id'] : '',
+				'U_COPY'	=> $editable ? $this->u_action . '&amp;action=duplicate&amp;id=' . $model['id'] : '',
 				'U_DELETE'	=> $editable ? $this->u_action . '&amp;action=delete&amp;id=' . $model['id'] : '',
 				'U_UP'		=> $this->u_action . '&amp;action=move_up&amp;id=' . $model['id'] . '&amp;hash=' . $hash,
 				'U_DOWN'	=> $this->u_action . '&amp;action=move_down&amp;id=' . $model['id'] . '&amp;hash=' . $hash,
@@ -152,19 +157,22 @@ class main_module
 	}
 
 	/**
-	 * Form to add or edit a template.
+	 * Form of a template: a new one, an existing one, or a copy of an existing one saved as a new template.
+	 * The preview shows the text as it would look in a post, with example values.
 	 *
-	 * @param int $model_id 0 to add
+	 * @param int $model_id		Template edited, 0 for a new one
+	 * @param int $copy_id		Template copied into a new one
 	 * @return void
 	 */
-	protected function edit($model_id)
+	protected function edit($model_id, $copy_id = 0)
 	{
 		$founder = $this->is_founder();
 		$errors = array();
+		$preview = '';
 
-		if ($model_id)
+		if ($model_id || $copy_id)
 		{
-			$model = $this->catalog->get($model_id);
+			$model = $this->catalog->get($model_id ?: $copy_id);
 			if ($model === null)
 			{
 				trigger_error($this->language->lang('BRYXFR_POSTMODELS_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
@@ -173,6 +181,11 @@ class main_module
 			if (!$founder && (int) $model['model_level'] === catalog::FOUNDERS)
 			{
 				trigger_error($this->language->lang('ACP_BRYXFR_POSTMODELS_FOUNDERS_ONLY') . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+
+			if ($copy_id)
+			{
+				$model['model_title'] = utf8_substr($this->language->lang('ACP_BRYXFR_POSTMODELS_COPY_OF', $model['model_title']), 0, catalog::TITLE_LENGTH);
 			}
 		}
 		else
@@ -185,7 +198,9 @@ class main_module
 			);
 		}
 
-		if ($this->request->is_set_post('submit'))
+		$submit = $this->request->is_set_post('submit');
+
+		if ($submit || $this->request->is_set_post('preview'))
 		{
 			if (!check_form_key(self::FORM_KEY))
 			{
@@ -201,7 +216,11 @@ class main_module
 
 			$errors = $this->validate($model, $model_id, $founder);
 
-			if (!$errors)
+			if (!$submit)
+			{
+				$preview = $this->preview($model['model_content']);
+			}
+			else if (!$errors)
 			{
 				$this->catalog->save($model, $model_id);
 				$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $model_id ? 'LOG_BRYXFR_POSTMODELS_EDITED' : 'LOG_BRYXFR_POSTMODELS_ADDED', false, array($model['model_title']));
@@ -224,6 +243,7 @@ class main_module
 		$this->template->assign_vars(array(
 			'S_BRYXFR_POSTMODELS_EDIT'		=> true,
 			'BRYXFR_POSTMODELS_ERRORS'		=> implode('<br />', $errors),
+			'BRYXFR_POSTMODELS_PREVIEW'		=> $preview,
 			'BRYXFR_POSTMODELS_HEADING'		=> $this->language->lang($model_id ? 'ACP_BRYXFR_POSTMODELS_EDIT' : 'ACP_BRYXFR_POSTMODELS_ADD'),
 			'BRYXFR_POSTMODELS_TITLE'		=> $model['model_title'],
 			'BRYXFR_POSTMODELS_CONTENT'		=> $model['model_content'],
@@ -272,6 +292,53 @@ class main_module
 		}
 
 		return $errors;
+	}
+
+	/**
+	 * Text of a template shown as in a post: variables and fields get example values; a field used as the address of
+	 * a link or an image gets an example address.
+	 *
+	 * @param string $content	Text as sent by the form
+	 * @return string
+	 */
+	protected function preview($content)
+	{
+		global $phpbb_container;
+
+		if ($content === '')
+		{
+			return '';
+		}
+
+		$samples = $phpbb_container->get('bryxfr.postmodels.variables')->samples();
+		$url = 'https://example.com/';
+		$field = '\{\{([^{}\r\n]{1,60})\}\}';
+
+		preg_match_all('#\[(?:url|img)(?:=(?:&quot;|&\#039;)?|\])' . $field . '#iu', $content, $links);
+		$addresses = array_flip(array_map('trim', $links[1]));
+		$fields = array();
+		$language = $this->language;
+
+		$content = preg_replace_callback('#' . $field . '#u', function ($match) use (&$fields, $addresses, $url, $language) {
+			$name = trim($match[1]);
+
+			if (!isset($fields[$name]) && count($fields) < 20)
+			{
+				$number = count($fields) + 1;
+				$fields[$name] = isset($addresses[$name]) ? $url . $number : $language->lang('ACP_BRYXFR_POSTMODELS_SAMPLE', $number);
+			}
+
+			return isset($fields[$name]) ? $fields[$name] : $match[0];
+		}, $content);
+
+		$content = strtr($content, $samples);
+		$uid = $bitfield = '';
+		$flags = 0;
+		$links = (bool) $this->config['allow_post_links'];
+
+		generate_text_for_storage($content, $uid, $bitfield, $flags, (bool) $this->config['allow_bbcode'], $links, (bool) $this->config['allow_smilies'], true, true, true, $links);
+
+		return generate_text_for_display($content, $uid, $bitfield, $flags);
 	}
 
 	/**
