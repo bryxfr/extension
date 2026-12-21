@@ -8,8 +8,8 @@
 
 :root {
 	color-scheme: dark;
-	--bryxfr-nightmode-background: #171A1F;
-	--bryxfr-nightmode-surface: #1F242B;
+	--bryxfr-nightmode-background: #2A2F38;
+	--bryxfr-nightmode-surface: #2E3640;
 	--bryxfr-nightmode-text: #C9D1DC;
 	--bryxfr-nightmode-link: #9DC8EC;
 }
@@ -27,8 +27,8 @@
 
 html,
 body {
-	color: #A4AFC1;
-	background-color: #171A1F;
+	color: #B3BDCD;
+	background-color: #2A2F38;
 }
 
 h1 {
@@ -40,13 +40,13 @@ h2 {
 }
 
 h3 {
-	border-bottom-color: #424242;
+	border-bottom-color: #484848;
 	color: #94BDEB;
 }
 
 hr {
-	border-color: #292929;
-	border-top-color: #424242;
+	border-color: #393939;
+	border-top-color: #484848;
 }
 
 a {
@@ -70,7 +70,7 @@ th a:hover {
 }
 
 .dropdown-extended a.mark_read {
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 .postlink {
@@ -84,7 +84,7 @@ th a:hover {
 }
 
 .postlink:hover {
-	background-color: #1B2732;
+	background-color: #273949;
 	color: #A9CFEE;
 }
 
@@ -98,8 +98,8 @@ th a:hover {
 }
 
 .wrap {
-	background-color: #171717;
-	border-color: #303337;
+	background-color: #2F2F2F;
+	border-color: #3B3F44;
 }
 
 .headerbar {
@@ -108,23 +108,23 @@ th a:hover {
 
 .headerbar,
 .forumbg {
-	background-color: #165675;
-	background-image: -webkit-linear-gradient(top, #234A5D 0%, #0A3E58 2px, #165675 92px, #165675 100%);
-	background-image: linear-gradient(to bottom, #234A5D 0%,#0A3E58 2px,#165675 92px,#165675 100%);
+	background-color: #185C7D;
+	background-image: -webkit-linear-gradient(top, #275267 0%, #0D4F70 2px, #185C7D 92px, #185C7D 100%);
+	background-image: linear-gradient(to bottom, #275267 0%,#0D4F70 2px,#185C7D 92px,#185C7D 100%);
 }
 
 .forabg {
-	background-color: #0A3E58;
-	background-image: -webkit-linear-gradient(top, #234A5D 0%, #165675 2px, #0A3E58 92px, #0A3E58 100%);
-	background-image: linear-gradient(to bottom, #234A5D 0%,#165675 2px,#0A3E58 92px,#0A3E58 100%);
+	background-color: #0D4F70;
+	background-image: -webkit-linear-gradient(top, #275267 0%, #185C7D 2px, #0D4F70 92px, #0D4F70 100%);
+	background-image: linear-gradient(to bottom, #275267 0%,#185C7D 2px,#0D4F70 92px,#0D4F70 100%);
 }
 
 .navbar {
-	background-color: #222C34;
+	background-color: #2E3C47;
 }
 
 .panel {
-	background-color: #1C2123;
+	background-color: #2E363A;
 	color: #C8CFDA;
 }
 
@@ -138,37 +138,37 @@ th a:hover {
 }
 
 .bg1 {
-	background-color: #192024;
+	background-color: #2A363D;
 }
 
 table.zebra-list tr:nth-child(odd) td,
 ul.zebra-list li:nth-child(odd) {
-	background-color: #192024;
+	background-color: #2A363D;
 }
 
 .bg2 {
-	background-color: #1D2429;
+	background-color: #2D373F;
 }
 
 table.zebra-list tr:nth-child(even) td,
 ul.zebra-list li:nth-child(even) {
-	background-color: #1D2429;
+	background-color: #2D373F;
 }
 
 .bg3 {
-	background-color: #222C34;
+	background-color: #2E3C47;
 }
 
 .ucprowbg {
-	background-color: #27282A;
+	background-color: #37383B;
 }
 
 .fieldsbg {
-	background-color: #222324;
+	background-color: #343637;
 }
 
 ul.navlinks {
-	border-top-color: #292929;
+	border-top-color: #393939;
 }
 
 table.table1 thead th {
@@ -176,27 +176,27 @@ table.table1 thead th {
 }
 
 table.table1 tbody tr {
-	border-color: #414249;
+	border-color: #46474E;
 }
 
 table.table1 tbody tr:hover,
 table.table1 tbody tr.hover {
-	background-color: #1B2633;
+	background-color: #27374A;
 	color: #EDEDED;
 }
 
 table.table1 td {
-	color: #A4AFC1;
+	color: #B3BDCD;
 }
 
 table.table1 tbody td {
-	border-top-color: #2B2B2B;
+	border-top-color: #3B3B3B;
 }
 
 table.table1 tbody th {
-	border-bottom-color: #4C4C4C;
+	border-bottom-color: #4E4E4E;
 	color: #D1D1D1;
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 table.info tbody th {
@@ -208,7 +208,7 @@ dl.details dt {
 }
 
 dl.details dd {
-	color: #A4AFC1;
+	color: #B3BDCD;
 }
 
 .sep {
@@ -237,7 +237,7 @@ a:hover .icon.icon-orange {
 
 .icon.icon-bluegray,
 a:hover .icon.icon-bluegray {
-	color: #A4AFC1;
+	color: #B3BDCD;
 }
 
 .icon.icon-gray,
@@ -256,43 +256,43 @@ a:hover .icon.icon-black {
 }
 
 .alert_close .icon:before {
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 .jumpbox .dropdown li {
-	border-top-color: #424242;
+	border-top-color: #484848;
 }
 
 .jumpbox-cat-link {
-	background-color: #0A3E58;
+	background-color: #0D4F70;
 	border-top-color: #1899D9;
 	color: #EBEBEB;
 }
 
 .jumpbox-cat-link:hover {
-	background-color: #165675;
+	background-color: #185C7D;
 	border-top-color: #3DA6DB;
 	color: #EBEBEB;
 }
 
 .jumpbox-forum-link {
-	background-color: #1D2429;
+	background-color: #2D373F;
 }
 
 .jumpbox-forum-link:hover {
-	background-color: #32311B;
+	background-color: #494727;
 }
 
 .jumpbox .dropdown .pointer-inner {
-	border-color: #2B353C transparent;
+	border-color: #35424A transparent;
 }
 
 .jumpbox-sub-link {
-	background-color: #1D2429;
+	background-color: #2D373F;
 }
 
 .jumpbox-sub-link:hover {
-	background-color: #0F1B27;
+	background-color: #1B3147;
 }
 
 .copyright {
@@ -304,26 +304,26 @@ a:hover .icon.icon-black {
 }
 
 .reported {
-	background-color: #24191C;
+	background-color: #3D2A2F;
 }
 
 li.reported:hover {
-	background-color: #2E2123 !important;
+	background-color: #422F32 !important;
 }
 
 div.rules {
-	background-color: #2E2123;
+	background-color: #422F32;
 	color: #D98196;
 }
 
 p.post-notice {
-	background-color: #2E2123;
+	background-color: #422F32;
 }
 
 ul.forums {
-	background-color: #171F24;
-	background-image: -webkit-linear-gradient(top, #222A30 0%, #171F24 100%);
-	background-image: linear-gradient(to bottom, #222A30 0%,#171F24 100%);
+	background-color: #28353E;
+	background-image: -webkit-linear-gradient(top, #303B43 0%, #28353E 100%);
+	background-image: linear-gradient(to bottom, #303B43 0%,#28353E 100%);
 }
 
 ul.topiclist li {
@@ -331,15 +331,15 @@ ul.topiclist li {
 }
 
 ul.topiclist dd {
-	border-left-color: #292929;
+	border-left-color: #393939;
 }
 
 .rtl ul.topiclist dd {
-	border-right-color: #292929;
+	border-right-color: #393939;
 }
 
 li.row {
-	border-top-color: #292929;
+	border-top-color: #393939;
 	border-bottom-color: #168FCA;
 }
 
@@ -348,15 +348,15 @@ li.row strong {
 }
 
 li.row:hover {
-	background-color: #32311B;
+	background-color: #494727;
 }
 
 li.row:hover dd {
-	border-left-color: #424242;
+	border-left-color: #484848;
 }
 
 .rtl li.row:hover dd {
-	border-right-color: #424242;
+	border-right-color: #484848;
 }
 
 li.header dt,
@@ -375,7 +375,7 @@ li.header dd {
 .content h2,
 .panel h2 {
 	color: #94BDEB;
-	border-bottom-color: #424242;
+	border-bottom-color: #484848;
 }
 
 dl.faq dt {
@@ -383,38 +383,38 @@ dl.faq dt {
 }
 
 .posthilit {
-	background-color: #391E25;
+	background-color: #4D2932;
 	color: #D98196;
 }
 
 .signature {
-	border-top-color: #424242;
+	border-top-color: #484848;
 }
 
 .notice {
-	border-top-color: #424242;
+	border-top-color: #484848;
 }
 
 blockquote {
-	background-color: #2A2A21;
-	border-color: #42423A;
+	background-color: #3E3E31;
+	border-color: #4A4A41;
 }
 
 blockquote blockquote {
-	background-color: #2D2C1F;
+	background-color: #42412D;
 }
 
 blockquote blockquote blockquote {
-	background-color: #2A2A21;
+	background-color: #3E3E31;
 }
 
 .codebox {
-	background-color: #171717;
-	border-color: #3C4144;
+	background-color: #2F2F2F;
+	border-color: #43484C;
 }
 
 .codebox p {
-	border-bottom-color: #424242;
+	border-bottom-color: #484848;
 }
 
 .codebox code {
@@ -422,16 +422,16 @@ blockquote blockquote blockquote {
 }
 
 .attachbox {
-	background-color: #171717;
-	border-color: #3C4144;
+	background-color: #2F2F2F;
+	border-color: #43484C;
 }
 
 .pm-message .attachbox {
-	background-color: #1D1E1E;
+	background-color: #323434;
 }
 
 .attachbox dd {
-	border-top-color: #3C4144;
+	border-top-color: #43484C;
 }
 
 .attachbox p {
@@ -452,7 +452,7 @@ dl.file dd {
 
 dl.thumbnail img {
 	border-color: #808080;
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 dl.thumbnail dd {
@@ -460,7 +460,7 @@ dl.thumbnail dd {
 }
 
 dl.thumbnail dt a:hover {
-	background-color: #202020;
+	background-color: #343434;
 }
 
 dl.thumbnail dt a:hover img {
@@ -468,7 +468,7 @@ dl.thumbnail dt a:hover img {
 }
 
 fieldset.polls dl {
-	border-top-color: #37383B;
+	border-top-color: #414245;
 	color: #B5B5B5;
 }
 
@@ -481,7 +481,7 @@ fieldset.polls dd div {
 }
 
 .pollbar1 {
-	background-color: #561B2A;
+	background-color: #662032;
 	border-bottom-color: #AB334F;
 	border-right-color: #AB334F;
 }
@@ -491,7 +491,7 @@ fieldset.polls dd div {
 }
 
 .pollbar2 {
-	background-color: #60192D;
+	background-color: #6E1D33;
 	border-bottom-color: #B63757;
 	border-right-color: #B63757;
 }
@@ -501,7 +501,7 @@ fieldset.polls dd div {
 }
 
 .pollbar3 {
-	background-color: #69182F;
+	background-color: #741B34;
 	border-bottom-color: #C33D5F;
 	border-right-color: #C33D5F;
 }
@@ -511,7 +511,7 @@ fieldset.polls dd div {
 }
 
 .pollbar4 {
-	background-color: #721732;
+	background-color: #7B1936;
 	border-bottom-color: #CB3C63;
 	border-right-color: #CB3C63;
 }
@@ -521,7 +521,7 @@ fieldset.polls dd div {
 }
 
 .pollbar5 {
-	background-color: #801233;
+	background-color: #861335;
 	border-bottom-color: #D23D67;
 	border-right-color: #D23D67;
 }
@@ -532,11 +532,11 @@ fieldset.polls dd div {
 
 .postprofile {
 	color: #B5B5B5;
-	border-color: #292929;
+	border-color: #393939;
 }
 
 .pm .postprofile {
-	border-color: #3A3A3A;
+	border-color: #444444;
 }
 
 .postprofile strong {
@@ -548,21 +548,21 @@ dd.profile-warnings {
 }
 
 .button {
-	border-color: #494745;
-	background-color: #232323;
-	background-image: -webkit-linear-gradient(top, #171717 0%, #232323 100%);
-	background-image: linear-gradient(to bottom, #171717 0%,#232323 100%);
-	box-shadow: 0 0 0 1px #292929 inset;
+	border-color: #4D4B49;
+	background-color: #363636;
+	background-image: -webkit-linear-gradient(top, #2F2F2F 0%, #363636 100%);
+	background-image: linear-gradient(to bottom, #2F2F2F 0%,#363636 100%);
+	box-shadow: 0 0 0 1px #393939 inset;
 	color: #E97390;
 }
 
 .button:hover,
 .button:focus {
 	border-color: #29A1DD;
-	background-color: #171717;
-	background-image: -webkit-linear-gradient(top, #232323 0%, #171717 100%);
-	background-image: linear-gradient(to bottom, #232323 0%,#171717 100%);
-	text-shadow: 1px 1px 0 #171717, -1px -1px 0 #171717, -1px -1px 0 rgba(95, 31, 47, 0.2);
+	background-color: #2F2F2F;
+	background-image: -webkit-linear-gradient(top, #363636 0%, #2F2F2F 100%);
+	background-image: linear-gradient(to bottom, #363636 0%,#2F2F2F 100%);
+	text-shadow: 1px 1px 0 #2F2F2F, -1px -1px 0 #2F2F2F, -1px -1px 0 rgba(95, 31, 47, 0.2);
 }
 
 .button .icon,
@@ -579,28 +579,28 @@ dd.profile-warnings {
 
 .button-search:hover,
 .button-search-end:hover {
-	border-color: #494745;
+	border-color: #4D4B49;
 }
 
 .caret {
-	border-color: #3B3B3B;
+	border-color: #444444;
 }
 
 .caret {
-	border-color: #494745;
+	border-color: #4D4B49;
 }
 
 .contact-icons a {
-	border-color: #3A3A3A;
+	border-color: #444444;
 }
 
 .contact-icons a:hover {
-	background-color: #181D21;
+	background-color: #2A333A;
 }
 
 .pagination li a {
-	background-color: #202122;
-	border-color: #494B4E;
+	background-color: #333536;
+	border-color: #4B4D51;
 	color: #9FAEBC;
 }
 
@@ -609,7 +609,7 @@ dd.profile-warnings {
 }
 
 .pagination li.active span {
-	background-color: #2C4F64;
+	background-color: #2E5369;
 	border-color: #6299BA;
 	color: #EBEBEB;
 }
@@ -618,7 +618,7 @@ dd.profile-warnings {
 .pagination li a:hover .icon,
 .pagination .dropdown-visible a.dropdown-trigger,
 .nojs .pagination .dropdown-container:hover a.dropdown-trigger {
-	background-color: #244B6D;
+	background-color: #264F73;
 	border-color: #5593C8;
 	color: #EBEBEB;
 }
@@ -626,7 +626,7 @@ dd.profile-warnings {
 .search-box .inputbox,
 .search-box .inputbox:hover,
 .search-box .inputbox:focus {
-	border-color: #494745;
+	border-color: #4D4B49;
 }
 
 .search-header {
@@ -635,22 +635,22 @@ dd.profile-warnings {
 
 .search-results li:hover,
 .search-results li.active {
-	background-color: #1B2633;
+	background-color: #27374A;
 }
 
 .panel-container h3,
 .panel-container hr,
 .cp-menu hr {
-	border-color: #4A5055;
+	border-color: #4B5156;
 }
 
 .panel-container .panel li.row {
-	border-bottom-color: #43494D;
-	border-top-color: #2C2C2C;
+	border-bottom-color: #474D51;
+	border-top-color: #3B3B3B;
 }
 
 ul.cplist {
-	border-top-color: #43494D;
+	border-top-color: #474D51;
 }
 
 .panel-container .panel li.header dd,
@@ -664,27 +664,27 @@ ul.cplist {
 }
 
 .cp-main .pm-message {
-	border-color: #37393C;
-	background-color: #171717;
+	border-color: #404346;
+	background-color: #2F2F2F;
 }
 
 .tabs .tab > a {
-	background-color: #2E353B;
-	color: #A4AFC1;
+	background-color: #384148;
+	color: #B3BDCD;
 }
 
 .tabs .tab > a:hover {
-	background-color: #16222D;
+	background-color: #233647;
 	color: #E97390;
 }
 
 .tabs .activetab > a,
 .tabs .activetab > a:hover {
-	background-color: #222C34;
-	background-image: -webkit-linear-gradient(top, #11202D 0%, #222C34 100%);
-	background-image: linear-gradient(to bottom, #11202D 0%,#222C34 100%);
-	border-color: #303C46;
-	box-shadow: 0 1px 1px #1A2D3E inset;
+	background-color: #2E3C47;
+	background-image: -webkit-linear-gradient(top, #1C354B 0%, #2E3C47 100%);
+	background-image: linear-gradient(to bottom, #1C354B 0%,#2E3C47 100%);
+	border-color: #374551;
+	box-shadow: 0 1px 1px #233D54 inset;
 	color: #D1D1D1;
 }
 
@@ -693,12 +693,12 @@ ul.cplist {
 }
 
 .minitabs .tab > a {
-	background-color: #1D2429;
+	background-color: #2D373F;
 }
 
 .minitabs .activetab > a,
 .minitabs .activetab > a:hover {
-	background-color: #1A1A1A;
+	background-color: #313131;
 	color: #D1D1D1;
 }
 
@@ -712,24 +712,24 @@ ul.cplist {
 
 .navigation a {
 	color: #D1D1D1;
-	background-color: #222C34;
-	background: -webkit-linear-gradient(left, #32393E 50%, #222C34 100%);
-	background: linear-gradient(to right, #32393E 50%,#222C34 100%);
+	background-color: #2E3C47;
+	background: -webkit-linear-gradient(left, #3B444A 50%, #2E3C47 100%);
+	background: linear-gradient(to right, #3B444A 50%,#2E3C47 100%);
 }
 
 .rtl .navigation a {
-	background-color: #32393E;
-	background: -webkit-linear-gradient(left, #222C34 50%, #32393E 100%);
-	background: linear-gradient(to right, #222C34 50%,#32393E 100%);
+	background-color: #3B444A;
+	background: -webkit-linear-gradient(left, #2E3C47 50%, #3B444A 100%);
+	background: linear-gradient(to right, #2E3C47 50%,#3B444A 100%);
 }
 
 .navigation a:hover {
-	background-color: #383F44;
+	background-color: #3F474D;
 	color: #D98196;
 }
 
 .navigation .active-subsection a {
-	background-color: #1A1A1A;
+	background-color: #313131;
 	color: #E97390;
 }
 
@@ -740,7 +740,7 @@ ul.cplist {
 @media only screen and (max-width: 900px), only screen and (max-device-width: 900px) {
 	#navigation a,
 	.rtl #navigation a {
-		background-color: #333A3F;
+		background-color: #3C444A;
 	}
 }
 
@@ -749,15 +749,15 @@ ul.cplist {
 }
 
 .panel-container .panel {
-	background-color: #1A1A1A;
+	background-color: #313131;
 }
 
 .cp-main .pm {
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 .cp-mini {
-	background-color: #171F24;
+	background-color: #28353E;
 }
 
 dl.mini dt {
@@ -781,7 +781,7 @@ dl.mini dt {
 
 .pmlist li.pm_replied_colour,
 .pm_replied_colour {
-	border-color: #484F53;
+	border-color: #4A5155;
 }
 
 .pmlist li.pm_friend_colour,
@@ -791,21 +791,21 @@ dl.mini dt {
 
 .pmlist li.pm_foe_colour,
 .pm_foe_colour {
-	border-color: #4C4C4C;
+	border-color: #4E4E4E;
 }
 
 .gallery label {
-	background-color: #171717;
-	border-color: #424242;
+	background-color: #2F2F2F;
+	border-color: #484848;
 }
 
 .gallery label:hover {
-	background-color: #202020;
+	background-color: #343434;
 }
 
 select {
 	border-color: #808080;
-	background-color: #1A1A1A;
+	background-color: #313131;
 	color: #EDEDED;
 }
 
@@ -822,7 +822,7 @@ fieldset dl:hover dt label {
 }
 
 fieldset.quick-login input.inputbox {
-	background-color: #1D1E1E;
+	background-color: #323434;
 }
 
 .message-box textarea {
@@ -838,8 +838,8 @@ fieldset.quick-login input.inputbox {
 }
 
 .inputbox {
-	background-color: #171717;
-	border-color: #494B4E;
+	background-color: #2F2F2F;
+	border-color: #4B4D51;
 	color: #D1D1D1;
 }
 
@@ -865,9 +865,9 @@ input.button3,
 a.button2,
 input.button2 {
 	color: #EDEDED;
-	background-color: #202020;
-	background-image: -webkit-linear-gradient(top, #303030 0%, #202020 100%);
-	background-image: linear-gradient(to bottom, #303030 0%,#202020 100%);
+	background-color: #343434;
+	background-image: -webkit-linear-gradient(top, #3E3E3E 0%, #343434 100%);
+	background-image: linear-gradient(to bottom, #3E3E3E 0%,#343434 100%);
 }
 
 a.button1,
@@ -893,9 +893,9 @@ input.button2:hover,
 input.button3:hover {
 	border-color: #D8335C;
 	color: #E97390;
-	background-color: #303030;
-	background-image: -webkit-linear-gradient(top, #202020 0%, #303030 100%);
-	background-image: linear-gradient(to bottom, #202020 0%,#303030 100%);
+	background-color: #3E3E3E;
+	background-image: -webkit-linear-gradient(top, #343434 0%, #3E3E3E 100%);
+	background-image: linear-gradient(to bottom, #343434 0%,#3E3E3E 100%);
 }
 
 input.button1:focus,
@@ -910,7 +910,7 @@ input.disabled {
 }
 
 .phpbb_alert {
-	background-color: #171717;
+	background-color: #2F2F2F;
 	border-color: #999999;
 }
 
@@ -923,41 +923,41 @@ input.disabled {
 }
 
 .dropdown-extended ul li {
-	border-top-color: #4C4C4C;
+	border-top-color: #4E4E4E;
 }
 
 .dropdown-extended ul li:hover {
-	background-color: #1B2633;
+	background-color: #27374A;
 	color: #EDEDED;
 }
 
 .dropdown-extended .header,
 .dropdown-extended .footer {
-	border-color: #4C4C4C;
+	border-color: #4E4E4E;
 	color: #EDEDED;
 }
 
 .dropdown-extended .header {
-	background-color: #0F1B27;
-	background-image: -webkit-linear-gradient(top, #0F1B27 0%, #222C34 100%);
-	background-image: linear-gradient(to bottom, #0F1B27 0%,#222C34 100%);
+	background-color: #1B3147;
+	background-image: -webkit-linear-gradient(top, #1B3147 0%, #2E3C47 100%);
+	background-image: linear-gradient(to bottom, #1B3147 0%,#2E3C47 100%);
 }
 
 .dropdown .pointer {
-	border-color: #4C4C4C transparent;
+	border-color: #4E4E4E transparent;
 }
 
 .dropdown .pointer-inner {
-	border-color: #292929 transparent;
+	border-color: #393939 transparent;
 }
 
 .dropdown-extended .pointer-inner {
-	border-color: #1B2C3E transparent;
+	border-color: #243B53 transparent;
 }
 
 .dropdown .dropdown-contents {
-	background-color: #171717;
-	border-color: #4C4C4C;
+	background-color: #2F2F2F;
+	border-color: #4E4E4E;
 	box-shadow: 1px 3px 5px rgba(76, 76, 76, 0.2);
 }
 
@@ -967,11 +967,11 @@ input.disabled {
 
 .dropdown li,
 .dropdown li li {
-	border-color: #3A3A3A;
+	border-color: #444444;
 }
 
 .dropdown li.separator {
-	border-color: #3A3A3A;
+	border-color: #444444;
 }
 
 .notification_list p.notification-time {
@@ -984,7 +984,7 @@ li.notification-disapproved strong {
 }
 
 .badge {
-	background-color: #691429;
+	background-color: #76162E;
 	color: #EBEBEB;
 }
 

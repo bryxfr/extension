@@ -12,13 +12,13 @@
 /* Colours of admin.css */
 
 html {
-	color: #A4AFC1;
-	background-color: #302E2B;
+	color: #B3BDCD;
+	background-color: #3F3D39;
 }
 
 body {
-	color: #A4AFC1;
-	background-color: #302E2B;
+	color: #B3BDCD;
+	background-color: #3F3D39;
 }
 
 h1 {
@@ -57,41 +57,41 @@ a:active {
 
 @media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
 	#content {
-		background-color: #1E1E1E;
+		background-color: #333333;
 		background-image: none;
 	}
 }
 
 #tabs .tab > a {
-	background-color: #2B2C2E;
-	background: -moz-linear-gradient(top, #323234 0%, #2B2C2E 100%);
-	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #323234), color-stop(100%, #2B2C2E));
-	background: -webkit-linear-gradient(top, #323234 0%, #2B2C2E 100%);
-	background: -o-linear-gradient(top, #323234 0%, #2B2C2E 100%);
-	background: -ms-linear-gradient(top, #323234 0%, #2B2C2E 100%);
-	background: linear-gradient(to bottom, #323234 0%, #2B2C2E 100%);
-	border: 1px solid #4B4B4B;
+	background-color: #3A3B3E;
+	background: -moz-linear-gradient(top, #3E3E41 0%, #3A3B3E 100%);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #3E3E41), color-stop(100%, #3A3B3E));
+	background: -webkit-linear-gradient(top, #3E3E41 0%, #3A3B3E 100%);
+	background: -o-linear-gradient(top, #3E3E41 0%, #3A3B3E 100%);
+	background: -ms-linear-gradient(top, #3E3E41 0%, #3A3B3E 100%);
+	background: linear-gradient(to bottom, #3E3E41 0%, #3A3B3E 100%);
+	border: 1px solid #4E4E4E;
 	color: #ACACAC;
 }
 
 #tabs .tab > a:hover {
-	background-color: #21211E;
-	border-color: #4B4A48;
+	background-color: #363631;
+	border-color: #4E4D4B;
 	color: #D98196;
 }
 
 #tabs .activetab > a,
 #tabs .activetab > a:hover {
-	background-color: #27282A;
-	background: -moz-linear-gradient(top, #1E1E1E 0%, #27282A 100%);
-	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #1E1E1E), color-stop(100%, #27282A));
-	background: -webkit-linear-gradient(top, #1E1E1E 0%, #27282A 100%);
-	background: -o-linear-gradient(top, #1E1E1E 0%, #27282A 100%);
-	background: -ms-linear-gradient(top, #1E1E1E 0%, #27282A 100%);
-	background: linear-gradient(to bottom, #1E1E1E 0%, #27282A 100%);
+	background-color: #37383B;
+	background: -moz-linear-gradient(top, #333333 0%, #37383B 100%);
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #333333), color-stop(100%, #37383B));
+	background: -webkit-linear-gradient(top, #333333 0%, #37383B 100%);
+	background: -o-linear-gradient(top, #333333 0%, #37383B 100%);
+	background: -ms-linear-gradient(top, #333333 0%, #37383B 100%);
+	background: linear-gradient(to bottom, #333333 0%, #37383B 100%);
 	border-color: #999999;
-	border-bottom: 2px solid #37383B;
-	box-shadow: 0 1px 1px #292929 inset;
+	border-bottom: 2px solid #414245;
+	box-shadow: 0 1px 1px #393939 inset;
 	color: #92BADF;
 }
 
@@ -117,33 +117,33 @@ a:active {
 }
 
 #tabs .dropdown li {
-	border-bottom: 1px dotted #3A3A3A;
+	border-bottom: 1px dotted #444444;
 }
 
 #acp {
-	background-color: #1E1E1E;
+	background-color: #333333;
 	background-image: none;
 	border: 1px #999999 solid;
-	box-shadow: #292929 0 0 0 1px inset;
+	box-shadow: #393939 0 0 0 1px inset;
 }
 
 .panel {
-	background-color: #1E1E1E;
+	background-color: #333333;
 	background-image: none;
 }
 
 @media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
 	#acp {
-		background-color: #171717;
+		background-color: #2F2F2F;
 	}
 }
 
 #menu {
-	border-right: 1px solid #3F4042;
+	border-right: 1px solid #464749;
 }
 
 .rtl #menu {
-	border-left: 1px solid #3F4042;
+	border-left: 1px solid #464749;
 }
 
 #menu li span {
@@ -152,7 +152,7 @@ a:active {
 
 #menu li a:hover,
 #menu li a:hover span {
-	background-color: #171717;
+	background-color: #2F2F2F;
 	color: #D98196;
 }
 
@@ -168,13 +168,13 @@ a:active {
 #menu li#activemenu a:hover span,
 #menu li#activemenu span {
 	color: #D98196;
-	background-color: #171717;
+	background-color: #2F2F2F;
 	background-image: none;
 }
 
 .rtl #menu li#activemenu a:hover span,
 .rtl #menu li#activemenu span {
-	background-color: #171717;
+	background-color: #2F2F2F;
 	background-image: none;
 }
 
@@ -205,8 +205,8 @@ a:active {
 }
 
 table {
-	border: 1px solid #3F4042;
-	background-color: #171717;
+	border: 1px solid #464749;
+	background-color: #2F2F2F;
 }
 
 th {
@@ -226,59 +226,59 @@ table.type3 thead th {
 }
 
 .row1 {
-	background-color: #1A1A1A;
+	background-color: #313131;
 }
 
 table.zebra-table tbody tr:nth-child(odd) {
-	background-color: #1A1A1A;
+	background-color: #313131;
 }
 
 .row2 {
-	background-color: #131F2F;
+	background-color: #1E324B;
 }
 
 table.zebra-table tbody tr:nth-child(even) {
-	background-color: #131F2F;
+	background-color: #1E324B;
 }
 
 .row3 {
-	background-color: #27292B;
+	background-color: #37393C;
 }
 
 .row4 {
-	background-color: #212426;
+	background-color: #32373A;
 }
 
 .col1 {
-	background-color: #131F2F;
+	background-color: #1E324B;
 }
 
 .col2 {
-	background-color: #1A1A1A;
+	background-color: #313131;
 }
 
 .row1a {
-	background-color: #1A1A1A;
+	background-color: #313131;
 }
 
 .row1b {
-	background-color: #1C1C1C;
+	background-color: #323232;
 }
 
 .row2a {
-	background-color: #1B2126;
+	background-color: #2C353D;
 }
 
 .row2b {
-	background-color: #1D2328;
+	background-color: #2D363E;
 }
 
 tr.row-highlight:hover td {
-	background-color: #27292B;
+	background-color: #37393C;
 }
 
 .spacer {
-	background-color: #27292B;
+	background-color: #37393C;
 }
 
 .row-inactive {
@@ -304,64 +304,64 @@ tr.row-highlight:hover td {
 	}
 
 	table.responsive tr {
-		border: 1px solid #3F4042;
-		background-color: #171717;
+		border: 1px solid #464749;
+		background-color: #2F2F2F;
 	}
 
 	table.responsive tr.row1 td {
-		background-color: #1A1A1A;
+		background-color: #313131;
 	}
 
 	table.responsive tr.row2 td {
-		background-color: #131F2F;
+		background-color: #1E324B;
 	}
 
 	table.responsive tr.row3 td {
-		background-color: #27292B;
+		background-color: #37393C;
 	}
 
 	table.responsive tr.row4 td {
-		background-color: #212426;
+		background-color: #32373A;
 	}
 
 	table.responsive tr.col1 td {
-		background-color: #131F2F;
+		background-color: #1E324B;
 	}
 
 	table.responsive tr.col2 td {
-		background-color: #1A1A1A;
+		background-color: #313131;
 	}
 
 	table.responsive tr.row1a td {
-		background-color: #1A1A1A;
+		background-color: #313131;
 	}
 
 	table.responsive tr.row1b td {
-		background-color: #1C1C1C;
+		background-color: #323232;
 	}
 
 	table.responsive tr.row2a td {
-		background-color: #1B2126;
+		background-color: #2C353D;
 	}
 
 	table.responsive tr.row2b td {
-		background-color: #1D2328;
+		background-color: #2D363E;
 	}
 }
 
 fieldset {
-	border-top: 1px solid #3D3D3D;
-	border-right: 1px solid #424242;
-	border-bottom: 1px solid #424242;
-	border-left: 1px solid #3D3D3D;
-	background-color: #171717;
+	border-top: 1px solid #454545;
+	border-right: 1px solid #484848;
+	border-bottom: 1px solid #484848;
+	border-left: 1px solid #454545;
+	background-color: #2F2F2F;
 }
 
 .rtl fieldset {
-	border-top: 1px solid #3D3D3D;
-	border-right: 1px solid #3D3D3D;
-	border-bottom: 1px solid #424242;
-	border-left: 1px solid #424242;
+	border-top: 1px solid #454545;
+	border-right: 1px solid #454545;
+	border-bottom: 1px solid #484848;
+	border-left: 1px solid #484848;
 }
 
 legend {
@@ -373,17 +373,17 @@ textarea {
 	color: #E4E4E4;
 	border-left: 1px solid #535351;
 	border-top: 1px solid #535351;
-	border-right: 1px solid #45453E;
-	border-bottom: 1px solid #45453E;
-	background-color: #2C2A26;
+	border-right: 1px solid #4C4C44;
+	border-bottom: 1px solid #4C4C44;
+	background-color: #3E3B35;
 }
 
 .rtl input,
 .rtl textarea {
-	border-left: 1px solid #45453E;
+	border-left: 1px solid #4C4C44;
 	border-top: 1px solid #535351;
 	border-right: 1px solid #535351;
-	border-bottom: 1px solid #45453E;
+	border-bottom: 1px solid #4C4C44;
 }
 
 input:hover,
@@ -392,12 +392,12 @@ textarea:hover {
 	border-top: 1px solid #535351;
 	border-right: 1px solid #535351;
 	border-bottom: 1px solid #535351;
-	background-color: #272723;
+	background-color: #3A3A34;
 }
 
 optgroup,
 select {
-	background-color: #1A1A1A;
+	background-color: #313131;
 	border: 1px solid #808080;
 	color: #EDEDED;
 }
@@ -407,7 +407,7 @@ option {
 }
 
 select option.disabled {
-	background-color: #3C3C3C;
+	background-color: #454545;
 	color: #EBEBEB;
 }
 
@@ -424,19 +424,19 @@ dd label {
 }
 
 fieldset dt {
-	border-right: 1px solid #424242;
+	border-right: 1px solid #484848;
 }
 
 .rtl fieldset dt {
-	border-left: 1px solid #424242;
+	border-left: 1px solid #484848;
 }
 
 fieldset dd {
-	border-left: 1px solid #424242;
+	border-left: 1px solid #484848;
 }
 
 .rtl fieldset dd {
-	border-right: 1px solid #424242;
+	border-right: 1px solid #484848;
 }
 
 fieldset dl:hover dt,
@@ -455,18 +455,18 @@ fieldset dl dd label:hover {
 input:focus,
 textarea:focus {
 	border: 1px solid #C34966;
-	background-color: #272723;
+	background-color: #3A3A34;
 	color: #D98196;
 }
 
 @media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
 	fieldset dl {
-		border-bottom: 1px solid #343434;
+		border-bottom: 1px solid #404040;
 	}
 }
 
 .box2 .inputbox {
-	background-color: #232323;
+	background-color: #363636;
 }
 
 a.button1,
@@ -474,7 +474,7 @@ input.button1,
 a.button2,
 input.button2 {
 	color: #EDEDED;
-	background-color: #202020;
+	background-color: #343434;
 	background-image: none;
 }
 
@@ -504,7 +504,7 @@ input.button1:hover,
 a.button2:hover,
 input.button2:hover {
 	border: 1px solid #C34966;
-	background-color: #202020;
+	background-color: #343434;
 	background-image: none;
 	color: #D98196;
 }
@@ -514,7 +514,7 @@ input.disabled {
 }
 
 .phpbb_alert {
-	background-color: #171717;
+	background-color: #2F2F2F;
 	border: 1px solid #999999;
 }
 
@@ -531,8 +531,8 @@ input.disabled {
 .pagination li a:link,
 .pagination li a:visited {
 	color: #9FAEBC;
-	background-color: #202122;
-	border-color: #494B4E;
+	background-color: #333536;
+	border-color: #4B4D51;
 }
 
 .pagination li.ellipsis  span {
@@ -541,22 +541,22 @@ input.disabled {
 
 .pagination li.active span {
 	color: #EBEBEB;
-	background-color: #2C4F64;
+	background-color: #2E5369;
 	border-color: #6299BA;
 }
 
 .pagination li a:hover,
 .pagination .active a:hover {
 	color: #EBEBEB;
-	background-color: #244B6D;
+	background-color: #264F73;
 	border-color: #5593C8;
 }
 
 .pagination li a:active,
 .pagination li.active a:active {
 	color: #9FAEBC;
-	background-color: #202122;
-	border-color: #494B4E;
+	background-color: #333536;
+	border-color: #4B4D51;
 }
 
 .successbox,
@@ -574,15 +574,15 @@ input.disabled {
 }
 
 .successbox {
-	background-color: #184518;
+	background-color: #1F5A1F;
 }
 
 .errorbox {
-	background-color: #5F1F2F;
+	background-color: #6A2335;
 }
 
 .warningbox {
-	background-color: #7D570E;
+	background-color: #865D0F;
 }
 
 .successbox h3,
@@ -610,11 +610,11 @@ input.disabled {
 }
 
 #log-container {
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 #log-container.show_log_container {
-	border: 1px solid #403E3A;
+	border: 1px solid #494742;
 }
 
 .notice {
@@ -626,7 +626,7 @@ input.disabled {
 }
 
 #errorpage #content h2 {
-	border-bottom: 1px solid #424242;
+	border-bottom: 1px solid #484848;
 	color: #D1D1D1;
 }
 
@@ -636,12 +636,12 @@ input.disabled {
 }
 
 .tooltip span.top {
-	background-color: #202020;
+	background-color: #343434;
 }
 
 .tooltip span.bottom {
 	color: #EDEDED;
-	background-color: #171717;
+	background-color: #2F2F2F;
 }
 
 .syntaxbg {
@@ -669,7 +669,7 @@ input.disabled {
 }
 
 .permissions-category a span.tabbg {
-	color: #A4AFC1;
+	color: #B3BDCD;
 }
 
 .permissions-category a:hover span.tabbg {
@@ -702,38 +702,38 @@ input.disabled {
 
 .permissions-preset-yes span.colour,
 .yes {
-	background-color: #235123;
+	background-color: #295E29;
 }
 
 .permissions-preset-custom span.colour {
-	background-color: #2C303F;
+	background-color: #353A4C;
 }
 
 .permissions-preset-never span.colour {
-	background-color: #6D0C0C;
+	background-color: #7C0E0E;
 }
 
 .permissions-preset-no span.colour,
 .never {
-	background-color: #402223;
+	background-color: #512B2C;
 }
 
 .permissions-panel {
-	background-color: #222C34;
+	background-color: #2E3C47;
 }
 
 .permissions-panel th.permissions-name {
-	color: #A4AFC1;
+	color: #B3BDCD;
 }
 
 .permissions-panel th.row3 {
-	background-color: #2A2D30;
-	color: #A4AFC1;
+	background-color: #383C40;
+	color: #B3BDCD;
 }
 
 .permissions-panel th.row4 {
-	background-color: #212426;
-	color: #A4AFC1;
+	background-color: #32373A;
+	color: #B3BDCD;
 }
 
 .permissions-panel th a:link,
@@ -743,52 +743,52 @@ input.disabled {
 }
 
 .permissions-panel td.permissions-yes label:hover {
-	background-color: #235123;
+	background-color: #295E29;
 }
 
 .permissions-panel td.permissions-no label:hover {
-	background-color: #402223;
+	background-color: #512B2C;
 }
 
 .permissions-panel td.permissions-never label:hover {
-	background-color: #6D0C0C;
+	background-color: #7C0E0E;
 }
 
 @media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
 	.permissions-category a {
-		background-color: #20272D;
+		background-color: #2F3941;
 	}
 
 	.permissions-category .activetab a {
-		background-color: #6D3A0C;
+		background-color: #7C420E;
 		color: #EBEBEB;
 	}
 
 	.permissions-category .activetab span.colour {
-		border-color: #292929;
+		border-color: #393939;
 	}
 }
 
 #gallery li {
-	border: 1px solid #424242;
-	background-color: #171717;
+	border: 1px solid #484848;
+	background-color: #2F2F2F;
 }
 
 #gallery li:hover {
-	background-color: #202020;
+	background-color: #343434;
 }
 
 .dropdown .pointer {
-	border-color: #4C4C4C transparent;
+	border-color: #4E4E4E transparent;
 }
 
 .dropdown .pointer-inner {
-	border-color: #292929 transparent;
+	border-color: #393939 transparent;
 }
 
 .dropdown .dropdown-contents {
-	background-color: #171717;
-	border: 1px solid #4C4C4C;
+	background-color: #2F2F2F;
+	border: 1px solid #4E4E4E;
 	box-shadow: 1px 3px 5px rgba(76, 76, 76, 0.2);
 }
 
@@ -797,11 +797,11 @@ input.disabled {
 }
 
 .roles-options > span {
-	border: 1px solid #393939;
+	border: 1px solid #434343;
 }
 
 .roles-highlight {
-	background-color: #104F8D;
+	background-color: #10508F;
 	color: #EBEBEB;
 }
 
@@ -814,7 +814,7 @@ input.disabled {
 }
 
 .requirements_not_met {
-	background-color: #5F1F2F;
+	background-color: #6A2335;
 }
 
 .requirements_not_met dt label,
@@ -823,7 +823,7 @@ input.disabled {
 }
 
 #progress-bar {
-	border: 1px solid #414141;
+	border: 1px solid #484848;
 }
 
 #progress-bar #progress-bar-text {
@@ -831,22 +831,22 @@ input.disabled {
 }
 
 #progress-bar #progress-bar-filler {
-	background-color: #274759;
+	background-color: #2B4F63;
 	color: #EBEBEB;
 }
 
 .send-stats-tile {
-	background-color: #1D1E20;
+	background-color: #313236;
 	box-shadow: rgba(76, 76, 76, 0.3) 1px 1px 5px;
 }
 
 .send-stats-data-row {
-	background-color: #1A1A1A;
-	border: #393939 1px solid;
+	background-color: #313131;
+	border: #434343 1px solid;
 }
 
 .send-stats-row > .send-stats-data-row:first-child {
-	background-color: #19272E;
+	background-color: #263C46;
 }
 
 .send-stats-settings input[type=checkbox]:checked + label:before {
@@ -877,5 +877,5 @@ input.disabled {
 /* Neutral page background */
 html,
 body {
-	background-color: #1C1F24;
+	background-color: #2E333B;
 }
