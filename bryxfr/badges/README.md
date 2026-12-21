@@ -18,8 +18,8 @@ Après l’installation, la tâche planifiée compte les sujets de tous les memb
 ## Points
 
 - 1 point par message, d’après le compteur de messages de phpBB (forums qui comptent les messages).
-- 2 points par sujet lancé (réglable de 0 à 100).
-- 1 point par réaction reçue d’un autre membre (réglable de 0 à 100), seulement quand l’extension Reactions est activée.
+- 2 points par sujet lancé et visible, dans un forum qui compte les messages (réglable de 0 à 100).
+- 1 point par réaction reçue d’un autre membre sur un message visible (réglable de 0 à 100), seulement quand l’extension Reactions est activée.
 
 ## Niveaux
 
@@ -32,7 +32,7 @@ Après l’installation, la tâche planifiée compte les sujets de tous les memb
 | Expert | 1 000 points |
 | Légende | 5 000 points |
 
-Le niveau s’affiche sous le rang de l’auteur dans les sujets (désactivable) et dans le profil. Un membre qui atteint un niveau supérieur reçoit la notification « J’atteins un nouveau niveau » (désactivable dans son panneau de l’utilisateur).
+Le niveau s’affiche sous le rang de l’auteur dans les sujets (désactivable) et dans le profil. Un membre qui atteint un niveau supérieur reçoit la notification « J’atteins un nouveau niveau » (désactivable dans son panneau de l’utilisateur). S’il active aussi l’e-mail pour cette notification, il reçoit un e-mail dans sa langue avec ses points et le lien vers la page des badges.
 
 ## Badges
 
@@ -46,8 +46,10 @@ Les badges obtenus s’affichent dans le profil. La page `/badges` (`app.php/bad
 ## Compteurs
 
 - Les compteurs sont gardés dans la table des utilisateurs : rien n’est recompté à l’affichage.
-- Un sujet est compté dès qu’il est publié et visible ; une réaction dès qu’elle est ajoutée ou retirée, via l’événement `bryxfr.reactions.reaction_after` de l’extension Reactions (aucune dépendance : sans elle, l’événement n’arrive jamais).
-- Chaque nuit, la tâche planifiée recompte les sujets visibles de chaque membre, ce qui corrige les suppressions, les déplacements, les approbations et les changements de visibilité, puis met les niveaux à jour.
+- Une réaction est comptée dès qu’elle est ajoutée ou retirée, via l’événement `bryxfr.reactions.reaction_after` de l’extension Reactions (aucune dépendance : sans elle, l’événement n’arrive jamais).
+- Les sujets lancés et les réactions reçues des membres concernés sont recomptés exactement à chaque changement : nouveau sujet ; messages ou sujets supprimés, approuvés, désapprouvés, supprimés de façon réversible ou restaurés ; changement d’auteur par un modérateur ; messages déplacés, scindés ou fusionnés. Les niveaux sont vérifiés au passage, ce qui notifie aussi un membre dont le message vient d’être approuvé.
+- Les réactions sont recomptées d’après la table de l’extension Reactions, lue seulement quand elle est activée.
+- Chaque nuit, la tâche planifiée recompte tous les membres (500 par passage) puis met les niveaux à jour.
 
 ## Noms
 
@@ -55,9 +57,9 @@ Les badges obtenus s’affichent dans le profil. La page `/badges` (`app.php/bad
 
 ## Désactivation et suppression des données
 
-- La désactivation retire les niveaux, les badges, la page et les notifications. La suppression des données retire les colonnes, les réglages et les notifications.
+- La désactivation retire les niveaux, les badges, la page et les notifications. La suppression des données retire les colonnes, les réglages, les notifications, les préférences de notification des membres et les e-mails de notification gardés par phpBB.
 
 ## Limites
 
-- Les réactions reçues avant l’installation, ou pendant que l’extension est désactivée, ne sont pas comptées.
-- Les réactions retirées avec un message supprimé ne sont pas décomptées.
+- Les changements faits pendant que l’extension est désactivée, ou par un outil qui ne passe pas par les fonctions de phpBB, ne sont rattrapés qu’au recompte de la nuit.
+- Le lien de l’e-mail suit l’adresse `/badges` de l’extension.

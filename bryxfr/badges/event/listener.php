@@ -41,6 +41,12 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var array Authors of the topics about to be deleted */
+	protected $deleting = array();
+
+	/** @var array Topics and authors touched by posts moved before the topics are synchronised */
+	protected $moved = array('topics' => array(), 'posters' => array());
+
 	/**
 	 * Constructor
 	 *
@@ -72,6 +78,16 @@ class listener implements EventSubscriberInterface
 			'core.user_setup'						=> 'load_language',
 			'core.submit_post_end'					=> 'count_post',
 			'bryxfr.reactions.reaction_after'		=> 'count_reaction',
+			'core.delete_posts_after'				=> 'posts_deleted',
+			'core.delete_topics_before_query'		=> 'topics_deleting',
+			'core.delete_topics_after_query'		=> 'topics_deleted',
+			'core.set_post_visibility_after'		=> 'post_visibility_changed',
+			'core.set_topic_visibility_after'		=> 'topic_visibility_changed',
+			'core.mcp_change_poster_after'			=> 'poster_changed',
+			'core.move_posts_after'					=> 'posts_moved',
+			'core.move_posts_sync_after'			=> 'posts_synced',
+			'core.mcp_topics_merge_posts_after'		=> 'posts_synced',
+			'core.mcp_forum_merge_topics_after'		=> 'posts_synced',
 			'core.viewtopic_cache_user_data'		=> 'cache_level',
 			'core.viewtopic_modify_post_row'		=> 'show_post_level',
 			'core.memberlist_view_profile'			=> 'show_profile',
@@ -96,19 +112,137 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Counts the topics started as soon as they are visible, and checks the level of the author.
+	 * New post: topics started recounted for a new topic, level of the author checked.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
 	 */
 	public function count_post($event)
 	{
-		if (!in_array($event['mode'], array('post', 'reply', 'quote'), true) || (int) $event['post_visibility'] !== ITEM_APPROVED)
+		if (!in_array($event['mode'], array('post', 'reply', 'quote'), true))
 		{
 			return;
 		}
 
-		$this->counter->posted((int) $this->user->data['user_id'], $event['mode'] === 'post');
+		$user_id = (int) $this->user->data['user_id'];
+
+		if ($event['mode'] === 'post')
+		{
+			$this->counter->refresh(array($user_id), true, false);
+		}
+		else
+		{
+			$this->counter->check(array($user_id));
+		}
+	}
+
+	/**
+	 * Posts deleted: reactions received by their authors recounted (topics too, for a deleted first post).
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function posts_deleted($event)
+	{
+		$this->counter->refresh((array) $event['poster_ids']);
+	}
+
+	/**
+	 * Topics about to be deleted: their authors are noted, to recount them once the topics are gone.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function topics_deleting($event)
+	{
+		$this->deleting = array_merge($this->deleting, $this->counter->topic_posters((array) $event['topic_ids']));
+	}
+
+	/**
+	 * Topics deleted: topics started by their authors recounted.
+	 *
+	 * @return void
+	 */
+	public function topics_deleted()
+	{
+		$posters = $this->deleting;
+		$this->deleting = array();
+
+		$this->counter->refresh($posters, true, false);
+	}
+
+	/**
+	 * Posts approved, disapproved, soft deleted or restored: reactions received by their authors recounted, and
+	 * topics started when the first post changed. The level is checked, since phpBB also changed the post count.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function post_visibility_changed($event)
+	{
+		$posters = $this->counter->post_posters((array) $event['post_id']);
+		$this->counter->refresh($posters, false, true);
+
+		if (!empty($event['is_starter']))
+		{
+			$this->counter->refresh($this->counter->topic_posters(array((int) $event['topic_id'])), true, false);
+		}
+	}
+
+	/**
+	 * Topic approved, disapproved, soft deleted or restored: topics started by its author recounted.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function topic_visibility_changed($event)
+	{
+		$this->counter->refresh($this->counter->topic_posters(array((int) $event['topic_id'])));
+	}
+
+	/**
+	 * Author of a post changed by a moderator: former and new authors recounted.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function poster_changed($event)
+	{
+		$this->counter->refresh(array((int) $event['post_info']['poster_id'], (int) $event['userdata']['user_id']));
+	}
+
+	/**
+	 * Posts moved: authors of the moved posts and of the topics involved are noted, and recounted once the topics
+	 * are synchronised.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function posts_moved($event)
+	{
+		$topic_ids = array_merge((array) $event['topic_ids'], array((int) $event['topic_id']));
+
+		$this->moved['topics'] = array_merge($this->moved['topics'], $topic_ids);
+		$this->moved['posters'] = array_merge($this->moved['posters'], $this->counter->topic_posters($topic_ids), $this->counter->post_posters((array) $event['post_ids']));
+	}
+
+	/**
+	 * Topics synchronised after posts were moved, split or merged: noted authors and current topic authors
+	 * recounted.
+	 *
+	 * @return void
+	 */
+	public function posts_synced()
+	{
+		if (!$this->moved['topics'])
+		{
+			return;
+		}
+
+		$posters = array_merge($this->moved['posters'], $this->counter->topic_posters($this->moved['topics']));
+		$this->moved = array('topics' => array(), 'posters' => array());
+
+		$this->counter->refresh($posters);
 	}
 
 	/**

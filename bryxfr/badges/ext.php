@@ -67,11 +67,27 @@ class ext extends \phpbb\extension\base
 	{
 		if ($old_state === false)
 		{
+			$db = $this->container->get('dbal.conn');
+			$table_prefix = $this->container->getParameter('core.table_prefix');
+
+			// phpBB keeps the e-mails already sent for the type, which only its id tells apart
+			$sql = 'SELECT notification_type_id
+				FROM ' . $table_prefix . "notification_types
+				WHERE notification_type_name = '" . $db->sql_escape(self::NOTIFICATION_TYPE) . "'";
+			$result = $db->sql_query($sql);
+			$type_id = (int) $db->sql_fetchfield('notification_type_id');
+			$db->sql_freeresult($result);
+
+			if ($type_id)
+			{
+				$db->sql_query('DELETE FROM ' . $table_prefix . 'notification_emails
+					WHERE notification_type_id = ' . $type_id);
+			}
+
 			$this->container->get('notification_manager')->purge_notifications(self::NOTIFICATION_TYPE);
 
 			// phpBB keeps the members' choices for the type: they are removed with the rest
-			$db = $this->container->get('dbal.conn');
-			$sql = 'DELETE FROM ' . $this->container->getParameter('core.table_prefix') . "user_notifications
+			$sql = 'DELETE FROM ' . $table_prefix . "user_notifications
 				WHERE item_type = '" . $db->sql_escape(self::NOTIFICATION_TYPE) . "'";
 			$db->sql_query($sql);
 

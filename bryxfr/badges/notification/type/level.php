@@ -18,6 +18,12 @@ class level extends \phpbb\notification\type\base
 	/** @var \phpbb\controller\helper */
 	protected $helper;
 
+	/** @var \phpbb\language\language_file_loader */
+	protected $language_loader;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
 	/** @var array Option shown in the UCP notification settings */
 	public static $notification_option = array(
 		'lang'	=> 'NOTIFICATION_TYPE_BRYXFR_BADGES_LEVEL',
@@ -33,6 +39,28 @@ class level extends \phpbb\notification\type\base
 	public function set_helper(\phpbb\controller\helper $helper)
 	{
 		$this->helper = $helper;
+	}
+
+	/**
+	 * Set the board configuration
+	 *
+	 * @param \phpbb\config\config $config
+	 * @return void
+	 */
+	public function set_config(\phpbb\config\config $config)
+	{
+		$this->config = $config;
+	}
+
+	/**
+	 * Set the language file loader, to write the e-mail in the language of the member
+	 *
+	 * @param \phpbb\language\language_file_loader $language_loader
+	 * @return void
+	 */
+	public function set_language_loader(\phpbb\language\language_file_loader $language_loader)
+	{
+		$this->language_loader = $language_loader;
 	}
 
 	/**
@@ -104,7 +132,7 @@ class level extends \phpbb\notification\type\base
 	 */
 	public function get_email_template()
 	{
-		return false;
+		return '@bryxfr_badges/level';
 	}
 
 	/**
@@ -112,7 +140,36 @@ class level extends \phpbb\notification\type\base
 	 */
 	public function get_email_template_variables()
 	{
-		return array();
+		$language = $this->recipient_language();
+
+		return array(
+			'LEVEL'		=> htmlspecialchars_decode($language->lang('BRYXFR_BADGES_LEVEL_' . strtoupper((string) $this->get_data('level'))), ENT_COMPAT),
+			'POINTS'	=> (int) $this->get_data('points'),
+			'U_BADGES'	=> generate_board_url() . '/' . (empty($this->config['enable_mod_rewrite']) ? 'app.' . $this->php_ext . '/' : '') . 'badges',
+		);
+	}
+
+	/**
+	 * Language of the member who is told, since another member may have raised the level: the name of the level is
+	 * written in it.
+	 *
+	 * @return \phpbb\language\language
+	 */
+	protected function recipient_language()
+	{
+		$sql = 'SELECT user_lang
+			FROM ' . USERS_TABLE . '
+			WHERE user_id = ' . (int) $this->user_id;
+		$result = $this->db->sql_query($sql);
+		$lang_name = (string) $this->db->sql_fetchfield('user_lang');
+		$this->db->sql_freeresult($result);
+
+		$language = new \phpbb\language\language($this->language_loader);
+		$language->set_default_language($this->config['default_lang']);
+		$language->set_user_language($lang_name !== '' ? $lang_name : $this->config['default_lang']);
+		$language->add_lang('levels', 'bryxfr/badges');
+
+		return $language;
 	}
 
 	/**
@@ -121,6 +178,7 @@ class level extends \phpbb\notification\type\base
 	public function create_insert_array($data, $pre_create_data = array())
 	{
 		$this->set_data('level', (string) $data['level']);
+		$this->set_data('points', isset($data['points']) ? (int) $data['points'] : 0);
 
 		parent::create_insert_array($data, $pre_create_data);
 	}

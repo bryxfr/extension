@@ -39,6 +39,12 @@ class counter
 	/** @var \phpbb\notification\manager */
 	protected $notifications;
 
+	/** @var \phpbb\extension\manager */
+	protected $extensions;
+
+	/** @var string */
+	protected $reactions_table;
+
 	/**
 	 * Constructor
 	 *
@@ -46,33 +52,141 @@ class counter
 	 * @param \phpbb\config\config				$config
 	 * @param \phpbb\db\driver\driver_interface	$db
 	 * @param \phpbb\notification\manager		$notifications
+	 * @param \phpbb\extension\manager			$extensions
+	 * @param string							$table_prefix
 	 */
-	public function __construct(rules $rules, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\notification\manager $notifications)
+	public function __construct(rules $rules, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\notification\manager $notifications, \phpbb\extension\manager $extensions, $table_prefix)
 	{
 		$this->rules = $rules;
 		$this->config = $config;
 		$this->db = $db;
 		$this->notifications = $notifications;
+		$this->extensions = $extensions;
+		$this->reactions_table = $table_prefix . 'bryxfr_reactions';
 	}
 
 	/**
-	 * Counts a topic started by a member, then checks the level of the member.
+	 * Recounts the topics started and the reactions received by some members, then checks their level. Reactions
+	 * are only recounted while the Reactions extension is enabled.
 	 *
-	 * @param int	$user_id
-	 * @param bool	$topic	Whether the post started a topic
+	 * @param array	$user_ids
+	 * @param bool	$topics		Whether to recount the topics started
+	 * @param bool	$reactions	Whether to recount the reactions received
 	 * @return void
 	 */
-	public function posted($user_id, $topic)
+	public function refresh(array $user_ids, $topics = true, $reactions = true)
 	{
-		if ($topic)
+		$user_ids = array_values(array_unique(array_filter(array_map('intval', $user_ids), function ($user_id) {
+			return $user_id > 0 && $user_id !== ANONYMOUS;
+		})));
+
+		if (!$user_ids)
+		{
+			return;
+		}
+
+		$sets = array();
+
+		if ($topics)
+		{
+			$sets[] = self::TOPICS . ' = (' . $this->topics_sql() . ')';
+		}
+
+		if ($reactions && $this->extensions->is_enabled('bryxfr/reactions'))
+		{
+			$sets[] = self::REACTIONS . ' = (' . $this->reactions_sql() . ')';
+		}
+
+		if ($sets)
 		{
 			$sql = 'UPDATE ' . USERS_TABLE . '
-				SET ' . self::TOPICS . ' = ' . self::TOPICS . ' + 1
-				WHERE user_id = ' . (int) $user_id;
+				SET ' . implode(', ', $sets) . '
+				WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
 			$this->db->sql_query($sql);
 		}
 
-		$this->check(array((int) $user_id));
+		$this->check($user_ids);
+	}
+
+	/**
+	 * Sub-query: visible topics started by the member of the row, in forums that count posts (first post counted).
+	 *
+	 * @return string
+	 */
+	protected function topics_sql()
+	{
+		return 'SELECT COUNT(t.topic_id)
+			FROM ' . TOPICS_TABLE . ' t, ' . POSTS_TABLE . ' fp
+			WHERE t.topic_poster = ' . USERS_TABLE . '.user_id
+				AND fp.post_id = t.topic_first_post_id
+				AND t.topic_visibility = ' . ITEM_APPROVED . '
+				AND t.topic_status <> ' . ITEM_MOVED . '
+				AND fp.post_postcount = 1';
+	}
+
+	/**
+	 * Sub-query: reactions of other members to the visible posts of the member of the row.
+	 *
+	 * @return string
+	 */
+	protected function reactions_sql()
+	{
+		return 'SELECT COUNT(r.post_id)
+			FROM ' . $this->reactions_table . ' r, ' . POSTS_TABLE . ' p
+			WHERE p.poster_id = ' . USERS_TABLE . '.user_id
+				AND r.post_id = p.post_id
+				AND r.user_id <> p.poster_id
+				AND p.post_visibility = ' . ITEM_APPROVED;
+	}
+
+	/**
+	 * Authors of some topics.
+	 *
+	 * @param array $topic_ids
+	 * @return array
+	 */
+	public function topic_posters(array $topic_ids)
+	{
+		return $this->posters(TOPICS_TABLE, 'topic_poster', 'topic_id', $topic_ids);
+	}
+
+	/**
+	 * Authors of some posts.
+	 *
+	 * @param array $post_ids
+	 * @return array
+	 */
+	public function post_posters(array $post_ids)
+	{
+		return $this->posters(POSTS_TABLE, 'poster_id', 'post_id', $post_ids);
+	}
+
+	/**
+	 * Distinct authors of some rows.
+	 *
+	 * @param string	$table
+	 * @param string	$poster_column
+	 * @param string	$id_column
+	 * @param array		$ids
+	 * @return array
+	 */
+	protected function posters($table, $poster_column, $id_column, array $ids)
+	{
+		$ids = array_filter(array_map('intval', $ids));
+
+		if (!$ids)
+		{
+			return array();
+		}
+
+		$sql = 'SELECT DISTINCT ' . $poster_column . ' AS poster_id
+			FROM ' . $table . '
+			WHERE ' . $this->db->sql_in_set($id_column, array_values(array_unique($ids)));
+		$result = $this->db->sql_query($sql);
+		$posters = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'poster_id'));
+		$this->db->sql_freeresult($result);
+
+		return $posters;
 	}
 
 	/**
@@ -119,7 +233,8 @@ class counter
 
 		foreach ($rows as $row)
 		{
-			$level = $this->rules->level($this->rules->points($this->rules->counters($row)));
+			$points = $this->rules->points($this->rules->counters($row));
+			$level = $this->rules->level($points);
 			$known = (int) $row[self::LEVEL];
 
 			if ($level['rank'] === $known)
@@ -138,13 +253,14 @@ class counter
 					'user_id'	=> (int) $row['user_id'],
 					'level'		=> $level['key'],
 					'rank'		=> (int) $level['rank'],
+					'points'	=> (int) $points,
 				));
 			}
 		}
 	}
 
 	/**
-	 * Recounts the topics started by the next members, then checks their level.
+	 * Recounts the topics started and the reactions received by the next members, then checks their level.
 	 *
 	 * @param int $from Last member recounted by the previous run
 	 * @return int Last member recounted, 0 once every member was recounted
@@ -165,43 +281,7 @@ class counter
 			return 0;
 		}
 
-		$topics = array_fill_keys($user_ids, 0);
-		$sql = 'SELECT topic_poster, COUNT(topic_id) AS total
-			FROM ' . TOPICS_TABLE . '
-			WHERE ' . $this->db->sql_in_set('topic_poster', $user_ids) . '
-				AND topic_visibility = ' . ITEM_APPROVED . '
-				AND topic_status <> ' . ITEM_MOVED . '
-			GROUP BY topic_poster';
-		$result = $this->db->sql_query($sql);
-		while ($row = $this->db->sql_fetchrow($result))
-		{
-			$topics[(int) $row['topic_poster']] = (int) $row['total'];
-		}
-		$this->db->sql_freeresult($result);
-
-		$sql = 'SELECT user_id, ' . self::TOPICS . '
-			FROM ' . USERS_TABLE . '
-			WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
-		$result = $this->db->sql_query($sql);
-		$current = array();
-		while ($row = $this->db->sql_fetchrow($result))
-		{
-			$current[(int) $row['user_id']] = (int) $row[self::TOPICS];
-		}
-		$this->db->sql_freeresult($result);
-
-		foreach ($topics as $user_id => $total)
-		{
-			if (isset($current[$user_id]) && $current[$user_id] !== $total)
-			{
-				$sql = 'UPDATE ' . USERS_TABLE . '
-					SET ' . self::TOPICS . ' = ' . (int) $total . '
-					WHERE user_id = ' . (int) $user_id;
-				$this->db->sql_query($sql);
-			}
-		}
-
-		$this->check($user_ids);
+		$this->refresh($user_ids);
 
 		return (count($user_ids) < self::BATCH) ? 0 : end($user_ids);
 	}

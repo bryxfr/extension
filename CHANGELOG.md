@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.42] - 2026-12-21
+
+### Modifié
+bryxfr/badges 1.0.2 : recomptes exacts à chaque changement, réactions recomptées, e-mail de passage de niveau, suppression des e-mails de notification à la purge (issue #50).
+
 ## [0.0.41] - 2026-12-21
 
 ### Modifié

@@ -11,6 +11,8 @@ services:
             - '@config'
             - '@dbal.conn'
             - '@notification_manager'
+            - '@ext.manager'
+            - '%core.table_prefix%'
 
     bryxfr.badges.controller:
         class: bryxfr\badges\controller\main
@@ -52,5 +54,7 @@ services:
         parent: notification.type.base
         calls:
             - [set_helper, ['@controller.helper']]
+            - [set_language_loader, ['@language.loader']]
+            - [set_config, ['@config']]
         tags:
             - { name: notification.type }
