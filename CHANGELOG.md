@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.43] - 2026-12-21
+
+### Modifié
+bryxfr/badges 1.0.3 : requête de purge des e-mails de notification conforme à EPV (issue #50).
+
 ## [0.0.42] - 2026-12-21
 
 ### Modifié

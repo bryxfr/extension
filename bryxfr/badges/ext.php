@@ -80,8 +80,9 @@ class ext extends \phpbb\extension\base
 
 			if ($type_id)
 			{
-				$db->sql_query('DELETE FROM ' . $table_prefix . 'notification_emails
-					WHERE notification_type_id = ' . $type_id);
+				$sql = 'DELETE FROM ' . $table_prefix . 'notification_emails
+					WHERE notification_type_id = ' . (int) $type_id;
+				$db->sql_query($sql);
 			}
 
 			$this->container->get('notification_manager')->purge_notifications(self::NOTIFICATION_TYPE);

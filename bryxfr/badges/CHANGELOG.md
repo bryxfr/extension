@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Requête de suppression des e-mails de notification écrite selon les règles d’EPV (avertissement « potential SQL injection » levé ; la valeur était déjà un entier).
+
 ## 1.0.2
 
 - Compteurs recomptés exactement à chaque changement qui les touche : nouveau sujet, messages et sujets supprimés, approuvés, désapprouvés, supprimés de façon réversible ou restaurés, changement d’auteur, messages déplacés, scindés ou fusionnés. La tâche planifiée recompte toujours chaque jour tous les membres.
