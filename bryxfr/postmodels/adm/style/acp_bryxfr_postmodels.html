@@ -1,0 +1,101 @@
+{% include 'overall_header.html' %}
+
+{% if S_BRYXFR_POSTMODELS_EDIT %}
+	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
+
+	<h1>{{ BRYXFR_POSTMODELS_HEADING }}</h1>
+	<p>{{ lang('ACP_BRYXFR_POSTMODELS_EDIT_EXPLAIN') }}</p>
+
+	{% if BRYXFR_POSTMODELS_ERRORS %}
+		<div class="errorbox"><p>{{ BRYXFR_POSTMODELS_ERRORS }}</p></div>
+	{% endif %}
+
+	<form id="bryxfr_postmodels_edit" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_POSTMODELS_TEMPLATE') }}</legend>
+			<dl>
+				<dt><label for="model_title">{{ lang('ACP_BRYXFR_POSTMODELS_TITLE') ~ lang('COLON') }}</label></dt>
+				<dd><input type="text" class="text medium" name="model_title" id="model_title" maxlength="{{ BRYXFR_POSTMODELS_TITLE_MAX }}" value="{{ BRYXFR_POSTMODELS_TITLE }}" /></dd>
+			</dl>
+			<dl>
+				<dt><label for="model_content">{{ lang('ACP_BRYXFR_POSTMODELS_CONTENT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_CONTENT_EXPLAIN') }}</span></dt>
+				<dd><textarea name="model_content" id="model_content" rows="14" cols="60">{{ BRYXFR_POSTMODELS_CONTENT }}</textarea></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_POSTMODELS_WHERE') }}</legend>
+			<dl>
+				<dt><label for="model_level">{{ lang('ACP_BRYXFR_POSTMODELS_LEVEL') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_LEVEL_EXPLAIN') }}</span></dt>
+				<dd><select name="model_level" id="model_level">{% for level in bryxfr_postmodels_levels %}<option value="{{ level.VALUE }}"{% if level.SELECTED %} selected="selected"{% endif %}>{{ level.NAME }}</option>{% endfor %}</select></dd>
+			</dl>
+			<dl>
+				<dt><label for="model_forums">{{ lang('ACP_BRYXFR_POSTMODELS_FORUMS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_FORUMS_EXPLAIN') }}</span></dt>
+				<dd><select name="model_forums[]" id="model_forums" multiple="multiple" size="10">{{ BRYXFR_POSTMODELS_FORUMS }}</select></dd>
+			</dl>
+			<dl>
+				<dt><label for="model_pm">{{ lang('ACP_BRYXFR_POSTMODELS_PM') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_PM_EXPLAIN') }}</span></dt>
+				<dd><label><input type="radio" class="radio" name="model_pm" id="model_pm" value="1"{% if BRYXFR_POSTMODELS_PM %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="model_pm" value="0"{% if not BRYXFR_POSTMODELS_PM %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	<h1>{{ lang('ACP_BRYXFR_POSTMODELS_MANAGE') }}</h1>
+	<p>{{ lang('ACP_BRYXFR_POSTMODELS_MANAGE_EXPLAIN') }}</p>
+
+	<form id="bryxfr_postmodels" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_POSTMODELS_SETTINGS') }}</legend>
+			<dl>
+				<dt><label for="enabled">{{ lang('ACP_BRYXFR_POSTMODELS_ENABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTMODELS_ENABLED_EXPLAIN') }}</span></dt>
+				<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_POSTMODELS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_POSTMODELS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			</dl>
+			<p class="submit-buttons">
+				<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+				{{ S_FORM_TOKEN }}
+			</p>
+		</fieldset>
+	</form>
+
+	<table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('ACP_BRYXFR_POSTMODELS_TITLE') }}</th>
+				<th>{{ lang('ACP_BRYXFR_POSTMODELS_LEVEL') }}</th>
+				<th>{{ lang('ACP_BRYXFR_POSTMODELS_FORUMS') }}</th>
+				<th>{{ lang('ACP_BRYXFR_POSTMODELS_PM_SHORT') }}</th>
+				<th>{{ lang('ACTION') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for model in bryxfr_postmodels %}
+				<tr>
+					<td><strong>{{ model.TITLE }}</strong></td>
+					<td>{{ model.LEVEL }}</td>
+					<td>{{ model.FORUMS }}</td>
+					<td>{% if model.S_PM %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>
+					<td class="actions">
+						{% if not loop.first %}<a href="{{ model.U_UP }}">{{ ICON_MOVE_UP }}</a>{% else %}{{ ICON_MOVE_UP_DISABLED }}{% endif %}
+						{% if not loop.last %}<a href="{{ model.U_DOWN }}">{{ ICON_MOVE_DOWN }}</a>{% else %}{{ ICON_MOVE_DOWN_DISABLED }}{% endif %}
+						{% if model.U_EDIT %}<a href="{{ model.U_EDIT }}">{{ ICON_EDIT }}</a>{% else %}{{ ICON_EDIT_DISABLED }}{% endif %}
+						{% if model.U_DELETE %}<a href="{{ model.U_DELETE }}">{{ ICON_DELETE }}</a>{% else %}{{ ICON_DELETE_DISABLED }}{% endif %}
+					</td>
+				</tr>
+			{% else %}
+				<tr><td colspan="5" style="text-align: center;">{{ lang('ACP_BRYXFR_POSTMODELS_NONE') }}</td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	<form method="post" action="{{ U_ADD }}">
+		<p class="submit-buttons"><input class="button2" type="submit" name="add" value="{{ lang('ACP_BRYXFR_POSTMODELS_ADD') }}" /></p>
+	</form>
+{% endif %}
+
+{% include 'overall_footer.html' %}

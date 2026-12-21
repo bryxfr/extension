@@ -1,0 +1,33 @@
+services:
+    bryxfr.postmodels.catalog:
+        class: bryxfr\postmodels\catalog
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '@user'
+            - '%core.table_prefix%'
+
+    bryxfr.postmodels.controller:
+        class: bryxfr\postmodels\controller\main
+        arguments:
+            - '@bryxfr.postmodels.catalog'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@request'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.postmodels.listener:
+        class: bryxfr\postmodels\event\listener
+        arguments:
+            - '@bryxfr.postmodels.catalog'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+        tags:
+            - { name: event.listener }

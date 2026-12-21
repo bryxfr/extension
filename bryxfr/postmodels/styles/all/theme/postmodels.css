@@ -1,0 +1,43 @@
+/* Post Templates */
+.bryxfr-postmodels {
+	margin: 0 0 6px;
+}
+
+.bryxfr-postmodels-select {
+	max-width: 100%;
+}
+
+.bryxfr-postmodels-status {
+	margin-left: 6px;
+	font-style: italic;
+}
+
+.bryxfr-postmodels-fields {
+	margin-top: 6px;
+	padding: 6px 8px;
+	border: 1px solid #b4bac0;
+	border-radius: 4px;
+}
+
+.bryxfr-postmodels-fields legend {
+	font-weight: bold;
+}
+
+.bryxfr-postmodels-fields label {
+	display: block;
+	margin: 4px 0 2px;
+}
+
+.bryxfr-postmodels-fields input[type="text"] {
+	width: 100%;
+	max-width: 400px;
+	box-sizing: border-box;
+}
+
+.bryxfr-postmodels-actions {
+	margin-top: 6px;
+}
+
+.bryxfr-postmodels-fields[hidden] {
+	display: none;
+}
