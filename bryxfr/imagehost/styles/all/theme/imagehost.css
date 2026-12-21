@@ -43,3 +43,56 @@
 	box-sizing: border-box;
 	margin-bottom: 4px;
 }
+
+/* Buttons of phpBB set their own display, which would show hidden ones */
+.bryxfr-imagehost [hidden] {
+	display: none !important;
+}
+
+/* Panel of the images of the member, in the editor */
+.bryxfr-imagehost-panel {
+	margin-top: 6px;
+	padding: 6px;
+	border: 1px solid #b4bac0;
+	border-radius: 4px;
+}
+
+.bryxfr-imagehost-usage {
+	margin-bottom: 6px;
+	font-size: 0.9em;
+}
+
+.bryxfr-imagehost-thumbs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	gap: 8px;
+	margin: 0 0 6px;
+	padding: 0;
+	list-style: none;
+}
+
+.bryxfr-imagehost-thumbs li {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid #d5d9dd;
+	border-radius: 4px;
+}
+
+.bryxfr-imagehost-thumbs img {
+	max-width: 100%;
+	height: 80px;
+	object-fit: contain;
+}
+
+.bryxfr-imagehost-thumbs .button {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.bryxfr-imagehost-thumbs .bryxfr-imagehost-sure {
+	color: #bc2a4d;
+	border-color: #bc2a4d;
+}

@@ -27,6 +27,15 @@ class main
 	/** @var string Link hash name of the forms */
 	const HASH = 'bryxfr_imagehost';
 
+	/** @var int Images listed at once in the panel of the editor */
+	const PANEL_PAGE = 12;
+
+	/** @var int Sending attempts allowed in a short time, refused ones included */
+	const BURST = 20;
+
+	/** @var int Duration of the short time, in seconds */
+	const BURST_TIME = 600;
+
 	/** @var images */
 	protected $images;
 
@@ -35,6 +44,9 @@ class main
 
 	/** @var \phpbb\auth\auth */
 	protected $auth;
+
+	/** @var \phpbb\cache\driver\driver_interface */
+	protected $cache;
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -63,6 +75,7 @@ class main
 	 * @param images							$images
 	 * @param processor							$processor
 	 * @param \phpbb\auth\auth					$auth
+	 * @param \phpbb\cache\driver\driver_interface	$cache
 	 * @param \phpbb\config\config				$config
 	 * @param \phpbb\controller\helper			$helper
 	 * @param \phpbb\language\language			$language
@@ -71,11 +84,12 @@ class main
 	 * @param \phpbb\template\template			$template
 	 * @param \phpbb\user						$user
 	 */
-	public function __construct(images $images, processor $processor, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\pagination $pagination, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
+	public function __construct(images $images, processor $processor, \phpbb\auth\auth $auth, \phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\pagination $pagination, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
 	{
 		$this->images = $images;
 		$this->processor = $processor;
 		$this->auth = $auth;
+		$this->cache = $cache;
 		$this->config = $config;
 		$this->helper = $helper;
 		$this->language = $language;
@@ -104,6 +118,20 @@ class main
 			return $this->error('FORM_INVALID', 400);
 		}
 
+		$user_id = (int) $this->user->data['user_id'];
+
+		if ($this->too_fast($user_id))
+		{
+			return $this->error('BRYXFR_IMAGEHOST_TOO_FAST', 429, array(self::BURST, self::BURST_TIME / 60));
+		}
+
+		$daily = (int) $this->config['bryxfr_imagehost_daily_limit'];
+
+		if ($daily && $this->images->sent_since($user_id, time() - 86400) >= $daily)
+		{
+			return $this->error('BRYXFR_IMAGEHOST_DAILY', 429, array($daily));
+		}
+
 		// Values of the request are strings
 		$file = $this->request->file('image');
 		$error = isset($file['error']) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE;
@@ -121,7 +149,7 @@ class main
 
 		try
 		{
-			$image = $this->processor->process($file['tmp_name'], (int) $this->config['bryxfr_imagehost_max_side']);
+			$image = $this->processor->process($file['tmp_name'], (int) $this->config['bryxfr_imagehost_max_side'], (bool) $this->config['bryxfr_imagehost_webp']);
 		}
 		catch (\RuntimeException $e)
 		{
@@ -242,6 +270,108 @@ class main
 		));
 
 		return $this->helper->render('imagehost_mine.html', $this->language->lang('BRYXFR_IMAGEHOST_MINE'));
+	}
+
+	/**
+	 * Images of the current member for the panel of the editor, newest first, with their usage.
+	 *
+	 * @return JsonResponse
+	 */
+	public function panel()
+	{
+		$this->language->add_lang('common', 'bryxfr/imagehost');
+
+		if (!$this->user->data['is_registered'] || $this->user->data['is_bot'])
+		{
+			return $this->error('NOT_AUTHORISED', 403);
+		}
+
+		$user_id = (int) $this->user->data['user_id'];
+		$usage = $this->images->usage($user_id);
+		$start = max(0, $this->request->variable('start', 0));
+		$list = array();
+
+		foreach ($this->images->of_user($user_id, $start, self::PANEL_PAGE) as $row)
+		{
+			$url = images::url($row);
+			$list[] = array(
+				'id'		=> (int) $row['image_id'],
+				'url'		=> $url,
+				'bbcode'	=> '[img]' . $url . '[/img]',
+				'label'		=> $this->user->format_date((int) $row['image_time']),
+			);
+		}
+
+		$daily = (int) $this->config['bryxfr_imagehost_daily_limit'];
+
+		return new JsonResponse(array(
+			'images'	=> $list,
+			'more'		=> $start + self::PANEL_PAGE < $usage['count'],
+			'next'		=> $start + self::PANEL_PAGE,
+			'usage'		=> $this->language->lang('BRYXFR_IMAGEHOST_PANEL_USAGE',
+				get_formatted_filesize($usage['bytes']),
+				get_formatted_filesize(self::bytes($this->config['bryxfr_imagehost_user_limit'])),
+				$this->images->sent_since($user_id, time() - 86400),
+				$daily ?: '∞'
+			),
+		));
+	}
+
+	/**
+	 * Deletes one image of the current member from the panel of the editor.
+	 *
+	 * @param int $image_id
+	 * @return JsonResponse
+	 */
+	public function delete($image_id)
+	{
+		$this->language->add_lang('common', 'bryxfr/imagehost');
+
+		if (!$this->user->data['is_registered'] || $this->user->data['is_bot'])
+		{
+			return $this->error('NOT_AUTHORISED', 403);
+		}
+
+		if (!check_link_hash($this->request->variable('hash', ''), self::HASH))
+		{
+			return $this->error('FORM_INVALID', 400);
+		}
+
+		$rows = $this->images->get(array((int) $image_id), (int) $this->user->data['user_id']);
+
+		if (!$rows)
+		{
+			return $this->error('BRYXFR_IMAGEHOST_NOT_FOUND', 404);
+		}
+
+		$this->images->delete($rows);
+
+		return new JsonResponse(array('deleted' => (int) $image_id, 'message' => $this->language->lang('BRYXFR_IMAGEHOST_DELETED')));
+	}
+
+	/**
+	 * Counts a sending attempt, and tells whether the member tried too often in a short time.
+	 *
+	 * @param int $user_id
+	 * @return bool
+	 */
+	protected function too_fast($user_id)
+	{
+		$key = '_bryxfr_imagehost_tries_' . $user_id;
+		$now = time();
+		$tries = array_filter((array) $this->cache->get($key), function ($time) use ($now) {
+			return $time > $now - self::BURST_TIME;
+		});
+
+		if (count($tries) >= self::BURST)
+		{
+			return true;
+		}
+
+		$tries[] = $now;
+		$this->cache->put($key, array_values($tries), self::BURST_TIME);
+
+		return false;
 	}
 
 	/**

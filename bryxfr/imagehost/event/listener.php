@@ -109,6 +109,8 @@ class listener implements EventSubscriberInterface
 			'S_BRYXFR_IMAGEHOST'			=> true,
 			'U_BRYXFR_IMAGEHOST_UPLOAD'		=> $this->helper->route('bryxfr_imagehost_upload', array('hash' => generate_link_hash(main::HASH))),
 			'U_BRYXFR_IMAGEHOST_MINE'		=> $this->helper->route('bryxfr_imagehost_mine'),
+			'U_BRYXFR_IMAGEHOST_PANEL'		=> $this->helper->route('bryxfr_imagehost_panel'),
+			'U_BRYXFR_IMAGEHOST_DELETE'		=> $this->helper->route('bryxfr_imagehost_delete', array('image_id' => 0, 'hash' => generate_link_hash(main::HASH))),
 			'BRYXFR_IMAGEHOST_FILE_LIMIT'	=> $file_limit,
 			'BRYXFR_IMAGEHOST_HELP'			=> $this->language->lang('BRYXFR_IMAGEHOST_HELP', get_formatted_filesize($file_limit)),
 			'BRYXFR_IMAGEHOST_TOO_BIG'		=> $this->language->lang('BRYXFR_IMAGEHOST_TOO_BIG', get_formatted_filesize($file_limit)),

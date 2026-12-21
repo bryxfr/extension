@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Images fixes converties en WebP (qualité 82), réglable dans l’ACP ; format d’origine gardé si GD ne sait pas écrire le WebP.
+- Profil de couleurs ICC des JPEG, PNG et WebP conservé dans l’image enregistrée.
+- GIF et WebP animés gardés avec toutes leurs images et leur boucle, nettoyés de leurs commentaires et métadonnées.
+- Limite de 100 images par membre sur 24 heures (réglable) et de 20 essais en 10 minutes.
+- Panneau « Mes images » dans l’éditeur : espace utilisé, vignettes, insertion en un clic, suppression en deux clics, pages suivantes.
+- ACP : réglages WebP et limite quotidienne, liste filtrée par membre, suppression d’une image à partir de son adresse.
+- Les essais d’envoi gardés en cache sont effacés avec les données de l’extension.
+- Migration `v101`.
+
 ## 1.0.0
 
 - Envoi d’images depuis l’éditeur des messages et des messages privés, par bouton, collage ou glisser-déposer, avec insertion du BBCode `[img]`.

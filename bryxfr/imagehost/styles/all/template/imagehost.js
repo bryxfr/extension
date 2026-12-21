@@ -22,6 +22,139 @@
 	}
 
 	/**
+	 * Reads a JSON answer, and rejects it with its message when it is an error.
+	 *
+	 * @param {Response} response
+	 * @return {Promise}
+	 */
+	function json(response) {
+		return response.json().then(function (answer) {
+			if (!response.ok) {
+				throw new Error(answer.MESSAGE_TEXT || '');
+			}
+			return answer;
+		});
+	}
+
+	/**
+	 * Wires the "My images" panel: the images of the member, to insert or delete.
+	 *
+	 * @param {HTMLElement} panel
+	 * @param {HTMLTextAreaElement} textarea
+	 * @param {function} say
+	 */
+	function mine(panel, textarea, say) {
+		var toggle = panel.querySelector('.bryxfr-imagehost-toggle');
+		var box = panel.querySelector('.bryxfr-imagehost-panel');
+		var list = panel.querySelector('.bryxfr-imagehost-thumbs');
+		var usage = panel.querySelector('.bryxfr-imagehost-usage');
+		var more = panel.querySelector('.bryxfr-imagehost-more');
+		var model = panel.querySelector('.bryxfr-imagehost-item');
+		var next = 0;
+		var loaded = false;
+
+		if (!toggle || !box || !model || !model.content) {
+			return;
+		}
+
+		/** Adds one image to the list */
+		function add(image) {
+			var item = model.content.firstElementChild.cloneNode(true);
+			var img = item.querySelector('img');
+			var remove = item.querySelector('.bryxfr-imagehost-remove');
+
+			img.src = image.url;
+			img.alt = image.label;
+			img.title = image.label;
+
+			item.querySelector('.bryxfr-imagehost-insert').addEventListener('click', function () {
+				insert(textarea, image.bbcode + '\n');
+				say(panel.getAttribute('data-inserted'));
+			});
+
+			// Two clicks delete the image, without a dialog box that would stop the page
+			remove.addEventListener('click', function () {
+				if (!remove.classList.contains('bryxfr-imagehost-sure')) {
+					remove.classList.add('bryxfr-imagehost-sure');
+					remove.setAttribute('data-label', remove.textContent);
+					remove.textContent = panel.getAttribute('data-confirm');
+					return;
+				}
+
+				remove.disabled = true;
+				fetch(panel.getAttribute('data-delete').replace('/delete/0', '/delete/' + image.id), {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'X-Requested-With': 'XMLHttpRequest' }
+				}).then(json).then(function (answer) {
+					item.parentNode.removeChild(item);
+					say(answer.message);
+					load(true);
+				}).catch(function (error) {
+					remove.disabled = false;
+					say(error.message || panel.getAttribute('data-failed'));
+				});
+			});
+
+			remove.addEventListener('blur', function () {
+				if (remove.classList.contains('bryxfr-imagehost-sure')) {
+					remove.classList.remove('bryxfr-imagehost-sure');
+					remove.textContent = remove.getAttribute('data-label');
+				}
+			});
+
+			list.appendChild(item);
+		}
+
+		/**
+		 * Loads the images, from the first one when the list starts again.
+		 *
+		 * @param {boolean} again
+		 */
+		function load(again) {
+			var url = panel.getAttribute('data-panel');
+			var start = again ? 0 : next;
+
+			return fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 'start=' + start, {
+				credentials: 'same-origin',
+				headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			}).then(json).then(function (answer) {
+				if (again) {
+					list.textContent = '';
+				}
+				answer.images.forEach(add);
+				usage.textContent = answer.usage;
+				next = answer.next;
+				more.hidden = !answer.more;
+				loaded = true;
+			}).catch(function (error) {
+				say(error.message || panel.getAttribute('data-failed'));
+			});
+		}
+
+		toggle.addEventListener('click', function () {
+			var open = box.hidden;
+
+			box.hidden = !open;
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+			if (open && !loaded) {
+				load(true);
+			}
+		});
+
+		more.addEventListener('click', function () {
+			load(false);
+		});
+
+		panel.addEventListener('bryxfr-imagehost-sent', function () {
+			if (loaded) {
+				load(true);
+			}
+		});
+	}
+
+	/**
 	 * Wires one sending panel.
 	 *
 	 * @param {HTMLElement} panel
@@ -68,6 +201,7 @@
 			}).then(function (answer) {
 				insert(textarea, answer.bbcode + '\n');
 				say(panel.getAttribute('data-sent'));
+				panel.dispatchEvent(new CustomEvent('bryxfr-imagehost-sent'));
 			}).catch(function (error) {
 				say(error.message || panel.getAttribute('data-failed'));
 			});
@@ -87,6 +221,8 @@
 				return TYPES.indexOf(file.type) !== -1;
 			});
 		}
+
+		mine(panel, textarea, say);
 
 		panel.querySelector('.bryxfr-imagehost-choose').addEventListener('click', function () {
 			input.click();

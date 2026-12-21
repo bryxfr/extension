@@ -11,8 +11,10 @@
 namespace bryxfr\imagehost;
 
 /**
- * Checks a sent image and draws it again with GD: what is kept holds only pixels, without metadata nor anything
- * hidden in the original file. Photos are turned upright and large images made smaller.
+ * Checks a sent image and draws it again with GD: what is kept holds only pixels and the colour profile, without
+ * metadata nor anything hidden in the original file. Photos are turned upright, large images made smaller and, when
+ * GD can write it, every still image is converted to WebP, much lighter. Animations are kept as sent, only cleaned
+ * of their comments and metadata: GD would keep their first frame alone.
  */
 class processor
 {
@@ -22,8 +24,11 @@ class processor
 	/** @var int Longest side read */
 	const MAX_SIDE = 8000;
 
-	/** @var int Quality of JPEG and WebP images */
+	/** @var int Quality of JPEG images */
 	const QUALITY = 85;
+
+	/** @var int Quality of WebP images */
+	const WEBP_QUALITY = 82;
 
 	/** @var array Format kept for each image type */
 	const FORMATS = array(
@@ -34,42 +39,73 @@ class processor
 	);
 
 	/**
+	 * Whether GD can write WebP images on this server.
+	 *
+	 * @return bool
+	 */
+	public static function webp_supported()
+	{
+		return function_exists('imagewebp') && defined('IMG_WEBP') && (imagetypes() & IMG_WEBP);
+	}
+
+	/**
 	 * Reads, checks and encodes an image again.
 	 *
 	 * @param string	$file		Sent file
 	 * @param int		$max_side	Longest side kept, 0 to keep the size
+	 * @param bool		$webp		Convert still images to WebP when GD can write it
 	 * @return array data, ext, width, height
 	 * @throws \RuntimeException With a language key when the image is refused
 	 */
-	public function process($file, $max_side)
+	public function process($file, $max_side, $webp = true)
 	{
-		$info = @getimagesize($file);
-		if ($info === false || !isset(self::FORMATS[$info[2]]) || ($info[2] === IMAGETYPE_WEBP && !function_exists('imagewebp')))
+		$bytes = (string) @file_get_contents($file);
+		$info = @getimagesizefromstring($bytes);
+
+		if ($info === false || !isset(self::FORMATS[$info[2]]) || ($info[2] === IMAGETYPE_WEBP && !function_exists('imagecreatefromwebp')))
 		{
 			throw new \RuntimeException('BRYXFR_IMAGEHOST_INVALID');
 		}
 
-		list($width, $height) = $info;
+		list($width, $height, $type) = $info;
+
 		if ($width < 1 || $height < 1 || $width > self::MAX_SIDE || $height > self::MAX_SIDE || $width * $height > self::MAX_PIXELS)
 		{
 			throw new \RuntimeException('BRYXFR_IMAGEHOST_TOO_WIDE');
 		}
 
-		$image = @imagecreatefromstring((string) file_get_contents($file));
+		// Animations are kept as sent, at their size, cleaned of their comments and metadata.
+		if (profile::animated($bytes, $type))
+		{
+			$data = profile::clean_animation($bytes, $type);
+
+			if ($data === null)
+			{
+				throw new \RuntimeException('BRYXFR_IMAGEHOST_INVALID');
+			}
+
+			return array('data' => $data, 'ext' => self::FORMATS[$type], 'width' => $width, 'height' => $height);
+		}
+
+		$icc = profile::read($bytes, $type);
+		$image = @imagecreatefromstring($bytes);
+		unset($bytes);
+
 		if ($image === false)
 		{
 			throw new \RuntimeException('BRYXFR_IMAGEHOST_INVALID');
 		}
 
-		$ext = self::FORMATS[$info[2]];
-		if ($ext === 'jpg')
+		if ($type === IMAGETYPE_JPEG)
 		{
 			$image = self::upright($image, self::orientation($file));
 		}
 
-		$image = self::shrink($image, (int) $max_side, $ext);
+		$ext = ($webp && self::webp_supported()) ? 'webp' : self::FORMATS[$type];
+		$image = self::shrink($image, (int) $max_side, self::FORMATS[$type]);
+		$data = self::encode($image, $ext);
 		$result = array(
-			'data'		=> self::encode($image, $ext),
+			'data'		=> ($data !== '') ? profile::embed($data, $ext, $icc) : '',
 			'ext'		=> $ext,
 			'width'		=> imagesx($image),
 			'height'	=> imagesy($image),
@@ -154,8 +190,12 @@ class processor
 			break;
 
 			case 'webp':
+				if (!imageistruecolor($image))
+				{
+					imagepalettetotruecolor($image);
+				}
 				imagesavealpha($image, true);
-				imagewebp($image, null, self::QUALITY);
+				imagewebp($image, null, self::WEBP_QUALITY);
 			break;
 		}
 

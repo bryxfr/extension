@@ -12,6 +12,7 @@ namespace bryxfr\imagehost\acp;
 
 use bryxfr\imagehost\controller\main;
 use bryxfr\imagehost\images;
+use bryxfr\imagehost\processor;
 
 /**
  * ACP module: settings, space used and the latest images, which can be deleted.
@@ -30,6 +31,7 @@ class main_module
 		'user_limit'	=> array(1, 100000),
 		'board_limit'	=> array(1, 1000000),
 		'max_side'		=> array(0, 8000),
+		'daily_limit'	=> array(0, 10000),
 	);
 
 	/** @var string */
@@ -66,14 +68,39 @@ class main_module
 		$this->page_title = 'ACP_BRYXFR_IMAGEHOST_MANAGE';
 		add_form_key(self::FORM_KEY);
 
-		$values = array('enabled' => (int) $config['bryxfr_imagehost_enabled']);
+		$values = array(
+			'enabled'	=> (int) $config['bryxfr_imagehost_enabled'],
+			'webp'		=> (int) $config['bryxfr_imagehost_webp'],
+		);
 		foreach (array_keys(self::LIMITS) as $name)
 		{
 			$values[$name] = (int) $config['bryxfr_imagehost_' . $name];
 		}
 		$errors = array();
 
-		if ($request->is_set_post('delete_images'))
+		if ($request->is_set_post('delete_address'))
+		{
+			$address = $request->variable('address', '', true);
+			$row = $images->from_address($address);
+
+			if (!$row)
+			{
+				trigger_error($language->lang('BRYXFR_IMAGEHOST_ACP_ADDRESS_UNKNOWN') . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+
+			if (confirm_box(true))
+			{
+				$images->delete(array($row));
+				$log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_IMAGEHOST_DELETED', false, array(1));
+				trigger_error($language->lang('BRYXFR_IMAGEHOST_ACP_DELETED', 1) . adm_back_link($this->u_action));
+			}
+
+			confirm_box(false, $language->lang('BRYXFR_IMAGEHOST_ACP_DELETE_CONFIRM', 1), build_hidden_fields(array(
+				'delete_address'	=> 1,
+				'address'			=> $address,
+			)));
+		}
+		else if ($request->is_set_post('delete_images'))
 		{
 			$rows = $images->get($request->variable('images', array(0)));
 
@@ -99,6 +126,7 @@ class main_module
 			}
 
 			$values['enabled'] = $request->variable('enabled', 0) ? 1 : 0;
+			$values['webp'] = $request->variable('webp', 0) ? 1 : 0;
 			foreach (self::LIMITS as $name => $limits)
 			{
 				$values[$name] = $request->variable($name, 0);
@@ -130,7 +158,7 @@ class main_module
 			}
 		}
 
-		$this->list_images($images, $phpbb_container->get('pagination'), $request, $template, $user);
+		$this->list_images($images, $phpbb_container->get('pagination'), $request, $template, $user, $language);
 
 		$usage = $images->usage();
 		$upload_max = min(self::ini_bytes(ini_get('upload_max_filesize')), self::ini_bytes(ini_get('post_max_size')));
@@ -138,6 +166,9 @@ class main_module
 		$template->assign_vars(array(
 			'BRYXFR_IMAGEHOST_ERRORS'		=> implode('<br />', $errors),
 			'BRYXFR_IMAGEHOST_ENABLED'		=> $values['enabled'],
+			'BRYXFR_IMAGEHOST_WEBP'			=> $values['webp'],
+			'BRYXFR_IMAGEHOST_WEBP_MISSING'	=> !processor::webp_supported(),
+			'BRYXFR_IMAGEHOST_DAILY_LIMIT'	=> $values['daily_limit'],
 			'BRYXFR_IMAGEHOST_FILE_LIMIT'	=> $values['file_limit'],
 			'BRYXFR_IMAGEHOST_USER_LIMIT'	=> $values['user_limit'],
 			'BRYXFR_IMAGEHOST_BOARD_LIMIT'	=> $values['board_limit'],
@@ -149,21 +180,45 @@ class main_module
 	}
 
 	/**
-	 * Latest images of the board.
+	 * Latest images of the board, or of one member when a name is given.
 	 *
 	 * @param images								$images
 	 * @param \phpbb\pagination						$pagination
 	 * @param \phpbb\request\request_interface		$request
 	 * @param \phpbb\template\template				$template
 	 * @param \phpbb\user							$user
+	 * @param \phpbb\language\language				$language
 	 * @return void
 	 */
-	protected function list_images(images $images, \phpbb\pagination $pagination, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
+	protected function list_images(images $images, \phpbb\pagination $pagination, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user, \phpbb\language\language $language)
 	{
-		$total = $images->usage()['count'];
-		$start = $pagination->validate_start($request->variable('start', 0), self::PER_PAGE, $total);
+		$username = $request->variable('member', '', true);
+		$user_id = 0;
+		$u_list = $this->u_action;
 
-		foreach ($images->latest($start, self::PER_PAGE) as $row)
+		if ($username !== '')
+		{
+			global $phpbb_root_path, $phpEx;
+
+			if (!function_exists('user_get_id_name'))
+			{
+				include($phpbb_root_path . 'includes/functions_user.' . $phpEx);
+			}
+
+			$user_ids = array();
+			$names = array($username);
+			user_get_id_name($user_ids, $names);
+			$user_id = $user_ids ? (int) reset($user_ids) : -1;
+			$u_list .= '&amp;member=' . urlencode($username);
+
+			$template->assign_var('BRYXFR_IMAGEHOST_MEMBER_UNKNOWN', $user_id < 0 ? $language->lang('NO_USER') : '');
+		}
+
+		$total = $user_id < 0 ? 0 : $images->usage(max(0, $user_id))['count'];
+		$start = $pagination->validate_start($request->variable('start', 0), self::PER_PAGE, $total);
+		$rows = $user_id < 0 ? array() : $images->latest($start, self::PER_PAGE, $user_id);
+
+		foreach ($rows as $row)
 		{
 			$template->assign_block_vars('bryxfr_imagehost_images', array(
 				'ID'		=> (int) $row['image_id'],
@@ -176,7 +231,15 @@ class main_module
 			));
 		}
 
-		$pagination->generate_template_pagination($this->u_action, 'pagination', 'start', $total, self::PER_PAGE, $start);
+		// The filter is sent with GET, which drops the query of the action: it is sent again as hidden fields
+		$query = array();
+		parse_str((string) parse_url(htmlspecialchars_decode($this->u_action), PHP_URL_QUERY), $query);
+
+		$pagination->generate_template_pagination($u_list, 'pagination', 'start', $total, self::PER_PAGE, $start);
+		$template->assign_vars(array(
+			'BRYXFR_IMAGEHOST_MEMBER'		=> $username,
+			'S_BRYXFR_IMAGEHOST_HIDDEN'		=> build_hidden_fields($query),
+		));
 	}
 
 	/**

@@ -30,6 +30,8 @@ $lang = array_merge($lang, array(
 	'BRYXFR_IMAGEHOST_TOO_WIDE'		=> 'L’image est trop grande : %d pixels par côté et 16 mégapixels au plus.',
 	'BRYXFR_IMAGEHOST_QUOTA'		=> 'Il n’y a plus de place pour cette image, pour vous ou pour le forum.',
 	'BRYXFR_IMAGEHOST_STORAGE'		=> 'L’image n’a pas pu être enregistrée. Réessayez plus tard.',
+	'BRYXFR_IMAGEHOST_TOO_FAST'		=> 'Vous avez essayé d’envoyer plus de %1$d images en %2$d minutes. Veuillez patienter un peu.',
+	'BRYXFR_IMAGEHOST_DAILY'		=> 'Vous avez déjà envoyé %d images ces dernières 24 heures. Veuillez réessayer plus tard.',
 
 	'BRYXFR_IMAGEHOST_MINE'			=> 'Mes images',
 	'BRYXFR_IMAGEHOST_MINE_EXPLAIN'	=> 'Copiez le BBCode d’une image pour l’afficher dans un message. Une image supprimée disparaît de tous les messages qui l’affichent.',
@@ -45,4 +47,11 @@ $lang = array_merge($lang, array(
 	'BRYXFR_IMAGEHOST_DELETE_CONFIRM'	=> 'Supprimer définitivement cette image ? Elle disparaîtra de tous les messages qui l’affichent.',
 	'BRYXFR_IMAGEHOST_DELETED'		=> 'L’image a été supprimée.',
 	'BRYXFR_IMAGEHOST_BACK'			=> '%sRetour à mes images%s',
+
+	'BRYXFR_IMAGEHOST_PANEL_USAGE'	=> '%1$s utilisés sur %2$s, %3$d images sur %4$s ces dernières 24 heures.',
+	'BRYXFR_IMAGEHOST_INSERT'		=> 'Insérer',
+	'BRYXFR_IMAGEHOST_INSERTED'		=> 'Image insérée.',
+	'BRYXFR_IMAGEHOST_DELETE_SURE'	=> 'Cliquez encore pour supprimer',
+	'BRYXFR_IMAGEHOST_MORE'			=> 'Plus d’images',
+	'BRYXFR_IMAGEHOST_ALL_MINE'		=> 'Gérer toutes mes images',
 ));

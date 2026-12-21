@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.36] - 2026-12-21
+
+### Modifié
+- Image Hosting 1.0.1 : images fixes en WebP, profil de couleurs gardé, animations gardées, limites d’envoi, panneau « Mes images » dans l’éditeur, filtre et suppression par adresse dans l’ACP (#44).
+
 ## [0.0.35] - 2026-12-21
 
 ### Modifié

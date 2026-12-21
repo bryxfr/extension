@@ -139,18 +139,20 @@ class images
 	}
 
 	/**
-	 * Latest images of all members, with the name of their author.
+	 * Latest images of all members, or of one member, with the name of their author.
 	 *
 	 * @param int $start
 	 * @param int $limit
+	 * @param int $user_id	0 for every member
 	 * @return array
 	 */
-	public function latest($start, $limit)
+	public function latest($start, $limit, $user_id = 0)
 	{
 		$sql = 'SELECT i.*, u.username, u.user_colour
 			FROM ' . $this->table . ' i
 			LEFT JOIN ' . USERS_TABLE . ' u
 				ON u.user_id = i.user_id
+			' . ($user_id ? 'WHERE i.user_id = ' . (int) $user_id : '') . '
 			ORDER BY i.image_id DESC';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 		$rows = $this->db->sql_fetchrowset($result);
@@ -178,6 +180,50 @@ class images
 			'count'	=> (int) $row['images'],
 			'bytes'	=> (int) $row['bytes'],
 		);
+	}
+
+	/**
+	 * Images sent by a member since a time, to limit the sending per day.
+	 *
+	 * @param int $user_id
+	 * @param int $time
+	 * @return int
+	 */
+	public function sent_since($user_id, $time)
+	{
+		$sql = 'SELECT COUNT(image_id) AS images
+			FROM ' . $this->table . '
+			WHERE user_id = ' . (int) $user_id . '
+				AND image_time > ' . (int) $time;
+		$result = $this->db->sql_query($sql);
+		$count = (int) $this->db->sql_fetchfield('images');
+		$this->db->sql_freeresult($result);
+
+		return $count;
+	}
+
+	/**
+	 * Image found from its public address.
+	 *
+	 * @param string $address Address or path of the image, ending with {key}.{ext}
+	 * @return array|null
+	 */
+	public function from_address($address)
+	{
+		if (!preg_match('#/imagehost/([a-f0-9]{32})\.(jpg|png|gif|webp)(?:[?\#].*)?\z#', trim($address), $match))
+		{
+			return null;
+		}
+
+		$sql = 'SELECT *
+			FROM ' . $this->table . "
+			WHERE image_key = '" . $this->db->sql_escape($match[1]) . "'
+				AND image_ext = '" . $this->db->sql_escape($match[2]) . "'";
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $row ?: null;
 	}
 
 	/**

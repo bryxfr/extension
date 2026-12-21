@@ -19,6 +19,10 @@
 			<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_IMAGEHOST_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_IMAGEHOST_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
 		</dl>
 		<dl>
+			<dt><label for="webp">{{ lang('BRYXFR_IMAGEHOST_ACP_WEBP') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_IMAGEHOST_ACP_WEBP_EXPLAIN') }}</span>{% if BRYXFR_IMAGEHOST_WEBP_MISSING %}<br /><span class="error">{{ lang('BRYXFR_IMAGEHOST_ACP_WEBP_MISSING') }}</span>{% endif %}</dt>
+			<dd><label><input type="radio" class="radio" name="webp" id="webp" value="1"{% if BRYXFR_IMAGEHOST_WEBP %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="webp" value="0"{% if not BRYXFR_IMAGEHOST_WEBP %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+		</dl>
+		<dl>
 			<dt><label for="file_limit">{{ lang('BRYXFR_IMAGEHOST_ACP_FILE_LIMIT') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_IMAGEHOST_ACP_FILE_LIMIT_EXPLAIN') }}</span></dt>
 			<dd><input type="number" name="file_limit" id="file_limit" min="1" max="100" value="{{ BRYXFR_IMAGEHOST_FILE_LIMIT }}" /> {{ lang('MIB') }}</dd>
 		</dl>
@@ -34,6 +38,10 @@
 			<dt><label for="max_side">{{ lang('BRYXFR_IMAGEHOST_ACP_MAX_SIDE') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_IMAGEHOST_ACP_MAX_SIDE_EXPLAIN') }}</span></dt>
 			<dd><input type="number" name="max_side" id="max_side" min="0" max="8000" value="{{ BRYXFR_IMAGEHOST_MAX_SIDE }}" /> {{ lang('PIXEL') }}</dd>
 		</dl>
+		<dl>
+			<dt><label for="daily_limit">{{ lang('BRYXFR_IMAGEHOST_ACP_DAILY_LIMIT') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_IMAGEHOST_ACP_DAILY_LIMIT_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="daily_limit" id="daily_limit" min="0" max="10000" value="{{ BRYXFR_IMAGEHOST_DAILY_LIMIT }}" /></dd>
+		</dl>
 		<p class="submit-buttons">
 			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
 			{{ S_FORM_TOKEN }}
@@ -41,10 +49,36 @@
 	</fieldset>
 </form>
 
-<form id="bryxfr_imagehost_images" method="post" action="{{ U_ACTION }}">
+<form id="bryxfr_imagehost_address" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('BRYXFR_IMAGEHOST_ACP_ADDRESS') }}</legend>
+		<dl>
+			<dt><label for="address">{{ lang('BRYXFR_IMAGEHOST_ACP_ADDRESS_LABEL') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_IMAGEHOST_ACP_ADDRESS_EXPLAIN') }}</span></dt>
+			<dd><input type="text" class="inputbox autowidth" name="address" id="address" size="60" maxlength="255" value="" /></dd>
+		</dl>
+		<p class="submit-buttons">
+			<input class="button2" type="submit" name="delete_address" value="{{ lang('DELETE') }}" />
+		</p>
+	</fieldset>
+</form>
+
+<form id="bryxfr_imagehost_filter" method="get" action="{{ U_ACTION }}">
 	<fieldset>
 		<legend>{{ lang('BRYXFR_IMAGEHOST_ACP_IMAGES') }}</legend>
 		<p>{{ BRYXFR_IMAGEHOST_TOTAL }}</p>
+		<dl>
+			<dt><label for="member">{{ lang('BRYXFR_IMAGEHOST_ACP_MEMBER') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_IMAGEHOST_ACP_MEMBER_EXPLAIN') }}</span>{% if BRYXFR_IMAGEHOST_MEMBER_UNKNOWN %}<br /><span class="error">{{ BRYXFR_IMAGEHOST_MEMBER_UNKNOWN }}</span>{% endif %}</dt>
+			<dd>
+				<input type="text" class="inputbox autowidth" name="member" id="member" size="25" maxlength="255" value="{{ BRYXFR_IMAGEHOST_MEMBER }}" />
+				<input class="button2" type="submit" value="{{ lang('BRYXFR_IMAGEHOST_ACP_FILTER') }}" />
+				{{ S_BRYXFR_IMAGEHOST_HIDDEN }}
+			</dd>
+		</dl>
+	</fieldset>
+</form>
+
+<form id="bryxfr_imagehost_images" method="post" action="{{ U_ACTION }}">
+	<fieldset>
 
 		{% if bryxfr_imagehost_images %}
 			<table class="table1 zebra-table">

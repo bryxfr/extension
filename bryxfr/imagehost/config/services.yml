@@ -15,6 +15,7 @@ services:
             - '@bryxfr.imagehost.images'
             - '@bryxfr.imagehost.processor'
             - '@auth'
+            - '@cache.driver'
             - '@config'
             - '@controller.helper'
             - '@language'
