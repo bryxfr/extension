@@ -14,8 +14,18 @@ services:
             - '@template'
             - '%core.root_path%'
             - '%core.php_ext%'
+            - '@bryxfr.seourls.watcher'
         tags:
             - { name: event.listener }
+
+    bryxfr.seourls.watcher:
+        class: bryxfr\seourls\watcher
+        arguments:
+            - '@bryxfr.seourls.htaccess'
+            - '@config'
+            - '@log'
+            - '@user'
+            - '%core.root_path%'
 
     bryxfr.seourls.htaccess:
         class: bryxfr\seourls\htaccess

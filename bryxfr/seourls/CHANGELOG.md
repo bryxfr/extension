@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Liens lisibles coupés automatiquement quand les règles disparaissent du `.htaccess` (bloc effacé par l’hébergeur, fichier supprimé ou illisible), puis réactivés tout seuls quand elles reviennent (régénération dans l’ACP ou lignes collées à la main) : plus d’erreurs 404 en attendant le passage d’un administrateur (issue #24).
+- Contrôle léger à chaque requête : la date de modification et la taille du `.htaccess` sont comparées à celles enregistrées dans la clé `bryxfr_seourls_htaccess` (non mise en cache) ; le fichier n’est relu que lorsqu’il a changé.
+- Journal : `LOG_BRYXFR_SEOURLS_LINKS_OFF` (journal critique) et `LOG_BRYXFR_SEOURLS_LINKS_ON` (journal d’administration), seulement quand l’état change.
+- Des règles modifiées ou déplacées laissent les liens actifs (avertissement ACP seulement). La suppression des données retire aussi la clé `bryxfr_seourls_htaccess`.
+
 ## 1.0.2
 
 - Protection des règles du `.htaccess` contre les panneaux d’hébergeur (LWS, o2switch…) qui réécrivent ce fichier (issue #23) :

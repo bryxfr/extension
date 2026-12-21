@@ -54,6 +54,9 @@ class listener implements EventSubscriberInterface
 	/** @var string */
 	protected $php_ext;
 
+	/** @var \bryxfr\seourls\watcher|null */
+	protected $watcher;
+
 	/**
 	 * Constructor
 	 *
@@ -63,6 +66,7 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\template\template|null		$template	Template
 	 * @param string							$root_path	phpBB root path
 	 * @param string							$php_ext	PHP file extension
+	 * @param \bryxfr\seourls\watcher|null		$watcher	Rules of the .htaccess file watched
 	 */
 	public function __construct(
 		\bryxfr\seourls\names $names,
@@ -70,7 +74,8 @@ class listener implements EventSubscriberInterface
 		?\phpbb\config\config $config = null,
 		?\phpbb\template\template $template = null,
 		string $root_path = './',
-		string $php_ext = 'php'
+		string $php_ext = 'php',
+		?\bryxfr\seourls\watcher $watcher = null
 	)
 	{
 		$this->names = $names;
@@ -79,16 +84,18 @@ class listener implements EventSubscriberInterface
 		$this->template = $template;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
+		$this->watcher = $watcher;
 	}
 
 	/**
-	 * Readable URLs only when the web server sends them to phpBB (rules written at activation); otherwise phpBB URLs.
+	 * Readable URLs only when the web server sends them to phpBB (rules written at activation and still in the
+	 * .htaccess file); otherwise phpBB URLs.
 	 *
 	 * @return bool
 	 */
 	protected function active(): bool
 	{
-		return $this->config !== null && !empty($this->config[self::RULES]);
+		return $this->config !== null && !empty($this->config[self::RULES]) && ($this->watcher === null || $this->watcher->in_place());
 	}
 
 	/**

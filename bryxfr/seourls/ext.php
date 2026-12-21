@@ -81,6 +81,7 @@ class ext extends \phpbb\extension\base
 		{
 			$this->htaccess(false);
 			$this->container->get('config')->delete(event\listener::RULES);
+			$this->container->get('config')->delete(watcher::SIGNATURE);
 		}
 
 		return parent::purge_step($old_state);
