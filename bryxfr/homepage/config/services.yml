@@ -3,6 +3,7 @@ services:
         class: bryxfr\homepage\settings
         arguments:
             - '@config_text'
+            - '@cache.driver'
 
     bryxfr.homepage.panel:
         class: bryxfr\homepage\panel
@@ -10,6 +11,7 @@ services:
             - '@bryxfr.homepage.settings'
             - '@auth'
             - '@cache.driver'
+            - '@config'
             - '@dbal.conn'
             - '@language'
             - '@template'

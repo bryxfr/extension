@@ -2,24 +2,36 @@
 	{% INCLUDECSS '@bryxfr_homepage/homepage.css' %}
 	<div class="bryxfr-homepage bryxfr-homepage-{{ BRYXFR_HOMEPAGE_LAYOUT }}">
 		{% for block in bryxfr_homepage_blocks %}
-			<section class="panel bryxfr-homepage-block bryxfr-homepage-{{ block.NAME }}">
-				<div class="inner">
-					<h3>{{ block.TITLE }}</h3>
-					{% if block.TEXT %}
-						<div class="content">{{ block.TEXT }}</div>
-					{% elseif block.links %}
-						<ul class="bryxfr-homepage-links">
-							{% for link in block.links %}<li><a href="{{ link.URL }}">{{ link.LABEL }}</a></li>{% endfor %}
-						</ul>
-					{% elseif block.news %}
-						<ul class="bryxfr-homepage-news">
-							{% for topic in block.news %}
-								<li><a href="{{ topic.U_TOPIC }}" class="topictitle">{{ topic.TITLE }}</a><br /><span>{{ lang('POST_BY_AUTHOR') }} {{ topic.AUTHOR }} &raquo; {{ topic.TIME }} &raquo; {{ topic.FORUM }}</span></li>
-							{% endfor %}
-						</ul>
-					{% endif %}
+			{% if block.NAME == 'welcome' %}
+				<div class="bryxfr-homepage-banner bryxfr-homepage-wide">
+					<h2>{{ block.TITLE }}</h2>
+					{% if block.TEXT %}<div class="content">{{ block.TEXT }}</div>{% endif %}
 				</div>
-			</section>
+			{% elseif block.NAME == 'links' %}
+				<nav class="bryxfr-homepage-links bryxfr-homepage-wide" aria-label="{{ block.TITLE }}">
+					{% for link in block.links %}<a href="{{ link.URL }}">{{ link.LABEL }}</a>{% endfor %}
+				</nav>
+			{% else %}
+				<section class="bryxfr-homepage-block bryxfr-homepage-{{ block.NAME }}">
+					<h3>{{ block.TITLE }}</h3>
+					{% if block.NAME == 'news' %}
+						{% if block.news %}
+							<ul class="bryxfr-homepage-items">
+								{% for item in block.news %}
+									<li>
+										<a href="{{ item.U_TOPIC }}" class="topictitle">{{ item.TITLE }}</a>
+										<div class="bryxfr-homepage-meta"><span><a href="{{ item.U_FORUM }}">{{ item.FORUM }}</a></span><span>{{ item.AUTHOR }}</span><span>{{ item.TIME }}</span></div>
+									</li>
+								{% endfor %}
+							</ul>
+						{% else %}
+							<p class="bryxfr-homepage-empty">{{ lang('BRYXFR_HOMEPAGE_NEWS_EMPTY') }}</p>
+						{% endif %}
+					{% else %}
+						<div class="content">{{ block.TEXT }}</div>
+					{% endif %}
+				</section>
+			{% endif %}
 		{% endfor %}
 	</div>
 {% endif %}

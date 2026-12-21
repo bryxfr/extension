@@ -4,6 +4,13 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.33] - 2026-12-21
+
+### Modifié
+- Extension `bryxfr/homepage` (Home Panel) 1.0.2 : bannière de bienvenue, barre de
+  liens rapides, actualités au choix (nouveaux sujets, sujets actifs,
+  messages récents) par forum, réglages en cache (issue #41).
+
 ## [0.0.32] - 2026-12-21
 
 ### Modifié

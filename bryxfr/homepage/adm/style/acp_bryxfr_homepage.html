@@ -54,6 +54,14 @@
 	<fieldset>
 		<legend>{{ lang('BRYXFR_HOMEPAGE_NEWS') }}</legend>
 		<dl>
+			<dt><label for="news_source">{{ lang('ACP_BRYXFR_HOMEPAGE_NEWS_SOURCE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_NEWS_SOURCE_EXPLAIN') }}</span></dt>
+			<dd><select name="news_source" id="news_source">{% for source in bryxfr_homepage_sources %}<option value="{{ source.VALUE }}"{% if source.SELECTED %} selected="selected"{% endif %}>{{ source.LABEL }}</option>{% endfor %}</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="news_forums">{{ lang('ACP_BRYXFR_HOMEPAGE_NEWS_FORUMS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_NEWS_FORUMS_EXPLAIN') }}</span></dt>
+			<dd><select name="news_forums[]" id="news_forums" multiple="multiple" size="8">{% for forum in bryxfr_homepage_forums %}<option value="{{ forum.VALUE }}"{% if forum.SELECTED %} selected="selected"{% endif %}>{{ forum.LABEL }}</option>{% endfor %}</select></dd>
+		</dl>
+		<dl>
 			<dt><label for="news_count">{{ lang('ACP_BRYXFR_HOMEPAGE_NEWS_COUNT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_NEWS_COUNT_EXPLAIN') }}</span></dt>
 			<dd><input type="number" name="news_count" id="news_count" min="1" max="{{ BRYXFR_HOMEPAGE_MAX_NEWS }}" value="{{ BRYXFR_HOMEPAGE_NEWS_COUNT }}" /></dd>
 		</dl>

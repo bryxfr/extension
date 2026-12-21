@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Bloc Bienvenue affiché en bannière pleine largeur et liens rapides en barre de boutons pleine largeur ; les autres blocs sont rangés deux par ligne (issue #41).
+- Bloc Actualités (ancien « Derniers sujets ») : choix entre nouveaux sujets, sujets actifs et messages récents, choix des forums, jusqu’à 50 éléments, forum lié, auteur et date ; message quand il n’y a rien à afficher.
+- `{SITENAME}` remplacé par le nom du forum dans les titres et les textes.
+- Réglages gardés dans le cache de phpBB : l’index n’interroge plus la base pour le panneau.
+- Nouvelle feuille de style, compatible avec les couleurs de Night Mode.
+
 ## 1.0.1
 
 - La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).

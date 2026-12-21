@@ -27,11 +27,20 @@ class settings
 	/** @var array Layouts */
 	const LAYOUTS = array('grid', 'stacked');
 
+	/** @var array Blocks always spanning the whole width: the welcome banner and the quick links bar */
+	const WIDE_BLOCKS = array('welcome', 'links');
+
 	/** @var int Most links in the links block */
 	const MAX_LINKS = 20;
 
 	/** @var int Most topics in the news block */
-	const MAX_NEWS = 20;
+	const MAX_NEWS = 50;
+
+	/** @var array Sources of the news block: new topics, active topics (latest reply), recent posts */
+	const NEWS_SOURCES = array('topics', 'active', 'posts');
+
+	/** @var string Cache entry of the decoded settings */
+	const CACHE_KEY = '_bryxfr_homepage_settings';
 
 	/** @var \phpbb\config\db_text */
 	protected $config_text;
@@ -39,14 +48,19 @@ class settings
 	/** @var array|null */
 	protected $settings;
 
+	/** @var \phpbb\cache\driver\driver_interface */
+	protected $cache;
+
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\config\db_text $config_text
+	 * @param \phpbb\config\db_text					$config_text
+	 * @param \phpbb\cache\driver\driver_interface	$cache
 	 */
-	public function __construct(\phpbb\config\db_text $config_text)
+	public function __construct(\phpbb\config\db_text $config_text, \phpbb\cache\driver\driver_interface $cache)
 	{
 		$this->config_text = $config_text;
+		$this->cache = $cache;
 	}
 
 	/**
@@ -68,13 +82,14 @@ class settings
 			),
 			'welcome'	=> $text,
 			'links'		=> array('title' => '', 'items' => array()),
-			'news'		=> array('title' => '', 'count' => 5),
+			'news'		=> array('title' => '', 'source' => 'topics', 'forums' => array(), 'count' => 5),
 			'context'	=> $text,
 		);
 	}
 
 	/**
-	 * Settings, completed with the defaults.
+	 * Settings, completed with the defaults. They are kept in the cache of phpBB, so that the board index does not
+	 * query the database for the panel; the entry is renewed on save.
 	 *
 	 * @return array
 	 */
@@ -82,8 +97,16 @@ class settings
 	{
 		if ($this->settings === null)
 		{
-			$stored = json_decode((string) $this->config_text->get(self::KEY), true);
-			$this->settings = self::merge(self::defaults(), is_array($stored) ? $stored : array());
+			$settings = $this->cache->get(self::CACHE_KEY);
+
+			if (!is_array($settings))
+			{
+				$stored = json_decode((string) $this->config_text->get(self::KEY), true);
+				$settings = self::merge(self::defaults(), is_array($stored) ? $stored : array());
+				$this->cache->put(self::CACHE_KEY, $settings);
+			}
+
+			$this->settings = $settings;
 		}
 
 		return $this->settings;
@@ -99,6 +122,7 @@ class settings
 	{
 		$this->settings = self::merge(self::defaults(), $settings);
 		$this->config_text->set(self::KEY, json_encode($this->settings));
+		$this->cache->destroy(self::CACHE_KEY);
 	}
 
 	/**
@@ -138,6 +162,10 @@ class settings
 			if ($key === 'items')
 			{
 				$defaults[$key] = is_array($values[$key]) ? array_values($values[$key]) : array();
+			}
+			else if ($key === 'forums')
+			{
+				$defaults[$key] = is_array($values[$key]) ? array_values(array_unique(array_map('intval', $values[$key]))) : array();
 			}
 			else if (is_array($default))
 			{

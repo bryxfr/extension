@@ -134,6 +134,13 @@ class main_module
 		}
 		$settings['news']['count'] = max(1, min(settings::MAX_NEWS, $count));
 
+		$source = $this->request->variable('news_source', 'topics');
+		$settings['news']['source'] = in_array($source, settings::NEWS_SOURCES, true) ? $source : 'topics';
+
+		// Only forums that can hold posts are kept.
+		$forums = array_map('intval', $this->request->variable('news_forums', array(0)));
+		$settings['news']['forums'] = array_values(array_intersect($forums, array_keys($this->post_forums())));
+
 		$settings['links']['items'] = array();
 		$lines = preg_split('/\R/', $this->request->variable('links', '', true));
 		foreach ($lines as $number => $line)
@@ -159,6 +166,43 @@ class main_module
 		}
 
 		return $settings;
+	}
+
+	/**
+	 * Forums that can hold posts, in the order of the board, with their depth.
+	 *
+	 * @return array Forums by id: name, depth
+	 */
+	protected function post_forums()
+	{
+		global $phpbb_container;
+
+		/** @var \phpbb\db\driver\driver_interface $db */
+		$db = $phpbb_container->get('dbal.conn');
+
+		$sql = 'SELECT forum_id, forum_name, forum_type, left_id, right_id
+			FROM ' . FORUMS_TABLE . '
+			ORDER BY left_id ASC';
+		$result = $db->sql_query($sql);
+		$forums = $parents = array();
+
+		while ($row = $db->sql_fetchrow($result))
+		{
+			// Parents still open around this forum give its depth.
+			while ($parents && end($parents) < (int) $row['left_id'])
+			{
+				array_pop($parents);
+			}
+
+			if ((int) $row['forum_type'] === FORUM_POST)
+			{
+				$forums[(int) $row['forum_id']] = array('name' => $row['forum_name'], 'depth' => count($parents));
+			}
+			$parents[] = (int) $row['right_id'];
+		}
+		$db->sql_freeresult($result);
+
+		return $forums;
 	}
 
 	/**
@@ -189,6 +233,24 @@ class main_module
 				'VALUE'		=> $layout,
 				'LABEL'		=> $this->language->lang('ACP_BRYXFR_HOMEPAGE_LAYOUT_' . strtoupper($layout)),
 				'SELECTED'	=> $settings['layout'] === $layout,
+			));
+		}
+
+		foreach (settings::NEWS_SOURCES as $source)
+		{
+			$this->template->assign_block_vars('bryxfr_homepage_sources', array(
+				'VALUE'		=> $source,
+				'LABEL'		=> $this->language->lang('ACP_BRYXFR_HOMEPAGE_NEWS_SOURCE_' . strtoupper($source)),
+				'SELECTED'	=> $settings['news']['source'] === $source,
+			));
+		}
+
+		foreach ($this->post_forums() as $forum_id => $forum)
+		{
+			$this->template->assign_block_vars('bryxfr_homepage_forums', array(
+				'VALUE'		=> $forum_id,
+				'LABEL'		=> str_repeat('&nbsp; ', $forum['depth']) . $forum['name'],
+				'SELECTED'	=> in_array($forum_id, $settings['news']['forums'], true),
 			));
 		}
 

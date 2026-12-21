@@ -1,6 +1,6 @@
 # Home Panel (bryxfr/homepage)
 
-Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs que l’administrateur active et ordonne : message de bienvenue, liens rapides, derniers sujets et texte de présentation.
+Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs que l’administrateur active et ordonne : bannière de bienvenue, barre de liens rapides, actualités du forum et texte de présentation.
 
 ## Prérequis
 
@@ -16,17 +16,25 @@ Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs
 
 ## Blocs
 
-- **Bienvenue** : texte avec BBCode, émoticônes et liens.
-- **Liens rapides** : jusqu’à 20 liens, un par ligne sous la forme `libellé | adresse`. L’adresse commence par `https://` ou `http://`, par `/` (adresse du site) ou par `./` (page du forum) ; toute autre forme est refusée.
-- **Derniers sujets** : de 1 à 20 sujets récents des forums que le visiteur peut lire, avec les mêmes exclusions que les flux du forum (forums protégés par un mot de passe et forums exclus des flux). La liste est gardée cinq minutes en cache pour chaque ensemble de forums lisibles.
+- **Bienvenue** : bannière pleine largeur avec un titre et un texte facultatif (BBCode, émoticônes et liens).
+- **Liens rapides** : barre de boutons pleine largeur, jusqu’à 20 liens, un par ligne sous la forme `libellé | adresse`. L’adresse commence par `https://` ou `http://`, par `/` (adresse du site) ou par `./` (page du forum) ; toute autre forme est refusée.
+- **Actualités** : de 1 à 50 éléments, au choix **nouveaux sujets**, **sujets actifs** (réponses les plus récentes, lien vers le dernier message) ou **messages récents** (un par sujet, lien vers le message), avec le forum, l’auteur et la date. On peut limiter le bloc à certains forums. Seuls les forums que le visiteur peut lire sont pris, avec les mêmes exclusions que les flux du forum (forums protégés par un mot de passe et forums exclus des flux). La liste est gardée cinq minutes en cache pour chaque ensemble de forums lisibles.
 - **Présentation** : second texte avec BBCode, par exemple pour les règles ou les événements.
 
-Chaque bloc a une case « Afficher », un ordre et un titre facultatif (titre par défaut sinon). Un bloc sans contenu n’est pas affiché.
+`{SITENAME}` est remplacé par le nom du forum dans les titres et les textes.
+
+Chaque bloc a une case « Afficher », un ordre et un titre facultatif (titre par défaut sinon). Les liens rapides et la présentation sans contenu ne sont pas affichés ; un bloc d’actualités vide l’indique.
 
 ## Mise en page
 
-- **Blocs côte à côte** : les blocs se partagent la largeur et passent l’un sous l’autre sur les petits écrans.
+- La bannière de bienvenue et la barre de liens occupent toujours toute la largeur.
+- **Blocs côte à côte** : les autres blocs sont rangés deux par ligne et passent l’un sous l’autre sur les petits écrans.
 - **Pleine largeur** : un bloc sous l’autre.
+- Couleurs de prosilver, ou de Night Mode quand il est activé (ses variables CSS sont reprises si elles existent).
+
+## Performances
+
+Les réglages sont gardés dans le cache de phpBB : l’index n’interroge pas la base pour le panneau. L’entrée est renouvelée à l’enregistrement.
 
 ## Aperçu
 
@@ -34,7 +42,7 @@ Le bas de la page de réglages montre le panneau enregistré en largeur mobile e
 
 ## Noms
 
-- Réglage `bryxfr_homepage_enabled`, `config_text` `bryxfr_homepage_settings` (JSON), route `bryxfr_homepage_preview`, module ACP `ACP_BRYXFR_HOMEPAGE`, entrées de cache `_bryxfr_homepage_news_*`.
+- Réglage `bryxfr_homepage_enabled`, `config_text` `bryxfr_homepage_settings` (JSON), route `bryxfr_homepage_preview`, module ACP `ACP_BRYXFR_HOMEPAGE`, entrées de cache `_bryxfr_homepage_settings` et `_bryxfr_homepage_news_*`.
 
 ## Désactivation et suppression des données
 

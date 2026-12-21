@@ -27,6 +27,9 @@ class panel
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
+	/** @var \phpbb\config\config */
+	protected $config;
+
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
@@ -51,6 +54,7 @@ class panel
 	 * @param settings								$settings
 	 * @param \phpbb\auth\auth						$auth
 	 * @param \phpbb\cache\driver\driver_interface	$cache
+	 * @param \phpbb\config\config					$config
 	 * @param \phpbb\db\driver\driver_interface		$db
 	 * @param \phpbb\language\language				$language
 	 * @param \phpbb\template\template				$template
@@ -58,11 +62,12 @@ class panel
 	 * @param string								$root_path
 	 * @param string								$php_ext
 	 */
-	public function __construct(settings $settings, \phpbb\auth\auth $auth, \phpbb\cache\driver\driver_interface $cache, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\user $user, $root_path, $php_ext)
+	public function __construct(settings $settings, \phpbb\auth\auth $auth, \phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\template\template $template, \phpbb\user $user, $root_path, $php_ext)
 	{
 		$this->settings = $settings;
 		$this->auth = $auth;
 		$this->cache = $cache;
+		$this->config = $config;
 		$this->db = $db;
 		$this->language = $language;
 		$this->template = $template;
@@ -80,12 +85,15 @@ class panel
 	{
 		$this->language->add_lang('common', 'bryxfr/homepage');
 		$settings = $this->settings->get();
+		$sitename = (string) $this->config['sitename'];
 
 		foreach ($this->settings->blocks() as $name)
 		{
+			$title = ($settings[$name]['title'] !== '') ? $settings[$name]['title'] : $this->language->lang('BRYXFR_HOMEPAGE_' . strtoupper($name));
 			$block = array(
 				'NAME'	=> $name,
-				'TITLE'	=> ($settings[$name]['title'] !== '') ? $settings[$name]['title'] : $this->language->lang('BRYXFR_HOMEPAGE_' . strtoupper($name)),
+				'TITLE'	=> str_replace('{SITENAME}', $sitename, $title),
+				'S_WIDE'	=> in_array($name, settings::WIDE_BLOCKS, true),
 			);
 
 			switch ($name)
@@ -93,7 +101,9 @@ class panel
 				case 'welcome':
 				case 'context':
 					$block['TEXT'] = generate_text_for_display($settings[$name]['text'], $settings[$name]['uid'], $settings[$name]['bitfield'], $settings[$name]['flags']);
-					if ($block['TEXT'] === '')
+					$block['TEXT'] = str_replace('{SITENAME}', $sitename, $block['TEXT']);
+
+					if ($block['TEXT'] === '' && $name === 'context')
 					{
 						continue 2;
 					}
@@ -107,11 +117,7 @@ class panel
 				break;
 
 				case 'news':
-					$news = $this->news($settings['news']['count']);
-					if (!$news)
-					{
-						continue 2;
-					}
+					$news = $this->news($settings['news']);
 				break;
 			}
 
@@ -133,10 +139,11 @@ class panel
 				{
 					$this->template->assign_block_vars('bryxfr_homepage_blocks.news', array(
 						'TITLE'		=> censor_text($row['topic_title']),
-						'AUTHOR'	=> get_username_string('full', $row['topic_poster'], $row['topic_first_poster_name'], $row['topic_first_poster_colour']),
-						'TIME'		=> $this->user->format_date((int) $row['topic_time']),
+						'AUTHOR'	=> get_username_string('full', $row['poster_id'], $row['poster_name'], $row['poster_colour']),
+						'TIME'		=> $this->user->format_date((int) $row['time']),
 						'FORUM'		=> $row['forum_name'],
-						'U_TOPIC'	=> append_sid($this->root_path . 'viewtopic.' . $this->php_ext, 't=' . (int) $row['topic_id']),
+						'U_FORUM'	=> append_sid($this->root_path . 'viewforum.' . $this->php_ext, 'f=' . (int) $row['forum_id']),
+						'U_TOPIC'	=> append_sid($this->root_path . 'viewtopic.' . $this->php_ext, 't=' . (int) $row['topic_id'] . ($row['post_id'] ? '&amp;p=' . (int) $row['post_id'] : '')) . ($row['post_id'] ? '#p' . (int) $row['post_id'] : ''),
 					));
 				}
 			}
@@ -149,31 +156,53 @@ class panel
 	}
 
 	/**
-	 * Latest topics of the forums the user can read, with the same exclusions as the board feeds: no category or
-	 * link, no forum protected by a password and no forum excluded from the feeds. Kept a few minutes in the cache
-	 * for each set of readable forums.
+	 * Forums the news block may list for the current user: forums they can read, with the same exclusions as the
+	 * board feeds (no category or link, no forum protected by a password, no forum excluded from the feeds), limited
+	 * to the chosen forums when there are some.
 	 *
-	 * @param int $count
-	 * @return array
+	 * @param array $chosen Chosen forum ids, empty for all
+	 * @return array Forum names by id
 	 */
-	public function news($count)
+	public function readable_forums(array $chosen = array())
 	{
-		$count = max(1, min(settings::MAX_NEWS, (int) $count));
-
 		$sql = 'SELECT forum_id, forum_name, forum_options
 			FROM ' . FORUMS_TABLE . '
 			WHERE forum_type = ' . FORUM_POST . "
 				AND forum_password = ''";
 		$result = $this->db->sql_query($sql, self::NEWS_TTL);
 		$forums = array();
+
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			if ($this->auth->acl_get('f_read', (int) $row['forum_id']) && !phpbb_optionget(FORUM_OPTION_FEED_EXCLUDE, (int) $row['forum_options']))
+			$forum_id = (int) $row['forum_id'];
+
+			if ((!$chosen || in_array($forum_id, $chosen, true)) && $this->auth->acl_get('f_read', $forum_id)
+				&& !phpbb_optionget(FORUM_OPTION_FEED_EXCLUDE, (int) $row['forum_options']))
 			{
-				$forums[(int) $row['forum_id']] = $row['forum_name'];
+				$forums[$forum_id] = $row['forum_name'];
 			}
 		}
 		$this->db->sql_freeresult($result);
+
+		return $forums;
+	}
+
+	/**
+	 * Items of the news block, from the chosen source:
+	 * - topics: newest topics, by creation date, with their author;
+	 * - active: topics with the latest replies, by date of the last post, with its author;
+	 * - posts: latest posts, one per topic, linked to the post itself.
+	 *
+	 * Only approved content is listed. The list is kept a few minutes in the cache for each set of readable forums.
+	 *
+	 * @param array $news Settings of the block
+	 * @return array Rows: topic_id, post_id (0 for a topic), forum_id, forum_name, topic_title, time, poster_*
+	 */
+	public function news(array $news)
+	{
+		$count = max(1, min(settings::MAX_NEWS, (int) $news['count']));
+		$source = in_array($news['source'], settings::NEWS_SOURCES, true) ? $news['source'] : 'topics';
+		$forums = $this->readable_forums(array_map('intval', (array) $news['forums']));
 
 		if (!$forums)
 		{
@@ -182,30 +211,96 @@ class panel
 
 		$forum_ids = array_keys($forums);
 		sort($forum_ids);
-		$key = '_bryxfr_homepage_news_' . hash('sha256', implode(',', $forum_ids) . '|' . $count);
+		$key = '_bryxfr_homepage_news_' . hash('sha256', implode(',', $forum_ids) . '|' . $source . '|' . $count);
+		$rows = $this->cache->get($key);
 
-		$topics = $this->cache->get($key);
-		if ($topics === false)
+		if ($rows === false)
 		{
-			$sql = 'SELECT topic_id, forum_id, topic_title, topic_time, topic_poster, topic_first_poster_name, topic_first_poster_colour
-				FROM ' . TOPICS_TABLE . '
-				WHERE ' . $this->db->sql_in_set('forum_id', $forum_ids) . '
-					AND topic_visibility = ' . ITEM_APPROVED . '
-					AND topic_status <> ' . ITEM_MOVED . '
-				ORDER BY topic_time DESC, topic_id DESC';
-			$result = $this->db->sql_query_limit($sql, $count);
-			$topics = $this->db->sql_fetchrowset($result);
-			$this->db->sql_freeresult($result);
-
-			$this->cache->put($key, $topics, self::NEWS_TTL);
+			$rows = ($source === 'posts') ? $this->latest_posts($forum_ids, $count) : $this->latest_topics($forum_ids, $count, $source === 'active');
+			$this->cache->put($key, $rows, self::NEWS_TTL);
 		}
 
-		foreach ($topics as &$topic)
+		foreach ($rows as &$row)
 		{
-			$topic['forum_name'] = isset($forums[(int) $topic['forum_id']]) ? $forums[(int) $topic['forum_id']] : '';
+			$row['forum_name'] = isset($forums[(int) $row['forum_id']]) ? $forums[(int) $row['forum_id']] : '';
 		}
-		unset($topic);
+		unset($row);
 
-		return $topics;
+		return $rows;
+	}
+
+	/**
+	 * Newest topics, or topics with the latest replies.
+	 *
+	 * @param array	$forum_ids
+	 * @param int	$count
+	 * @param bool	$active		Sorted by last post instead of creation
+	 * @return array
+	 */
+	protected function latest_topics(array $forum_ids, $count, $active)
+	{
+		$prefix = $active ? 'topic_last_' : 'topic_first_';
+		$sql = 'SELECT topic_id, forum_id, topic_title, ' . ($active ? 'topic_last_post_time' : 'topic_time') . ' AS time,
+				' . ($active ? 'topic_last_poster_id' : 'topic_poster') . ' AS poster_id, ' . $prefix . 'poster_name AS poster_name,
+				' . $prefix . 'poster_colour AS poster_colour' . ($active ? ', topic_last_post_id AS post_id' : '') . '
+			FROM ' . TOPICS_TABLE . '
+			WHERE ' . $this->db->sql_in_set('forum_id', $forum_ids) . '
+				AND topic_visibility = ' . ITEM_APPROVED . '
+				AND topic_status <> ' . ITEM_MOVED . '
+			ORDER BY ' . ($active ? 'topic_last_post_time' : 'topic_time') . ' DESC, topic_id DESC';
+		$result = $this->db->sql_query_limit($sql, $count);
+		$rows = array();
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$row['post_id'] = $active ? (int) $row['post_id'] : 0;
+			$rows[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+
+		return $rows;
+	}
+
+	/**
+	 * Latest posts, one per topic: the topics with the latest posts are read first, then their latest approved post.
+	 *
+	 * @param array	$forum_ids
+	 * @param int	$count
+	 * @return array
+	 */
+	protected function latest_posts(array $forum_ids, $count)
+	{
+		$sql = 'SELECT p.post_id, p.topic_id, p.forum_id, p.post_time AS time, p.poster_id, t.topic_title,
+				u.username AS poster_name, u.user_colour AS poster_colour, p.post_username
+			FROM ' . POSTS_TABLE . ' p
+			JOIN ' . TOPICS_TABLE . ' t ON t.topic_id = p.topic_id
+			JOIN ' . USERS_TABLE . ' u ON u.user_id = p.poster_id
+			WHERE ' . $this->db->sql_in_set('p.forum_id', $forum_ids) . '
+				AND p.post_visibility = ' . ITEM_APPROVED . '
+				AND t.topic_visibility = ' . ITEM_APPROVED . '
+			ORDER BY p.post_time DESC, p.post_id DESC';
+
+		// Several posts of the same topic may come first: a few more rows are read than shown.
+		$result = $this->db->sql_query_limit($sql, $count * 5);
+		$rows = array();
+
+		while (($row = $this->db->sql_fetchrow($result)) && count($rows) < $count)
+		{
+			if (isset($rows[(int) $row['topic_id']]))
+			{
+				continue;
+			}
+
+			// Guests keep the name they posted with.
+			if ((int) $row['poster_id'] === ANONYMOUS && $row['post_username'] !== '')
+			{
+				$row['poster_name'] = $row['post_username'];
+			}
+			unset($row['post_username']);
+			$rows[(int) $row['topic_id']] = $row;
+		}
+		$this->db->sql_freeresult($result);
+
+		return array_values($rows);
 	}
 }
