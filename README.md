@@ -13,6 +13,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
 | `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
+| `bryxfr/bbcodebox/`       | `bryxfr/bbcodebox`       | BBCode Box        |
 | `bryxfr/contactadmin/`    | `bryxfr/contactadmin`    | Contact Admin     |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |

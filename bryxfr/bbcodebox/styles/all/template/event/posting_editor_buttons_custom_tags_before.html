@@ -1,0 +1,15 @@
+{% if S_BRYXFR_BBCB %}
+	{% INCLUDEJS '@bryxfr_bbcodebox/bbcodebox.js' %}
+	<span class="bbcb-toolbar">
+		{% for group in bryxfr_bbcb_groups %}
+			{% if group.codes %}
+				<select class="bbcb-select" aria-label="{{ lang('BRYXFR_BBCB_GROUP_' ~ group.NAME|upper) }}">
+					<option value="">{{ lang('BRYXFR_BBCB_GROUP_' ~ group.NAME|upper) }}</option>
+					{% for code in group.codes %}
+						<option value="{{ code.NAME }}" data-open="{{ code.OPEN|e('html_attr') }}" data-close="{{ code.CLOSE|e('html_attr') }}">{{ lang('BRYXFR_BBCB_LABEL_' ~ code.NAME|upper) }}</option>
+					{% endfor %}
+				</select>
+			{% endif %}
+		{% endfor %}
+	</span>
+{% endif %}

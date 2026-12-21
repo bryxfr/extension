@@ -1,0 +1,4 @@
+bryxfr_bbcodebox_preview:
+    path: /bbcodebox/preview
+    defaults: { _controller: bryxfr.bbcodebox.controller:preview }
+    methods: [POST]

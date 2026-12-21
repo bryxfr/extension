@@ -1,0 +1,30 @@
+services:
+    bryxfr.bbcodebox.settings:
+        class: bryxfr\bbcodebox\settings
+        arguments:
+            - '@config_text'
+
+    bryxfr.bbcodebox.controller:
+        class: bryxfr\bbcodebox\controller\main
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@language'
+            - '@request'
+            - '@user'
+
+    bryxfr.bbcodebox.listener:
+        class: bryxfr\bbcodebox\event\listener
+        arguments:
+            - '@bryxfr.bbcodebox.settings'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }

@@ -1,0 +1,54 @@
+{% include 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BRYXFR_BBCB_MANAGE') }}</h1>
+<p>{{ lang('ACP_BRYXFR_BBCB_EXPLAIN') }}</p>
+
+<form id="bryxfr_bbcodebox" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_BBCB_EDITOR') }}</legend>
+		<dl>
+			<dt><label for="preview">{{ lang('ACP_BRYXFR_BBCB_PREVIEW') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BBCB_PREVIEW_EXPLAIN') }}</span></dt>
+			<dd><label><input type="radio" class="radio" name="preview" id="preview" value="1"{% if BRYXFR_BBCB_PREVIEW %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="preview" value="0"{% if not BRYXFR_BBCB_PREVIEW %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_BBCB_CODES') }}</legend>
+		<p>{{ lang('ACP_BRYXFR_BBCB_GROUPS_EXPLAIN') }}</p>
+
+		<table class="table1 zebra-table">
+			<thead>
+				<tr>
+					<th>{{ lang('ACP_BRYXFR_BBCB_USAGE') }}</th>
+					<th>{{ lang('ACP_BRYXFR_BBCB_OFFERED') }}</th>
+					<th>{{ lang('ACP_BRYXFR_BBCB_GROUPS') }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for code in bryxfr_bbcb_codes %}
+					<tr>
+						<td>
+							<strong>{{ code.USAGE }}</strong> <span class="small">({{ code.GROUP }})</span><br />
+							<span>{{ code.EXPLAIN }}</span>
+							{% if code.S_TAKEN %}<br /><span class="error">{{ lang('ACP_BRYXFR_BBCB_TAKEN') }}</span>{% endif %}
+						</td>
+						<td class="centered-text"><input type="checkbox" class="radio" name="offered[{{ code.NAME }}]" value="1"{% if code.S_OFFERED %} checked="checked"{% endif %} /></td>
+						<td>
+							<select name="groups_{{ code.NAME }}[]" multiple="multiple" size="4">
+								{% for group in code.groups %}<option value="{{ group.ID }}"{% if group.SELECTED %} selected="selected"{% endif %}>{{ group.NAME }}</option>{% endfor %}
+							</select>
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include 'overall_footer.html' %}

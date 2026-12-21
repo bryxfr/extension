@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.25] - 2026-12-21
+
+### Ajouté
+- Extension `bryxfr/bbcodebox` (BBCode Box) 1.0.0, écrite de zéro (lot 4,
+  issue #20), listée dans `README.md`.
+
 ## [0.0.24] - 2026-12-21
 
 ### Ajouté
