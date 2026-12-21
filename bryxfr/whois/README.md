@@ -20,7 +20,10 @@ Recherche Whois moderne (RDAP) d’un nom de domaine ou d’une adresse IP, pour
 - Domaine : identifiant, état, DNSSEC, dates d’enregistrement, d’expiration et de modification, serveurs de noms, contacts publiés (bureau d’enregistrement, signalement d’abus…).
 - Adresse IP : nom et identifiant du réseau, plage, réseaux CIDR, type, pays, réseau parent, dates, contacts (propriétaire, signalement d’abus…).
 - Un résumé en texte brut, prêt à copier, accompagne chaque fiche, avec l’adresse RDAP d’origine.
-- Dans « Qui est en ligne » et dans le détail d’un message du MCP, le lien Whois d’une adresse IP ouvre cette page.
+- Lien **Whois** dans les liens rapides de la barre de navigation, pour les utilisateurs qui ont accès à la page.
+- Les liens Whois de phpBB ouvrent cette page au lieu de la recherche Whois d’origine (port 43, souvent fermé chez les hébergeurs) : « Qui est en ligne », détail d’un message du MCP (adresse du message et autres adresses de l’auteur), fiche d’un membre dans l’ACP.
+- Dans les journaux de l’ACP et du MCP, l’adresse IP de chaque entrée devient un lien vers cette page.
+- Un bouton **Copier** copie le résumé en texte brut (navigateurs qui permettent l’accès au presse-papiers).
 
 ## Sécurité
 
@@ -36,14 +39,14 @@ Recherche Whois moderne (RDAP) d’un nom de domaine ou d’une adresse IP, pour
 
 ## Noms
 
-- Route `bryxfr_whois_lookup`, réglages `bryxfr_whois_user_limit` et `bryxfr_whois_board_limit`, permission `u_bryxfr_whois`, entrées de cache `_bryxfr_whois_*`.
+- Route `bryxfr_whois_lookup`, script `styles/all/template/whois.js`, réglages `bryxfr_whois_user_limit` et `bryxfr_whois_board_limit`, permission `u_bryxfr_whois`, entrées de cache `_bryxfr_whois_*`.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire la page et rend aux liens Whois leur comportement d’origine. La suppression des données retire les réglages et la permission ; le cache se vide à son expiration ou avec « Purger le cache ».
+- La désactivation retire la page et rend aux liens Whois leur comportement d’origine. La suppression des données retire les réglages et la permission, et vide le cache du forum, où l’extension gardait ses résultats et ses compteurs.
 
 ## Limites
 
 - Les registres masquent souvent les coordonnées des particuliers (RGPD) : seules les données publiées apparaissent.
 - Quelques extensions de domaine n’ont pas encore de serveur RDAP : la page l’indique.
-- Les adresses IP des journaux de l’ACP et la liste des autres adresses d’un auteur dans le MCP gardent le lien Whois de phpBB, faute d’événement pour les modifier.
+- Les liens Whois de la fiche d’un membre dans l’ACP et des autres adresses d’un auteur dans le MCP sont réécrits par un petit script, faute d’événement de phpBB : sans JavaScript, ils gardent leur comportement d’origine.

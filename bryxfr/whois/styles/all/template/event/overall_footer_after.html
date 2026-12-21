@@ -1,0 +1,4 @@
+{% if U_BRYXFR_WHOIS_JS and (SCRIPT_NAME == 'mcp' or SCRIPT_NAME == 'viewonline') %}
+<span id="bryxfr-whois-links" data-url="{{ U_BRYXFR_WHOIS }}" hidden></span>
+<script src="{{ U_BRYXFR_WHOIS_JS }}"></script>
+{% endif %}

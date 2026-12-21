@@ -48,6 +48,8 @@ $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS_NAMESERVERS'		=> 'Serveurs de noms',
 	'BRYXFR_WHOIS_CONTACTS'			=> 'Contacts',
 	'BRYXFR_WHOIS_CONTACT'			=> 'Contact',
+	'BRYXFR_WHOIS_COPY'				=> 'Copier',
+	'BRYXFR_WHOIS_COPIED'			=> 'Résumé copié.',
 	'BRYXFR_WHOIS_TEXT'				=> 'Résumé à copier',
 	'BRYXFR_WHOIS_SOURCE'			=> 'Source : %1$s, consultée le %2$s.',
 

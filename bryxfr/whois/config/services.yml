@@ -28,7 +28,12 @@ services:
         class: bryxfr\whois\event\listener
         arguments:
             - '@auth'
+            - '@config'
             - '@controller.helper'
             - '@language'
+            - '@path_helper'
+            - '@request'
+            - '@template'
+            - '@user'
         tags:
             - { name: event.listener }

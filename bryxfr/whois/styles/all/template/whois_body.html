@@ -47,10 +47,12 @@
 			{% endif %}
 
 			<h3>{{ lang('BRYXFR_WHOIS_TEXT') }}</h3>
-			<textarea class="inputbox" rows="8" cols="76" readonly="readonly" onfocus="this.select();">{{ BRYXFR_WHOIS_TEXT }}</textarea>
+			<textarea class="inputbox" id="bryxfr-whois-text" rows="8" cols="76" readonly="readonly" onfocus="this.select();">{{ BRYXFR_WHOIS_TEXT }}</textarea>
+			<p><button type="button" class="button" id="bryxfr-whois-copy" hidden><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_WHOIS_COPY') }}</span></button> <span id="bryxfr-whois-copy-status" role="status" data-copied="{{ lang('BRYXFR_WHOIS_COPIED')|e('html_attr') }}"></span></p>
 			<p>{{ lang('BRYXFR_WHOIS_SOURCE', BRYXFR_WHOIS_SOURCE, BRYXFR_WHOIS_CHECKED) }}</p>
 		</div>
 	</div>
 {% endif %}
 
+{% INCLUDEJS '@bryxfr_whois/whois.js' %}
 {% include 'overall_footer.html' %}

@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Lien **Whois** dans les liens rapides de la barre de navigation, pour les utilisateurs qui ont accès à la page.
+- Journaux de l’ACP et du MCP : l’adresse IP de chaque entrée ouvre la page de recherche.
+- Fiche d’un membre dans l’ACP et autres adresses d’un auteur dans le MCP : les liens Whois de phpBB ouvrent la page de recherche (script chargé seulement sur ces pages, pour les utilisateurs qui y ont accès).
+- Bouton **Copier** pour le résumé en texte brut.
+- Les liens ne sont plus réécrits pour les membres qui n’ont pas accès à la page (détail d’un message du MCP compris).
+- Correction de la documentation : la suppression des données vide bien le cache (depuis 1.0.1).
+
 ## 1.0.1
 
 - La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).

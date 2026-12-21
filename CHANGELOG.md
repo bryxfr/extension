@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.47] - 2026-12-21
+
+### Modifié
+bryxfr/whois 1.0.2 : lien rapide, adresses IP des journaux reliées, liens Whois de phpBB vers la page, bouton Copier (issue #54).
+
 ## [0.0.46] - 2026-12-21
 
 ### Modifié
