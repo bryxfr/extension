@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.44] - 2026-12-21
+
+### Modifié
+bryxfr/mentions 1.0.3 : la suppression des données retire aussi les e-mails de notification gardés par phpBB (issue #51).
+
 ## [0.0.43] - 2026-12-21
 
 ### Modifié

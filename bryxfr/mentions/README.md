@@ -51,7 +51,7 @@ La recherche de membres est limitée à 60 requêtes par minute et par membre.
 
 ## Désactivation et suppression des données
 
-- Désactivée, l’extension laisse les mentions des messages en simple texte `@pseudo`. La suppression des données retire les réglages, la permission, les notifications et les préférences de notification des membres.
+- Désactivée, l’extension laisse les mentions des messages en simple texte `@pseudo`. La suppression des données retire les réglages, la permission, les notifications, les préférences de notification des membres et les e-mails de notification gardés par phpBB.
 
 ## Limites
 

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Correction : la suppression des données retire aussi les e-mails de notification de mention déjà envoyés, que phpBB garde dans sa table `notification_emails`.
+
 ## 1.0.2
 
 - Mentions affichées avec le pseudo actuel et la couleur du membre (issue #43).
