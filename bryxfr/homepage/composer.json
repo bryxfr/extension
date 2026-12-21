@@ -1,0 +1,23 @@
+{
+    "name": "bryxfr/homepage",
+    "type": "phpbb-extension",
+    "description": "Shows a home panel above the board index with blocks the administrator orders: welcome message, quick links, latest topics and a context text.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.0",
+    "time": "2026-12-21",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0"
+    },
+    "extra": {
+        "display-name": "Home Panel",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+        }
+    }
+}

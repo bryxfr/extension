@@ -1,0 +1,34 @@
+services:
+    bryxfr.homepage.settings:
+        class: bryxfr\homepage\settings
+        arguments:
+            - '@config_text'
+
+    bryxfr.homepage.panel:
+        class: bryxfr\homepage\panel
+        arguments:
+            - '@bryxfr.homepage.settings'
+            - '@auth'
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '@language'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.homepage.controller:
+        class: bryxfr\homepage\controller\main
+        arguments:
+            - '@bryxfr.homepage.panel'
+            - '@auth'
+            - '@controller.helper'
+            - '@language'
+
+    bryxfr.homepage.listener:
+        class: bryxfr\homepage\event\listener
+        arguments:
+            - '@bryxfr.homepage.panel'
+            - '@config'
+        tags:
+            - { name: event.listener }

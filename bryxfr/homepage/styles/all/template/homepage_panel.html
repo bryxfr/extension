@@ -1,0 +1,25 @@
+{% if bryxfr_homepage_blocks %}
+	{% INCLUDECSS '@bryxfr_homepage/homepage.css' %}
+	<div class="bryxfr-homepage bryxfr-homepage-{{ BRYXFR_HOMEPAGE_LAYOUT }}">
+		{% for block in bryxfr_homepage_blocks %}
+			<section class="panel bryxfr-homepage-block bryxfr-homepage-{{ block.NAME }}">
+				<div class="inner">
+					<h3>{{ block.TITLE }}</h3>
+					{% if block.TEXT %}
+						<div class="content">{{ block.TEXT }}</div>
+					{% elseif block.links %}
+						<ul class="bryxfr-homepage-links">
+							{% for link in block.links %}<li><a href="{{ link.URL }}">{{ link.LABEL }}</a></li>{% endfor %}
+						</ul>
+					{% elseif block.news %}
+						<ul class="bryxfr-homepage-news">
+							{% for topic in block.news %}
+								<li><a href="{{ topic.U_TOPIC }}" class="topictitle">{{ topic.TITLE }}</a><br /><span>{{ lang('POST_BY_AUTHOR') }} {{ topic.AUTHOR }} &raquo; {{ topic.TIME }} &raquo; {{ topic.FORUM }}</span></li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+				</div>
+			</section>
+		{% endfor %}
+	</div>
+{% endif %}

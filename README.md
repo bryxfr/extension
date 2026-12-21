@@ -14,6 +14,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
 | `bryxfr/contactadmin/`    | `bryxfr/contactadmin`    | Contact Admin     |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
+| `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
 | `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |
 | `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |

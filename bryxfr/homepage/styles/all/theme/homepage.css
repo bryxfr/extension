@@ -1,0 +1,49 @@
+/* Home Panel: blocks above the board index. */
+.bryxfr-homepage {
+	margin-bottom: 4px;
+}
+
+.bryxfr-homepage-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 4px;
+}
+
+.bryxfr-homepage-grid .bryxfr-homepage-block {
+	margin-bottom: 0;
+}
+
+.bryxfr-homepage-block h3 {
+	margin-top: 0;
+}
+
+.bryxfr-homepage-block .content {
+	font-size: 1.1em;
+	min-height: 0;
+	overflow: visible;
+}
+
+.bryxfr-homepage-links,
+.bryxfr-homepage-news {
+	margin: 0;
+	list-style: none;
+}
+
+.bryxfr-homepage-links li,
+.bryxfr-homepage-news li {
+	padding: 4px 0;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.bryxfr-homepage-links li:last-child,
+.bryxfr-homepage-news li:last-child {
+	border-bottom: 0;
+}
+
+.bryxfr-homepage-links a {
+	font-weight: bold;
+}
+
+.bryxfr-homepage-news span {
+	font-size: 0.95em;
+}

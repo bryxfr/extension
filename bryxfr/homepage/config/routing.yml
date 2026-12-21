@@ -1,0 +1,3 @@
+bryxfr_homepage_preview:
+    path: /homepage/preview
+    defaults: { _controller: bryxfr.homepage.controller:preview }
