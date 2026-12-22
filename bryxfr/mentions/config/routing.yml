@@ -1,3 +1,0 @@
-bryxfr_mentions_search:
-    path: /mentions/search
-    defaults: { _controller: bryxfr.mentions.controller:search }

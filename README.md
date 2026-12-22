@@ -17,10 +17,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
-| `bryxfr/imagehost/`       | `bryxfr/imagehost`       | Image Hosting     |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
-| `bryxfr/mentions/`        | `bryxfr/mentions`        | Mentions          |
-| `bryxfr/postmodels/`      | `bryxfr/postmodels`      | Post Templates    |
 | `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |

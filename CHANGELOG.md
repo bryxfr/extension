@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.65] - 2026-12-22
+
+### Supprimé
+Extensions `bryxfr/imagehost`, `bryxfr/mentions` et `bryxfr/postmodels`, reprises par BBCode Box (bbcodebox 1.1.7, issue #68).
+
 ## [0.0.64] - 2026-12-22
 
 ### Ajouté

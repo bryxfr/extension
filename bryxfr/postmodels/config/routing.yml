@@ -1,5 +1,0 @@
-bryxfr_postmodels_content:
-    path: /postmodels/{model_id}
-    defaults: { _controller: bryxfr.postmodels.controller:content }
-    requirements:
-        model_id: \d+
