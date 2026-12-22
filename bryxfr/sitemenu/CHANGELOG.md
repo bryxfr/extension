@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.18
+
+Plus de marge à l’intérieur des liens, pour que la barre se voie autour d’eux (issue #94). La taille des textes ne change pas. Il suffit de vider le cache après la mise à jour.
+
+- Les liens de la barre ont 10 pixels de marge en haut et en bas et 14 pixels sur les côtés, au lieu de 6 et 9. La barre passe de 32 à 44 pixels de haut.
+- Les lignes des sous-menus et les liens sur téléphone sont aussi un peu plus aérés.
+
 ## 1.0.17
 
 Liens du menu encore plus petits, sur ordinateur et sur téléphone (issue #94). Il suffit de vider le cache après la mise à jour.

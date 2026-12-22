@@ -17,7 +17,7 @@
 	align-items: center;
 	gap: 2px;
 	margin: 0 0 4px;
-	padding: 3px 8px;
+	padding: 5px 10px;
 	border-radius: 7px;
 	background-color: var(--bryxfr-theme-category, #0a6aa8);
 	background-image: linear-gradient(to bottom, var(--bryxfr-theme-category, #0b74b8), var(--bryxfr-theme-category, #0a64a0));
@@ -70,7 +70,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 2px;
+	gap: 4px;
 }
 
 .bryxfr-sitemenu .bryxfr-sitemenu-list {
@@ -87,8 +87,8 @@
 	display: flex;
 	position: relative;
 	align-items: center;
-	gap: 6px;
-	padding: 6px 9px;
+	gap: 7px;
+	padding: 10px 14px;
 	border: 0;
 	border-radius: 5px;
 	background: none;
@@ -165,9 +165,9 @@
 
 .bryxfr-sitemenu-list > li > a[aria-current]::after {
 	position: absolute;
-	right: 9px;
-	bottom: 2px;
-	left: 9px;
+	right: 14px;
+	bottom: 5px;
+	left: 14px;
 	height: 2px;
 	border-radius: 2px;
 	background-color: currentColor;
@@ -176,7 +176,7 @@
 
 /* Buttons and icons without label */
 .bryxfr-sitemenu .bryxfr-sitemenu-button {
-	padding: 5px 10px;
+	padding: 9px 14px;
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	background-color: var(--bryxfr-theme-button, #f7a928);
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -196,7 +196,7 @@
 }
 
 .bryxfr-sitemenu .bryxfr-sitemenu-icon-only {
-	padding: 5px 7px;
+	padding: 10px;
 	font-size: 1.2em;
 }
 
@@ -212,8 +212,8 @@
 .bryxfr-sitemenu a + .bryxfr-sitemenu-toggle {
 	justify-content: center;
 	min-width: 24px;
-	min-height: 25px;
-	margin-inline-start: -6px;
+	min-height: 33px;
+	margin-inline-start: -10px;
 	padding: 0 4px;
 }
 
@@ -236,7 +236,7 @@
 	top: 100%;
 	inset-inline-start: 0;
 	z-index: 10;
-	min-width: 160px;
+	min-width: 180px;
 	padding: 4px;
 	border: 1px solid rgba(128, 128, 128, 0.45);
 	border-radius: 6px;
@@ -262,7 +262,7 @@
 .bryxfr-sitemenu-sub .bryxfr-sitemenu-link {
 	flex: 1 1 auto;
 	gap: 7px;
-	padding: 5px 9px;
+	padding: 7px 12px;
 	font-size: 1.05em;
 	letter-spacing: normal;
 }
@@ -298,7 +298,7 @@
 
 .bryxfr-sitemenu-separator > span {
 	display: block;
-	padding: 6px 13px 1px;
+	padding: 7px 16px 2px;
 	color: var(--bryxfr-sitemenu-title);
 	font-size: 1em;
 	font-weight: bold;
@@ -353,10 +353,8 @@
 
 @media (max-width: 1000px) {
 	/* More room around the links, for the fingers */
-	.bryxfr-sitemenu a,
-	.bryxfr-sitemenu-toggle,
 	.bryxfr-sitemenu-sub .bryxfr-sitemenu-link {
-		padding: 8px 10px;
+		padding: 9px 14px;
 	}
 
 	/* "Menu" button, right zone, then the links in a column once unfolded */
@@ -367,7 +365,7 @@
 	.bryxfr-sitemenu > a,
 	.bryxfr-sitemenu-actions > li > .bryxfr-sitemenu-link {
 		box-sizing: border-box;
-		min-height: 32px;
+		min-height: 34px;
 	}
 
 	.bryxfr-sitemenu .bryxfr-sitemenu-name {
@@ -380,8 +378,8 @@
 		flex: 1 0 100%;
 		flex-direction: column;
 		align-items: stretch;
-		gap: 0;
-		padding: 4px 0;
+		gap: 2px;
+		padding: 6px 0;
 		border-top: 1px solid var(--bryxfr-sitemenu-line);
 	}
 
@@ -410,7 +408,7 @@
 	}
 
 	.bryxfr-sitemenu-list .bryxfr-sitemenu-icon-only {
-		padding: 8px 10px;
+		padding: 10px 14px;
 		font-size: 1em;
 	}
 
@@ -472,12 +470,12 @@
 	/* prosilver spreads the header up to the edges of the screen */
 	.bryxfr-sitemenu {
 		margin: 0 -5px;
-		padding: 3px 5px;
+		padding: 4px 5px;
 		border-radius: 0;
 	}
 
 	.bryxfr-sitemenu-actions > li > .bryxfr-sitemenu-link {
-		padding: 8px 10px;
+		padding: 10px 12px;
 	}
 
 	/* A sub-menu of the right zone takes the width of the bar, under it */
