@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.86] - 2026-12-22
+
+### Corrigé
+Site Menu 1.0.11 : couleurs du menu lisibles avec tous les modèles de l’Éditeur de thèmes (issue #84).
+
 ## [0.0.85] - 2026-12-22
 
 ### Ajouté

@@ -14,8 +14,8 @@ Prolonge l’en-tête du forum par une barre de liens personnalisés, avec sous-
 
 ## Menu
 
-- La barre s’affiche juste sous l’en-tête, dont elle prend les couleurs, et au-dessus de la barre de navigation (événement `overall_header_navbar_before` de prosilver et des styles qui en héritent). Elle n’apparaît que si le visiteur a au moins un lien à voir.
-- **Couleurs** : celles de l’en-tête, des liens, des boutons et du fond de page réglées dans l’Éditeur de thèmes sont reprises. Sans réglage, la barre est bleue et ses boutons sont orange.
+- La barre s’affiche juste sous l’en-tête, qu’elle prolonge, et au-dessus de la barre de navigation (événement `overall_header_navbar_before` de prosilver et des styles qui en héritent). Elle n’apparaît que si le visiteur a au moins un lien à voir.
+- **Couleurs** : celles réglées dans l’Éditeur de thèmes sont reprises, par paires lisibles : les catégories pour la barre ; les liens, le fond de page, les lignes et la barre de navigation pour les sous-menus ; les boutons. Sans réglage, la barre est bleue et ses boutons sont orange.
 - **Zone de gauche** : liens et sous-menus, sur trois niveaux au maximum. Un sous-menu s’ouvre au survol, au clavier ou par son bouton ▾, et se ferme par un clic ailleurs ou la touche Échap. Le lien qui le porte garde sa propre adresse.
 - **Zone de droite** : liens, boutons ou icônes, sans sous-menu.
 - **Sous 1 000 pixels de large** : la zone de gauche se replie dans un bouton « Menu », et ses sous-menus s’ouvrent dans la page, un seul à la fois par niveau. La zone de droite reste visible ; sur téléphone, ses boutons sont réduits à leur icône.

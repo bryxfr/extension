@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.11
+
+Couleurs du menu lisibles avec tous les modèles de l’Éditeur de thèmes : le contraste de chaque texte est d’au moins 4,5 (issue #84).
+
+- La barre prend les couleurs des catégories du forum, au lieu de celles de l’en-tête.
+- Le lien survolé et celui de la page en cours s’assombrissent sous un texte clair et s’éclaircissent sous un texte foncé.
+- Les sous-menus prennent les couleurs des lignes et de la barre de navigation, au lieu d’un gris.
+
 ## 1.0.10
 
 Nouveau fonctionnement du menu, sur le forum et dans l’administration (issue #83). Les liens déjà enregistrés sont conservés, sans migration : il suffit de vider le cache après la mise à jour. Une nouvelle installation reste vide.

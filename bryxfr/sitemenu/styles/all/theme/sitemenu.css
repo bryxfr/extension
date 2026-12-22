@@ -1,9 +1,15 @@
 /*
- * Site Menu: bar of links that extends the header, in its colours. The colours of Theme Editor are followed when a
- * theme sets them. Wide screens show the links in line, with drop-down sub-menus; under 1000 pixels, the links of
- * the left zone fold into the "Menu" button, and their sub-menus open in the page.
+ * Site Menu: bar of links that extends the header. Wide screens show the links in line, with drop-down sub-menus;
+ * under 1000 pixels, the links of the left zone fold into the "Menu" button, and their sub-menus open in the page.
+ *
+ * The colours of Theme Editor are followed when a theme sets them, always by pairs that the theme makes readable:
+ * those of the categories for the bar, of the links on the page, the rows and the navigation bar for the sub-menus.
  */
 .bryxfr-sitemenu {
+	--bryxfr-sitemenu-text: var(--bryxfr-theme-category-text, #ffffff);
+	--bryxfr-sitemenu-hover: rgba(0, 0, 0, 0.18);
+	--bryxfr-sitemenu-current: rgba(0, 0, 0, 0.25);
+	--bryxfr-sitemenu-line: rgba(255, 255, 255, 0.25);
 	display: flex;
 	position: relative;
 	z-index: 5;
@@ -13,9 +19,18 @@
 	margin: 0 0 4px;
 	padding: 4px 8px;
 	border-radius: 7px;
-	background-color: var(--bryxfr-theme-header, #0a6aa8);
-	background-image: linear-gradient(to bottom, var(--bryxfr-theme-header, #0b74b8), var(--bryxfr-theme-header, #0a64a0));
-	color: var(--bryxfr-theme-header-text, #ffffff);
+	background-color: var(--bryxfr-theme-category, #0a6aa8);
+	background-image: linear-gradient(to bottom, var(--bryxfr-theme-category, #0b74b8), var(--bryxfr-theme-category, #0a64a0));
+	color: var(--bryxfr-sitemenu-text);
+}
+
+/* Marked links move away from the colour of the text: darker under a light text, lighter under a dark one */
+@supports (color: rgb(from red r g b)) {
+	.bryxfr-sitemenu {
+		--bryxfr-sitemenu-hover: rgb(from var(--bryxfr-sitemenu-text) calc(255 - r) calc(255 - g) calc(255 - b) / 0.18);
+		--bryxfr-sitemenu-current: rgb(from var(--bryxfr-sitemenu-text) calc(255 - r) calc(255 - g) calc(255 - b) / 0.25);
+		--bryxfr-sitemenu-line: rgb(from var(--bryxfr-sitemenu-text) r g b / 0.25);
+	}
 }
 
 /* Right under the header, the bar makes one block with it */
@@ -26,7 +41,7 @@
 }
 
 .headerbar:has(+ .bryxfr-sitemenu) + .bryxfr-sitemenu {
-	border-top: 1px solid rgba(255, 255, 255, 0.22);
+	border-top: 1px solid var(--bryxfr-sitemenu-line);
 	border-start-start-radius: 0;
 	border-start-end-radius: 0;
 }
@@ -84,7 +99,7 @@
 .bryxfr-sitemenu a:focus-visible,
 .bryxfr-sitemenu-toggle:hover,
 .bryxfr-sitemenu-toggle:focus-visible {
-	background-color: rgba(0, 0, 0, 0.18);
+	background-color: var(--bryxfr-sitemenu-hover);
 	color: inherit;
 	text-decoration: none;
 }
@@ -114,7 +129,7 @@
 /* Page being viewed, and link whose sub-menu holds it */
 .bryxfr-sitemenu a[aria-current],
 .bryxfr-sitemenu-list > .bryxfr-sitemenu-ancestor > .bryxfr-sitemenu-link {
-	background-color: rgba(0, 0, 0, 0.25);
+	background-color: var(--bryxfr-sitemenu-current);
 }
 
 .bryxfr-sitemenu-list > li > a[aria-current]::after {
@@ -193,6 +208,8 @@
 
 @media (min-width: 1001px) {
 	.bryxfr-sitemenu li > .bryxfr-sitemenu-sub {
+		--bryxfr-sitemenu-hover: var(--bryxfr-theme-row, #eef3f7);
+		--bryxfr-sitemenu-current: var(--bryxfr-theme-navbar, #dce6ee);
 		position: absolute;
 		top: 100%;
 		inset-inline-start: 0;
@@ -236,16 +253,11 @@
 		font-weight: normal;
 	}
 
-	.bryxfr-sitemenu-sub a:hover,
-	.bryxfr-sitemenu-sub a:focus-visible,
-	.bryxfr-sitemenu-sub .bryxfr-sitemenu-toggle:hover,
-	.bryxfr-sitemenu-sub .bryxfr-sitemenu-toggle:focus-visible,
 	.bryxfr-sitemenu-sub .bryxfr-sitemenu-ancestor > .bryxfr-sitemenu-link {
-		background-color: rgba(128, 128, 128, 0.14);
+		background-color: var(--bryxfr-sitemenu-hover);
 	}
 
 	.bryxfr-sitemenu-sub a[aria-current] {
-		background-color: rgba(128, 128, 128, 0.22);
 		font-weight: bold;
 	}
 
@@ -287,7 +299,7 @@
 		align-items: stretch;
 		gap: 0;
 		padding: 4px 0;
-		border-top: 1px solid rgba(255, 255, 255, 0.2);
+		border-top: 1px solid var(--bryxfr-sitemenu-line);
 	}
 
 	.bryxfr-sitemenu .bryxfr-sitemenu-list.bryxfr-sitemenu-open,
@@ -340,7 +352,7 @@
 		box-sizing: border-box;
 		margin: 0 0 4px;
 		margin-inline-start: 16px;
-		border-inline-start: 2px solid rgba(255, 255, 255, 0.3);
+		border-inline-start: 2px solid var(--bryxfr-sitemenu-line);
 	}
 
 	/* Unfolded without script: every sub-menu shows, their buttons are of no use */
