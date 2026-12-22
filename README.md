@@ -39,10 +39,30 @@ php tools/check.php membertoolkit seosuite  # seulement celles-ci
 | `composer` | `composer validate --no-check-publish` sur chaque `composer.json`        |
 | `epv`      | [EPV](https://github.com/phpbb/epv), le validateur d’extensions de phpBB |
 | `language` | packs `en` et `fr` : fichiers, clés, variables, formes du pluriel, modèles d’e-mail |
+| `shared`   | fichiers communs : la même version dans chaque extension qui les utilise |
 
 Il faut PHP 8.1 ou plus récent et Composer. Au premier lancement, le script
 installe dans `tools/vendor/` les dépendances figées par
 `tools/composer.lock`, dont EPV. Il ne modifie jamais les extensions.
+
+### Fichiers communs des pages d’administration
+
+Chaque extension a une seule entrée dans *Extensions › Bryxfr* du panneau
+d’administration, avec des onglets quand elle a plusieurs fonctions. Les pages
+ont la même présentation grâce à des fichiers copiés dans chaque extension,
+pour que les extensions restent indépendantes les unes des autres :
+
+| Fichier                         | Rôle                                                     |
+|---------------------------------|----------------------------------------------------------|
+| `adm/style/bryxfr_page.css`     | présentation des pages, limitée à `.bryxfr-page`         |
+| `adm/style/bryxfr_header.html`, `bryxfr_footer.html` | titre, onglets, messages, introduction |
+| `adm/style/bryxfr_macros.html`  | choix oui/non et boutons d’envoi                         |
+| `adm/style/bryxfr_settings.html`, `acp/settings_page.php` | page faite seulement de réglages |
+| `acp/tabs.php`                  | module à onglets                                         |
+
+Une modification de l’un de ces fichiers se copie dans toutes les extensions
+qui l’ont : le contrôle `shared` signale un oubli. Dans les fichiers PHP, seul
+le nom de l’extension change.
 
 Code de sortie : `0` si rien n’est à corriger (les lignes `notice` sont
 données pour information), `1` s’il y a des erreurs ou des avertissements, `2`

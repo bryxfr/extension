@@ -26,6 +26,7 @@ Checks the extensions of the bryxfr/ folder, or only the named ones:
   - composer.json (composer validate)
   - EPV, the phpBB extension pre validator
   - en and fr language packs (files, keys, placeholders, plural forms)
+  - files shared by the extensions (same version in each of them)
 
 Example: php tools/check.php membertoolkit seosuite
 
@@ -99,6 +100,7 @@ $checks = array(
 	new \bryxfr\tools\check\composer_manifest($pool),
 	new \bryxfr\tools\check\epv($pool),
 	new \bryxfr\tools\check\language(),
+	new \bryxfr\tools\check\shared_files(),
 );
 
 try

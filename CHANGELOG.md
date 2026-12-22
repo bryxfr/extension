@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.80] - 2026-12-22
+
+### Ajouté
+Contrôle `shared` de `tools/check.php` : les fichiers communs des pages d’administration sont les mêmes dans toutes les extensions qui les utilisent (issue #78).
+
+### Modifié
+Chaque extension a une seule entrée dans *Extensions › Bryxfr*, avec des onglets par fonction, et toutes les pages d’administration ont la même présentation (issue #78) : Advertisements 1.0.7, Automatic Polls 1.0.23, Board Reset 1.0.4, Home Panel 1.0.9, Member Toolkit 1.0.1, Post Toolkit 1.1.11, Recycle Bin 1.0.6, SEO Suite 1.0.8, Site Menu 1.0.6, Theme Editor 1.0.9 et Whois 1.0.3.
+
 ## [0.0.79] - 2026-12-22
 
 ### Sécurité
