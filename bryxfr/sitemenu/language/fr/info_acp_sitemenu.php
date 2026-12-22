@@ -25,9 +25,11 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SITEMENU_MANAGE'	=> 'Menu du forum',
 
 	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Ajout d’un lien au menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_FULL'		=> '<strong>Ajout des pages du forum au menu du forum</strong>',
 	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Modification d’un lien du menu du forum</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_MOVED'		=> '<strong>Déplacement d’un lien du menu du forum</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_DELETED'	=> '<strong>Suppression d’un lien du menu du forum</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_SHOWN'		=> '<strong>Affichage d’un lien du menu du forum</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_HIDDEN'	=> '<strong>Masquage d’un lien du menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_SETTINGS'	=> '<strong>Modification des paramètres du menu du forum</strong>',
 ));

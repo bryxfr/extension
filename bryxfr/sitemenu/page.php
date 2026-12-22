@@ -79,8 +79,8 @@ class page
 	 */
 	protected function fit($url)
 	{
-		// Without address, a link is only the title of its sub-menu
-		$parts = $url !== '' ? parse_url($url) : false;
+		// Without address, a link is only the title of its sub-menu. phpBB writes its own addresses from the page.
+		$parts = $url !== '' ? parse_url(preg_replace('#^\./(?:\.\./)*#', $this->root, $url)) : false;
 
 		if (!$parts || isset($parts['fragment']) || (isset($parts['host']) && strtolower($parts['host']) !== $this->host))
 		{
@@ -90,7 +90,7 @@ class page
 		$path = $this->path(isset($parts['path']) ? $parts['path'] : '/');
 		$parameters = array();
 		parse_str(isset($parts['query']) ? $parts['query'] : '', $parameters);
-		unset($parameters['sid']);
+		unset($parameters['sid'], $parameters['redirect']);
 
 		foreach ($parameters as $name => $value)
 		{

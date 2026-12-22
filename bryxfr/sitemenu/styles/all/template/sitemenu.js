@@ -44,12 +44,13 @@
 		item.classList.toggle(FLIPPED, box.left < 0 || box.right > document.documentElement.clientWidth);
 	}
 
-	/** Wide screens: the sub-menus float over the page and open when they are pointed at or focused. */
+	/** Sub-menus over the page open when they are pointed at or focused: all of them, or the right zone on small screens. */
 	function isFloating(item) {
 		return window.getComputedStyle(item.querySelector('.bryxfr-sitemenu-sub')).position === 'absolute';
 	}
 
-	function setUpItem(item) {
+	/** Sets up a link that has a sub-menu. One sub-menu is open per level: closeOthers closes those around it. */
+	function setUpItem(item, closeOthers) {
 		function enter(event) {
 			if (item.contains(event.relatedTarget) || !isFloating(item)) {
 				return;
@@ -57,11 +58,7 @@
 
 			// The pointer goes before a sub-menu left open, or kept open by the focus
 			if (event.type === 'mouseenter' && !item.classList.contains(OPEN)) {
-				closeInside(item.parentNode);
-
-				each(item.parentNode.children, function (sibling) {
-					sibling.classList.add(CLOSED);
-				});
+				closeOthers(item);
 			}
 
 			item.classList.remove(CLOSED);
@@ -80,18 +77,17 @@
 		item.addEventListener('mouseleave', leave);
 		item.addEventListener('focusout', leave);
 
-		// One sub-menu open per level
 		toggleOf(item).addEventListener('click', function () {
 			var open = !item.classList.contains(OPEN);
 
-			closeInside(item.parentNode);
+			closeOthers(item);
 			setOpen(item, open);
 			item.classList.toggle(CLOSED, !open);
 			place(item);
 		});
 	}
 
-	function setUpList(button, list) {
+	function setUpList(nav, button, list) {
 		function setListOpen(open) {
 			list.classList.toggle(OPEN, open);
 			button.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -99,6 +95,7 @@
 
 		button.addEventListener('click', function (event) {
 			event.preventDefault();
+			closeInside(nav);
 			setListOpen(!list.classList.contains(OPEN));
 		});
 
@@ -116,13 +113,35 @@
 	function setUp(nav) {
 		var button = nav.querySelector('.bryxfr-sitemenu-open-list');
 		var list = nav.querySelector('.bryxfr-sitemenu-list');
-		var setListOpen = button && list ? setUpList(button, list) : null;
+		var setListOpen = button && list ? setUpList(nav, button, list) : null;
 		var items = [];
+
+		/** Whether a link is in the bar itself, in one zone or the other. */
+		function isInBar(item) {
+			return item.parentNode.parentNode === nav;
+		}
+
+		/** Closes the sub-menus of the same level, in both zones for the bar. The right zone also folds the list. */
+		function closeOthers(item) {
+			var inBar = isInBar(item);
+
+			closeInside(inBar ? nav : item.parentNode);
+
+			each(items, function (other) {
+				if (other !== item && (inBar ? isInBar(other) : other.parentNode === item.parentNode)) {
+					other.classList.add(CLOSED);
+				}
+			});
+
+			if (setListOpen && inBar && item.parentNode !== list) {
+				setListOpen(false);
+			}
+		}
 
 		each(nav.querySelectorAll('.bryxfr-sitemenu-sub'), function (sub) {
 			if (toggleOf(sub.parentNode)) {
 				items.push(sub.parentNode);
-				setUpItem(sub.parentNode);
+				setUpItem(sub.parentNode, closeOthers);
 			}
 		});
 
@@ -141,7 +160,7 @@
 			}
 
 			each(items, function (item) {
-				if (item.parentNode === list) {
+				if (isInBar(item)) {
 					if (item.querySelector('.bryxfr-sitemenu-sub').contains(focused)) {
 						toggleOf(item).focus();
 					}

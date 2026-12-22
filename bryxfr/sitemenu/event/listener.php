@@ -12,6 +12,7 @@ namespace bryxfr\sitemenu\event;
 
 use bryxfr\sitemenu\menu;
 use bryxfr\sitemenu\page;
+use bryxfr\sitemenu\pages;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -34,25 +35,35 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\request\request_interface|null */
 	protected $request;
 
+	/** @var \phpbb\config\config|null */
+	protected $config;
+
+	/** @var pages|null */
+	protected $pages;
+
 	/**
 	 * Constructor
 	 *
-	 * The request may be missing: between the copy of the files and the purge of the cache, phpBB still creates
-	 * this listener with the arguments of the former version.
+	 * The last arguments may be missing: between the copy of the files and the purge of the cache, phpBB still
+	 * creates this listener with the arguments of the former version.
 	 *
 	 * @param \phpbb\auth\auth							$auth
 	 * @param \phpbb\template\template					$template
 	 * @param \phpbb\user								$user
 	 * @param menu										$menu
 	 * @param \phpbb\request\request_interface|null	$request
+	 * @param \phpbb\config\config|null				$config
+	 * @param pages|null								$pages
 	 */
-	public function __construct(\phpbb\auth\auth $auth, \phpbb\template\template $template, \phpbb\user $user, menu $menu, ?\phpbb\request\request_interface $request = null)
+	public function __construct(\phpbb\auth\auth $auth, \phpbb\template\template $template, \phpbb\user $user, menu $menu, ?\phpbb\request\request_interface $request = null, ?\phpbb\config\config $config = null, ?pages $pages = null)
 	{
 		$this->auth = $auth;
 		$this->template = $template;
 		$this->user = $user;
 		$this->menu = $menu;
 		$this->request = $request;
+		$this->config = $config;
+		$this->pages = $pages;
 	}
 
 	/**
@@ -82,7 +93,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Links the visitor may see, as template blocks: three levels on the left, one on the right.
+	 * Links the visitor may see, as template blocks of three levels, one per zone, and the look of the bar.
 	 *
 	 * @return void
 	 */
@@ -92,6 +103,11 @@ class listener implements EventSubscriberInterface
 		if (!$items)
 		{
 			return;
+		}
+
+		if ($this->pages)
+		{
+			$items = $this->pages->resolve($items);
 		}
 
 		$level = menu::level($this->user, $this->auth);
@@ -111,11 +127,16 @@ class listener implements EventSubscriberInterface
 		$this->assign(menu::mark($left, $current), 'bryxfr_sitemenu_left');
 		$this->assign(menu::mark($right, $current), 'bryxfr_sitemenu_right');
 		$this->template->assign_var('S_BRYXFR_SITEMENU', true);
+
+		foreach (menu::SETTINGS as $name => $default)
+		{
+			$this->template->assign_var('S_' . strtoupper($name), isset($this->config[$name]) ? (bool) $this->config[$name] : (bool) $default);
+		}
 	}
 
 	/**
 	 * Assigns a branch of links to a block and their sub-links to its nested blocks.
-	 * In a sub-menu, every link is a plain one, with its label.
+	 * In a sub-menu, every link is a plain one, with its label, or a separator.
 	 *
 	 * @param array		$branch
 	 * @param string	$block
@@ -125,7 +146,7 @@ class listener implements EventSubscriberInterface
 	{
 		foreach ($branch as $item)
 		{
-			$style = $item['depth'] === 1 ? $item['style'] : menu::STYLE_LINK;
+			$style = $item['depth'] === 1 || $item['style'] === menu::STYLE_SEPARATOR ? $item['style'] : menu::STYLE_LINK;
 
 			// rel="me": the site of the brand can tell that the profile belongs to the board
 			$rel = array_filter(array(
@@ -142,6 +163,7 @@ class listener implements EventSubscriberInterface
 				'S_NEW_WINDOW'	=> $item['new_window'],
 				'S_BUTTON'		=> $style === menu::STYLE_BUTTON,
 				'S_ICON'		=> $style === menu::STYLE_ICON && $item['svg'] !== '',
+				'S_SEPARATOR'	=> $style === menu::STYLE_SEPARATOR,
 				'S_CHILDREN'	=> !empty($item['children']),
 				'S_ANCESTOR'	=> $item['ancestor'],
 			));

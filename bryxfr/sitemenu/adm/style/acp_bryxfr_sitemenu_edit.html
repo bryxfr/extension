@@ -2,6 +2,7 @@
 {% INCLUDECSS '@bryxfr_sitemenu/acp_sitemenu.css' %}
 {% INCLUDEJS '@bryxfr_sitemenu/acp_sitemenu.js' %}
 
+{# The fields below only serve some types of links (data-types), or the links of the bar (data-bar): acp_sitemenu.js hides the others #}
 {% macro select(name, options, explained_by) %}
 	<select name="{{ name }}" id="{{ name }}"{% if explained_by %} aria-describedby="{{ explained_by }}"{% endif %}>
 		{% for option in options %}
@@ -17,14 +18,32 @@
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_SITEMENU_LINK') }}</legend>
 		<dl>
-			<dt><label for="item_label">{{ lang('ACP_BRYXFR_SITEMENU_LABEL') ~ lang('COLON') }}</label></dt>
-			<dd><input type="text" class="text medium" name="item_label" id="item_label" maxlength="{{ BRYXFR_SITEMENU_LABEL_MAX }}" value="{{ BRYXFR_SITEMENU_LABEL|e('html_attr') }}" required="required" /></dd>
+			<dt><label for="item_type">{{ lang('ACP_BRYXFR_SITEMENU_TYPE') ~ lang('COLON') }}</label><br /><span id="item_type_explain">{{ lang('ACP_BRYXFR_SITEMENU_TYPE_EXPLAIN') }}</span></dt>
+			<dd>{{ field.select('item_type', bryxfr_sitemenu_type, 'item_type_explain') }}</dd>
+		</dl>
+		<dl data-types="page">
+			<dt><label for="item_page">{{ lang('ACP_BRYXFR_SITEMENU_PAGE') ~ lang('COLON') }}</label><br /><span id="item_page_explain">{{ lang('ACP_BRYXFR_SITEMENU_PAGE_EXPLAIN') }}</span></dt>
+			<dd>
+				<select name="item_page" id="item_page" aria-describedby="item_page_explain">
+					{% for group in bryxfr_sitemenu_pages %}
+						<optgroup label="{{ group.NAME }}">
+							{% for option in group.options %}
+								<option value="{{ option.VALUE }}" data-icon="{{ option.ICON }}"{% if option.SELECTED %} selected="selected"{% endif %}>{{ option.NAME|e }}</option>
+							{% endfor %}
+						</optgroup>
+					{% endfor %}
+				</select>
+			</dd>
 		</dl>
 		<dl>
+			<dt><label for="item_label">{{ lang('ACP_BRYXFR_SITEMENU_LABEL') ~ lang('COLON') }}</label><br /><span id="item_label_explain">{{ lang('ACP_BRYXFR_SITEMENU_LABEL_EXPLAIN') }}</span></dt>
+			<dd><input type="text" class="text medium" name="item_label" id="item_label" maxlength="{{ BRYXFR_SITEMENU_LABEL_MAX }}" value="{{ BRYXFR_SITEMENU_LABEL|e('html_attr') }}" aria-describedby="item_label_explain" /></dd>
+		</dl>
+		<dl data-types="address">
 			<dt><label for="item_url">{{ lang('ACP_BRYXFR_SITEMENU_URL') ~ lang('COLON') }}</label><br /><span id="item_url_explain">{{ lang('ACP_BRYXFR_SITEMENU_URL_EXPLAIN') }}</span></dt>
 			<dd><input type="text" class="text full" name="item_url" id="item_url" maxlength="255" value="{{ BRYXFR_SITEMENU_URL|e('html_attr') }}" placeholder="https://" inputmode="url" spellcheck="false" aria-describedby="item_url_explain" /></dd>
 		</dl>
-		<dl>
+		<dl data-types="address page title">
 			<dt><label for="item_icon">{{ lang('ACP_BRYXFR_SITEMENU_ICON') ~ lang('COLON') }}</label><br /><span id="item_icon_explain">{{ lang('ACP_BRYXFR_SITEMENU_ICON_EXPLAIN') }}</span></dt>
 			<dd>
 				<input type="text" class="text medium" name="item_icon" id="item_icon" maxlength="255" value="{{ BRYXFR_SITEMENU_ICON|e('html_attr') }}" list="item_icon_list" autocomplete="off" spellcheck="false" aria-describedby="item_icon_explain" />
@@ -35,7 +54,7 @@
 				<br /><a href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener noreferrer">{{ lang('ACP_BRYXFR_SITEMENU_ICON_LIST') }}</a>
 			</dd>
 		</dl>
-		<dl>
+		<dl data-types="address page">
 			<dt><label for="item_new_window">{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') ~ lang('COLON') }}</label></dt>
 			<dd>{{ form.yes_no('item_new_window', S_BRYXFR_SITEMENU_NEW_WINDOW) }}</dd>
 		</dl>
@@ -47,11 +66,11 @@
 			<dt><label for="parent_id">{{ lang('ACP_BRYXFR_SITEMENU_PARENT') ~ lang('COLON') }}</label><br /><span id="parent_id_explain">{{ lang('ACP_BRYXFR_SITEMENU_PARENT_EXPLAIN') }}</span></dt>
 			<dd>{{ field.select('parent_id', bryxfr_sitemenu_parent, 'parent_id_explain') }}</dd>
 		</dl>
-		<dl>
+		<dl data-types="address page title" data-bar="1">
 			<dt><label for="item_zone">{{ lang('ACP_BRYXFR_SITEMENU_ZONE') ~ lang('COLON') }}</label><br /><span id="item_zone_explain">{{ lang('ACP_BRYXFR_SITEMENU_ZONE_EXPLAIN') }}</span></dt>
 			<dd>{{ field.select('item_zone', bryxfr_sitemenu_zone, 'item_zone_explain') }}</dd>
 		</dl>
-		<dl>
+		<dl data-types="address page title" data-bar="1">
 			<dt><label for="item_style">{{ lang('ACP_BRYXFR_SITEMENU_STYLE') ~ lang('COLON') }}</label><br /><span id="item_style_explain">{{ lang('ACP_BRYXFR_SITEMENU_STYLE_EXPLAIN') }}</span></dt>
 			<dd>{{ field.select('item_style', bryxfr_sitemenu_style, 'item_style_explain') }}</dd>
 		</dl>

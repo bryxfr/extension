@@ -28,17 +28,26 @@ class menu
 	const ZONE_LEFT = 0;
 	const ZONE_RIGHT = 1;
 
-	/** Ways to show a link */
+	/** Ways to show a link. A separator is a line of a sub-menu, with or without a title, that leads nowhere. */
 	const STYLE_LINK = 0;
 	const STYLE_BUTTON = 1;
 	const STYLE_ICON = 2;
+	const STYLE_SEPARATOR = 3;
 
-	/** Who sees a link, each level including the next ones */
+	/** Who sees a link, each level including the next ones, except the last one: guests and nobody else */
 	const AUDIENCE_ALL = 0;
 	const AUDIENCE_MEMBERS = 1;
 	const AUDIENCE_MODERATORS = 2;
 	const AUDIENCE_ADMINISTRATORS = 3;
 	const AUDIENCE_FOUNDERS = 4;
+	const AUDIENCE_GUESTS = 5;
+
+	/** Settings of the look, by name, with their value until they are saved */
+	const SETTINGS = array(
+		'bryxfr_sitemenu_dark'		=> 0,
+		'bryxfr_sitemenu_capitals'	=> 1,
+		'bryxfr_sitemenu_name'		=> 0,
+	);
 
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
@@ -65,6 +74,7 @@ class menu
 
 	/**
 	 * All links, by ID, in their order. Icons saved under a name of Font Awesome 4 get their name of today.
+	 * A sub-link is in the zone of the link of the bar that holds it, whatever was saved for it.
 	 *
 	 * @return array
 	 */
@@ -78,7 +88,7 @@ class menu
 
 			$sql = 'SELECT *
 				FROM ' . $this->table . '
-				ORDER BY item_zone ASC, parent_id ASC, item_order ASC, item_id ASC';
+				ORDER BY parent_id ASC, item_order ASC, item_id ASC';
 			$result = $this->db->sql_query($sql);
 			while ($row = $this->db->sql_fetchrow($result))
 			{
@@ -100,6 +110,11 @@ class menu
 				);
 			}
 			$this->db->sql_freeresult($result);
+
+			foreach ($items as $id => $item)
+			{
+				$items[$id]['zone'] = $items[self::root($items, $id)]['zone'];
+			}
 
 			$this->cache->put(self::CACHE_KEY, $items);
 		}
@@ -167,7 +182,8 @@ class menu
 
 	/**
 	 * Part of a tree a visitor sees: shown links of their level, a hidden link taking its sub-links with it.
-	 * The title of a sub-menu goes away when nothing is left in it.
+	 * The title of a sub-menu goes away when nothing is left in it, and a separator when it no longer separates
+	 * anything.
 	 *
 	 * @param array	$tree
 	 * @param int	$level
@@ -176,21 +192,51 @@ class menu
 	public function visible(array $tree, $level)
 	{
 		$branch = array();
+		$separator = null;
 
 		foreach ($tree as $item)
 		{
-			if ($item['visible'] && $item['audience'] <= $level)
+			if (!$item['visible'] || !self::is_for($item['audience'], $level))
 			{
-				$item['children'] = $this->visible($item['children'], $level);
-
-				if ($item['url'] !== '' || $item['children'])
-				{
-					$branch[] = $item;
-				}
+				continue;
 			}
+
+			if ($item['style'] === self::STYLE_SEPARATOR)
+			{
+				$separator = $item;
+				continue;
+			}
+
+			$item['children'] = $this->visible($item['children'], $level);
+
+			if ($item['url'] === '' && !$item['children'])
+			{
+				continue;
+			}
+
+			// Above the first link, a separator is only of use for its title
+			if ($separator && ($branch || $separator['label'] !== ''))
+			{
+				$branch[] = $separator;
+			}
+
+			$separator = null;
+			$branch[] = $item;
 		}
 
 		return $branch;
+	}
+
+	/**
+	 * Whether a link is for the visitors of a level.
+	 *
+	 * @param int $audience
+	 * @param int $level
+	 * @return bool
+	 */
+	protected static function is_for($audience, $level)
+	{
+		return $audience === self::AUDIENCE_GUESTS ? $level === self::AUDIENCE_ALL : $audience <= $level;
 	}
 
 	/**
@@ -279,15 +325,15 @@ class menu
 	}
 
 	/**
-	 * Deletes a link that has no sub-link.
+	 * Deletes links.
 	 *
-	 * @param int $item_id
+	 * @param array $item_ids
 	 * @return void
 	 */
-	public function delete($item_id)
+	public function delete(array $item_ids)
 	{
 		$sql = 'DELETE FROM ' . $this->table . '
-			WHERE item_id = ' . (int) $item_id;
+			WHERE ' . $this->db->sql_in_set('item_id', $item_ids);
 		$this->db->sql_query($sql);
 
 		$this->cache->destroy(self::CACHE_KEY);
@@ -357,6 +403,23 @@ class menu
 		}
 
 		return $order + 1;
+	}
+
+	/**
+	 * Link of the bar that holds a link, itself when it is in the bar.
+	 *
+	 * @param array	$items
+	 * @param int	$item_id
+	 * @return int
+	 */
+	protected static function root(array $items, $item_id)
+	{
+		for ($depth = 1; $depth < self::MAX_DEPTH && isset($items[$items[$item_id]['parent_id']]); $depth++)
+		{
+			$item_id = $items[$item_id]['parent_id'];
+		}
+
+		return $item_id;
 	}
 
 	/**

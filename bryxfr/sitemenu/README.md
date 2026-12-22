@@ -1,6 +1,6 @@
 # Site Menu (bryxfr/sitemenu)
 
-Prolonge l’en-tête du forum par une barre de liens personnalisés, avec sous-menus déroulants, boutons, icônes et visibilité selon le niveau du visiteur, gérée depuis l’ACP. Le menu est vide à l’installation.
+Prolonge l’en-tête du forum par une barre de navigation : pages du forum, espace membre, autres adresses, sous-menus déroulants, séparateurs, boutons, icônes et visibilité selon le visiteur, gérée depuis l’ACP. Le menu est vide à l’installation.
 
 ## Prérequis
 
@@ -10,31 +10,41 @@ Prolonge l’en-tête du forum par une barre de liens personnalisés, avec sous-
 
 1. Copier l’extension dans `ext/bryxfr/sitemenu/`.
 2. ACP › Personnalisation › Gérer les extensions : activer **Site Menu**.
-3. ACP › Extensions › Bryxfr › Menu du forum : ajouter les liens.
+3. ACP › Extensions › Bryxfr › Menu du forum : ajouter les liens un par un, ou « Ajouter les pages du forum » pour partir d’un menu complet.
 
 ## Menu
 
 - La barre s’affiche juste sous l’en-tête, qu’elle prolonge, et au-dessus de la barre de navigation (événement `overall_header_navbar_before` de prosilver et des styles qui en héritent). Elle n’apparaît que si le visiteur a au moins un lien à voir.
-- **Couleurs** : celles réglées dans l’Éditeur de thèmes du forum sont reprises, par paires lisibles : les catégories pour la barre ; les liens, le fond de page, les lignes et la barre de navigation pour les sous-menus ; les boutons. Sans réglage, la barre est bleue et ses boutons sont orange.
+- **Couleurs** : celles réglées dans l’Éditeur de thèmes du forum sont reprises, par paires lisibles : les catégories pour la barre ; les liens, le fond de page, les lignes et la barre de navigation pour les sous-menus ; les boutons. Sans réglage, la barre est bleue et ses boutons sont orange. Elles suivent aussi Night Mode.
 - **Zone de gauche** : liens et sous-menus, sur trois niveaux au maximum. Un sous-menu s’ouvre au survol, au clavier ou par son bouton ▾, et se ferme par un clic ailleurs ou la touche Échap. Le lien qui le porte garde sa propre adresse.
-- **Zone de droite** : liens, boutons ou icônes, sans sous-menu.
-- **Sous 1 000 pixels de large** : la zone de gauche se replie dans un bouton « Menu », et ses sous-menus s’ouvrent dans la page, un seul à la fois par niveau. La zone de droite reste visible ; sur téléphone, ses boutons sont réduits à leur icône.
+- **Zone de droite** : comme celle de gauche, sous-menus compris, qui s’ouvrent alors vers la gauche.
+- **Sous 1 000 pixels de large** : la zone de gauche se replie dans un bouton « Menu », et ses sous-menus s’ouvrent dans la page, un seul à la fois par niveau. La zone de droite reste visible. Sur téléphone, ses boutons et ses titres de sous-menu sont réduits à leur icône, s’ils en ont une, et ses sous-menus prennent la largeur de la barre.
 - **Page en cours** : son lien est marqué, ainsi que le lien dont le sous-menu le contient. Sur une page du forum sans lien dans le menu, c’est le lien vers l’accueil du forum qui est marqué. Les adresses réécrites par SEO Suite sont reconnues.
 - **Sans JavaScript** : les sous-menus s’ouvrent au survol et au clavier, et le bouton « Menu » affiche tous les liens.
 
 ## Liens
 
-- **Libellé** : 64 caractères au plus. Il sert aussi d’infobulle et de nom accessible pour une icône seule.
-- **Adresse** :
-  - soit une adresse complète en `http://` ou `https://`, soit un chemin du site commençant par un seul `/` ;
-  - sans espace et 255 caractères au plus ; `javascript:` et `//` sont refusés ;
-  - sans adresse, un lien de la zone de gauche sert de titre à son sous-menu.
+- **Type de lien** :
+  - **Adresse** : une adresse complète en `http://` ou `https://`, ou un chemin du site commençant par un seul `/`, sans espace et de 255 caractères au plus ; `javascript:` et `//` sont refusés ;
+  - **Page du forum** : accueil, FAQ, contact, conditions, confidentialité, recherches, membres, équipe, qui est en ligne, profil, messages privés, panneaux de contrôle, connexion, inscription et déconnexion. phpBB donne l’adresse et le libellé, dans la langue du visiteur, et le lien ne s’affiche que si le visiteur peut ouvrir la page : la connexion pour un invité, la déconnexion pour un membre, « PCM » pour un modérateur ;
+  - **Titre de sous-menu** : sans adresse. Il ne s’affiche que si son sous-menu a un lien visible ;
+  - **Séparateur** : une ligne dans un sous-menu, avec ou sans titre. Il disparaît quand il n’a plus rien à séparer.
+- **Libellé** : 64 caractères au plus, facultatif pour une page du forum et un séparateur. Il sert aussi d’infobulle et de nom accessible pour une icône seule.
 - **Icône** : facultative, parmi les icônes gratuites de Font Awesome 7. Elle se choisit dans la liste (`solid/house`, `regular/star`, `brands/github`) ou se saisit par son nom (`house`), ses classes (`fa-solid fa-house`) ou le code copié de fontawesome.com, avec un aperçu. Les noms de Font Awesome 4 (`home`, `star-o`) sont convertis.
 - **Ouverture dans un nouvel onglet**.
-- **Emplacement** : dans la barre ou dans un autre lien de la zone de gauche, zone gauche ou droite. Dans la barre, le lien s’affiche en lien, bouton ou icône seule ; dans un sous-menu, il garde toujours son libellé.
-- **Afficher le lien** : oui ou non ; **visible par** tout le monde (invités compris), les membres, les modérateurs, les administrateurs ou les fondateurs. Chaque niveau comprend les suivants, et un lien masqué masque ses sous-liens. Masquer un lien ne protège pas sa page.
-- Dans l’ACP, la liste montre les deux zones avec l’arborescence et l’état de chaque lien. On peut monter, descendre, modifier, afficher ou masquer un lien, et supprimer avec confirmation un lien sans sous-lien.
-- Le menu compte 100 liens au plus. Chaque ajout, modification, déplacement, affichage, masquage et suppression est inscrit dans le journal d’administration.
+- **Emplacement** : dans la barre, à gauche ou à droite, ou dans un autre lien, dont il suit la zone. Dans la barre, le lien s’affiche en lien, bouton ou icône seule ; dans un sous-menu, il garde toujours son libellé.
+- **Afficher le lien** : oui ou non ; **visible par** tout le monde (invités compris), les membres, les modérateurs, les administrateurs ou les fondateurs, chaque niveau comprenant les suivants, ou par les invités uniquement. Un lien masqué masque ses sous-liens. Masquer un lien ne protège pas sa page.
+- Dans l’ACP, la liste montre les deux zones avec l’arborescence et l’état de chaque lien. On peut monter, descendre, modifier, afficher ou masquer un lien, lui ajouter un sous-lien, et le supprimer avec ses sous-liens après confirmation.
+- **Ajouter les pages du forum** : ce bouton ajoute en une fois, à la suite des liens déjà présents, l’accueil, un sous-menu « Communauté », le contact et, à droite, un sous-menu « Espace membre ». Les pages déjà présentes comme pages du forum ne sont pas répétées. Le bouton disparaît quand il n’en manque aucune.
+- Le menu compte 100 liens au plus. Chaque ajout, modification, déplacement, affichage, masquage et suppression est inscrit dans le journal d’administration, comme les changements d’apparence.
+
+## Apparence
+
+L’onglet « Apparence » de la page a trois options :
+
+- **Barre sombre** (désactivée) : fond presque noir, quel que soit le thème, au lieu de la couleur des catégories ;
+- **Libellés en capitales** (activée) : dans la barre seulement ;
+- **Nom du forum au début de la barre** (désactivée) : il mène à l’accueil du forum.
 
 ## Icônes
 
@@ -50,11 +60,12 @@ Prolonge l’en-tête du forum par une barre de liens personnalisés, avec sous-
 
 ## Noms
 
+- Paramètres `bryxfr_sitemenu_dark`, `bryxfr_sitemenu_capitals` et `bryxfr_sitemenu_name`. Dans la table, une page du forum a pour adresse `board:` suivi de son nom (liste dans `pages.php`).
 - Table `phpbb_bryxfr_sitemenu`, cache `_bryxfr_sitemenu_links`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, classes CSS `bryxfr-sitemenu-*`.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire la barre et le module ACP. La suppression des données retire la table, la permission, le module et vide le cache du forum.
+- La désactivation retire la barre et le module ACP. La suppression des données retire la table, les paramètres, la permission, le module et vide le cache du forum.
 
 ## Limites
 

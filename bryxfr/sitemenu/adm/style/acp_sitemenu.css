@@ -1,4 +1,4 @@
-/* Site Menu: list of the links and preview of an icon */
+/* Site Menu: list of the links, form of a link and preview of an icon */
 .bryxfr-sitemenu-icon {
 	width: 1.25em;
 	height: 1em;
@@ -20,6 +20,14 @@
 
 .bryxfr-sitemenu-url {
 	word-break: break-word;
+}
+
+.bryxfr-sitemenu-url .bryxfr-page-off {
+	white-space: nowrap;
+}
+
+.bryxfr-page fieldset dl[hidden] {
+	display: none;
 }
 
 .bryxfr-page .bryxfr-sitemenu-actions {
@@ -44,4 +52,8 @@
 	font-size: 1.5em;
 	text-align: center;
 	vertical-align: middle;
+}
+
+.bryxfr-page .bryxfr-sitemenu-add {
+	margin: 12px 0;
 }

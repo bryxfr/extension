@@ -8,13 +8,18 @@
 
 {% include '@bryxfr_sitemenu/bryxfr_header.html' with {'extension': 'sitemenu', 'title': lang('ACP_BRYXFR_SITEMENU_MANAGE'), 'intro': lang('ACP_BRYXFR_SITEMENU_MANAGE_EXPLAIN'), 'success': S_BRYXFR_SITEMENU_SAVED ? lang('ACP_BRYXFR_SITEMENU_SAVED') : ''} %}
 
-<p class="submit-buttons">
-	{% if S_BRYXFR_SITEMENU_FULL %}
-		{{ lang('ACP_BRYXFR_SITEMENU_LIMIT', BRYXFR_SITEMENU_MAX) }}
-	{% else %}
-		<a class="button1" href="{{ U_ADD }}">{{ lang('ACP_BRYXFR_SITEMENU_ADD') }}</a>
-	{% endif %}
-</p>
+<form id="bryxfr_sitemenu_add" class="bryxfr-sitemenu-add" method="post" action="{{ U_ACTION }}">
+	<fieldset class="submit-buttons">
+		{% if S_BRYXFR_SITEMENU_LIMIT %}
+			{{ lang('ACP_BRYXFR_SITEMENU_LIMIT', BRYXFR_SITEMENU_MAX) }}
+		{% else %}
+			<a class="button1" href="{{ U_ADD }}">{{ lang('ACP_BRYXFR_SITEMENU_ADD') }}</a>
+			{% if S_BRYXFR_SITEMENU_MISSING %}
+				<button type="submit" class="button2" name="full" value="1" title="{{ lang('ACP_BRYXFR_SITEMENU_FULL_EXPLAIN') }}">{{ lang('ACP_BRYXFR_SITEMENU_FULL') }}</button>
+			{% endif %}
+		{% endif %}
+	</fieldset>
+</form>
 
 <form id="bryxfr_sitemenu" class="bryxfr-page-scroll" method="post" action="{{ U_ACTION }}">
 	<table class="table1 bryxfr-sitemenu-table">
@@ -38,9 +43,12 @@
 						<td class="bryxfr-sitemenu-depth-{{ item.DEPTH }}">
 							{% if item.DEPTH > 1 %}<span aria-hidden="true">&#8627;</span>{% endif %}
 							{{ item.SVG }}
-							<a href="{{ item.U_EDIT }}"><strong>{{ item.LABEL|e }}</strong></a>
+							<a href="{{ item.U_EDIT }}">{% if item.S_SEPARATOR %}{{ item.LABEL|e }}{% else %}<strong>{{ item.LABEL|e }}</strong>{% endif %}</a>
 						</td>
-						<td class="bryxfr-sitemenu-url">{% if item.URL %}{{ item.URL|e }}{% if item.S_NEW_WINDOW %} <i class="icon fa fa-external-link fa-fw" title="{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') }}" role="img" aria-label="{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') }}"></i>{% endif %}{% else %}<em>{{ lang('ACP_BRYXFR_SITEMENU_NO_URL') }}</em>{% endif %}</td>
+						<td class="bryxfr-sitemenu-url">
+							{% if item.URL %}{{ item.URL|e }}{% else %}<span class="bryxfr-page-off">{{ item.TYPE }}</span>{% if item.PAGE %} {{ item.PAGE|e }}{% endif %}{% endif %}
+							{% if item.S_NEW_WINDOW %}<i class="icon fa fa-external-link fa-fw" title="{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') }}" role="img" aria-label="{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') }}"></i>{% endif %}
+						</td>
 						<td>{{ item.STYLE }}</td>
 						<td>{{ item.AUDIENCE }}</td>
 						<td>{{ item.S_VISIBLE ? lang('ACP_BRYXFR_SITEMENU_SHOWN') : lang('ACP_BRYXFR_SITEMENU_HIDDEN') }}</td>
@@ -53,7 +61,10 @@
 							{% else %}
 								{{ button.action('show', item.ID, 'fa-eye', lang('ACP_BRYXFR_SITEMENU_SHOW'), item.LABEL) }}
 							{% endif %}
-							{{ button.action('delete', item.ID, 'fa-trash', item.S_CHILDREN ? lang('ACP_BRYXFR_SITEMENU_HAS_CHILDREN') : lang('DELETE'), item.LABEL, item.S_CHILDREN) }}
+							{{ button.action('delete', item.ID, 'fa-trash', lang('DELETE'), item.LABEL) }}
+							{% if item.U_ADD and not S_BRYXFR_SITEMENU_LIMIT %}
+								<a class="button2" href="{{ item.U_ADD }}" title="{{ lang('ACP_BRYXFR_SITEMENU_ADD_SUB') }}" aria-label="{{ lang('ACP_BRYXFR_SITEMENU_ADD_SUB') ~ lang('COLON') ~ ' ' ~ item.LABEL|e('html_attr') }}"><i class="icon fa fa-plus fa-fw" aria-hidden="true"></i></a>
+							{% endif %}
 						</td>
 					</tr>
 				{% endfor %}

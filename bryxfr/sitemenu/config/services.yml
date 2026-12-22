@@ -6,6 +6,17 @@ services:
             - '@dbal.conn'
             - '%core.table_prefix%bryxfr_sitemenu'
 
+    bryxfr.sitemenu.pages:
+        class: bryxfr\sitemenu\pages
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.adm_relative_path%'
+            - '%core.php_ext%'
+
     bryxfr.sitemenu.listener:
         class: bryxfr\sitemenu\event\listener
         arguments:
@@ -14,5 +25,7 @@ services:
             - '@user'
             - '@bryxfr.sitemenu.menu'
             - '@request'
+            - '@config'
+            - '@bryxfr.sitemenu.pages'
         tags:
             - { name: event.listener }

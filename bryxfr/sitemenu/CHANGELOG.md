@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.15
+
+Le menu peut porter toute la navigation du forum, espace membre compris, avec une présentation plus marquée (issue #91). Les liens déjà enregistrés sont conservés : il suffit de vider le cache après la mise à jour. Une nouvelle installation reste vide.
+
+- Pages du forum à choisir dans une liste : phpBB donne leur adresse et leur libellé, dans la langue du visiteur, et le lien ne s’affiche que si le visiteur peut ouvrir la page. Connexion et inscription pour les invités ; profil, messages privés, panneaux de contrôle et déconnexion pour les membres.
+- Séparateurs dans les sous-menus, avec ou sans titre. Ceux qui n’ont plus rien à séparer ne s’affichent pas.
+- Sous-menus dans la zone de droite aussi. Sur téléphone, ils prennent la largeur de la barre.
+- Liens visibles par les invités uniquement.
+- Barre plus haute, libellés plus grands et en capitales, sous-menus plus larges, section par section.
+- Administration : type de lien (adresse, page du forum, titre de sous-menu, séparateur), dont dépendent les champs affichés ; bouton qui ajoute un sous-lien ; bouton « Ajouter les pages du forum », qui ajoute un menu complet en une fois après confirmation.
+- Nouvel onglet « Apparence » : barre sombre, libellés en capitales, nom du forum au début de la barre.
+- Un lien se supprime avec ses sous-liens, après confirmation, au lieu d’un par un.
+- Corrigé : un sous-lien suit la zone du lien qui le contient ; ouvrir un sous-menu ferme ceux de l’autre zone.
+- Migration `v1015`, qui n’enregistre que les trois paramètres d’apparence : le menu fonctionne sans elle. Elle s’exécute à la prochaine activation de l’extension.
+
 ## 1.0.14
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

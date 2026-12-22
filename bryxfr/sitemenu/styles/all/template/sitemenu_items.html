@@ -1,18 +1,22 @@
 {# Links of a level of the menu, each one followed by its sub-menu. Without address, a link is the title of its sub-menu. #}
 {% for item in items %}
-	<li{% if item.S_ANCESTOR %} class="bryxfr-sitemenu-ancestor"{% endif %}>
-		{% if item.URL %}
-			{% include '@bryxfr_sitemenu/sitemenu_link.html' %}
-		{% endif %}
-		{% if item.S_CHILDREN %}
+	{% if item.S_SEPARATOR %}
+		<li class="bryxfr-sitemenu-separator"{% if not item.LABEL %} aria-hidden="true"{% endif %}>{% if item.LABEL %}<span>{{ item.LABEL|e }}</span>{% endif %}</li>
+	{% else %}
+		<li{% if item.S_ANCESTOR %} class="bryxfr-sitemenu-ancestor"{% endif %}>
 			{% if item.URL %}
-				<button type="button" class="bryxfr-sitemenu-toggle" aria-expanded="false" aria-label="{{ lang('BRYXFR_SITEMENU_SUBMENU', item.LABEL)|e('html_attr') }}"><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i></button>
-			{% else %}
-				<button type="button" class="bryxfr-sitemenu-toggle bryxfr-sitemenu-link" aria-expanded="false">{{ item.SVG }}<span>{{ item.LABEL|e }}</span><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i></button>
+				{% include '@bryxfr_sitemenu/sitemenu_link.html' %}
 			{% endif %}
-			<ul class="bryxfr-sitemenu-sub">
-				{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': item.sub} %}
-			</ul>
-		{% endif %}
-	</li>
+			{% if item.S_CHILDREN %}
+				{% if item.URL %}
+					<button type="button" class="bryxfr-sitemenu-toggle" aria-expanded="false" aria-label="{{ lang('BRYXFR_SITEMENU_SUBMENU', item.LABEL)|e('html_attr') }}"><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i></button>
+				{% else %}
+					<button type="button" class="bryxfr-sitemenu-toggle bryxfr-sitemenu-link{% if item.S_BUTTON %} bryxfr-sitemenu-button{% endif %}{% if item.S_ICON %} bryxfr-sitemenu-icon-only{% endif %}" title="{{ item.LABEL|e('html_attr') }}" aria-expanded="false">{{ item.SVG }}<span>{{ item.LABEL|e }}</span><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i></button>
+				{% endif %}
+				<ul class="bryxfr-sitemenu-sub">
+					{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': item.sub} %}
+				</ul>
+			{% endif %}
+		</li>
+	{% endif %}
 {% endfor %}
