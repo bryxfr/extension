@@ -1,0 +1,7 @@
+{# Job that the page runs and waits for #}
+{% if U_BRYXFR_AIASSISTANT_RUN %}
+	<div id="bryxfr-aiassistant-state" class="successbox notice" data-reload="1" data-url="{{ U_BRYXFR_AIASSISTANT_RUN }}" data-hash="{{ BRYXFR_AIASSISTANT_RUN_HASH }}" data-late="{{ lang('ACP_BRYXFR_AIASSISTANT_LATE')|e('html_attr') }}">
+		<p class="bryxfr-aiassistant-text" role="status">{{ BRYXFR_AIASSISTANT_STATE }}</p>
+	</div>
+	<script src="{{ U_BRYXFR_AIASSISTANT_SCRIPT }}"></script>
+{% endif %}

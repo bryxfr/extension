@@ -1,0 +1,106 @@
+/* AI Assistant: notices, state of an answer and public page. Colours come from the theme when there is one. */
+.bryxfr-aiassistant-notice {
+	display: flex;
+	gap: 6px;
+	margin: 8px 0;
+	padding: 8px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 4px;
+	font-size: 1.1em;
+	line-height: 1.45;
+}
+
+.bryxfr-aiassistant-notice .icon,
+.bryxfr-aiassistant-state .icon {
+	flex: none;
+	font-size: 1.2em;
+}
+
+.bryxfr-aiassistant-badge {
+	display: inline-block;
+	padding: 0 6px;
+	border: 1px solid currentColor;
+	border-radius: 8px;
+	font-size: 0.9em;
+	font-weight: bold;
+	line-height: 1.5;
+	cursor: help;
+}
+
+.bryxfr-aiassistant-state .inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: 1.1em;
+}
+
+.bryxfr-aiassistant-state.is-waiting .icon {
+	animation: bryxfr-aiassistant-wait 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes bryxfr-aiassistant-wait {
+	from {
+		transform: translateY(1px);
+	}
+
+	to {
+		transform: translateY(-2px);
+	}
+}
+
+.bryxfr-aiassistant-about {
+	font-size: 1.1em;
+	line-height: 1.5;
+}
+
+.bryxfr-aiassistant-about p,
+.bryxfr-aiassistant-about ul {
+	max-width: 800px;
+	margin: 0 0 1em;
+	font-size: 1em;
+	line-height: inherit;
+}
+
+.bryxfr-aiassistant-about ul {
+	padding-left: 1.5em;
+	list-style: disc;
+}
+
+.rtl .bryxfr-aiassistant-about ul {
+	padding-right: 1.5em;
+	padding-left: 0;
+}
+
+.bryxfr-aiassistant-choice label {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	max-width: 800px;
+	padding: 6px 0;
+	font-size: 1em;
+	cursor: pointer;
+}
+
+.bryxfr-aiassistant-choice input[type="checkbox"] {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 2px 0 0;
+}
+
+.bryxfr-aiassistant-choice .submit-buttons {
+	margin: 10px 0 0;
+	padding: 0;
+	text-align: left;
+}
+
+.rtl .bryxfr-aiassistant-choice .submit-buttons {
+	text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bryxfr-aiassistant-state.is-waiting .icon {
+		animation: none;
+	}
+}

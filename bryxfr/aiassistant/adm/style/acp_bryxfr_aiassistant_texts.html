@@ -1,0 +1,92 @@
+{% include '@bryxfr_aiassistant/bryxfr_header.html' with {'extension': 'aiassistant', 'title': lang('ACP_BRYXFR_AIASSISTANT'), 'intro': lang('ACP_BRYXFR_AIASSISTANT_TEXTS_EXPLAIN'), 'back': U_BRYXFR_AIASSISTANT_BACK, 'error': BRYXFR_ERROR, 'success': BRYXFR_SUCCESS} %}
+{% include '@bryxfr_aiassistant/acp_bryxfr_aiassistant_state.html' %}
+
+{% if S_BRYXFR_AIASSISTANT_JOB %}
+	<form id="bryxfr_aiassistant_proposal" method="post" action="{{ U_BRYXFR_AIASSISTANT_JOB }}">
+		<fieldset>
+			<legend>{{ BRYXFR_AIASSISTANT_NAME }}</legend>
+			{% if S_BRYXFR_AIASSISTANT_CHANGED %}<p>{{ lang('ACP_BRYXFR_AIASSISTANT_TEXT_CHANGED') }}</p>{% endif %}
+			{% if not S_BRYXFR_AIASSISTANT_EXISTS %}<p>{{ lang('ACP_BRYXFR_AIASSISTANT_TEXT_GONE') }}</p>{% endif %}
+			<dl>
+				<dt><label for="current">{{ lang('ACP_BRYXFR_AIASSISTANT_CURRENT') ~ lang('COLON') }}</label></dt>
+				<dd><textarea id="current" rows="{{ S_BRYXFR_AIASSISTANT_DONE ? 12 : 6 }}" cols="60" readonly="readonly">{{ BRYXFR_AIASSISTANT_CURRENT }}</textarea></dd>
+			</dl>
+			{% if S_BRYXFR_AIASSISTANT_DONE %}
+				<dl>
+					<dt><label for="proposal">{{ lang('ACP_BRYXFR_AIASSISTANT_PROPOSAL') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_PROPOSAL_EXPLAIN') }}</span></dt>
+					<dd><textarea id="proposal" name="proposal" rows="16" cols="60" maxlength="{{ BRYXFR_AIASSISTANT_LIMIT }}">{{ BRYXFR_AIASSISTANT_PROPOSAL }}</textarea></dd>
+				</dl>
+			{% endif %}
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			{% if S_BRYXFR_AIASSISTANT_DONE and S_BRYXFR_AIASSISTANT_EXISTS %}<input class="button1" type="submit" name="apply" value="{{ lang('ACP_BRYXFR_AIASSISTANT_APPLY') }}" />{% endif %}
+			{% if S_BRYXFR_AIASSISTANT_CHANGED %}<input class="button2" type="submit" name="restore" value="{{ lang('ACP_BRYXFR_AIASSISTANT_RESTORE') }}" />{% endif %}
+			<input class="button2" type="submit" name="delete" value="{{ lang('ACP_BRYXFR_AIASSISTANT_DELETE_PROPOSAL') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	<form id="bryxfr_aiassistant_texts" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_NEW_PROPOSAL') }}</legend>
+			<dl>
+				<dt><label for="text">{{ lang('ACP_BRYXFR_AIASSISTANT_TEXT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_TEXT_EXPLAIN') }}</span></dt>
+				<dd>
+					<select name="text" id="text">
+						{% for group in groups %}
+							<optgroup label="{{ group.NAME|e('html_attr') }}">
+								{% for text in group.texts %}
+									<option value="{{ text.KEY }}"{% if text.S_SELECTED %} selected="selected"{% endif %}>{{ text.LABEL }}{% if text.S_EMPTY %} {{ lang('ACP_BRYXFR_AIASSISTANT_TEXT_EMPTY') }}{% endif %}</option>
+								{% endfor %}
+							</optgroup>
+						{% endfor %}
+					</select>
+				</dd>
+			</dl>
+			<dl>
+				<dt><label for="goal">{{ lang('ACP_BRYXFR_AIASSISTANT_GOAL') ~ lang('COLON') }}</label></dt>
+				<dd>
+					<select name="goal" id="goal">
+						{% for goal in goals %}<option value="{{ goal.GOAL }}"{% if goal.S_SELECTED %} selected="selected"{% endif %}>{{ goal.LABEL }}</option>{% endfor %}
+					</select>
+				</dd>
+			</dl>
+			<dl>
+				<dt><label for="instructions">{{ lang('ACP_BRYXFR_AIASSISTANT_REQUEST') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_REQUEST_EXPLAIN') }}</span></dt>
+				<dd><textarea name="instructions" id="instructions" rows="5" cols="60" maxlength="{{ BRYXFR_AIASSISTANT_MAX_INSTRUCTIONS }}">{{ BRYXFR_AIASSISTANT_INSTRUCTIONS }}</textarea></dd>
+			</dl>
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" name="improve" value="{{ lang('ACP_BRYXFR_AIASSISTANT_IMPROVE') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+
+	{% if jobs %}
+		<h2>{{ lang('ACP_BRYXFR_AIASSISTANT_LATEST_PROPOSALS') }}</h2>
+		<div class="bryxfr-page-scroll">
+			<table class="table1">
+				<thead>
+					<tr>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_TEXT') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_DATE') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_STATE') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for job in jobs %}
+						<tr>
+							<td><a href="{{ job.U_JOB }}">{{ job.NAME }}</a></td>
+							<td>{{ job.TIME }}</td>
+							<td>{{ job.STATE }}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	{% endif %}
+{% endif %}
+
+{% include '@bryxfr_aiassistant/bryxfr_footer.html' %}

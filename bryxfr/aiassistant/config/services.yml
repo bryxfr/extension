@@ -1,0 +1,215 @@
+parameters:
+    bryxfr.aiassistant.tables.calls: '%core.table_prefix%bryxfr_aiassistant_calls'
+    bryxfr.aiassistant.tables.jobs: '%core.table_prefix%bryxfr_aiassistant_jobs'
+    bryxfr.aiassistant.tables.members: '%core.table_prefix%bryxfr_aiassistant_members'
+    bryxfr.aiassistant.tables.publications: '%core.table_prefix%bryxfr_aiassistant_publications'
+
+services:
+    bryxfr.aiassistant.settings:
+        class: bryxfr\aiassistant\settings
+        arguments:
+            - '@config'
+            - '@config_text'
+            - '@config.php'
+            - '@dbal.conn'
+
+    bryxfr.aiassistant.account:
+        class: bryxfr\aiassistant\account
+        arguments:
+            - '@bryxfr.aiassistant.settings'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language.loader'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.aiassistant.account_factory:
+        class: bryxfr\aiassistant\account_factory
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.aiassistant.members:
+        class: bryxfr\aiassistant\members
+        arguments:
+            - '@auth'
+            - '@dbal.conn'
+            - '%bryxfr.aiassistant.tables.members%'
+
+    bryxfr.aiassistant.jobs:
+        class: bryxfr\aiassistant\jobs
+        arguments:
+            - '@dbal.conn'
+            - '%bryxfr.aiassistant.tables.jobs%'
+
+    bryxfr.aiassistant.ledger:
+        class: bryxfr\aiassistant\ledger
+        arguments:
+            - '@bryxfr.aiassistant.settings'
+            - '@config'
+            - '@dbal.conn'
+            - '%bryxfr.aiassistant.tables.calls%'
+
+    bryxfr.aiassistant.publications:
+        class: bryxfr\aiassistant\publications
+        arguments:
+            - '@dbal.conn'
+            - '%bryxfr.aiassistant.tables.publications%'
+
+    bryxfr.aiassistant.client:
+        class: bryxfr\aiassistant\api\client
+        arguments:
+            - '@bryxfr.aiassistant.settings'
+
+    bryxfr.aiassistant.content.formatter:
+        class: bryxfr\aiassistant\content\formatter
+
+    bryxfr.aiassistant.content.reader:
+        class: bryxfr\aiassistant\content\reader
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.members'
+            - '@dbal.conn'
+            - '@text_formatter.utils'
+
+    bryxfr.aiassistant.content.finder:
+        class: bryxfr\aiassistant\content\finder
+        arguments:
+            - '@bryxfr.aiassistant.members'
+            - '@bryxfr.aiassistant.content.reader'
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.aiassistant.content.board_texts:
+        class: bryxfr\aiassistant\content\board_texts
+        arguments:
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '@language'
+
+    bryxfr.aiassistant.task.prompt:
+        class: bryxfr\aiassistant\task\prompt
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.settings'
+            - '@config'
+
+    bryxfr.aiassistant.task.discussion:
+        class: bryxfr\aiassistant\task\discussion
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.content.formatter'
+            - '@bryxfr.aiassistant.task.prompt'
+            - '@bryxfr.aiassistant.content.reader'
+            - '@bryxfr.aiassistant.settings'
+
+    bryxfr.aiassistant.task.question:
+        class: bryxfr\aiassistant\task\question
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.content.formatter'
+            - '@bryxfr.aiassistant.task.prompt'
+            - '@bryxfr.aiassistant.content.reader'
+            - '@bryxfr.aiassistant.settings'
+            - '@bryxfr.aiassistant.content.finder'
+
+    bryxfr.aiassistant.task.improvement:
+        class: bryxfr\aiassistant\task\improvement
+        arguments:
+            - '@bryxfr.aiassistant.task.prompt'
+
+    bryxfr.aiassistant.task.publication:
+        class: bryxfr\aiassistant\task\publication
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.content.formatter'
+            - '@bryxfr.aiassistant.task.prompt'
+            - '@bryxfr.aiassistant.publications'
+            - '@bryxfr.aiassistant.content.reader'
+
+    bryxfr.aiassistant.runner:
+        class: bryxfr\aiassistant\runner
+        arguments:
+            - '@bryxfr.aiassistant.client'
+            - '@bryxfr.aiassistant.jobs'
+            - '@bryxfr.aiassistant.ledger'
+            - '@bryxfr.aiassistant.settings'
+            - '@log'
+            - '@bryxfr.aiassistant.task.discussion'
+            - '@bryxfr.aiassistant.task.question'
+            - '@bryxfr.aiassistant.task.improvement'
+            - '@bryxfr.aiassistant.task.publication'
+
+    bryxfr.aiassistant.intake:
+        class: bryxfr\aiassistant\intake
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.jobs'
+            - '@bryxfr.aiassistant.members'
+            - '@bryxfr.aiassistant.content.reader'
+            - '@bryxfr.aiassistant.settings'
+            - '@dbal.conn'
+            - '@text_formatter.utils'
+
+    bryxfr.aiassistant.controller.about:
+        class: bryxfr\aiassistant\controller\about
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.intake'
+            - '@bryxfr.aiassistant.members'
+            - '@bryxfr.aiassistant.settings'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.aiassistant.controller.run:
+        class: bryxfr\aiassistant\controller\run
+        arguments:
+            - '@bryxfr.aiassistant.jobs'
+            - '@bryxfr.aiassistant.runner'
+            - '@bryxfr.aiassistant.settings'
+            - '@auth'
+            - '@language'
+            - '@request'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.aiassistant.cron.task.queue:
+        class: bryxfr\aiassistant\cron\task\queue
+        arguments:
+            - '@bryxfr.aiassistant.settings'
+            - '@service_container'
+        calls:
+            - [set_name, [bryxfr.aiassistant.cron.task.queue]]
+        tags:
+            - { name: cron.task }
+
+    bryxfr.aiassistant.listener:
+        class: bryxfr\aiassistant\event\listener
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.intake'
+            - '@bryxfr.aiassistant.jobs'
+            - '@bryxfr.aiassistant.ledger'
+            - '@bryxfr.aiassistant.members'
+            - '@bryxfr.aiassistant.settings'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

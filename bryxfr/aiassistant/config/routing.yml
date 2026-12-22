@@ -1,0 +1,10 @@
+bryxfr_aiassistant_about:
+    path: /ai-assistant
+    defaults: { _controller: bryxfr.aiassistant.controller.about:show }
+
+bryxfr_aiassistant_run:
+    path: /ai-assistant/run/{job_id}
+    defaults: { _controller: bryxfr.aiassistant.controller.run:job }
+    methods: [POST]
+    requirements:
+        job_id: \d+

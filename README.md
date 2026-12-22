@@ -9,6 +9,7 @@ Les extensions sont dans `bryxfr/` :
 | Dossier                   | Extension                | Nom affiché       |
 |---------------------------|--------------------------|-------------------|
 | `bryxfr/advertisements/`  | `bryxfr/advertisements`  | Advertisements    |
+| `bryxfr/aiassistant/`     | `bryxfr/aiassistant`     | AI Assistant      |
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |

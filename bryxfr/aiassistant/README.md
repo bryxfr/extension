@@ -1,0 +1,91 @@
+# Assistant IA (bryxfr/aiassistant)
+
+Un compte du forum, présenté ouvertement comme une intelligence artificielle, qui utilise Claude, d’Anthropic. Nom affiché : **AI Assistant** en anglais, **Assistant IA** dans l’administration en français.
+
+1. **Discuter** : dans un forum réservé, l’assistant répond à chaque message.
+2. **Répondre aux questions** : dans les forums choisis, il répond quand un membre l’appelle (`@Assistant IA`) ou cite un de ses messages, et aux sujets restés sans réponse.
+3. **Améliorer les contenus** : il propose une nouvelle version des règles et des descriptions des forums, et des textes du Panneau d’accueil. Un administrateur relit puis applique.
+4. **Publier** : il écrit des sujets à intervalles réguliers, avec ou sans relecture.
+
+## Prérequis
+
+- phpBB 3.3.0 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extensions PHP cURL et JSON.
+- Une clé d’API Anthropic. Elle est payante et distincte d’un abonnement Claude : chaque demande est facturée par Anthropic.
+- Le serveur doit pouvoir joindre `api.anthropic.com` en HTTPS.
+
+## Installation
+
+1. Copier l’extension dans `ext/bryxfr/aiassistant/`.
+2. Dans la console d’Anthropic, créer une clé d’API et fixer une limite de dépenses.
+3. Ajouter la clé à la fin du fichier `config.php` du forum :
+
+   ```php
+   $bryxfr_aiassistant_key = 'votre-clé';
+   ```
+
+4. *Personnalisation › Gérer les extensions* : activer **AI Assistant**. L’activation crée le compte de l’assistant.
+5. *Extensions › Bryxfr › Assistant IA* : dans l’onglet **Utilisation**, tester la connexion ; dans l’onglet **Paramètres**, activer l’assistant ; dans l’onglet **Forums**, choisir ses forums.
+6. Pour l’ouvrir aux membres, leur donner la permission « Peut discuter avec l’assistant IA » (onglet Divers des permissions des utilisateurs).
+7. Indiquer dans la politique de confidentialité du forum que les messages adressés à l’assistant sont envoyés à Anthropic, aux États-Unis.
+
+La clé ne doit jamais être écrite ailleurs que dans `config.php` : ni dans un dépôt, ni dans un message.
+
+## Mineurs et accord des membres
+
+phpBB ne vérifie pas l’âge des membres, et l’extension non plus. Elle applique donc ces règles :
+
+- L’assistant ne répond qu’aux membres qui ont accepté ses conditions sur la page `/ai-assistant` (`app.php/ai-assistant` sans réécriture des adresses) : ils déclarent avoir 18 ans ou plus et acceptent l’envoi de leurs messages à Anthropic.
+- Un membre dont la date de naissance indique moins de 18 ans, ou qui est dans le groupe COPPA, ne peut pas accepter.
+- Les messages des autres membres ne sont jamais envoyés, même dans un sujet où l’assistant répond. Le titre du sujet, lui, l’est.
+- L’accord se retire à tout moment sur la même page.
+
+Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir sur son âge.
+
+## Fonctionnement
+
+- Les demandes passent par une file d’attente. Le navigateur du membre qui attend fait le travail en arrière-plan ; sans JavaScript, ou si la page est fermée, la tâche planifiée de phpBB prend le relais.
+- Discussion : l’assistant lit le sujet, dans la limite d’une taille maximale.
+- Questions : il s’appuie sur les règles du forum et sur des sujets proches, pris uniquement dans les forums que les invités peuvent lire. Il se tait s’il n’a rien d’utile à dire.
+- Sujets sans réponse : 24 heures après leur publication (réglable, 0 pour ne jamais le faire), trois sujets au maximum à la fois.
+- Contenus : rien ne change sur le forum avant « Appliquer la proposition ». L’ancien texte peut être rétabli pendant 30 jours.
+- Publications : par défaut, chaque sujet attend l’approbation d’un modérateur. La recherche sur le Web est facultative et ses sources sont citées à la fin du sujet.
+
+## Dépenses
+
+- Dépense maximale par mois : 10 $ à l’installation. Le coût le plus élevé possible est réservé avant chaque demande : une fois le montant atteint, plus rien n’est envoyé jusqu’au mois suivant.
+- 20 réponses par membre et par jour à l’installation.
+- Modèle à l’installation : Claude Sonnet 5.6. Haiku 5.5, Opus 5.6 ou un autre modèle peuvent être choisis dans l’onglet Paramètres.
+- Après trois échecs de suite, ou dès que la clé est refusée ou que le crédit est épuisé, l’assistant se met en pause. L’onglet Utilisation donne la raison.
+- Les montants sont calculés à partir des prix publiés par Anthropic. Seule sa facture fait foi.
+
+## Sécurité et vie privée
+
+- La clé est lue dans `config.php` : elle n’est ni enregistrée en base, ni affichée, ni écrite dans un journal.
+- Ne sont jamais envoyés : adresses e-mail (masquées dans les textes), adresses IP, messages privés, pièces jointes, contenus cachés. Les noms d’utilisateur ne sont pas envoyés non plus, sauf si un membre en écrit un lui-même dans son message.
+- Les messages des membres sont transmis comme des données et non comme des consignes. L’assistant ne peut rien faire d’autre qu’écrire un message : il n’a accès ni à l’administration, ni à la modération.
+- Ses messages passent par le BBCode de phpBB, sans HTML. Ses liens ne sont cliquables que s’ils mènent au forum ou, dans une publication, aux sources trouvées.
+- Le compte de l’assistant n’a ni mot de passe ni adresse e-mail : personne ne peut s’y connecter. Ses messages portent la mention « IA ».
+- Le suivi des demandes est conservé 90 jours, sans le texte des messages.
+
+## Permissions
+
+- `u_bryxfr_aiassistant` : discuter avec l’assistant. À l’installation, elle est accordée aux administrateurs et aux modérateurs généraux. Quand ces groupes utilisent un rôle, comme sur un forum neuf (« Toutes les fonctionnalités »), c’est ce rôle qui la reçoit : les autres groupes qui l’utilisent l’ont donc aussi.
+- `a_bryxfr_aiassistant` : gérer l’assistant. À l’installation, elle est accordée au rôle « Administrateur aux pleins pouvoirs ». Les fondateurs l’ont toujours.
+
+## Pour les autres extensions
+
+Deux événements permettent à une extension de proposer ses propres textes dans l’onglet Contenus, comme le fait `bryxfr/homepage` :
+
+- `bryxfr.aiassistant.board_texts` (`texts`) : ajouter une entrée `clé => array('group', 'label', 'text', 'limit')`, avec le texte et son BBCode ;
+- `bryxfr.aiassistant.save_board_text` (`key`, `text`, `saved`) : enregistrer le texte accepté et mettre `saved` à `true`.
+
+## Désactivation et suppression des données
+
+- La désactivation arrête l’assistant et retire la page et les mentions. Ses messages restent.
+- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La ligne de `config.php` est à retirer à la main.
+
+## Limites
+
+- Un modèle peut se tromper : une relecture reste utile, surtout pour les publications immédiates.
+- Les titres des sujets sont envoyés tels quels, même s’ils contiennent un nom.
+- Avec un modèle ajouté à la main, les prix indiqués servent au calcul des dépenses : s’ils sont faux, la dépense maximale l’est aussi.

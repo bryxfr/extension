@@ -27,6 +27,8 @@ Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs
 
 Chaque bloc a une case « Afficher », un ordre et un titre facultatif (titre par défaut sinon). Les liens rapides et la présentation sans contenu ne sont pas affichés ; un bloc d’actualités vide l’indique.
 
+Si l’extension AI Assistant (`bryxfr/aiassistant`) est activée, les textes **Bienvenue** et **Présentation** peuvent être retravaillés dans son onglet Contenus.
+
 ## Activité
 
 Ce bloc reprend l’extension Activity Overview (`bryxfr/activity24hours`). Il est masqué sur une nouvelle installation.

@@ -140,19 +140,9 @@ class main_module
 			$settings[$name]['title'] = utf8_substr(trim($this->request->variable($name . '_title', '', true)), 0, 100);
 		}
 
-		foreach (array('welcome', 'context') as $name)
+		foreach (settings::TEXT_BLOCKS as $name)
 		{
-			$text = trim($this->request->variable($name . '_text', '', true));
-			$uid = $bitfield = '';
-			$flags = 0;
-			generate_text_for_storage($text, $uid, $bitfield, $flags, true, true, true);
-
-			$settings[$name] = array_merge($settings[$name], array(
-				'text'		=> $text,
-				'uid'		=> $uid,
-				'bitfield'	=> $bitfield,
-				'flags'		=> $flags,
-			));
+			$settings[$name] = settings::with_text($settings[$name], trim($this->request->variable($name . '_text', '', true)));
 		}
 
 		$count = $this->request->variable('news_count', 5);

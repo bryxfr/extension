@@ -1,0 +1,25 @@
+{
+    "name": "bryxfr/aiassistant",
+    "type": "phpbb-extension",
+    "description": "Adds an account of the board that is openly an AI, using Claude by Anthropic: it talks with members in a forum of its own, answers questions, writes topics on a schedule and suggests better texts for the board, within a monthly spending limit.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.0",
+    "time": "2026-12-22",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "extra": {
+        "display-name": "AI Assistant",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+        }
+    }
+}

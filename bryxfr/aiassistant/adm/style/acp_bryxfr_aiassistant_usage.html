@@ -1,0 +1,86 @@
+{% include '@bryxfr_aiassistant/bryxfr_header.html' with {'extension': 'aiassistant', 'title': lang('ACP_BRYXFR_AIASSISTANT'), 'intro': lang('ACP_BRYXFR_AIASSISTANT_USAGE_EXPLAIN'), 'error': BRYXFR_ERROR, 'success': BRYXFR_SUCCESS} %}
+
+<form id="bryxfr_aiassistant_usage" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_CONNECTION') }}</legend>
+		{% if BRYXFR_AIASSISTANT_PAUSED_UNTIL %}<p><strong>{{ lang('ACP_BRYXFR_AIASSISTANT_PAUSED', BRYXFR_AIASSISTANT_PAUSED_UNTIL) }}</strong></p>{% endif %}
+		{% if BRYXFR_AIASSISTANT_LAST_ERROR %}
+			<p>{{ lang('ACP_BRYXFR_AIASSISTANT_LAST_ERROR', BRYXFR_AIASSISTANT_LAST_TIME) }}</p>
+			<p><samp>{{ BRYXFR_AIASSISTANT_LAST_ERROR }}</samp></p>
+		{% else %}
+			<p>{{ lang('ACP_BRYXFR_AIASSISTANT_NO_ERROR') }}</p>
+		{% endif %}
+		<p class="submit-buttons"><input class="button2" type="submit" name="test" value="{{ lang('ACP_BRYXFR_AIASSISTANT_TEST') }}" /></p>
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+<fieldset>
+	<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_MONTH') }}</legend>
+	<p><label for="spent"><strong>{{ BRYXFR_AIASSISTANT_SPENT }}</strong></label> <progress id="spent" max="100" value="{{ BRYXFR_AIASSISTANT_PERCENT }}">{{ BRYXFR_AIASSISTANT_PERCENT }}</progress></p>
+	{% if uses %}
+		<div class="bryxfr-page-scroll">
+			<table class="table1">
+				<thead>
+					<tr>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_USE') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_CALLS') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_INPUT') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_OUTPUT') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_COST') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for use in uses %}
+						<tr>
+							<td>{{ use.USE }}</td>
+							<td>{{ use.CALLS }}</td>
+							<td>{{ use.INPUT }}</td>
+							<td>{{ use.OUTPUT }}</td>
+							<td>{{ use.COST }}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	{% endif %}
+</fieldset>
+
+{% if calls %}
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_LATEST_CALLS') }}</legend>
+		<p>{{ lang('ACP_BRYXFR_AIASSISTANT_LATEST_CALLS_EXPLAIN', BRYXFR_AIASSISTANT_KEEP_DAYS) }}</p>
+		<div class="bryxfr-page-scroll">
+			<table class="table1">
+				<thead>
+					<tr>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_DATE') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_USE') }}</th>
+						<th>{{ lang('USERNAME') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_MODEL') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_STATE') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_INPUT') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_OUTPUT') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_COST') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for call in calls %}
+						<tr>
+							<td>{{ call.TIME }}</td>
+							<td>{{ call.USE }}</td>
+							<td>{{ call.MEMBER }}</td>
+							<td>{{ call.MODEL }}</td>
+							<td>{{ call.OUTCOME }}</td>
+							<td>{{ call.INPUT }}</td>
+							<td>{{ call.OUTPUT }}</td>
+							<td>{{ call.COST }}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</fieldset>
+{% endif %}
+
+{% include '@bryxfr_aiassistant/bryxfr_footer.html' %}

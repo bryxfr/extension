@@ -86,3 +86,11 @@ services:
             - '@bryxfr.homepage.panel'
         tags:
             - { name: event.listener }
+
+    bryxfr.homepage.assistant_listener:
+        class: bryxfr\homepage\event\assistant_listener
+        arguments:
+            - '@bryxfr.homepage.settings'
+            - '@language'
+        tags:
+            - { name: event.listener }

@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.97] - 2026-12-22
+
+### Ajouté
+- AI Assistant 1.0.0 (`bryxfr/aiassistant`, « Assistant IA » en français) : compte du forum présenté comme une intelligence artificielle, qui utilise Claude, d’Anthropic, pour discuter, répondre aux questions, proposer de meilleurs textes et publier des sujets (demande de Bryx, issue #90).
+
+### Modifié
+- Home Panel 1.0.17 : ses textes peuvent être retravaillés avec AI Assistant (issue #90).
+
 ## [0.0.96] - 2026-12-22
 
 ### Modifié

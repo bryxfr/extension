@@ -1,0 +1,53 @@
+{% include 'overall_header.html' %}
+{% INCLUDECSS '@bryxfr_aiassistant/aiassistant.css' %}
+
+<h2 class="bryxfr-aiassistant-title">{{ lang('BRYXFR_AIASSISTANT_ABOUT') }}</h2>
+
+<div class="panel bryxfr-aiassistant-about">
+	<div class="inner">
+		<h3>{{ lang('BRYXFR_AIASSISTANT_WHAT') }}</h3>
+		<p>{{ lang('BRYXFR_AIASSISTANT_WHAT_EXPLAIN', BRYXFR_AIASSISTANT_NAME, BRYXFR_AIASSISTANT_MODEL) }}</p>
+		<p>{{ lang('BRYXFR_AIASSISTANT_MISTAKES') }}</p>
+
+		<h3>{{ lang('BRYXFR_AIASSISTANT_ADULTS') }}</h3>
+		<p>{{ lang('BRYXFR_AIASSISTANT_ADULTS_EXPLAIN', BRYXFR_AIASSISTANT_SITENAME) }}</p>
+
+		<h3>{{ lang('BRYXFR_AIASSISTANT_DATA') }}</h3>
+		<ul>
+			<li>{{ lang('BRYXFR_AIASSISTANT_DATA_SENT') }}</li>
+			<li>{{ lang('BRYXFR_AIASSISTANT_DATA_NOT_SENT') }}</li>
+			<li>{{ lang('BRYXFR_AIASSISTANT_DATA_PLACE') }} <a href="https://www.anthropic.com/legal/privacy" rel="noopener">{{ lang('BRYXFR_AIASSISTANT_DATA_POLICY') }}</a></li>
+			<li>{{ lang('BRYXFR_AIASSISTANT_DATA_ADVICE') }}</li>
+		</ul>
+	</div>
+</div>
+
+<div class="panel bryxfr-aiassistant-about bryxfr-aiassistant-choice" id="bryxfr-aiassistant-choice">
+	<div class="inner">
+		<h3>{{ lang('BRYXFR_AIASSISTANT_CHOICE') }}</h3>
+		{% if BRYXFR_AIASSISTANT_ERROR %}<p class="error" role="alert">{{ BRYXFR_AIASSISTANT_ERROR }}</p>{% endif %}
+
+		{% if S_BRYXFR_AIASSISTANT_ACCEPTED %}
+			<form method="post" action="{{ U_BRYXFR_AIASSISTANT_ABOUT }}">
+				<p>{{ lang('BRYXFR_AIASSISTANT_ACCEPTED') }}</p>
+				<p class="submit-buttons"><input type="submit" name="withdraw" class="button2" value="{{ lang('BRYXFR_AIASSISTANT_WITHDRAW') }}" /></p>
+				{{ S_FORM_TOKEN }}
+			</form>
+		{% elseif S_BRYXFR_AIASSISTANT_MINOR %}
+			<p>{{ lang('BRYXFR_AIASSISTANT_OBJECTION_MINOR') }}</p>
+		{% elseif S_BRYXFR_AIASSISTANT_MAY_USE %}
+			<form method="post" action="{{ U_BRYXFR_AIASSISTANT_ABOUT }}">
+				<p>{{ lang('BRYXFR_AIASSISTANT_CHOICE_EXPLAIN', BRYXFR_AIASSISTANT_DAILY) }}</p>
+				<label><input type="checkbox" name="adult" value="1" required="required" /> <span>{{ lang('BRYXFR_AIASSISTANT_I_AM_ADULT') }}</span></label>
+				<label><input type="checkbox" name="agree" value="1" required="required" /> <span>{{ lang('BRYXFR_AIASSISTANT_I_AGREE') }}</span></label>
+				<p class="submit-buttons"><input type="submit" name="accept" class="button1" value="{{ lang('BRYXFR_AIASSISTANT_ACCEPT') }}" /></p>
+				<input type="hidden" name="t" value="{{ BRYXFR_AIASSISTANT_TOPIC }}" />
+				{{ S_FORM_TOKEN }}
+			</form>
+		{% else %}
+			<p>{{ lang('BRYXFR_AIASSISTANT_OBJECTION_PERMISSION') }}</p>
+		{% endif %}
+	</div>
+</div>
+
+{% include 'overall_footer.html' %}

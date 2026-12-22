@@ -1,0 +1,114 @@
+{% import '@bryxfr_aiassistant/bryxfr_macros.html' as form %}
+{% include '@bryxfr_aiassistant/bryxfr_header.html' with {'extension': 'aiassistant', 'title': lang('ACP_BRYXFR_AIASSISTANT'), 'intro': lang('ACP_BRYXFR_AIASSISTANT_PUBLICATIONS_EXPLAIN'), 'back': U_BRYXFR_AIASSISTANT_BACK, 'error': BRYXFR_ERROR, 'success': BRYXFR_SUCCESS} %}
+{% include '@bryxfr_aiassistant/acp_bryxfr_aiassistant_state.html' %}
+
+{% if S_BRYXFR_AIASSISTANT_FORM %}
+	<form id="bryxfr_aiassistant_publication" method="post" action="{{ U_BRYXFR_AIASSISTANT_SAVE }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_PUBLICATION') }}</legend>
+			<dl>
+				<dt><label for="enabled">{{ lang('ACP_BRYXFR_AIASSISTANT_PUBLICATION_ENABLED') ~ lang('COLON') }}</label></dt>
+				<dd>{{ form.yes_no('enabled', BRYXFR_AIASSISTANT_ENABLED) }}</dd>
+			</dl>
+			<dl>
+				<dt><label for="forum_id">{{ lang('FORUM') ~ lang('COLON') }}</label></dt>
+				<dd><select name="forum_id" id="forum_id">{{ S_BRYXFR_AIASSISTANT_FORUMS }}</select></dd>
+			</dl>
+			<dl>
+				<dt><label for="themes">{{ lang('ACP_BRYXFR_AIASSISTANT_THEMES') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_THEMES_EXPLAIN') }}</span></dt>
+				<dd><textarea name="themes" id="themes" rows="5" cols="60" maxlength="{{ BRYXFR_AIASSISTANT_MAX_TEXT }}">{{ BRYXFR_AIASSISTANT_THEMES }}</textarea></dd>
+			</dl>
+			<dl>
+				<dt><label for="instructions">{{ lang('ACP_BRYXFR_AIASSISTANT_REQUEST') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_PUBLICATION_REQUEST_EXPLAIN') }}</span></dt>
+				<dd><textarea name="instructions" id="instructions" rows="5" cols="60" maxlength="{{ BRYXFR_AIASSISTANT_MAX_TEXT }}">{{ BRYXFR_AIASSISTANT_INSTRUCTIONS }}</textarea></dd>
+			</dl>
+			<dl>
+				<dt><label for="days">{{ lang('ACP_BRYXFR_AIASSISTANT_DAYS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_DAYS_EXPLAIN') }}</span></dt>
+				<dd><input type="number" name="days" id="days" min="1" max="{{ BRYXFR_AIASSISTANT_MAX_DAYS }}" value="{{ BRYXFR_AIASSISTANT_DAYS }}" /></dd>
+			</dl>
+			<dl>
+				<dt><label for="online">{{ lang('ACP_BRYXFR_AIASSISTANT_MODE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_MODE_EXPLAIN') }}</span></dt>
+				<dd>
+					<select name="online" id="online">
+						<option value="0"{% if not BRYXFR_AIASSISTANT_MODE %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_AIASSISTANT_TO_APPROVE') }}</option>
+						<option value="1"{% if BRYXFR_AIASSISTANT_MODE %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_AIASSISTANT_AT_ONCE') }}</option>
+					</select>
+				</dd>
+			</dl>
+			<dl>
+				<dt><label for="search">{{ lang('ACP_BRYXFR_AIASSISTANT_SEARCH') ~ lang('COLON') }}</label><br /><span id="search_explain">{{ lang('ACP_BRYXFR_AIASSISTANT_SEARCH_EXPLAIN') }}</span></dt>
+				<dd>{{ form.yes_no('search', BRYXFR_AIASSISTANT_SEARCH, 'search_explain') }}</dd>
+			</dl>
+		</fieldset>
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" name="save" value="{{ lang('SUBMIT') }}" />
+			<input class="button2" type="reset" name="reset" value="{{ lang('RESET') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	{% if publications %}
+		<div class="bryxfr-page-scroll">
+			<table class="table1">
+				<thead>
+					<tr>
+						<th>{{ lang('FORUM') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_DAYS') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_NEXT') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_WRITTEN') }}</th>
+						<th>{{ lang('ACTION') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for publication in publications %}
+						<tr>
+							<td><strong>{{ publication.FORUM ?: lang('ACP_BRYXFR_AIASSISTANT_FORUM_GONE') }}</strong><br />{{ publication.MODE }}</td>
+							<td>{{ publication.DAYS }}</td>
+							<td>{% if publication.NEXT %}{{ publication.NEXT }}<br />{{ publication.THEME }}{% else %}<span class="bryxfr-page-off">{{ lang('DISABLED') }}</span>{% endif %}</td>
+							<td>{{ publication.COUNT }}</td>
+							<td class="actions">
+								<form method="post" action="{{ publication.U_ACTION }}">
+									<a class="button2" href="{{ publication.U_ACTION }}">{{ lang('EDIT') }}</a>
+									<input class="button2" type="submit" name="publish" value="{{ lang('ACP_BRYXFR_AIASSISTANT_PUBLISH_NOW') }}" />
+									<input class="button2" type="submit" name="delete" value="{{ lang('DELETE') }}" />
+									{{ S_FORM_TOKEN }}
+								</form>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	{% else %}
+		<p>{{ lang('ACP_BRYXFR_AIASSISTANT_NO_PUBLICATION') }}</p>
+	{% endif %}
+
+	<p class="submit-buttons"><a class="button1" href="{{ U_BRYXFR_AIASSISTANT_ADD }}">{{ lang('ACP_BRYXFR_AIASSISTANT_PUBLICATION_ADD') }}</a></p>
+
+	{% if jobs %}
+		<h2>{{ lang('ACP_BRYXFR_AIASSISTANT_LATEST_TOPICS') }}</h2>
+		<div class="bryxfr-page-scroll">
+			<table class="table1">
+				<thead>
+					<tr>
+						<th>{{ lang('FORUM') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_DATE') }}</th>
+						<th>{{ lang('ACP_BRYXFR_AIASSISTANT_STATE') }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for job in jobs %}
+						<tr>
+							<td>{{ job.FORUM ?: lang('ACP_BRYXFR_AIASSISTANT_FORUM_GONE') }}</td>
+							<td>{{ job.TIME }}</td>
+							<td>{{ job.STATE }}{% if job.U_TOPIC %} <a href="{{ job.U_TOPIC }}">{{ lang('ACP_BRYXFR_AIASSISTANT_SHOW_TOPIC') }}</a>{% endif %}</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	{% endif %}
+{% endif %}
+
+{% include '@bryxfr_aiassistant/bryxfr_footer.html' %}

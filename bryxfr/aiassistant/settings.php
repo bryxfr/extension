@@ -1,0 +1,233 @@
+<?php
+/**
+ *
+ * AI Assistant. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\aiassistant;
+
+use bryxfr\aiassistant\api\models;
+
+/**
+ * Settings of the extension, and the API key, which only the config.php file of the board holds.
+ */
+class settings
+{
+	/** Prefix of the configuration keys */
+	const PREFIX = 'bryxfr_aiassistant_';
+
+	/** Name of the variable of config.php that holds the API key */
+	const KEY_VARIABLE = 'bryxfr_aiassistant_key';
+
+	/** Forums kept in one setting, limited by the size of a phpBB setting */
+	const MAX_LIST = 255;
+
+	/** Longest instructions of the administrator, in characters */
+	const MAX_INSTRUCTIONS = 4000;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var \phpbb\config\db_text */
+	protected $config_text;
+
+	/** @var \phpbb\config_php_file */
+	protected $config_file;
+
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
+	/**
+	 * Constructor
+	 *
+	 * @param \phpbb\config\config				$config
+	 * @param \phpbb\config\db_text				$config_text
+	 * @param \phpbb\config_php_file			$config_file
+	 * @param \phpbb\db\driver\driver_interface	$db
+	 */
+	public function __construct(\phpbb\config\config $config, \phpbb\config\db_text $config_text, \phpbb\config_php_file $config_file, \phpbb\db\driver\driver_interface $db)
+	{
+		$this->config = $config;
+		$this->config_text = $config_text;
+		$this->config_file = $config_file;
+		$this->db = $db;
+	}
+
+	/**
+	 * Value of a setting.
+	 *
+	 * @param string $name Name without its prefix
+	 * @return string
+	 */
+	public function get($name)
+	{
+		return (string) $this->config[self::PREFIX . $name];
+	}
+
+	/**
+	 * Changes a value the extension keeps for itself: phpBB does not cache it.
+	 *
+	 * @param string	$name	Name without its prefix
+	 * @param mixed		$value
+	 * @return void
+	 */
+	public function set($name, $value)
+	{
+		$this->config->set(self::PREFIX . $name, $value, false);
+	}
+
+	/**
+	 * API key of the board.
+	 *
+	 * @return string Empty when config.php has none
+	 */
+	public function api_key()
+	{
+		$key = $this->config_file->get(self::KEY_VARIABLE);
+
+		return is_string($key) ? trim($key) : '';
+	}
+
+	/**
+	 * Whether the assistant is turned on and has a key.
+	 *
+	 * @return bool
+	 */
+	public function ready()
+	{
+		return $this->get('enabled') && $this->api_key() !== '';
+	}
+
+	/**
+	 * Whether the assistant is still turned on, read from the database: an administrator may have stopped it while an
+	 * answer was being written.
+	 *
+	 * @return bool
+	 */
+	public function still_enabled()
+	{
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = '" . $this->db->sql_escape(self::PREFIX . 'enabled') . "'";
+		$result = $this->db->sql_query($sql);
+		$enabled = (bool) $this->db->sql_fetchfield('config_value');
+		$this->db->sql_freeresult($result);
+
+		return $enabled;
+	}
+
+	/**
+	 * Forum of the conversations, 0 when there is none.
+	 *
+	 * @return int
+	 */
+	public function talk_forum()
+	{
+		return (int) $this->get('talk_forum');
+	}
+
+	/**
+	 * Forums where the assistant answers questions.
+	 *
+	 * @return int[]
+	 */
+	public function answer_forums()
+	{
+		return self::ids($this->get('answer_forums'));
+	}
+
+	/**
+	 * Forum ids of a setting.
+	 *
+	 * @param string $list Ids separated by commas
+	 * @return int[]
+	 */
+	public static function ids($list)
+	{
+		return array_values(array_unique(array_filter(array_map('intval', explode(',', $list)))));
+	}
+
+	/**
+	 * Model used for every request.
+	 *
+	 * @return array id, name, input and output: prices in dollars per million tokens
+	 */
+	public function model()
+	{
+		$id = $this->get('model');
+
+		if (isset(models::LIST[$id]))
+		{
+			return array_merge(models::LIST[$id], array('id' => $id));
+		}
+
+		return array(
+			'id'		=> $this->get('custom_model'),
+			'name'		=> $this->get('custom_model'),
+			'input'		=> (float) $this->get('custom_input'),
+			'output'	=> (float) $this->get('custom_output'),
+		);
+	}
+
+	/**
+	 * Instructions of the administrator, added to every request.
+	 *
+	 * @return string
+	 */
+	public function instructions()
+	{
+		return (string) $this->config_text->get(self::PREFIX . 'instructions');
+	}
+
+	/**
+	 * Saves the instructions of the administrator.
+	 *
+	 * @param string $text
+	 * @return void
+	 */
+	public function set_instructions($text)
+	{
+		$this->config_text->set(self::PREFIX . 'instructions', $text);
+	}
+
+	/**
+	 * Turns the assistant off and forgets its account, once an administrator has deleted it.
+	 *
+	 * @return void
+	 */
+	public function remove_account()
+	{
+		$this->config->set(self::PREFIX . 'enabled', 0);
+		$this->config->set(self::PREFIX . 'user_id', 0);
+	}
+
+	/**
+	 * Asks for a run of the background task.
+	 *
+	 * @param int $time When the task has something to do
+	 * @return void
+	 */
+	public function wake($time)
+	{
+		if ($time < (int) $this->get('wake'))
+		{
+			$this->set('wake', $time);
+		}
+	}
+
+	/**
+	 * End of the pause that follows repeated failures, 0 when the assistant is not paused.
+	 *
+	 * @return int
+	 */
+	public function paused_until()
+	{
+		$until = (int) $this->get('pause_until');
+
+		return $until > time() ? $until : 0;
+	}
+}

@@ -36,6 +36,9 @@ class settings
 	/** @var array Blocks always spanning the whole width: the welcome banner and the quick links bar */
 	const WIDE_BLOCKS = array('welcome', 'links');
 
+	/** @var array Blocks made of a text with BBCodes */
+	const TEXT_BLOCKS = array('welcome', 'context');
+
 	/** @var int Most links in the links block */
 	const MAX_LINKS = 20;
 
@@ -131,6 +134,27 @@ class settings
 		$this->settings = self::merge(self::defaults(), $settings);
 		$this->config_text->set(self::KEY, json_encode($this->settings));
 		$this->cache->destroy(self::CACHE_KEY);
+	}
+
+	/**
+	 * Block with a new text, parsed for storage.
+	 *
+	 * @param array		$block
+	 * @param string	$text	Text with its BBCodes, escaped as phpBB receives it
+	 * @return array
+	 */
+	public static function with_text(array $block, $text)
+	{
+		$uid = $bitfield = '';
+		$flags = 0;
+		generate_text_for_storage($text, $uid, $bitfield, $flags, true, true, true);
+
+		return array_merge($block, array(
+			'text'		=> $text,
+			'uid'		=> $uid,
+			'bitfield'	=> $bitfield,
+			'flags'		=> $flags,
+		));
 	}
 
 	/**

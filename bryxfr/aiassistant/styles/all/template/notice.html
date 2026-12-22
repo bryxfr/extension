@@ -1,0 +1,5 @@
+{# Notice of a forum where the assistant writes #}
+{% if BRYXFR_AIASSISTANT_NOTICE %}
+{% INCLUDECSS '@bryxfr_aiassistant/aiassistant.css' %}
+<p class="bryxfr-aiassistant-notice"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><span>{{ BRYXFR_AIASSISTANT_NOTICE }} <a href="{{ U_BRYXFR_AIASSISTANT_ABOUT }}">{{ lang('BRYXFR_AIASSISTANT_ABOUT') }}</a></span></p>
+{% endif %}

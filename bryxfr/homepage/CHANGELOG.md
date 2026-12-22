@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.17
+
+- Quand l’extension AI Assistant (`bryxfr/aiassistant`) est activée, les textes Bienvenue et Présentation du panneau peuvent être retravaillés dans son onglet **Contenus** (issue #90). Sans elle, rien ne change.
+- Vider le cache après la mise à jour.
+
 ## 1.0.16
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
