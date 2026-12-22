@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Badges and Levels reprend l’extension Reactions 1.0.2, avec toutes ses fonctions (issue #71).
+- Données conservées : réactions, réglages, permission `u_bryxfr_reactions`, notifications et préférences des membres, adresses `/reactions/{id}`. L’ancienne extension est retirée de la liste des extensions installées et ne peut plus être activée.
+- À faire après la mise à jour : désactiver puis activer Badges and Levels dans l’ACP. D’ici là, l’ancienne extension continue de fonctionner.
+- Nouveaux réglages « Niveaux et badges » et « Réactions aux messages » : chaque fonction s’active ou se désactive séparément. À la mise à jour, les réactions restent comme elles étaient : actives si Reactions était activée, désactivées sinon. Elles sont actives sur une nouvelle installation.
+- Les réactions reçues restent recomptées quand les réactions sont désactivées.
+- L’événement pour les autres extensions s’appelle `bryxfr.badges.reaction_after` (avant : `bryxfr.reactions.reaction_after`).
+- Suppression des données étendue aux réactions ; elle vide aussi le cache du forum.
+- Migrations `v104_reactions` et `v104_merge`.
+
 ## 1.0.3
 
 - Requête de suppression des e-mails de notification écrite selon les règles d’EPV (avertissement « potential SQL injection » levé ; la valeur était déjà un entier).

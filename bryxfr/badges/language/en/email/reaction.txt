@@ -1,0 +1,13 @@
+Subject: {REACTOR_NAME} reacted to your post
+
+Hello {USERNAME},
+
+{REACTOR_NAME} reacted {REACTION} to your post “{POST_SUBJECT}” on “{SITENAME}”.
+
+To view the post, follow this link:
+{U_VIEW_POST}
+
+If you no longer wish to receive these emails, please update your notification settings here:
+{U_NOTIFICATION_SETTINGS}
+
+{EMAIL_SIG}

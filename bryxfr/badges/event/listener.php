@@ -11,6 +11,7 @@
 namespace bryxfr\badges\event;
 
 use bryxfr\badges\counter;
+use bryxfr\badges\features;
 use bryxfr\badges\rules;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -77,7 +78,8 @@ class listener implements EventSubscriberInterface
 		return array(
 			'core.user_setup'						=> 'load_language',
 			'core.submit_post_end'					=> 'count_post',
-			'bryxfr.reactions.reaction_after'		=> 'count_reaction',
+			'bryxfr.badges.reaction_after'			=> 'count_reaction',
+			features::FORMER_EVENT					=> 'count_reaction',
 			'core.delete_posts_after'				=> 'posts_deleted',
 			'core.delete_topics_before_query'		=> 'topics_deleting',
 			'core.delete_topics_after_query'		=> 'topics_deleted',
@@ -246,7 +248,7 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Counts the reactions received, when the Reactions extension is there.
+	 * Counts the reactions received.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -278,7 +280,7 @@ class listener implements EventSubscriberInterface
 	public function cache_level($event)
 	{
 		$row = $event['row'];
-		if (empty($this->config[rules::CONFIG_PREFIX . 'post_level']) || (int) $event['poster_id'] === ANONYMOUS || (int) $row['user_type'] === USER_IGNORE)
+		if (!features::levels($this->config) || empty($this->config[rules::CONFIG_PREFIX . 'post_level']) || (int) $event['poster_id'] === ANONYMOUS || (int) $row['user_type'] === USER_IGNORE)
 		{
 			return;
 		}
@@ -321,7 +323,7 @@ class listener implements EventSubscriberInterface
 	public function show_profile($event)
 	{
 		$member = $event['member'];
-		if ((int) $member['user_type'] === USER_IGNORE)
+		if (!features::levels($this->config) || (int) $member['user_type'] === USER_IGNORE)
 		{
 			return;
 		}
@@ -369,13 +371,20 @@ class listener implements EventSubscriberInterface
 
 		$this->language->add_lang('common', 'bryxfr/badges');
 
+		$settings = array('legend_bryxfr_badges' => 'ACP_BRYXFR_BADGES');
+
+		// The switch only exists once the migrations added it
+		if (isset($this->config[features::LEVELS]))
+		{
+			$settings[features::LEVELS] = array('lang' => 'ACP_BRYXFR_BADGES_ENABLED', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true);
+		}
+
 		$display_vars = $event['display_vars'];
-		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
-			'legend_bryxfr_badges'						=> 'ACP_BRYXFR_BADGES',
+		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array_merge($settings, array(
 			rules::CONFIG_PREFIX . 'post_level'			=> array('lang' => 'ACP_BRYXFR_BADGES_POST_LEVEL', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
 			rules::CONFIG_PREFIX . 'topic_points'		=> array('lang' => 'ACP_BRYXFR_BADGES_TOPIC_POINTS', 'validate' => 'int:0:100', 'type' => 'number:0:100', 'explain' => true),
 			rules::CONFIG_PREFIX . 'reaction_points'	=> array('lang' => 'ACP_BRYXFR_BADGES_REACTION_POINTS', 'validate' => 'int:0:100', 'type' => 'number:0:100', 'explain' => true),
-		), array('before' => 'legend2'));
+		)), array('before' => 'legend2'));
 		$event['display_vars'] = $display_vars;
 	}
 }

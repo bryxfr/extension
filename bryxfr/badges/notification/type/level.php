@@ -10,6 +10,8 @@
 
 namespace bryxfr\badges\notification\type;
 
+use bryxfr\badges\features;
+
 /**
  * Tells a member who reached a higher level.
  */
@@ -72,11 +74,13 @@ class level extends \phpbb\notification\type\base
 	}
 
 	/**
+	 * Offered to the members only while levels are on.
+	 *
 	 * {@inheritdoc}
 	 */
 	public function is_available()
 	{
-		return true;
+		return features::levels($this->config);
 	}
 
 	/**

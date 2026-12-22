@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.70] - 2026-12-22
+
+### Modifié
+badges 1.0.4 reprend les fonctions et les données de Reactions, avec un interrupteur pour chaque fonction. Le dossier `bryxfr/reactions` (1.0.3) sera retiré une fois la reprise faite sur le forum en ligne : désactiver puis activer Badges and Levels dans l’ACP (issue #71).
+
 ## [0.0.69] - 2026-12-22
 
 ### Modifié

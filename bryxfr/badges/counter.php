@@ -67,7 +67,7 @@ class counter
 
 	/**
 	 * Recounts the topics started and the reactions received by some members, then checks their level. Reactions
-	 * are only recounted while the Reactions extension is enabled.
+	 * received are counted even while members cannot react.
 	 *
 	 * @param array	$user_ids
 	 * @param bool	$topics		Whether to recount the topics started
@@ -92,7 +92,7 @@ class counter
 			$sets[] = self::TOPICS . ' = (' . $this->topics_sql() . ')';
 		}
 
-		if ($reactions && $this->extensions->is_enabled('bryxfr/reactions'))
+		if ($reactions && features::has_reactions($this->config, $this->extensions))
 		{
 			$sets[] = self::REACTIONS . ' = (' . $this->reactions_sql() . ')';
 		}
@@ -209,7 +209,8 @@ class counter
 
 	/**
 	 * Stores the level of some members and tells those who reached a higher one. Nobody is told before the first
-	 * recount of all members is over, so that the installation does not notify everybody.
+	 * recount of all members is over, so that the installation does not notify everybody,
+	 * nor while levels are off.
 	 *
 	 * @param array $user_ids
 	 * @return void
@@ -229,7 +230,7 @@ class counter
 		$rows = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
-		$ready = !empty($this->config[rules::CONFIG_PREFIX . 'ready']);
+		$ready = !empty($this->config[rules::CONFIG_PREFIX . 'ready']) && features::levels($this->config);
 
 		foreach ($rows as $row)
 		{

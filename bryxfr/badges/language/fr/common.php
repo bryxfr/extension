@@ -32,6 +32,7 @@ $lang = array_merge($lang, array(
 	),
 	'BRYXFR_BADGES_PAGE'			=> 'Niveaux et badges',
 	'BRYXFR_BADGES_PAGE_EXPLAIN'	=> 'Les membres gagnent des points en participant au forum. Les points font monter le niveau affiché sous leur nom ; les badges récompensent des étapes.',
+	'BRYXFR_BADGES_OFF'				=> 'Les niveaux et les badges sont désactivés.',
 	'BRYXFR_BADGES_STATUS'			=> 'Votre progression',
 	'BRYXFR_BADGES_HOW'				=> 'Gagner des points',
 	'BRYXFR_BADGES_RULE_POSTS'		=> '1 point par message, dans les forums qui comptent les messages.',
@@ -83,10 +84,12 @@ $lang = array_merge($lang, array(
 	'BRYXFR_BADGES_BADGE_DAYS_1825_EXPLAIN'		=> 'Membre depuis cinq ans.',
 
 	'ACP_BRYXFR_BADGES'							=> 'Badges et niveaux',
+	'ACP_BRYXFR_BADGES_ENABLED'					=> 'Niveaux et badges',
+	'ACP_BRYXFR_BADGES_ENABLED_EXPLAIN'			=> 'Non masque les niveaux, les badges et leur page, et arrête leurs notifications. Les points restent comptés.',
 	'ACP_BRYXFR_BADGES_POST_LEVEL'				=> 'Afficher le niveau sous les messages',
 	'ACP_BRYXFR_BADGES_POST_LEVEL_EXPLAIN'		=> 'Le niveau reste toujours affiché dans les profils et sur la page des niveaux.',
 	'ACP_BRYXFR_BADGES_TOPIC_POINTS'			=> 'Points par sujet lancé',
 	'ACP_BRYXFR_BADGES_TOPIC_POINTS_EXPLAIN'	=> 'S’ajoutent au point gagné par le premier message du sujet.',
 	'ACP_BRYXFR_BADGES_REACTION_POINTS'			=> 'Points par réaction reçue',
-	'ACP_BRYXFR_BADGES_REACTION_POINTS_EXPLAIN'	=> 'Comptés seulement quand l’extension Reactions est activée.',
+	'ACP_BRYXFR_BADGES_REACTION_POINTS_EXPLAIN'	=> 'Les réactions déjà reçues comptent toujours quand les réactions sont désactivées.',
 ));

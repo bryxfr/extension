@@ -58,3 +58,63 @@ services:
             - [set_config, ['@config']]
         tags:
             - { name: notification.type }
+
+    bryxfr.badges.reactions.manager:
+        class: bryxfr\badges\reactions\manager
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '@notification_manager'
+            - '@user'
+            - '%core.table_prefix%'
+
+    bryxfr.badges.reactions.bar:
+        class: bryxfr\badges\reactions\bar
+        arguments:
+            - '@bryxfr.badges.reactions.manager'
+            - '@controller.helper'
+            - '@language'
+            - '@user'
+            - '@text_formatter.utils'
+
+    bryxfr.badges.reactions.controller:
+        class: bryxfr\badges\controller\reactions
+        arguments:
+            - '@bryxfr.badges.reactions.manager'
+            - '@bryxfr.badges.reactions.bar'
+            - '@config'
+            - '@ext.manager'
+            - '@controller.helper'
+            - '@language'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.badges.reactions.listener:
+        class: bryxfr\badges\event\reactions_listener
+        arguments:
+            - '@bryxfr.badges.reactions.manager'
+            - '@bryxfr.badges.reactions.bar'
+            - '@config'
+            - '@language'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.badges.notification.type.reaction:
+        class: bryxfr\badges\notification\type\reaction
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_user_loader, ['@user_loader']]
+            - [set_config, ['@config']]
+        tags:
+            - { name: notification.type }

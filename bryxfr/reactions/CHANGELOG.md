@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Extension reprise par Badges and Levels 1.0.4, avec ses données et ses réglages : elle ne peut plus être activée une fois la reprise faite. Dernière version avant son retrait du dépôt (issue #71).
+
 ## 1.0.2
 
 - Réactions envoyées par des formulaires (POST) au lieu de liens : un robot ou un préchargement de page ne peut plus réagir. L’adresse devient `/reactions/{id}/react` (POST seulement) ; sans JavaScript, le formulaire fonctionne comme une page ordinaire.

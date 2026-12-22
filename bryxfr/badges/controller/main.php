@@ -10,6 +10,7 @@
 
 namespace bryxfr\badges\controller;
 
+use bryxfr\badges\features;
 use bryxfr\badges\rules;
 
 /**
@@ -69,8 +70,13 @@ class main
 	{
 		$this->language->add_lang('common', 'bryxfr/badges');
 
-		// Reactions count only while the Reactions extension is there and gives points.
-		$reactions = $this->extensions->is_enabled('bryxfr/reactions');
+		if (!features::levels($this->config))
+		{
+			return $this->helper->message('BRYXFR_BADGES_OFF', array(), 'INFORMATION', 404);
+		}
+
+		// Reactions are explained only while members can react and earn points for it.
+		$reactions = features::reactions($this->config, $this->extensions);
 		$topic_points = (int) $this->config[rules::CONFIG_PREFIX . 'topic_points'];
 		$reaction_points = (int) $this->config[rules::CONFIG_PREFIX . 'reaction_points'];
 
