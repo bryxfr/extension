@@ -217,6 +217,7 @@ class builder
 	public function settings_css(array $settings)
 	{
 		$variables = $rules = array();
+		$added = catalogue::rules();
 
 		foreach (catalogue::colours() as $key => $field)
 		{
@@ -226,7 +227,7 @@ class builder
 			}
 
 			$variables[] = '--bryxfr-theme-' . str_replace('_', '-', $key) . ': ' . $settings[$key] . ';';
-			$rules[] = $field[2] . ' { ' . $field[3] . ': ' . $settings[$key] . ';' . (isset($field[4]) ? ' background-image: none;' : '') . ' }';
+			$rules[] = $field[2] . ' { ' . $field[3] . ': ' . $settings[$key] . ';' . (isset($field[4]) ? ' background-image: none;' : '') . ' }' . (isset($added[$key]) ? "\n" . $added[$key] : '');
 		}
 
 		if (isset($settings['font']))

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Couleurs plus lisibles (issue #85) : l’initiale d’un membre sans avatar est blanche ou noire selon la couleur de son groupe, les niveaux « Nouveau venu » et « Expert » sont plus foncés, et les icônes des badges à obtenir sont moins pâles.
+
 ## 1.0.3
 
 - Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).

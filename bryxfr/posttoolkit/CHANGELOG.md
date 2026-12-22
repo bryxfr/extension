@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.1.15
+
+- Couleurs plus lisibles dans les messages (issue #85) : les liens des blocs (encadrés, masqué, hors sujet, modération) prennent la couleur des liens du forum, les titres « Hors sujet » et « Contenu masqué » sont plus foncés, et le bloc hors sujet n’est plus atténué.
+- L’aide du panneau « Mes images » n’est plus atténuée.
+
 ## 1.1.14
 
 - **Modèles de messages**, **Importer une image** et **Mes images** sont des boutons de la barre d’outils de l’éditeur, avec le même aspect que les autres (issue #82) : dans l’éditeur visuel, en mode visuel comme en BBCode, et dans la barre de phpBB quand l’éditeur visuel est désactivé. Les lignes de boutons et d’explications au-dessus de l’éditeur disparaissent.

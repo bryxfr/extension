@@ -29,7 +29,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Couleurs
 
 - **Modèles de couleurs** : prosilver et 24 modèles (Océan, Ciel, Lagon, Turquoise, Menthe, Forêt, Sapin, Olive, Sable, Soleil, Mandarine, Corail, Framboise, Bordeaux, Rose, Orchidée, Prune, Lavande, Indigo, Marine, Acier, Ardoise, Graphite, Chocolat). Un clic remplit toutes les couleurs du formulaire ; rien n’est enregistré avant le brouillon ou la publication.
-- **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles.
+- **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles. Comme pour les modèles, l’en-tête et les catégories sont assombris si aucun texte n’est lisible sur la couleur choisie.
 - **25 couleurs** modifiables une à une, rangées en cinq rubriques (page, en-tête, listes, messages, panneaux et formulaires), avec la valeur de prosilver et un bouton pour y revenir. Les textes dont le contraste avec leur fond est inférieur à 4,5 (WCAG) sont signalés pendant la saisie.
 - **Police** et **tailles** : texte des listes et panneaux (10 à 24 px), texte des messages (10 à 32 px), titre du forum (16 à 48 px). Un champ vide garde la valeur de prosilver.
 

@@ -8,13 +8,13 @@
 
 /* Accent colours of the blocks */
 
-.ptk-box-info { --ptk-accent: #2a7ab0; --ptk-tint: rgba(42, 122, 176, 0.12); }
+.ptk-box-info { --ptk-accent: #2a7ab0; --ptk-tint: rgba(42, 122, 176, 0.09); }
 .ptk-box-success { --ptk-accent: #2e7d32; --ptk-tint: rgba(46, 125, 50, 0.12); }
 .ptk-box-warning { --ptk-accent: #b26a00; --ptk-tint: rgba(237, 162, 0, 0.15); }
 .ptk-box-error { --ptk-accent: #c62828; --ptk-tint: rgba(198, 40, 40, 0.12); }
 .ptk-mod { --ptk-accent: #b71c1c; --ptk-tint: rgba(183, 28, 28, 0.08); }
-.ptk-hidden { --ptk-accent: #5e4fc4; --ptk-tint: rgba(106, 90, 205, 0.1); }
-.ptk-offtopic { --ptk-accent: #6b7280; --ptk-tint: rgba(127, 127, 127, 0.08); }
+.ptk-hidden { --ptk-accent: #5a4cbc; --ptk-tint: rgba(106, 90, 205, 0.1); }
+.ptk-offtopic { --ptk-accent: #5a606c; --ptk-tint: rgba(127, 127, 127, 0.08); }
 
 @supports (color: light-dark(#000, #fff)) {
 	.ptk-box-info { --ptk-accent: light-dark(#2a7ab0, #6cb6e8); }
@@ -22,8 +22,8 @@
 	.ptk-box-warning { --ptk-accent: light-dark(#b26a00, #f0b44c); }
 	.ptk-box-error { --ptk-accent: light-dark(#c62828, #f28b82); }
 	.ptk-mod { --ptk-accent: light-dark(#b71c1c, #ef7a7a); }
-	.ptk-hidden { --ptk-accent: light-dark(#5e4fc4, #a99bf2); }
-	.ptk-offtopic { --ptk-accent: light-dark(#6b7280, #9aa3b0); }
+	.ptk-hidden { --ptk-accent: light-dark(#5a4cbc, #a99bf2); }
+	.ptk-offtopic { --ptk-accent: light-dark(#5a606c, #9aa3b0); }
 }
 
 /* Text */
@@ -271,7 +271,25 @@
 
 .ptk-offtopic {
 	font-size: 0.95em;
-	opacity: 0.85;
+}
+
+/* The links of the messages are too pale on the tint of a block */
+
+.ptk-box .postlink,
+.ptk-mod .postlink,
+.ptk-hidden .postlink,
+.ptk-offtopic .postlink {
+	border-bottom-color: currentColor;
+	color: var(--bryxfr-theme-link, #105289);
+}
+
+@supports (color: light-dark(#000, #fff)) {
+	.ptk-box .postlink,
+	.ptk-mod .postlink,
+	.ptk-hidden .postlink,
+	.ptk-offtopic .postlink {
+		color: var(--bryxfr-theme-link, light-dark(#105289, #9fc8ee));
+	}
 }
 
 .ptk-hidden-locked {

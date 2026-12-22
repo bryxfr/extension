@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.11
+
+- La mention « Publicité » n’est plus atténuée : elle est lisible avec prosilver et avec tous les modèles de l’Éditeur de thèmes (issue #85).
+
 ## 1.0.10
 
 - Le menu et la page d’administration s’appellent « Publicités » en français (issue #81).

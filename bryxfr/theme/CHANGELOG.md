@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.15
+
+- Le texte de l’en-tête est lisible avec les 24 modèles et avec la palette rapide : le fond de l’en-tête est légèrement assombri quand ni le blanc ni le gris foncé n’y sont lisibles (Lagon, Turquoise, Mandarine, Corail et Lavande). Un thème déjà enregistré ne change pas : cliquez de nouveau sur son modèle pour l’appliquer (issue #85).
+- Les titres de section, les liens des messages, le texte et les lignes des listes, les onglets et le menu du panneau de l’utilisateur suivent les couleurs du thème. Ils restaient bleus.
+- La couleur « Liens » s’appelle « Liens et titres de section ».
+
 ## 1.0.14
 
 - La couleur « texte des champs » s’applique aussi au texte du message en cours de rédaction, qui restait gris foncé, illisible sur un thème sombre (issue #82).

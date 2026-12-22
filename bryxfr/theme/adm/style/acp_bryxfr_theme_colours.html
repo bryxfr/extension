@@ -47,7 +47,7 @@
 				<dt><label for="colour-{{ colour.KEY }}">{{ colour.LABEL ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_ORIGINAL', colour.DEFAULT) }}</span></dt>
 				<dd>
 					<input type="color" class="bryxfr-theme-picker" value="{{ colour.VALUE ?: colour.DEFAULT }}" data-for="colour-{{ colour.KEY }}" aria-label="{{ colour.LABEL }}" />
-					<input type="text" class="inputbox autowidth bryxfr-theme-colour" name="settings[{{ colour.KEY }}]" id="colour-{{ colour.KEY }}" value="{{ colour.VALUE }}" placeholder="{{ colour.DEFAULT }}" size="8" maxlength="7" pattern="#[0-9a-fA-F]{6,6}" data-key="{{ colour.KEY }}" data-default="{{ colour.DEFAULT }}" data-selector="{{ colour.SELECTOR }}" data-property="{{ colour.PROPERTY }}"{% if colour.S_FLAT %} data-flat="1"{% endif %} />
+					<input type="text" class="inputbox autowidth bryxfr-theme-colour" name="settings[{{ colour.KEY }}]" id="colour-{{ colour.KEY }}" value="{{ colour.VALUE }}" placeholder="{{ colour.DEFAULT }}" size="8" maxlength="7" pattern="#[0-9a-fA-F]{6,6}" data-key="{{ colour.KEY }}" data-default="{{ colour.DEFAULT }}" data-selector="{{ colour.SELECTOR }}" data-property="{{ colour.PROPERTY }}"{% if colour.S_FLAT %} data-flat="1"{% endif %}{% if colour.RULES %} data-rules="{{ colour.RULES }}"{% endif %} />
 					<button type="button" class="button2 bryxfr-theme-reset" data-reset="colour-{{ colour.KEY }}">{{ lang('ACP_BRYXFR_THEME_RESET') }}</button>
 					{% if colour.CONTRAST_WITH %}<span class="bryxfr-theme-contrast{% if colour.S_LOW %} bryxfr-theme-contrast-low{% endif %}" data-contrast-with="{{ colour.CONTRAST_WITH }}" data-ok="{{ lang('ACP_BRYXFR_THEME_CONTRAST_OK') }}" data-low="{{ lang('ACP_BRYXFR_THEME_CONTRAST_LOW') }}" aria-live="polite"></span>{% endif %}
 				</dd>

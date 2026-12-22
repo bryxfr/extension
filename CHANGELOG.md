@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.87] - 2026-12-22
+
+### Corrigé
+Couleurs lisibles avec prosilver et les 24 modèles de l’Éditeur de thèmes (issue #85) : Advertisements 1.0.11, Home Panel 1.0.13, Member Toolkit 1.0.4, Post Toolkit 1.1.15 et Theme Editor 1.0.15. Avec un thème, les titres de section, les liens des messages et les onglets ne restent plus bleus.
+
 ## [0.0.86] - 2026-12-22
 
 ### Corrigé

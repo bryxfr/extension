@@ -203,8 +203,28 @@ class thumbnail_listener implements EventSubscriberInterface
 		$username = isset($row['username']) ? (string) $row['username'] : '';
 		$initial = ($username !== '') ? utf8_strtoupper(utf8_substr($username, 0, 1)) : '?';
 		$colour = isset($row['user_colour']) ? (string) $row['user_colour'] : '';
-		$style = preg_match('/^[0-9a-fA-F]{6}$/', $colour) ? ' style="background-color: #' . $colour . ';"' : '';
+		$style = preg_match('/^[0-9a-fA-F]{6}$/', $colour) ? ' style="background-color: #' . $colour . '; color: ' . self::readable($colour) . ';"' : '';
 
 		return '<span class="bryxfr-mtk-thumbnail bryxfr-mtk-thumbnail-initial"' . $style . ' aria-hidden="true">' . utf8_htmlspecialchars($initial) . '</span>';
+	}
+
+	/**
+	 * White or black, whichever reads best on a colour: their contrast (WCAG) is 4.5 or more on any colour.
+	 *
+	 * @param string $colour Six hexadecimal digits
+	 * @return string
+	 */
+	protected static function readable($colour)
+	{
+		$weights = array(0.2126, 0.7152, 0.0722);
+		$luminance = 0;
+
+		foreach (str_split($colour, 2) as $i => $channel)
+		{
+			$value = hexdec($channel) / 255;
+			$luminance += $weights[$i] * ($value <= 0.04045 ? $value / 12.92 : pow(($value + 0.055) / 1.055, 2.4));
+		}
+
+		return $luminance > 0.179 ? '#000000' : '#ffffff';
 	}
 }

@@ -31,8 +31,8 @@ class catalogue
 			'page'			=> array('page', '#f5f7fa', 'html, body', 'background-color'),
 			'wrap'			=> array('page', '#ffffff', '.wrap', 'background-color'),
 			'text'			=> array('page', '#536482', 'html, body', 'color'),
-			'link'			=> array('page', '#105289', 'a, a.forumtitle, a.topictitle', 'color'),
-			'link_hover'	=> array('page', '#d31141', 'a:hover, a.forumtitle:hover, a.topictitle:hover', 'color'),
+			'link'			=> array('page', '#105289', 'a, a.forumtitle, a.topictitle, .postlink, .postlink:visited', 'color'),
+			'link_hover'	=> array('page', '#d31141', 'a:hover, a.forumtitle:hover, a.topictitle:hover, .postlink:hover', 'color'),
 
 			'header'		=> array('header', '#12a3eb', '.headerbar', 'background-color', 'flat'),
 			'header_text'	=> array('header', '#ffffff', '.headerbar, .site-description h1, .site-description p', 'color'),
@@ -57,6 +57,28 @@ class catalogue
 			'input_text'	=> array('forms', '#333333', '.inputbox, .message-box textarea, select', 'color'),
 			'button'		=> array('forms', '#e9e9e9', '.button', 'background-color', 'flat'),
 			'button_text'	=> array('forms', '#d31141', '.button', 'color'),
+		);
+	}
+
+	/**
+	 * Rules added when a colour is set, for the parts where prosilver has a blue of its own: headings,
+	 * lines and tabs. They use the custom properties of the theme, or prosilver when it does not set them.
+	 *
+	 * @return array Key of the colour => CSS
+	 */
+	public static function rules()
+	{
+		return array(
+			'text'			=> 'ul.topiclist li { color: var(--bryxfr-theme-text); }',
+			'link'			=> 'h3, .content h2, .panel h2 { color: var(--bryxfr-theme-link); }'
+				. ' .postlink { border-bottom-color: currentColor; }'
+				. ' .inputbox:hover, .inputbox:focus { border-color: var(--bryxfr-theme-link); }',
+			'link_hover'	=> '.postlink:hover { background-color: transparent; }',
+			'header'		=> '.search-header { box-shadow: 0 0 10px rgba(0, 0, 0, 0.25); }',
+			'navbar'		=> '.tabs .tab > a, .minitabs .tab > a, #navigation a { background: var(--bryxfr-theme-navbar); color: var(--bryxfr-theme-link, #333333); }'
+				. ' .tabs .tab > a:hover, .minitabs .tab > a:hover, #navigation a:hover { background: var(--bryxfr-theme-row, #eef5f9); color: var(--bryxfr-theme-link-hover, #d31141); }'
+				. ' .tabs .activetab > a, .tabs .activetab > a:hover, .minitabs .activetab > a, .minitabs .activetab > a:hover, #navigation .active-subsection a { border-color: var(--bryxfr-theme-navbar); background: var(--bryxfr-theme-panel, #f9f9f9); box-shadow: none; color: var(--bryxfr-theme-panel-text, #333333); }',
+			'category'		=> 'li.row { border-bottom-color: var(--bryxfr-theme-category); }',
 		);
 	}
 
@@ -190,13 +212,15 @@ class catalogue
 			return $field[1];
 		}, self::colours());
 
+		$header = self::readable_background($main);
+
 		return array_merge($colours, array(
 			'page'			=> self::mix($main, $white, 0.94),
 			'text'			=> self::mix($dark, '#374151', 0.5),
 			'link'			=> $dark,
 			'link_hover'	=> self::mix($dark, '#000000', 0.3),
-			'header'		=> $main,
-			'header_text'	=> self::readable($main),
+			'header'		=> $header,
+			'header_text'	=> self::readable($header),
 			'navbar'		=> self::mix($main, $white, 0.82),
 			'category'		=> $dark,
 			'category_text'	=> self::readable($dark),
@@ -334,6 +358,22 @@ class catalogue
 	public static function readable($background)
 	{
 		return self::contrast('#ffffff', $background) >= self::contrast('#1f2937', $background) ? '#ffffff' : '#1f2937';
+	}
+
+	/**
+	 * Background darkened, only as much as needed, when neither white nor dark grey reads on it.
+	 *
+	 * @param string $background	#rrggbb
+	 * @return string
+	 */
+	public static function readable_background($background)
+	{
+		while (self::contrast(self::readable($background), $background) < self::CONTRAST_MIN)
+		{
+			$background = self::mix($background, '#000000', 0.04);
+		}
+
+		return $background;
 	}
 
 	/**

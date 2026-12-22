@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.13
+
+- La bannière de bienvenue prend les couleurs des catégories du forum, au lieu de celles de l’en-tête : son texte est lisible avec prosilver et avec tous les modèles de l’Éditeur de thèmes (issue #85).
+
 ## 1.0.12
 
 - Le menu et la page d’administration s’appellent « Panneau d’accueil » en français (issue #81).

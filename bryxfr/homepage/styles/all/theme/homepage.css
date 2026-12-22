@@ -43,11 +43,11 @@
 	margin-top: 12px;
 }
 
-/* Welcome banner. */
+/* Welcome banner, in the colours of the categories: their text stays readable in every theme. */
 .bryxfr-homepage-banner {
 	padding: 16px 20px;
-	background: var(--bryxfr-theme-header, linear-gradient(to bottom, #6aceff 0%, #0076b1 2px, #12a3eb 92px, #12a3eb 100%));
-	color: var(--bryxfr-theme-header-text, #ffffff);
+	background: var(--bryxfr-theme-category, linear-gradient(to bottom, #0b74b8, #0a64a0));
+	color: var(--bryxfr-theme-category-text, #ffffff);
 }
 
 .bryxfr-homepage-banner h2 {

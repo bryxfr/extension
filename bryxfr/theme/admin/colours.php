@@ -154,6 +154,7 @@ class colours extends base
 		}
 
 		$low = catalogue::low_contrasts(catalogue::clean_settings($settings));
+		$rules = catalogue::rules();
 		$section = '';
 
 		foreach (catalogue::colours() as $key => $field)
@@ -172,6 +173,7 @@ class colours extends base
 				'SELECTOR'		=> $field[2],
 				'PROPERTY'		=> $field[3],
 				'S_FLAT'		=> isset($field[4]),
+				'RULES'			=> isset($rules[$key]) ? $rules[$key] : '',
 				'CONTRAST_WITH'	=> isset($contrasts[$key]) ? $contrasts[$key] : '',
 				'S_LOW'			=> isset($low[$key]),
 			));

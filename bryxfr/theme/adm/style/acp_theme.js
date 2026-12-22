@@ -145,6 +145,14 @@
 			return colour.contrast('#ffffff', background) >= colour.contrast('#1f2937', background) ? '#ffffff' : '#1f2937';
 		},
 
+		/** Darkens a background, only as much as needed, when neither white nor dark grey reads on it. */
+		readableBackground: function (background) {
+			while (colour.contrast(colour.readable(background), background) < 4.5) {
+				background = colour.mix(background, '#000000', 0.04);
+			}
+			return background;
+		},
+
 		/** Darkens a colour until it reads on the background. */
 		readableOn: function (hex, background) {
 			for (var step = 0; step < 20 && colour.contrast(hex, background) < 4.5; step++) {
@@ -156,7 +164,8 @@
 		/** Every colour from a main colour and an accent colour. */
 		palette: function (main, accent) {
 			var white = '#ffffff';
-			var category = colour.mix(main, '#000000', 0.25);
+			var header = colour.readableBackground(main);
+			var category = colour.readableBackground(colour.mix(main, '#000000', 0.25));
 			var link = colour.readableOn(accent, white);
 			return {
 				page: colour.mix(main, white, 0.93),
@@ -164,8 +173,8 @@
 				text: colour.readableOn(colour.mix(main, '#333333', 0.75), white),
 				link: link,
 				link_hover: colour.mix(link, '#000000', 0.35),
-				header: main,
-				header_text: colour.readable(main),
+				header: header,
+				header_text: colour.readable(header),
 				navbar: colour.mix(main, white, 0.8),
 				category: category,
 				category_text: colour.readable(category),
@@ -226,7 +235,7 @@
 					return;
 				}
 				variables += '--bryxfr-theme-' + field.getAttribute('data-key').replace(/_/g, '-') + ': ' + hex + ';';
-				css += field.getAttribute('data-selector') + ' { ' + field.getAttribute('data-property') + ': ' + hex + ';' + (field.getAttribute('data-flat') ? ' background-image: none;' : '') + ' }\n';
+				css += field.getAttribute('data-selector') + ' { ' + field.getAttribute('data-property') + ': ' + hex + ';' + (field.getAttribute('data-flat') ? ' background-image: none;' : '') + ' }\n' + (field.getAttribute('data-rules') || '') + '\n';
 			});
 
 			var font = form.querySelector('.bryxfr-theme-font');
