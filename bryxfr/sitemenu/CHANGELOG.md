@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.17
+
+Liens du menu encore plus petits, sur ordinateur et sur téléphone (issue #94). Il suffit de vider le cache après la mise à jour.
+
+- Les libellés ne sont plus en gras. En capitales, ils ont la taille du titre des catégories du forum (10 pixels) ; dans les sous-menus, ils sont un peu plus petits que les liens de la barre de navigation.
+- Lignes plus basses et sous-menus plus étroits. La barre passe de 35 à 32 pixels de haut.
+
 ## 1.0.16
 
 Menu moins grand (issue #94). Il suffit de vider le cache après la mise à jour.
