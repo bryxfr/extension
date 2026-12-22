@@ -1,24 +1,24 @@
 <?php
 /**
  *
- * Edit History. An extension for the phpBB Forum Software package.
+ * Post Toolkit. An extension for the phpBB Forum Software package.
  *
  * @copyright (c) Bryx, https://github.com/bryxfr
  * @license GNU General Public License, version 2 (GPL-2.0)
  *
  */
 
-namespace bryxfr\edithistory\cron\task;
+namespace bryxfr\posttoolkit\cron\task;
 
-use bryxfr\edithistory\versions;
+use bryxfr\posttoolkit\history\versions;
 
 /**
  * Daily deletion of the versions kept longer than the settings allow, and of the versions of posts that no longer exist.
  */
-class purge extends \phpbb\cron\task\base
+class history_purge extends \phpbb\cron\task\base
 {
-	/** Time between two runs, in seconds. */
-	public const INTERVAL = 86400;
+	/** @var int Time between two runs, in seconds */
+	const INTERVAL = 86400;
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -44,9 +44,9 @@ class purge extends \phpbb\cron\task\base
 	public function run()
 	{
 		$now = time();
-		$this->config->set(versions::CONFIG_PREFIX . 'purge_last', $now, false);
+		$this->config->set('bryxfr_posttoolkit_history_purge_last', $now, false);
 
-		$days = (int) $this->config[versions::CONFIG_PREFIX . 'days'];
+		$days = (int) $this->config['bryxfr_posttoolkit_history_days'];
 		if ($days > 0)
 		{
 			$this->versions->purge($now - $days * 86400);
@@ -60,7 +60,7 @@ class purge extends \phpbb\cron\task\base
 	 */
 	public function is_runnable()
 	{
-		return isset($this->config[versions::CONFIG_PREFIX . 'days']);
+		return $this->versions->installed();
 	}
 
 	/**
@@ -68,6 +68,6 @@ class purge extends \phpbb\cron\task\base
 	 */
 	public function should_run()
 	{
-		return time() - (int) $this->config[versions::CONFIG_PREFIX . 'purge_last'] >= self::INTERVAL;
+		return time() - (int) $this->config['bryxfr_posttoolkit_history_purge_last'] >= self::INTERVAL;
 	}
 }

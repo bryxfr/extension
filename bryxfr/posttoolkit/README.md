@@ -1,13 +1,14 @@
 # Post Toolkit (bryxfr/posttoolkit)
 
-Tout ce qui sert à rédiger un message, dans une seule extension :
+Tout ce qui sert à rédiger et à suivre un message, dans une seule extension :
 
 - **BBCodes** : 29 BBCodes de plus que phpBB, un éditeur visuel et un aperçu en direct. Aucun attribut libre : les valeurs viennent de listes fixes, de couleurs ou de texte simple, jamais de style, d’adresse ni de script.
 - **Images hébergées** : les membres envoient des images depuis l’éditeur, vérifiées, nettoyées de leurs métadonnées et gardées sur le forum.
 - **Mentions** : `@pseudo` propose les membres, fait un lien vers leur profil et les avertit.
 - **Modèles de messages** : des textes prêts à l’emploi, avec variables et champs à remplir.
+- **Historique des modifications** : les versions précédentes des messages modifiés, leurs différences et leur restauration par les modérateurs.
 
-Jusqu’à la version 1.1.7, elle s’appelait BBCode Box (`bryxfr/bbcodebox`). Les données de BBCode Box, Image Hosting, Mentions et Post Templates ne sont pas reprises, et rien de ce qu’elles ont laissé sur le forum n’est modifié ni supprimé.
+Jusqu’à la version 1.1.7, elle s’appelait BBCode Box (`bryxfr/bbcodebox`). L’historique des modifications vient de l’extension Edit History (`bryxfr/edithistory`). Les données de BBCode Box, Image Hosting, Mentions, Post Templates et Edit History ne sont pas reprises, et rien de ce qu’elles ont laissé sur le forum n’est modifié ni supprimé.
 
 ## Prérequis
 
@@ -18,7 +19,7 @@ Jusqu’à la version 1.1.7, elle s’appelait BBCode Box (`bryxfr/bbcodebox`). 
 
 1. Copier l’extension dans `ext/bryxfr/posttoolkit/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Post Toolkit**.
-3. ACP › Extensions › Bryxfr › Post Toolkit : choisir les BBCodes proposés, les groupes qui y ont droit et l’aperçu en direct. Les pages **Hébergement d’images** et **Modèles de messages** sont dans le même menu, et les réglages des mentions dans ACP › Général › Messages › Paramètres des messages.
+3. ACP › Extensions › Bryxfr › Post Toolkit : choisir les BBCodes proposés, les groupes qui y ont droit et l’aperçu en direct. Les pages **Hébergement d’images** et **Modèles de messages** sont dans le même menu, et les réglages des mentions et de l’historique des modifications dans ACP › Général › Messages › Paramètres des messages.
 
 Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la langue par défaut du forum, sont créés à l’activation.
 
@@ -162,6 +163,42 @@ Le texte d’un modèle n’est envoyé qu’à l’insertion, après une nouvel
 
 La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éditeur. **Aperçu** montre le texte comme dans un message, avec des valeurs d’exemple pour les variables et les champs. **Dupliquer** ouvre un nouveau modèle prérempli, intitulé « Copie de … ». Les ajouts, modifications, suppressions et réglages sont inscrits dans le journal d’administration.
 
+## Historique des modifications
+
+- À chaque modification qui change le texte, le titre ou les options de mise en forme d’un message (BBCode, smileys, liens automatiques), la version remplacée est enregistrée avec sa date, son auteur, la date du remplacement et la personne qui l’a remplacée. Une modification qui ne change que d’autres options (signature, notification…) n’est pas enregistrée.
+- Sur un message qui a des versions précédentes, un bouton **Historique des modifications** apparaît avec le nombre de versions, pour les membres qui peuvent les lire.
+- La page de l’historique montre la version actuelle puis les précédentes, de la plus récente à la plus ancienne. Pour chacune, le volet « Changements apportés par la version suivante » montre les différences mot à mot (texte retiré barré sur fond rouge, texte ajouté sur fond vert).
+- **Restaurer cette version** remplace le texte et le titre du message par ceux de la version choisie, comme une modification ordinaire : la version actuelle reste dans l’historique, la raison « Version du … restaurée » est affichée, les pièces jointes et la visibilité du message ne changent pas. Un membre de nouveau mentionné par la version restaurée est averti, comme pour toute modification.
+- Si le message a été modifié pendant la lecture de l’historique, la restauration est refusée et la page doit être relue. Restaurer une version identique à la version actuelle ne crée pas de nouvelle modification.
+- Quand le modérateur n’est pas l’auteur du message, phpBB ajoute la restauration au journal de modération, comme toute modification.
+
+### Qui peut lire et restaurer
+
+| Personne | Lire | Restaurer |
+|---|---|---|
+| Modérateur ayant `m_edit` dans le forum du message | oui | oui, avec `m_lock` en plus si la modification du message est verrouillée |
+| Auteur du message | seulement si le réglage le permet (non par défaut) | non |
+| Autre membre, invité, robot | jamais | non |
+
+- Il faut aussi voir le message dans son sujet : permission `f_read`, mot de passe du forum, message et sujet visibles pour ce membre selon les règles de phpBB (approbation, suppression réversible).
+- Le contenu `[hidden]` d’une ancienne version n’est donc jamais montré aux invités ni aux robots.
+- Pas de restauration pendant le test des permissions d’un autre membre.
+- La page n’est ni indexée par les moteurs de recherche, ni gardée dans un cache partagé.
+
+### Réglages (ACP)
+
+| Réglage | Défaut | Limites |
+|---|---|---|
+| Garder l’historique des modifications | Oui | désactivé, plus rien n’est enregistré et personne ne peut lire l’historique ; les versions déjà gardées restent en base |
+| Les auteurs peuvent lire l’historique de leurs messages | Non | lecture seule |
+| Versions conservées par message | 25 | 1 à 100 ; les plus anciennes sont supprimées au-delà |
+| Conserver les versions, en jours | 0 | 0 (sans limite) à 3650 ; une tâche planifiée supprime une fois par jour les versions remplacées depuis plus longtemps |
+
+### Messages supprimés
+
+- Les versions d’un message ou d’un sujet supprimé définitivement sont effacées avec lui, même quand l’historique est désactivé. Un message supprimé de façon réversible garde son historique.
+- La tâche planifiée efface aussi les versions des messages supprimés sans passer par les fonctions de phpBB, par exemple avec leur forum (500 messages par jour).
+
 ## Permissions
 
 | Permission | Type | Attribuée à l’installation |
@@ -172,7 +209,7 @@ La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éd
 | `u_bryxfr_posttoolkit_models_pm` : peut insérer des modèles dans les messages privés | utilisateur (Messages privés) | groupe Utilisateurs inscrits, rôles Fonctionnalités standards et Toutes les fonctionnalités |
 | `a_bryxfr_posttoolkit_models` : peut gérer les modèles de messages | administrateur (Messages) | rôles Administrateur standard et complet |
 
-Un membre peut toujours voir et supprimer ses propres images.
+Un membre peut toujours voir et supprimer ses propres images. L’historique des modifications n’ajoute aucune permission : il suit celles des modérateurs.
 
 ## Noms
 
@@ -180,12 +217,13 @@ Un membre peut toujours voir et supprimer ses propres images.
 - Images : table `phpbb_bryxfr_posttoolkit_images`, dossier `files/bryxfr_posttoolkit/`, réglages `bryxfr_posttoolkit_images_*`, routes `/imagehost/upload`, `/imagehost/mine`, `/imagehost/panel`, `/imagehost/delete/{id}` et `/imagehost/{clé}.{ext}`.
 - Mentions : réglages `bryxfr_posttoolkit_mentions_*`, type de notification `bryxfr.posttoolkit.notification.type.mention`, route `/posttoolkit/mentions`, balise `MENTION` du formateur de texte (jamais saisie comme BBCode).
 - Modèles : table `phpbb_bryxfr_posttoolkit_models`, réglage `bryxfr_posttoolkit_models_enabled`, cache `_bryxfr_posttoolkit_models_catalog`, route `/posttoolkit/models/{model_id}`.
+- Historique : table `phpbb_bryxfr_posttoolkit_history`, réglages `bryxfr_posttoolkit_history_*`, routes `/posttoolkit/history/{post_id}` et `/posttoolkit/history/{post_id}/restore`, tâche planifiée `bryxfr.posttoolkit.cron.history_purge`.
 - Pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire les BBCodes, la barre d’outils, l’aperçu, l’envoi d’images, les mentions, les modèles et les pages de l’ACP. Les messages gardent leur texte : les BBCodes y apparaissent en texte brut et les mentions en simple `@pseudo`. **Les images hébergées ne s’affichent plus dans les messages**, mais restent sur le disque.
-- La suppression des données retire les réglages, les permissions, les modèles, les notifications de mention et les préférences des membres, et **toutes les images** du dossier `files/bryxfr_posttoolkit/`.
+- La désactivation retire les BBCodes, la barre d’outils, l’aperçu, l’envoi d’images, les mentions, les modèles, l’historique et les pages de l’ACP. Les messages gardent leur texte : les BBCodes y apparaissent en texte brut et les mentions en simple `@pseudo`. **Les images hébergées ne s’affichent plus dans les messages**, mais restent sur le disque. Les versions gardées restent en base ; les modifications faites entre-temps ne sont pas enregistrées.
+- La suppression des données retire les réglages, les permissions, les modèles, l’historique des modifications, les notifications de mention et les préférences des membres, et **toutes les images** du dossier `files/bryxfr_posttoolkit/`.
 
 ## Limites
 
@@ -197,3 +235,4 @@ Un membre peut toujours voir et supprimer ses propres images.
 - La liste des modèles est placée par les événements `posting_editor_message_before` et `quickreply_editor_message_before` (prosilver et styles qui en héritent).
 - Avec un éditeur visuel (WYSIWYG), c’est lui qui relit le texte inséré : le BBCode tapé dans un champ peut alors redevenir actif, comme s’il avait été tapé dans l’éditeur.
 - L’insertion d’un modèle utilise l’éditeur de phpBB et JavaScript.
+- Historique des modifications : seules les modifications faites après l’installation sont enregistrées. Les pièces jointes et les sondages ne sont pas versionnés. Pour un très long texte, la comparaison se fait ligne par ligne, ou en bloc au-delà d’une certaine taille, afin de garder la page rapide.

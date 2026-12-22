@@ -39,3 +39,16 @@ bryxfr_posttoolkit_models_content:
     defaults: { _controller: bryxfr.posttoolkit.models.controller:content }
     requirements:
         model_id: \d+
+
+bryxfr_posttoolkit_history_view:
+    path: /posttoolkit/history/{post_id}
+    defaults: { _controller: bryxfr.posttoolkit.history.controller:view }
+    requirements:
+        post_id: \d+
+
+bryxfr_posttoolkit_history_restore:
+    path: /posttoolkit/history/{post_id}/restore
+    defaults: { _controller: bryxfr.posttoolkit.history.controller:restore }
+    methods: [POST]
+    requirements:
+        post_id: \d+

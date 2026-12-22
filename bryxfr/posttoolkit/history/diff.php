@@ -1,14 +1,14 @@
 <?php
 /**
  *
- * Edit History. An extension for the phpBB Forum Software package.
+ * Post Toolkit. An extension for the phpBB Forum Software package.
  *
  * @copyright (c) Bryx, https://github.com/bryxfr
  * @license GNU General Public License, version 2 (GPL-2.0)
  *
  */
 
-namespace bryxfr\edithistory;
+namespace bryxfr\posttoolkit\history;
 
 /**
  * Word by word comparison of two texts, as HTML with <del> and <ins>.
@@ -18,8 +18,8 @@ namespace bryxfr\edithistory;
  */
 class diff
 {
-	/** Largest comparison table, in cells. */
-	public const MAX_CELLS = 250000;
+	/** @var int Largest comparison table, in cells */
+	const MAX_CELLS = 250000;
 
 	/**
 	 * Compares two texts.

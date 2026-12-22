@@ -19,6 +19,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class mentions_listener implements EventSubscriberInterface
 {
+	use post_settings;
+
 	/** @var parser */
 	protected $parser;
 
@@ -301,23 +303,14 @@ class mentions_listener implements EventSubscriberInterface
 	 */
 	public function add_acp_settings($event)
 	{
-		if ($event['mode'] !== 'post')
-		{
-			return;
-		}
-
-		$this->language->add_lang('mentions', 'bryxfr/posttoolkit');
-
-		$display_vars = $event['display_vars'];
-		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
+		$this->insert_post_settings($event, 'mentions', array(
 			'legend_bryxfr_posttoolkit_mentions'		=> 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS',
 			'bryxfr_posttoolkit_mentions_enabled'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_ENABLED', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
 			'bryxfr_posttoolkit_mentions_min_chars'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS', 'validate' => 'int:1:10', 'type' => 'number:1:10', 'explain' => true),
 			'bryxfr_posttoolkit_mentions_max_results'	=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MAX_RESULTS', 'validate' => 'int:1:50', 'type' => 'number:1:50', 'explain' => true),
 			'bryxfr_posttoolkit_mentions_per_post'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_POST', 'validate' => 'int:1:50', 'type' => 'number:1:50', 'explain' => true),
 			'bryxfr_posttoolkit_mentions_per_hour'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_HOUR', 'validate' => 'int:1:1000', 'type' => 'number:1:1000', 'explain' => true),
-		), array('before' => 'legend3'));
-		$event['display_vars'] = $display_vars;
+		));
 	}
 
 	/**

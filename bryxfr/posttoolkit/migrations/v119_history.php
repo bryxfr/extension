@@ -1,35 +1,35 @@
 <?php
 /**
  *
- * Edit History. An extension for the phpBB Forum Software package.
+ * Post Toolkit. An extension for the phpBB Forum Software package.
  *
  * @copyright (c) Bryx, https://github.com/bryxfr
  * @license GNU General Public License, version 2 (GPL-2.0)
  *
  */
 
-namespace bryxfr\edithistory\migrations;
+namespace bryxfr\posttoolkit\migrations;
 
 /**
- * Edit History 1.0.0: versions table and settings.
+ * Post Toolkit 1.1.9: edit history. Table of the earlier versions of the posts, and settings.
  */
-class v100 extends \phpbb\db\migration\migration
+class v119_history extends \phpbb\db\migration\migration
 {
 	public function effectively_installed()
 	{
-		return $this->db_tools->sql_table_exists($this->table_prefix . 'bryxfr_edithistory');
+		return $this->db_tools->sql_table_exists($this->table_prefix . 'bryxfr_posttoolkit_history');
 	}
 
 	public static function depends_on()
 	{
-		return array('\phpbb\db\migration\data\v330\v330');
+		return array('\bryxfr\posttoolkit\migrations\v118_pages');
 	}
 
 	public function update_schema()
 	{
 		return array(
 			'add_tables'	=> array(
-				$this->table_prefix . 'bryxfr_edithistory'	=> array(
+				$this->table_prefix . 'bryxfr_posttoolkit_history'	=> array(
 					'COLUMNS'		=> array(
 						'version_id'		=> array('UINT', null, 'auto_increment'),
 						'post_id'			=> array('ULINT', 0),
@@ -58,7 +58,7 @@ class v100 extends \phpbb\db\migration\migration
 	{
 		return array(
 			'drop_tables'	=> array(
-				$this->table_prefix . 'bryxfr_edithistory',
+				$this->table_prefix . 'bryxfr_posttoolkit_history',
 			),
 		);
 	}
@@ -66,10 +66,11 @@ class v100 extends \phpbb\db\migration\migration
 	public function update_data()
 	{
 		return array(
-			array('config.add', array('bryxfr_edithistory_author', 0)),
-			array('config.add', array('bryxfr_edithistory_days', 0)),
-			array('config.add', array('bryxfr_edithistory_max', 25)),
-			array('config.add', array('bryxfr_edithistory_purge_last', 0, true)),
+			array('config.add', array('bryxfr_posttoolkit_history_author', 0)),
+			array('config.add', array('bryxfr_posttoolkit_history_max', 25)),
+			array('config.add', array('bryxfr_posttoolkit_history_days', 0)),
+			array('config.add', array('bryxfr_posttoolkit_history_purge_last', 0, true)),
+			array('config.add', array('bryxfr_posttoolkit_history_enabled', 1)),
 		);
 	}
 }

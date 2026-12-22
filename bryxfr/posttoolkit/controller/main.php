@@ -10,6 +10,7 @@
 
 namespace bryxfr\posttoolkit\controller;
 
+use bryxfr\posttoolkit\members;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
@@ -57,7 +58,7 @@ class main extends base
 	 */
 	public function preview()
 	{
-		if (!$this->config['bryxfr_posttoolkit_preview'] || !$this->user->data['is_registered'] || !empty($this->user->data['is_bot']))
+		if (!$this->config['bryxfr_posttoolkit_preview'] || !members::is_member($this->user))
 		{
 			return $this->error('NOT_AUTHORISED', 403);
 		}

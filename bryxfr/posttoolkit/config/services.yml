@@ -163,3 +163,60 @@ services:
             - '@user'
         tags:
             - { name: event.listener }
+
+    bryxfr.posttoolkit.history.versions:
+        class: bryxfr\posttoolkit\history\versions
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%core.table_prefix%'
+
+    bryxfr.posttoolkit.history.access:
+        class: bryxfr\posttoolkit\history\access
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@content.visibility'
+            - '@user'
+
+    bryxfr.posttoolkit.history.diff:
+        class: bryxfr\posttoolkit\history\diff
+
+    bryxfr.posttoolkit.history.controller:
+        class: bryxfr\posttoolkit\controller\history
+        arguments:
+            - '@bryxfr.posttoolkit.history.access'
+            - '@bryxfr.posttoolkit.history.diff'
+            - '@bryxfr.posttoolkit.history.versions'
+            - '@config'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '@language'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@user_loader'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
+    bryxfr.posttoolkit.history.listener:
+        class: bryxfr\posttoolkit\event\history_listener
+        arguments:
+            - '@bryxfr.posttoolkit.history.access'
+            - '@bryxfr.posttoolkit.history.versions'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.posttoolkit.cron.history_purge:
+        class: bryxfr\posttoolkit\cron\task\history_purge
+        arguments:
+            - '@config'
+            - '@bryxfr.posttoolkit.history.versions'
+        calls:
+            - [set_name, [bryxfr.posttoolkit.cron.history_purge]]
+        tags:
+            - { name: cron.task }

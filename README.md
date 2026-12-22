@@ -11,7 +11,6 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/advertisements/`  | `bryxfr/advertisements`  | Advertisements    |
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
-| `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
 | `bryxfr/membertoolkit/`   | `bryxfr/membertoolkit`   | Member Toolkit    |
 | `bryxfr/posttoolkit/`     | `bryxfr/posttoolkit`     | Post Toolkit      |

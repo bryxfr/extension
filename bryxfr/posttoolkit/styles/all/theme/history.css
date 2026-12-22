@@ -1,20 +1,20 @@
-/* Edit History: history page of a post. */
-.bryxfr-edithistory-body {
+/* Post Toolkit: edit history of a post */
+.bryxfr-posttoolkit-history-body {
 	float: none;
 	width: auto;
 }
 
-.bryxfr-edithistory-diff {
+.bryxfr-posttoolkit-history-diff {
 	margin-top: 0.8em;
 }
 
-.bryxfr-edithistory-diff summary {
+.bryxfr-posttoolkit-history-diff summary {
 	display: list-item;
 	cursor: pointer;
 	font-weight: bold;
 }
 
-.bryxfr-edithistory-diff pre {
+.bryxfr-posttoolkit-history-diff pre {
 	font-family: inherit;
 	font-size: 1.2em;
 	white-space: pre-wrap;
@@ -22,16 +22,16 @@
 	line-height: 1.5;
 }
 
-.bryxfr-edithistory-diff del {
+.bryxfr-posttoolkit-history-diff del {
 	background-color: rgba(211, 17, 65, 0.15);
 	text-decoration: line-through;
 }
 
-.bryxfr-edithistory-diff ins {
+.bryxfr-posttoolkit-history-diff ins {
 	background-color: rgba(40, 167, 69, 0.2);
 	text-decoration: none;
 }
 
-.bryxfr-edithistory-restore {
+.bryxfr-posttoolkit-history-restore {
 	margin-top: 0.8em;
 }

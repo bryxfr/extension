@@ -12,6 +12,7 @@ namespace bryxfr\posttoolkit\controller;
 
 use bryxfr\posttoolkit\images\library;
 use bryxfr\posttoolkit\images\processor;
+use bryxfr\posttoolkit\members;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -275,7 +276,7 @@ class images extends base
 	{
 		$this->language->add_lang('images', 'bryxfr/posttoolkit');
 
-		if (!$this->user->data['is_registered'] || $this->user->data['is_bot'])
+		if (!members::is_member($this->user))
 		{
 			return $this->error('NOT_AUTHORISED', 403);
 		}
@@ -321,7 +322,7 @@ class images extends base
 	{
 		$this->language->add_lang('images', 'bryxfr/posttoolkit');
 
-		if (!$this->user->data['is_registered'] || $this->user->data['is_bot'])
+		if (!members::is_member($this->user))
 		{
 			return $this->error('NOT_AUTHORISED', 403);
 		}

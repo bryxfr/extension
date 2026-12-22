@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.1.9
+
+- Post Toolkit reprend l’extension Edit History 1.0.1 : versions précédentes des messages modifiés, différences mot à mot, restauration par les modérateurs (issue #74).
+- Nouveau réglage **Garder l’historique des modifications** (oui par défaut), avec les réglages d’Edit History, dans les paramètres des messages.
+- La page de l’historique passe à `/posttoolkit/history/{post_id}`. Elle demande le mot de passe d’un forum protégé au lieu de refuser l’accès, et n’est plus lisible par l’auteur quand le sujet du message lui est caché.
+- Les versions d’un message supprimé sont effacées même quand l’historique est désactivé.
+- Installation neuve de l’historique : les données d’Edit History ne sont pas reprises, et ce qu’elle a laissé sur le forum n’est pas touché.
+- Code commun regroupé : reconnaissance des membres (ni invités, ni robots) et ajout de réglages aux paramètres des messages.
+- Après une mise à jour depuis la 1.1.8 : désactiver puis activer Post Toolkit dans l’ACP. D’ici là, l’historique reste coupé et le reste fonctionne.
+- Migration `v119_history`.
+
 ## 1.1.8
 
 - BBCode Box devient Post Toolkit (`bryxfr/posttoolkit`) : dossier, services, routes, tables, réglages, permissions, clés de langue, classes CSS et type de notification prennent le nouveau nom (issue #72). Les fonctions ne changent pas.

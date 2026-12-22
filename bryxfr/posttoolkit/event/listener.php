@@ -12,6 +12,7 @@ namespace bryxfr\posttoolkit\event;
 
 use bryxfr\posttoolkit\definitions;
 use bryxfr\posttoolkit\editor;
+use bryxfr\posttoolkit\members;
 use bryxfr\posttoolkit\settings;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -351,7 +352,7 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function sees_hidden()
 	{
-		return !empty($this->user->data['is_registered']) && empty($this->user->data['is_bot']);
+		return members::is_member($this->user);
 	}
 
 	/**

@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.78] - 2026-12-22
+
+### Modifié
+Post Toolkit 1.1.9 reprend les fonctions d’Edit History, sans reprise de ses données. Le dossier `bryxfr/edithistory` est retiré (issue #74).
+
 ## [0.0.77] - 2026-12-22
 
 ### Modifié

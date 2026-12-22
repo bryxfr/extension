@@ -1,25 +1,29 @@
 <?php
 /**
  *
- * Edit History. An extension for the phpBB Forum Software package.
+ * Post Toolkit. An extension for the phpBB Forum Software package.
  *
  * @copyright (c) Bryx, https://github.com/bryxfr
  * @license GNU General Public License, version 2 (GPL-2.0)
  *
  */
 
-namespace bryxfr\edithistory;
+namespace bryxfr\posttoolkit\history;
 
 /**
  * Earlier versions of the posts.
  */
 class versions
 {
-	/** Prefix of the configuration keys. */
-	public const CONFIG_PREFIX = 'bryxfr_edithistory_';
+	/** @var int Posts whose orphan versions are removed per run of the daily task */
+	const ORPHANS_BATCH = 500;
 
-	/** Posts whose orphan versions are removed per run of the purge. */
-	public const ORPHANS_BATCH = 500;
+	/** @var array Columns of the display options of a post text, with the flag of each one */
+	const OPTIONS = array(
+		'enable_bbcode'		=> OPTION_FLAG_BBCODE,
+		'enable_smilies'	=> OPTION_FLAG_SMILIES,
+		'enable_magic_url'	=> OPTION_FLAG_LINKS,
+	);
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -41,61 +45,18 @@ class versions
 	{
 		$this->config = $config;
 		$this->db = $db;
-		$this->table = $table_prefix . 'bryxfr_edithistory';
+		$this->table = $table_prefix . 'bryxfr_posttoolkit_history';
 	}
 
 	/**
-	 * Whether a user may read the history of a post: moderators who can edit posts of the forum, and the author
-	 * when the settings allow it. Reading the forum is checked by the caller.
+	 * Whether the table and the settings are there: not yet when the files were updated and the extension was not
+	 * enabled again.
 	 *
-	 * @param \phpbb\auth\auth		$auth
-	 * @param \phpbb\config\config	$config
-	 * @param \phpbb\user			$user
-	 * @param int					$forum_id
-	 * @param int					$poster_id
 	 * @return bool
 	 */
-	public static function can_read(\phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\user $user, $forum_id, $poster_id)
+	public function installed()
 	{
-		return self::moderator($auth, $user, $forum_id) || self::author($config, $user, $poster_id);
-	}
-
-	/**
-	 * Whether a member moderates the posts of a forum: may read every history there and restore versions.
-	 *
-	 * @param \phpbb\auth\auth	$auth
-	 * @param \phpbb\user		$user
-	 * @param int				$forum_id
-	 * @return bool
-	 */
-	public static function moderator(\phpbb\auth\auth $auth, \phpbb\user $user, $forum_id)
-	{
-		return self::member($user) && $auth->acl_get('m_edit', (int) $forum_id);
-	}
-
-	/**
-	 * Whether a member may read the history of their own post, when the settings allow it.
-	 *
-	 * @param \phpbb\config\config	$config
-	 * @param \phpbb\user			$user
-	 * @param int					$poster_id
-	 * @return bool
-	 */
-	public static function author(\phpbb\config\config $config, \phpbb\user $user, $poster_id)
-	{
-		return self::member($user) && !empty($config[self::CONFIG_PREFIX . 'author']) && (int) $poster_id !== ANONYMOUS
-			&& (int) $poster_id === (int) $user->data['user_id'];
-	}
-
-	/**
-	 * Registered member, not a bot.
-	 *
-	 * @param \phpbb\user $user
-	 * @return bool
-	 */
-	public static function member(\phpbb\user $user)
-	{
-		return !empty($user->data['is_registered']) && empty($user->data['is_bot']);
+		return isset($this->config['bryxfr_posttoolkit_history_enabled']);
 	}
 
 	/**
@@ -116,7 +77,7 @@ class versions
 		}
 
 		// Options come as booleans from submit_post() and as numbers from the database.
-		foreach (array('enable_bbcode', 'enable_smilies', 'enable_magic_url') as $column)
+		foreach (array_keys(self::OPTIONS) as $column)
 		{
 			if (isset($new[$column]) && (int) $new[$column] !== (int) $post[$column])
 			{
@@ -147,6 +108,28 @@ class versions
 	}
 
 	/**
+	 * What the history shows of the current version of a post, in the shape of a kept version.
+	 *
+	 * @param array $post Post row
+	 * @return array
+	 */
+	public static function describe(array $post)
+	{
+		$edited = (int) $post['post_edit_time'] > 0;
+
+		return array(
+			'version_time'		=> $edited ? (int) $post['post_edit_time'] : (int) $post['post_time'],
+			'version_reason'	=> $edited ? (string) $post['post_edit_reason'] : '',
+			'version_user_id'	=> ($edited && $post['post_edit_user']) ? (int) $post['post_edit_user'] : (int) $post['poster_id'],
+			'post_subject'		=> (string) $post['post_subject'],
+			'post_text'			=> (string) $post['post_text'],
+			'bbcode_uid'		=> (string) $post['bbcode_uid'],
+			'bbcode_bitfield'	=> (string) $post['bbcode_bitfield'],
+			'text_options'		=> self::text_options($post),
+		);
+	}
+
+	/**
 	 * Keeps the current version of a post before it is replaced, then drops the oldest versions above the limit.
 	 *
 	 * @param array	$post		Current version (see current())
@@ -155,35 +138,48 @@ class versions
 	 */
 	public function save(array $post, $user_id)
 	{
-		$edited = (int) $post['post_edit_time'] > 0;
-
-		$sql = 'INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', array(
+		$sql = 'INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', array_merge(self::describe($post), array(
 			'post_id'			=> (int) $post['post_id'],
-			'version_time'		=> $edited ? (int) $post['post_edit_time'] : (int) $post['post_time'],
-			'version_reason'	=> $edited ? (string) $post['post_edit_reason'] : '',
-			'version_user_id'	=> ($edited && $post['post_edit_user']) ? (int) $post['post_edit_user'] : (int) $post['poster_id'],
 			'replaced_time'		=> time(),
 			'replaced_user_id'	=> (int) $user_id,
-			'post_subject'		=> (string) $post['post_subject'],
-			'post_text'			=> (string) $post['post_text'],
-			'bbcode_uid'		=> (string) $post['bbcode_uid'],
-			'bbcode_bitfield'	=> (string) $post['bbcode_bitfield'],
-			'text_options'		=> self::text_options($post),
-		));
+		)));
 		$this->db->sql_query($sql);
 
 		$this->trim($post['post_id']);
 	}
 
 	/**
-	 * Display options of a post text (BBCode, smilies, links).
+	 * Display options of a post text (BBCode, smilies, links), as one number.
 	 *
-	 * @param array $post
+	 * @param array $post Post row
 	 * @return int
 	 */
 	public static function text_options(array $post)
 	{
-		return ($post['enable_bbcode'] ? OPTION_FLAG_BBCODE : 0) + ($post['enable_smilies'] ? OPTION_FLAG_SMILIES : 0) + ($post['enable_magic_url'] ? OPTION_FLAG_LINKS : 0);
+		$options = 0;
+		foreach (self::OPTIONS as $column => $flag)
+		{
+			$options |= $post[$column] ? $flag : 0;
+		}
+
+		return $options;
+	}
+
+	/**
+	 * Display options of a kept version, as the columns of a post.
+	 *
+	 * @param array $version
+	 * @return array
+	 */
+	public static function option_columns(array $version)
+	{
+		$columns = array();
+		foreach (self::OPTIONS as $column => $flag)
+		{
+			$columns[$column] = ((int) $version['text_options'] & $flag) ? 1 : 0;
+		}
+
+		return $columns;
 	}
 
 	/**
@@ -235,12 +231,32 @@ class versions
 	}
 
 	/**
+	 * One version of a post.
+	 *
+	 * @param int $post_id
+	 * @param int $version_id
+	 * @return array|null
+	 */
+	public function get($post_id, $version_id)
+	{
+		$sql = 'SELECT *
+			FROM ' . $this->table . '
+			WHERE post_id = ' . (int) $post_id . '
+				AND version_id = ' . (int) $version_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		return $row ?: null;
+	}
+
+	/**
 	 * Deletes the versions of posts.
 	 *
 	 * @param array $post_ids
 	 * @return void
 	 */
-	public function delete_posts(array $post_ids)
+	public function forget(array $post_ids)
 	{
 		if ($post_ids)
 		{
@@ -248,29 +264,6 @@ class versions
 				WHERE ' . $this->db->sql_in_set('post_id', array_map('intval', $post_ids));
 			$this->db->sql_query($sql);
 		}
-	}
-
-	/**
-	 * Deletes the versions of all the posts of topics.
-	 *
-	 * @param array $topic_ids
-	 * @return void
-	 */
-	public function delete_topics(array $topic_ids)
-	{
-		if (!$topic_ids)
-		{
-			return;
-		}
-
-		$sql = 'SELECT post_id
-			FROM ' . POSTS_TABLE . '
-			WHERE ' . $this->db->sql_in_set('topic_id', array_map('intval', $topic_ids));
-		$result = $this->db->sql_query($sql);
-		$post_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
-		$this->db->sql_freeresult($result);
-
-		$this->delete_posts($post_ids);
 	}
 
 	/**
@@ -302,7 +295,7 @@ class versions
 		$post_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
 		$this->db->sql_freeresult($result);
 
-		$this->delete_posts($post_ids);
+		$this->forget($post_ids);
 
 		return count($post_ids);
 	}
@@ -315,7 +308,7 @@ class versions
 	 */
 	protected function trim($post_id)
 	{
-		$max = max(1, (int) $this->config[self::CONFIG_PREFIX . 'max']);
+		$max = max(1, (int) $this->config['bryxfr_posttoolkit_history_max']);
 
 		$sql = 'SELECT version_id
 			FROM ' . $this->table . '
