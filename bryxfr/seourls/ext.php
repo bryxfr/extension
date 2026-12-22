@@ -26,7 +26,8 @@ if (!defined('IN_PHPBB'))
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.19 or later and PHP 7.2 or later.
+	 * Requires phpBB 3.3.19 or later and PHP 7.2 or later. Refused once SEO Meta 1.0.3 or later has taken over the
+	 * feature: its migration adds the setting read here.
 	 *
 	 * @return bool
 	 */
@@ -34,7 +35,7 @@ class ext extends \phpbb\extension\base
 	{
 		$config = $this->container->get('config');
 
-		return phpbb_version_compare($config['version'], '3.3.19', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
+		return !isset($config['bryxfr_seourls_enabled']) && phpbb_version_compare($config['version'], '3.3.19', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
 	}
 
 	/**
@@ -72,23 +73,14 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
-	 * Delete data: readable addresses redirected to the phpBB addresses, config key removed.
+	 * Delete data: nothing is deleted any more, the settings and the permission now belong to SEO Meta.
 	 *
 	 * @param mixed $old_state
 	 * @return mixed
 	 */
 	public function purge_step($old_state)
 	{
-		$this->load_page_names();
-
-		if ($old_state === false)
-		{
-			$this->htaccess(false);
-			$this->container->get('config')->delete(event\listener::RULES);
-			$this->container->get('config')->delete(watcher::SIGNATURE);
-		}
-
-		return parent::purge_step($old_state);
+		return false;
 	}
 
 	/**

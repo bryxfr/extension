@@ -1,5 +1,7 @@
 # Robots (bryxfr/robots)
 
+> **Extension reprise par SEO Meta 1.0.3** (`bryxfr/seometa`). Ne pas la désactiver avant la reprise : voir « Passage depuis SEO Urls, Sitemap et Robots » dans le `README.md` de SEO Meta. Ce dossier sera ensuite supprimé.
+
 Génère le fichier `robots.txt` du forum et gère les robots : pages privées de phpBB, robots d’IA, robots indésirables, règles personnalisées, plans du site et refus d’accès facultatif. Le tout se règle depuis l’ACP.
 
 ## Prérequis

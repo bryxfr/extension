@@ -1,9 +1,9 @@
 {
     "name": "bryxfr/seometa",
     "type": "phpbb-extension",
-    "description": "Adds a meta description, share previews (Open Graph, Twitter card) and schema.org data to the board index, forums and topics.",
+    "description": "Search engine tools for phpBB: meta descriptions, share previews and schema.org data, readable addresses, XML sitemap, robots.txt and crawlers.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [
@@ -17,7 +17,7 @@
     "extra": {
         "display-name": "SEO Meta",
         "soft-require": {
-            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+            "phpbb/phpbb": ">=3.3.19,<4.0.0@dev"
         }
     }
 }

@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Dernière version : l’extension est reprise par SEO Meta 1.0.3 (issue #65). Désactiver puis réactiver SEO Meta fait la reprise, sans désactiver celle-ci avant.
+- Après la reprise, l’extension ne peut plus être activée. « Supprimer les données » garde les données, qui servent à SEO Meta.
+
 ## 1.0.3
 
 - Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).

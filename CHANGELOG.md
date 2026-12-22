@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.61] - 2026-12-22
+
+### Modifié
+SEO Meta 1.0.3 reprend SEO Urls, Sitemap et Robots, avec leurs réglages et leurs adresses. Les trois anciennes extensions (seourls 1.0.9, sitemap 1.0.3, robots 1.0.4) restent dans le dépôt jusqu’à la reprise sur le forum (issue #65).
+
 ## [0.0.60] - 2026-12-22
 
 ### Supprimé

@@ -1,5 +1,7 @@
 # SEO Urls (bryxfr/seourls)
 
+> **Extension reprise par SEO Meta 1.0.3** (`bryxfr/seometa`). Ne pas la désactiver avant la reprise : voir « Passage depuis SEO Urls, Sitemap et Robots » dans le `README.md` de SEO Meta. Ce dossier sera ensuite supprimé.
+
 Adresses lisibles pour phpBB : `/` pour l’index du forum (au lieu de `/index.php`), `/f3-nom-du-forum`, `/f3p25-nom-du-forum`, `/t12-titre-du-sujet`, `/t12p20-titre-du-sujet`, `/p45`, `/u5`, `/g7-nom-du-groupe`, et des mots pour les autres pages (`/memberlist`, `/staff`, `/contact`, `/viewonline`, `/search`, `/login`, `/register`, `/terms`, `/privacy`, `/profile`, `/privmsg`, `/post`, `/report`, `/modcp`).
 
 ## Prérequis

@@ -16,7 +16,8 @@ namespace bryxfr\sitemap;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later.
+	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later. Refused once SEO Meta 1.0.3 or later has taken over the
+	 * feature: its migration adds the setting read here.
 	 *
 	 * @return bool
 	 */
@@ -24,24 +25,17 @@ class ext extends \phpbb\extension\base
 	{
 		$config = $this->container->get('config');
 
-		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
+		return !isset($config['bryxfr_seourls_enabled']) && phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
 	}
 
 	/**
-	 * Purges the cache of the board once the data is removed: what the extension kept there goes with the rest.
+	 * Delete data: nothing is deleted any more, the settings and the permission now belong to SEO Meta.
 	 *
 	 * @param mixed $old_state
 	 * @return mixed
 	 */
 	public function purge_step($old_state)
 	{
-		$state = parent::purge_step($old_state);
-
-		if ($state === false)
-		{
-			$this->container->get('cache')->purge();
-		}
-
-		return $state;
+		return false;
 	}
 }

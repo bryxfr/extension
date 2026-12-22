@@ -1,5 +1,7 @@
 # Sitemap (bryxfr/sitemap)
 
+> **Extension reprise par SEO Meta 1.0.3** (`bryxfr/seometa`). Ne pas la désactiver avant la reprise : voir « Passage depuis SEO Urls, Sitemap et Robots » dans le `README.md` de SEO Meta. Ce dossier sera ensuite supprimé.
+
 Plan du site XML de l’accueil du forum, des forums et des sujets qu’un invité peut lire.
 
 ## Prérequis

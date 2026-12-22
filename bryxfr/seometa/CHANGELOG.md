@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.3
+
+- SEO Meta reprend les extensions SEO Urls (1.0.8), Sitemap (1.0.2) et Robots (1.0.3) (issue #65). Adresses, redirections, règles du `.htaccess`, plan du site et `robots.txt` ne changent pas.
+- Migrations `v103_pages` et `v103_settings` : reprise des réglages, de la permission `a_bryxfr_robots` et des pages de l’ACP, quelle que soit la version des anciennes extensions, puis retrait de celles-ci de la liste des extensions de phpBB. Une fonction n’est active ensuite que si son ancienne extension l’était.
+- Passage : désactiver puis réactiver SEO Meta, sans désactiver les trois autres avant. Voir le `README.md`.
+- Nouveaux interrupteurs : « Servir le plan du site » (Paramètres du forum), « Activer » et « Désactiver les adresses lisibles » (page SEO Urls). Sur une nouvelle installation, ces fonctions et `robots.txt` sont désactivés au départ.
+- L’événement `bryxfr.sitemap.modify_entries` devient `bryxfr.seometa.sitemap_modify_entries`.
+- phpBB 3.3.19 ou supérieur, comme SEO Urls.
+
 ## 1.0.2
 
 - L’image de partage s’envoie par fichier, au lieu d’une adresse à saisir, avec aperçu et case de suppression (issue #63).

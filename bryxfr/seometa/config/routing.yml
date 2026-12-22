@@ -4,3 +4,17 @@ bryxfr_seometa_image:
     methods: [GET, HEAD]
     requirements:
         name: 'img-[a-f0-9]{32}\.(png|jpe?g|gif|webp)'
+
+bryxfr_seometa_sitemap_index:
+    path: /sitemap.xml
+    defaults: { _controller: bryxfr.seometa.sitemap.controller:index }
+
+bryxfr_seometa_sitemap_page:
+    path: /sitemap-{page}.xml
+    defaults: { _controller: bryxfr.seometa.sitemap.controller:page }
+    requirements:
+        page: '[1-9]\d{0,5}'
+
+bryxfr_seometa_robots_txt:
+    path: /robots.txt
+    defaults: { _controller: bryxfr.seometa.robots.controller:robots }
