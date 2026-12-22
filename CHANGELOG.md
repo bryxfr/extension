@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.94] - 2026-12-22
+
+### Modifié
+- Site Menu 1.0.16 : barre et sous-menus moins grands (demande de Bryx, issue #94).
+
 ## [0.0.93] - 2026-12-22
 
 ### Ajouté

@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.16
+
+Menu moins grand (issue #94). Il suffit de vider le cache après la mise à jour.
+
+- La barre passe de 52 à 35 pixels de haut, et ses textes prennent la taille de ceux de la barre de navigation du forum.
+- Les sous-menus sont plus étroits et leurs lignes plus basses.
+- Sous 1 000 pixels de large, les liens restent un peu plus grands, pour les doigts.
+
 ## 1.0.15
 
 Le menu peut porter toute la navigation du forum, espace membre compris, avec une présentation plus marquée (issue #91). Les liens déjà enregistrés sont conservés : il suffit de vider le cache après la mise à jour. Une nouvelle installation reste vide.
