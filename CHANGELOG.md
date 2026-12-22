@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.68] - 2026-12-22
+
+### Supprimé
+Extension `bryxfr/memberavatar`, reprise par Avatar Resize (avatarresize 1.0.2, issue #69).
+
 ## [0.0.67] - 2026-12-22
 
 ### Modifié
