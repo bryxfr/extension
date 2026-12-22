@@ -33,7 +33,8 @@ class main
 	}
 
 	/**
-	 * A style sheet, a script or an image of a theme. Names change with the content, so they are cached for a year.
+	 * A style sheet, a script or an image of a theme. Names change with the content, so browsers keep
+	 * them for a year. Shared caches do not: phpBB may add session cookies, which they must not give to other visitors.
 	 *
 	 * @param string $name
 	 * @return Response
@@ -51,8 +52,8 @@ class main
 
 		return new BinaryFileResponse($path, 200, array(
 			'Content-Type'				=> files::CONTENT_TYPES[$extension],
-			'Cache-Control'				=> 'public, max-age=31536000, immutable',
+			'Cache-Control'				=> 'private, max-age=31536000, immutable',
 			'X-Content-Type-Options'	=> 'nosniff',
-		), true, 'inline');
+		), false, 'inline');
 	}
 }

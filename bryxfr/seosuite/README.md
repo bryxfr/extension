@@ -93,7 +93,7 @@ Le panneau de certains hébergeurs (LWS, o2switch…) écrit ses propres lignes 
 - 10 000 adresses par fichier par défaut (100 à 50 000). Les sujets sont lus une seule fois par durée de cache pour connaître le nombre de fichiers, le sujet après lequel commence chaque fichier et la date de chacun : un fichier est ensuite lu à partir de sa place, sans parcourir les sujets des fichiers précédents, ce qui reste rapide sur un grand forum.
 - Les fichiers sont gardés en cache (60 minutes par défaut) : un nouveau sujet apparaît au plus tard après ce délai. Un changement de permissions, de forum, de déplacement, de suppression ou de visibilité de sujets renouvelle tout de suite le plan du site.
 - Forum désactivé : phpBB affiche son message habituel à la place du plan du site.
-- Les réponses portent `X-Robots-Tag: noindex` (le plan du site n’est pas une page à montrer dans les résultats) et sont gardées une heure par les navigateurs et les proxys ; un fichier absent répond 404 sans être gardé.
+- Les réponses portent `X-Robots-Tag: noindex` (le plan du site n’est pas une page à montrer dans les résultats) et sont gardées une heure par celui qui les demande, jamais par un cache partagé ; un fichier absent répond 404 sans être gardé.
 - Les liens suivent les adresses lisibles quand elles sont actives.
 
 ## Robots

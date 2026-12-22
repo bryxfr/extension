@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.7
+
+- Le plan du site et `robots.txt` ne sont plus proposés aux caches partagés (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). Les durées ne changent pas.
+
 ## 1.0.6
 
 - Favicon du forum, envoyé par fichier depuis les Paramètres du forum : ICO, PNG, JPEG, GIF, WebP ou SVG, carré, 512 Kio et 1024 pixels par côté au plus, avec aperçu et case de suppression (issue #75).

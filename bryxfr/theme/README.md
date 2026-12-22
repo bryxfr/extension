@@ -57,7 +57,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Fonctionnement
 
 - Le thème publié en service est construit en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB.
-- Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), avec un cache d’un an.
+- Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs.
 - Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, et le dossier de templates est placé en tête du chemin des templates (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. Les balises `<img>` des templates qui pointent vers une image remplacée sont réécrites à l’affichage. Aucun fichier de phpBB ni du style n’est modifié.
 
 ## Permission

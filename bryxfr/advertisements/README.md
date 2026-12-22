@@ -51,7 +51,7 @@ Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, e
 ## Fichiers envoyés
 
 - Les images sont vérifiées par les classes d’envoi de phpBB, puis enregistrées sous un nom aléatoire dans `files/bryxfr_advertisements/`, hors du dossier de l’extension : une mise à jour de l’extension n’y touche pas. Un fichier remplacé ou supprimé est effacé.
-- Le dossier `files/` reste fermé : les images sont servies par la route `/bryxfr/visual/{fichier}`, avec un cache d’un an.
+- Le dossier `files/` reste fermé : les images sont servies par la route `/bryxfr/visual/{fichier}`, et gardées un an par les navigateurs.
 - Une adresse d’image réglée avant la version 1.0.5 reste affichée jusqu’à son remplacement.
 
 ## Noms

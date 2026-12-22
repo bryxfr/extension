@@ -100,7 +100,8 @@ class sitemap
 	}
 
 	/**
-	 * XML response, kept by browsers and proxies for a short time.
+	 * XML response, kept by its reader for a short time. Shared caches do not keep it: phpBB may add session cookies,
+	 * which they must not give to other visitors.
 	 *
 	 * @param string $xml Document
 	 * @return Response
@@ -112,7 +113,7 @@ class sitemap
 			'Content-Type'	=> 'application/xml; charset=UTF-8',
 			'X-Robots-Tag'	=> 'noindex',
 		));
-		$response->setPublic();
+		$response->setPrivate();
 		$response->setMaxAge(3600);
 
 		return $response;

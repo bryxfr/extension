@@ -85,7 +85,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 ### Stockage et adresses
 
 - Fichiers dans `files/bryxfr_posttoolkit/xx/clé.ext` (clé aléatoire de 32 caractères), fermés à l’accès direct comme le reste de `files/`.
-- Adresse publique `…/app.php/imagehost/clé.ext`, servie avec le bon type, `X-Content-Type-Options: nosniff`, une politique de sécurité stricte et un cache d’un an. L’adresse passe toujours par `app.php`, quel que soit le réglage de réécriture des adresses.
+- Adresse publique `…/app.php/imagehost/clé.ext`, servie avec le bon type, `X-Content-Type-Options: nosniff`, une politique de sécurité stricte et un an de conservation par les navigateurs. L’adresse passe toujours par `app.php`, quel que soit le réglage de réécriture des adresses.
 
 ### Réglages (ACP)
 

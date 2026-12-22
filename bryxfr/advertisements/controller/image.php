@@ -33,7 +33,8 @@ class image
 	}
 
 	/**
-	 * Sends an image. A new image always has a new name, so it is cached for a year.
+	 * Sends an image. A new image always has a new name, so browsers keep it for a year. Shared caches do not:
+	 * phpBB may add session cookies, which they must not give to other visitors.
 	 *
 	 * @param string $name
 	 * @return Response
@@ -49,9 +50,9 @@ class image
 
 		return new BinaryFileResponse($path, 200, array(
 			'Content-Type'				=> images::TYPES[pathinfo($name, PATHINFO_EXTENSION)],
-			'Cache-Control'				=> 'public, max-age=31536000, immutable',
+			'Cache-Control'				=> 'private, max-age=31536000, immutable',
 			'X-Content-Type-Options'	=> 'nosniff',
 			'Content-Security-Policy'	=> "default-src 'none'",
-		), true, 'inline');
+		), false, 'inline');
 	}
 }

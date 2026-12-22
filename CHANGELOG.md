@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.79] - 2026-12-22
+
+### Sécurité
+Advertisements 1.0.6, Theme Editor 1.0.8, SEO Suite 1.0.7 et Post Toolkit 1.1.10 ne proposent plus leurs fichiers aux caches partagés, qui pouvaient garder les cookies de session joints par phpBB (issue #77).
+
 ## [0.0.78] - 2026-12-22
 
 ### Modifié

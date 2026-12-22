@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Les feuilles de style, les scripts et les images des thèmes ne sont plus gardés que par les navigateurs (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). Les durées ne changent pas.
+
 ## 1.0.7
 
 - Mentions de Night Mode retirées, l’extension étant supprimée du dépôt. Aucun changement de fonctionnement (issue #64).

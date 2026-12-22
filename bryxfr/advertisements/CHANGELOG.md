@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Les images des annonces ne sont plus gardées que par les navigateurs (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). Les durées ne changent pas.
+
 ## 1.0.5
 
 - Les images des publicités s’envoient par fichier, au lieu d’une adresse à saisir : image et image pour petit écran de chaque emplacement, avec aperçu et case de suppression (issue #63).

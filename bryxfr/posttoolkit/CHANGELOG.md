@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.10
+
+- Les images hébergées ne sont plus gardées que par les navigateurs (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). La durée ne change pas.
+
 ## 1.1.9
 
 - Post Toolkit reprend l’extension Edit History 1.0.1 : versions précédentes des messages modifiés, différences mot à mot, restauration par les modérateurs (issue #74).

@@ -177,7 +177,8 @@ class images extends base
 	}
 
 	/**
-	 * Sends an image. Images are public: anyone with the address can see them, as in a post.
+	 * Sends an image. Images are public: anyone with the address can see them, as in a post. Only browsers keep
+	 * them, not shared caches: phpBB may add session cookies, which they must not give to other visitors.
 	 *
 	 * @param string $key
 	 * @param string $ext
@@ -194,10 +195,10 @@ class images extends base
 
 		$response = new BinaryFileResponse($file, 200, array(
 			'Content-Type'				=> library::TYPES[$ext],
-			'Cache-Control'				=> 'public, max-age=31536000, immutable',
+			'Cache-Control'				=> 'private, max-age=31536000, immutable',
 			'X-Content-Type-Options'	=> 'nosniff',
 			'Content-Security-Policy'	=> "default-src 'none'",
-		), true, 'inline');
+		), false, 'inline');
 
 		return $response;
 	}

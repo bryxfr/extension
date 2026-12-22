@@ -43,7 +43,8 @@ class robots
 	}
 
 	/**
-	 * The robots.txt file as plain text, revalidated with its ETag.
+	 * The robots.txt file as plain text, revalidated with its ETag. Shared caches do not keep it: phpBB may add session
+	 * cookies, which they must not give to other visitors.
 	 *
 	 * @return Response
 	 */
@@ -60,7 +61,7 @@ class robots
 			'Content-Type'				=> 'text/plain; charset=UTF-8',
 			'X-Content-Type-Options'	=> 'nosniff',
 		));
-		$response->setPublic();
+		$response->setPrivate();
 		$response->setMaxAge(generator::CACHE_TTL);
 		$response->setEtag(hash('sha256', $content));
 		$response->isNotModified($this->symfony_request);
