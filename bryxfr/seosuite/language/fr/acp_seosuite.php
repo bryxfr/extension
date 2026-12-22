@@ -34,7 +34,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SEOSUITE_IMAGE'				=> 'Image de partage',
 	'ACP_BRYXFR_SEOSUITE_IMAGE_EXPLAIN'		=> 'Image affichée dans les aperçus de partage, par exemple une bannière de 1200 × 630 pixels. Fichier PNG, JPEG, GIF ou WebP de %1$s au maximum, %2$d pixels de côté au maximum.',
 	'ACP_BRYXFR_SEOSUITE_FAVICON'			=> 'Favicon',
-	'ACP_BRYXFR_SEOSUITE_FAVICON_EXPLAIN'	=> 'Icône du forum dans les onglets du navigateur, les favoris et les résultats de recherche. Fichier carré ICO, PNG, JPEG, GIF, WebP ou SVG de %1$s au maximum, %2$d pixels de côté au maximum. Le choix le plus sûr est un fichier PNG de 192 × 192 pixels : Google ignore les icônes WebP et SVG, et l’écran d’accueil des appareils Apple n’accepte que le PNG. Si le thème actif de l’éditeur de thèmes a sa propre icône d’onglet, c’est elle qui s’affiche.',
+	'ACP_BRYXFR_SEOSUITE_FAVICON_EXPLAIN'	=> 'Icône du forum dans les onglets du navigateur, les favoris et les résultats de recherche. Fichier carré ICO, PNG, JPEG, GIF, WebP ou SVG de %1$s au maximum, %2$d pixels de côté au maximum. Le choix le plus sûr est un fichier PNG de 192 × 192 pixels : Google ignore les icônes WebP et SVG, et l’écran d’accueil des appareils Apple n’accepte que le PNG. Si le thème actif de l’éditeur de thèmes du forum a sa propre icône d’onglet, c’est elle qui s’affiche.',
 
 	'ACP_BRYXFR_SEOSUITE_FILE_DELETE'		=> 'Supprimer cette image',
 	'ACP_BRYXFR_SEOSUITE_FILE_UNREADABLE'	=> 'Ce fichier n’est pas une image lisible, ou son contenu ne correspond pas à son extension.',

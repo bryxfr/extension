@@ -82,9 +82,9 @@ et leur ordre d’activation.
   la page. Absente de la liste, l’extension se place à la fin, après celles qui
   y sont, par ordre alphabétique des noms de dossier.
 - **Changer l’ordre** : modifier la liste dans toutes les extensions, et
-  ajouter à chacune une nouvelle migration du même modèle. Sur un forum où
-  elles sont déjà activées, désactiver puis activer une seule d’entre elles
-  suffit.
+  ajouter à chacune une migration qui étend la précédente, comme
+  `bryxfr/whois/migrations/v107_menu.php`. Sur un forum où elles sont déjà
+  activées, désactiver puis activer une seule d’entre elles suffit.
 
 ## Icônes de Site Menu
 

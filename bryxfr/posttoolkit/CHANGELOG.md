@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.1.17
+
+- Le menu et la page d’administration s’appellent « Outils des posts » en français, au lieu de « Post Toolkit », comme dans le journal d’administration. Rien ne change en anglais (issue #88).
+- Menu « Bryxfr » de l’administration : Outils des membres (Member Toolkit) passe avant Outils des posts (Post Toolkit), et Whois reste à la fin (issue #88).
+- Migration `v1117_menu`. À faire après la mise à jour si les extensions sont déjà activées : désactiver puis activer une seule extension bryxfr, qui range tout le menu.
+
 ## 1.1.16
 
 - Catégorie « Bryxfr » de l’administration rangée dans l’ordre choisi par Bryx, au lieu de l’ordre alphabétique (issue #86) : SEO Suite, Menu du site, Panneau d’accueil, Sondages automatiques, Éditeur de thèmes, Remise à zéro du forum, Post Toolkit, Publicités, Corbeille, puis Member Toolkit et Whois. L’ordre ne dépend ni de la langue, ni de l’ordre d’activation.

@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.89] - 2026-12-22
+
+### Modifié
+- Nouveaux noms dans l’administration en français (décision de Bryx, issue #88) : « Menu du forum » (Site Menu), « Éditeur de thèmes du forum » (Theme Editor), « Outils des membres » (Member Toolkit) et « Outils des posts » (Post Toolkit). `CLAUDE.md` les reprend.
+- Menu *Extensions › Bryxfr* : Member Toolkit passe avant Post Toolkit. Advertisements 1.0.13, Automatic Polls 1.0.27, Board Reset 1.0.8, Home Panel 1.0.15, Member Toolkit 1.0.6, Post Toolkit 1.1.17, Recycle Bin 1.0.10, SEO Suite 1.0.13, Site Menu 1.0.13, Theme Editor 1.0.17 et Whois 1.0.7.
+
 ## [0.0.88] - 2026-12-22
 
 ### Ajouté

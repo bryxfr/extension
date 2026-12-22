@@ -21,13 +21,13 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
 
-	'ACP_BRYXFR_SITEMENU'			=> 'Menu du site',
-	'ACP_BRYXFR_SITEMENU_MANAGE'	=> 'Menu du site',
+	'ACP_BRYXFR_SITEMENU'			=> 'Menu du forum',
+	'ACP_BRYXFR_SITEMENU_MANAGE'	=> 'Menu du forum',
 
-	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Ajout d’un lien au menu du site</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Modification d’un lien du menu du site</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_MOVED'		=> '<strong>Déplacement d’un lien du menu du site</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_DELETED'	=> '<strong>Suppression d’un lien du menu du site</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_SHOWN'		=> '<strong>Affichage d’un lien du menu du site</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_HIDDEN'	=> '<strong>Masquage d’un lien du menu du site</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Ajout d’un lien au menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Modification d’un lien du menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_MOVED'		=> '<strong>Déplacement d’un lien du menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_DELETED'	=> '<strong>Suppression d’un lien du menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_SHOWN'		=> '<strong>Affichage d’un lien du menu du forum</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_HIDDEN'	=> '<strong>Masquage d’un lien du menu du forum</strong><br />» %s',
 ));

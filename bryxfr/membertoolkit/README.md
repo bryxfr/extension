@@ -17,7 +17,7 @@ Quatre fonctions pour les membres, chacune avec son interrupteur :
 1. Copier l’extension dans `ext/bryxfr/membertoolkit/`.
 2. ACP › Personnalisation › Gérer les extensions : activer **Member Toolkit**.
 
-3. ACP › Extensions › Bryxfr › **Member Toolkit** : tous les réglages, dans trois onglets.
+3. ACP › Extensions › Bryxfr › **Outils des membres** : tous les réglages, dans trois onglets.
 
 Les quatre fonctions sont activées au départ.
 
@@ -29,7 +29,7 @@ Member Toolkit remplace Avatar Resize (`bryxfr/avatarresize`, avec l’ancienne 
 
 ## Réglages
 
-ACP › Extensions › Bryxfr › **Member Toolkit** (permission `a_board`). Un onglet dont toutes les fonctions sont arrêtées porte la mention « Désactivé ».
+ACP › Extensions › Bryxfr › **Outils des membres** (permission `a_board`). Un onglet dont toutes les fonctions sont arrêtées porte la mention « Désactivé ».
 
 | Fonction | Onglet | Interrupteur |
 |---|---|---|

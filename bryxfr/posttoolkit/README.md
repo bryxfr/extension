@@ -19,7 +19,7 @@ Jusqu’à la version 1.1.7, elle s’appelait BBCode Box (`bryxfr/bbcodebox`). 
 
 1. Copier l’extension dans `ext/bryxfr/posttoolkit/`.
 2. ACP › Personnalisation › Gérer les extensions : activer **Post Toolkit**.
-3. ACP › Extensions › Bryxfr › **Post Toolkit** : une seule page, avec un onglet par fonction. Un onglet dont la fonction est arrêtée porte la mention « Désactivé ».
+3. ACP › Extensions › Bryxfr › **Outils des posts** : une seule page, avec un onglet par fonction. Un onglet dont la fonction est arrêtée porte la mention « Désactivé ».
 
 | Onglet | Contenu | Permission |
 |---|---|---|

@@ -19,5 +19,5 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACL_A_BRYXFR_SITEMENU'	=> 'Peut gérer le menu du site',
+	'ACL_A_BRYXFR_SITEMENU'	=> 'Peut gérer le menu du forum',
 ));

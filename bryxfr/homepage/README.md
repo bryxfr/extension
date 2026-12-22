@@ -55,7 +55,7 @@ Les réglages, la permission, les visites et les records sont conservés, et le 
 - La bannière de bienvenue et la barre de liens occupent toujours toute la largeur.
 - **Blocs côte à côte** : les autres blocs sont rangés deux par ligne et passent l’un sous l’autre sur les petits écrans.
 - **Pleine largeur** : un bloc sous l’autre.
-- Couleurs de prosilver, ou celles de l’Éditeur de thèmes. La bannière a la couleur des catégories du forum.
+- Couleurs de prosilver, ou celles de l’Éditeur de thèmes du forum. La bannière a la couleur des catégories du forum.
 
 ## Performances
 

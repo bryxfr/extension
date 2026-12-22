@@ -21,6 +21,6 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
 
-	'ACP_BRYXFR_MEMBERTOOLKIT'			=> 'Member Toolkit',
-	'LOG_BRYXFR_MEMBERTOOLKIT_SETTINGS'	=> '<strong>Modification des paramètres de Member Toolkit</strong>',
+	'ACP_BRYXFR_MEMBERTOOLKIT'			=> 'Outils des membres',
+	'LOG_BRYXFR_MEMBERTOOLKIT_SETTINGS'	=> '<strong>Modification des paramètres des outils des membres</strong>',
 ));

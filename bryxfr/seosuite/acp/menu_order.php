@@ -29,10 +29,10 @@ class menu_order
 		'autopolls',
 		'theme',
 		'boardreset',
+		'membertoolkit',
 		'posttoolkit',
 		'advertisements',
 		'recyclebin',
-		'membertoolkit',
 		'whois',
 	);
 
