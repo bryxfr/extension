@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.1.13
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Les images sont « importées », comme les avatars de phpBB, et non plus « envoyées ». Un membre mentionné reçoit une « notification » : un « avertissement » est une sanction dans phpBB.
+- Les modèles déjà enregistrés ne changent pas.
+
 ## 1.1.12
 
 - Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).

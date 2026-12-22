@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Correction : le message de refus disait que seuls les administrateurs et les modérateurs ont accès à la recherche, alors qu’une permission peut l’ouvrir à d’autres membres.
+
 ## 1.0.4
 
 - Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.

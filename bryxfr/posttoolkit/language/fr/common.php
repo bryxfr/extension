@@ -36,14 +36,14 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_LABEL_BGCOLOR'		=> 'Couleur de fond',
 	'BRYXFR_POSTTOOLKIT_LABEL_FONT'			=> 'Police',
 	'BRYXFR_POSTTOOLKIT_LABEL_FX'			=> 'Effet de texte',
-	'BRYXFR_POSTTOOLKIT_LABEL_ICODE'		=> 'Code en ligne',
+	'BRYXFR_POSTTOOLKIT_LABEL_ICODE'		=> 'Code dans le texte',
 	'BRYXFR_POSTTOOLKIT_LABEL_KBD'			=> 'Touche du clavier',
 	'BRYXFR_POSTTOOLKIT_LABEL_ABBR'			=> 'Abréviation',
 	'BRYXFR_POSTTOOLKIT_LABEL_H1'			=> 'Titre 1',
 	'BRYXFR_POSTTOOLKIT_LABEL_H2'			=> 'Titre 2',
 	'BRYXFR_POSTTOOLKIT_LABEL_H3'			=> 'Titre 3',
 	'BRYXFR_POSTTOOLKIT_LABEL_ALIGN'		=> 'Alignement',
-	'BRYXFR_POSTTOOLKIT_LABEL_FLOAT'		=> 'Flottant',
+	'BRYXFR_POSTTOOLKIT_LABEL_FLOAT'		=> 'Bloc flottant',
 	'BRYXFR_POSTTOOLKIT_LABEL_INDENT'		=> 'Retrait',
 	'BRYXFR_POSTTOOLKIT_LABEL_SCROLL'		=> 'Texte défilant',
 	'BRYXFR_POSTTOOLKIT_LABEL_DIR'			=> 'Sens du texte',
@@ -58,5 +58,5 @@ $lang = array_merge($lang, array(
 
 	'BRYXFR_POSTTOOLKIT_PREVIEW'			=> 'Aperçu en direct',
 	'BRYXFR_POSTTOOLKIT_PREVIEW_FAILED'		=> 'L’aperçu n’a pas pu être affiché.',
-	'BRYXFR_POSTTOOLKIT_PREVIEW_TOO_FAST'	=> 'Trop d’aperçus. Patientez une minute.',
+	'BRYXFR_POSTTOOLKIT_PREVIEW_TOO_FAST'	=> 'Trop d’aperçus demandés. Patientez une minute.',
 ));

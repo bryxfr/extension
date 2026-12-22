@@ -24,9 +24,9 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SITEMENU'			=> 'Site Menu',
 	'ACP_BRYXFR_SITEMENU_MANAGE'	=> 'Site Menu',
 
-	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Site menu link added</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Site menu link changed</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_DELETED'	=> '<strong>Site menu link deleted</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_SHOWN'		=> '<strong>Site menu link shown</strong><br />» %s',
-	'LOG_BRYXFR_SITEMENU_HIDDEN'	=> '<strong>Site menu link hidden</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Added site menu link</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Edited site menu link</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_DELETED'	=> '<strong>Deleted site menu link</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_SHOWN'		=> '<strong>Showed site menu link</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_HIDDEN'	=> '<strong>Hid site menu link</strong><br />» %s',
 ));

@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de design, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de couleurs, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié.
 
 ## Prérequis
 
@@ -10,13 +10,13 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/theme/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Theme Editor**. Le thème principal « prosilver » est créé et mis en service ; il ne change rien tant qu’il n’est pas modifié.
+2. ACP › Personnalisation › Gérer les extensions : activer **Theme Editor**. Le thème principal « prosilver » est créé et actif ; il ne change rien tant qu’il n’est pas modifié.
 3. ACP › Extensions › Bryxfr › Theme Editor.
 
 ## Thèmes
 
-- La liste montre chaque thème, celui qui est en service, les brouillons en attente et la date de la dernière publication.
-- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), renommer, dupliquer, utiliser, supprimer. Le thème principal et le thème en service ne peuvent pas être supprimés ; une suppression demande confirmation.
+- La liste montre chaque thème, celui qui est actif, les brouillons en attente et la date de la dernière publication.
+- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), renommer, dupliquer, activer, supprimer. Le thème principal et le thème actif ne peuvent pas être supprimés ; une suppression demande confirmation.
 - Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), puis les cinq onglets d’un thème, **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
 
 ## Brouillons par ressource
@@ -28,7 +28,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 ## Couleurs
 
-- **Modèles de design** : prosilver et 24 modèles (Océan, Ciel, Lagon, Turquoise, Menthe, Forêt, Sapin, Olive, Sable, Soleil, Mandarine, Corail, Framboise, Bordeaux, Rose, Orchidée, Prune, Lavande, Indigo, Marine, Acier, Ardoise, Graphite, Chocolat). Un clic remplit toutes les couleurs du formulaire ; rien n’est enregistré avant le brouillon ou la publication.
+- **Modèles de couleurs** : prosilver et 24 modèles (Océan, Ciel, Lagon, Turquoise, Menthe, Forêt, Sapin, Olive, Sable, Soleil, Mandarine, Corail, Framboise, Bordeaux, Rose, Orchidée, Prune, Lavande, Indigo, Marine, Acier, Ardoise, Graphite, Chocolat). Un clic remplit toutes les couleurs du formulaire ; rien n’est enregistré avant le brouillon ou la publication.
 - **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles.
 - **25 couleurs** modifiables une à une, rangées en cinq rubriques (page, en-tête, listes, messages, panneaux et formulaires), avec la valeur de prosilver et un bouton pour y revenir. Les textes dont le contraste avec leur fond est inférieur à 4,5 (WCAG) sont signalés pendant la saisie.
 - **Police** et **tailles** : texte des listes et panneaux (10 à 24 px), texte des messages (10 à 32 px), titre du forum (16 à 48 px). Un champ vide garde la valeur de prosilver.
@@ -43,7 +43,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## CSS et JavaScript
 
 - Fichiers `.css` et `.js` nommés librement (minuscules, chiffres, points, tirets, soulignés), 50 au plus par liste, 256 Kio au plus par fichier, chargés dans l’ordre alphabétique des noms.
-- Éditeur de code avec coloration syntaxique (CodeMirror 6, intégré à l’extension, sans appel extérieur).
+- Éditeur de code avec coloration syntaxique (CodeMirror 6, intégré à l’extension, sans appel extérieur), dont le panneau de recherche suit la langue de l’administrateur.
 - **Options** de chaque fichier : titre, rôles qui le reçoivent (administrateurs, modérateurs, membres, invités), pages concernées (toutes, index, forums, sujets, autres), désactivé.
 - Filtres de la liste (tous, publiés, brouillons, non publiés), téléchargement, retrait de la publication et suppression avec confirmation.
 - **Fondateurs seulement** : créer, modifier et supprimer du code. Les autres administrateurs voient les fichiers en lecture seule.
@@ -56,7 +56,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 ## Fonctionnement
 
-- Le thème publié en service est construit en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB.
+- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs.
 - Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, et le dossier de templates est placé en tête du chemin des templates (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. Les balises `<img>` des templates qui pointent vers une image remplacée sont réécrites à l’affichage. Aucun fichier de phpBB ni du style n’est modifié.
 
@@ -69,7 +69,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Noms
 
 - Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), réglage `bryxfr_theme_active`, dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
-- Chaque création, renommage, duplication, mise en service, suppression et publication est inscrite dans le journal d’administration.
+- Chaque création, renommage, duplication, activation, suppression et publication est inscrite dans le journal d’administration.
 
 ## Mise à jour depuis la 1.0.1
 
@@ -90,4 +90,4 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Licences
 
 - Extension : GPL-2.0-only.
-- `adm/style/editor/editor.min.js` regroupe CodeMirror 6 et ses dépendances (licence MIT) ; leurs textes de licence sont dans `adm/style/editor/LICENSES.txt`.
+- `adm/style/editor/editor.min.js` regroupe CodeMirror 6 et ses dépendances (licence MIT), suivis de `window.bryxfrThemeCode`, la seule partie propre à l’extension ; leurs textes de licence sont dans `adm/style/editor/LICENSES.txt`.

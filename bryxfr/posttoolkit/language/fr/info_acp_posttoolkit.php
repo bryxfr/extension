@@ -24,13 +24,13 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT'			=> 'Post Toolkit',
 	'ACP_BRYXFR_POSTTOOLKIT_MANAGE'		=> 'Post Toolkit',
 
-	'LOG_BRYXFR_POSTTOOLKIT_SETTINGS'	=> '<strong>Réglages de Post Toolkit modifiés</strong>',
+	'LOG_BRYXFR_POSTTOOLKIT_SETTINGS'	=> '<strong>Modification des paramètres de Post Toolkit</strong>',
 
-	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_SETTINGS'	=> '<strong>Réglages de l’hébergement d’images modifiés</strong>',
-	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_DELETED'		=> '<strong>Images hébergées supprimées</strong><br />» %d',
+	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_SETTINGS'	=> '<strong>Modification des paramètres des images de Post Toolkit</strong>',
+	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_DELETED'		=> '<strong>Suppression d’images importées avec Post Toolkit</strong><br />» Nombre d’images : %d',
 
-	'LOG_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'	=> '<strong>Réglages des modèles de messages modifiés</strong>',
-	'LOG_BRYXFR_POSTTOOLKIT_MODELS_ADDED'		=> '<strong>Modèle de message ajouté</strong><br />» %s',
-	'LOG_BRYXFR_POSTTOOLKIT_MODELS_EDITED'		=> '<strong>Modèle de message modifié</strong><br />» %s',
-	'LOG_BRYXFR_POSTTOOLKIT_MODELS_DELETED'		=> '<strong>Modèle de message supprimé</strong><br />» %s',
+	'LOG_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'	=> '<strong>Modification des paramètres des modèles de messages</strong>',
+	'LOG_BRYXFR_POSTTOOLKIT_MODELS_ADDED'		=> '<strong>Ajout d’un modèle de message</strong><br />» %s',
+	'LOG_BRYXFR_POSTTOOLKIT_MODELS_EDITED'		=> '<strong>Modification d’un modèle de message</strong><br />» %s',
+	'LOG_BRYXFR_POSTTOOLKIT_MODELS_DELETED'		=> '<strong>Suppression d’un modèle de message</strong><br />» %s',
 ));

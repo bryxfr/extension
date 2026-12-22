@@ -25,12 +25,12 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_AUTOPOLLS_MANAGE'	=> 'Automatic polls',
 
 	'LOG_BRYXFR_AUTOPOLLS_REFUSED'	=> '<strong>Automatic poll refused by phpBB, topic not posted</strong><br />» Forum: %1$s<br />» %2$s',
-	'LOG_BRYXFR_AUTOPOLLS_SAVED'	=> '<strong>Altered automatic polls</strong>',
+	'LOG_BRYXFR_AUTOPOLLS_SAVED'	=> '<strong>Altered automatic poll settings</strong>',
 
 	// Names of the pages before 1.0.10, still added then renamed by the migrations of a new installation
 	'ACP_AUTOPOLLS_TITLE'	=> 'Automatic polls',
 	'ACP_AUTOPOLLS_MANAGE'	=> 'Automatic polls',
 
 	// Admin log entries written before 1.0.10
-	'LOG_HS_AUTOPOLLS'				=> '<strong>Altered automatic polls</strong>',
+	'LOG_HS_AUTOPOLLS'				=> '<strong>Altered automatic poll settings</strong>',
 ));

@@ -12,7 +12,7 @@ Remet un forum phpBB dans l’état d’une nouvelle installation, après une sa
 
 ## Utilisation
 
-1. ACP › Personnaliser › Gestion des extensions : activer **Board Reset**.
+1. ACP › Personnalisation › Gérer les extensions : activer **Board Reset**.
 2. ACP › Extensions › Bryxfr › Remise à zéro du forum. La page est réservée aux fondateurs ; elle montre ce qui sera retiré et ce qui restera.
 3. « Fermer le forum et créer la sauvegarde ».
 4. Choisir de garder ou non les comptes des membres (case cochée au départ), puis taper la phrase demandée et le mot de passe du compte, dans l’heure qui suit. « Annuler et rouvrir le forum » reste possible jusque-là.
@@ -20,7 +20,7 @@ Remet un forum phpBB dans l’état d’une nouvelle installation, après une sa
 
 ## Ce que fait la remise à zéro
 
-1. **Sauvegarde des tables**, par l’extracteur de phpBB, celui de Maintenance › Sauvegarder. Chaque table est rechargée dans une table provisoire et comparée à l’original (`CHECKSUM TABLE`). La sauvegarde est écrite dans `store/`, là où Maintenance › Restaurer la trouve.
+1. **Sauvegarde des tables**, par l’extracteur de phpBB, celui de Maintenance › Base de données › Sauvegarder. Chaque table est rechargée dans une table provisoire et comparée à l’original (`CHECKSUM TABLE`). La sauvegarde est écrite dans `store/`, là où Maintenance › Restaurer la trouve.
 2. **Construction du nouveau forum** dans des tables provisoires, par les tâches de l’installateur de phpBB. L’ancien forum n’est que lu.
 3. **Copie des comptes des membres**, si la case est cochée, par étapes de quelques secondes.
 4. **Échange des tables** en une seule requête : la base de données la fait en entier ou pas du tout.
@@ -38,7 +38,7 @@ La moindre erreur avant l’étape 4 arrête tout et laisse l’ancien forum int
 | Cache | Sauvegardes de `store/` |
 | Réglages, permissions, et comptes des membres sans la case | Compte du fondateur (nom, mot de passe, adresse), adresse du forum, cookies, envoi des e-mails |
 
-Le nouveau forum est en anglais, comme phpBB à sa sortie. Le pack français reste dans `language/` : l’installer depuis ACP › Personnaliser › Packs de langue.
+Le nouveau forum est en anglais, comme phpBB à sa sortie. Le pack français reste dans `language/` : l’installer depuis ACP › Personnalisation › Langues.
 
 ## Comptes des membres
 
@@ -58,7 +58,7 @@ Sans la case, le forum repart avec le seul compte du fondateur, à la date de la
 Le fichier `README.txt` du dossier `store/boardreset_…/` reprend ces étapes avec les noms exacts.
 
 1. Fichiers : remettre le contenu de `store/boardreset_…/files/` à la racine du forum, en FTP ou avec le gestionnaire de fichiers de l’hébergeur, fichiers cachés compris.
-2. Tables : ACP › Maintenance › Restaurer, choisir la sauvegarde.
+2. Tables : ACP › Maintenance › Base de données › Restaurer, choisir la sauvegarde.
 3. Se reconnecter avec les anciens comptes, puis vider le cache.
 
 Le dossier et la sauvegarde contiennent des données personnelles : les effacer en FTP quand ils ne servent plus.

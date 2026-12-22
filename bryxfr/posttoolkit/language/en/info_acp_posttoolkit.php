@@ -26,10 +26,10 @@ $lang = array_merge($lang, array(
 
 	'LOG_BRYXFR_POSTTOOLKIT_SETTINGS'	=> '<strong>Altered Post Toolkit settings</strong>',
 
-	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_SETTINGS'	=> '<strong>Altered image hosting settings</strong>',
-	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_DELETED'		=> '<strong>Deleted hosted images</strong><br />» %d',
+	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_SETTINGS'	=> '<strong>Altered image settings of Post Toolkit</strong>',
+	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_DELETED'		=> '<strong>Deleted images uploaded with Post Toolkit</strong><br />» Number of images: %d',
 
-	'LOG_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'	=> '<strong>Altered post templates settings</strong>',
+	'LOG_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'	=> '<strong>Altered post template settings</strong>',
 	'LOG_BRYXFR_POSTTOOLKIT_MODELS_ADDED'		=> '<strong>Added post template</strong><br />» %s',
 	'LOG_BRYXFR_POSTTOOLKIT_MODELS_EDITED'		=> '<strong>Edited post template</strong><br />» %s',
 	'LOG_BRYXFR_POSTTOOLKIT_MODELS_DELETED'		=> '<strong>Deleted post template</strong><br />» %s',

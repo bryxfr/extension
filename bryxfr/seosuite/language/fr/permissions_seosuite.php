@@ -19,5 +19,5 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACL_A_BRYXFR_SEOSUITE_ROBOTS'	=> 'Peut gérer robots.txt et les robots',
+	'ACL_A_BRYXFR_SEOSUITE_ROBOTS'	=> 'Peut gérer le fichier robots.txt et l’accès des robots',
 ));

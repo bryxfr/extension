@@ -11,7 +11,7 @@
 <form id="bryxfr_theme_file" method="post" action="{{ U_ACTION }}&amp;file={{ BRYXFR_THEME_FILE|url_encode }}">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_THEME_CODE') }}</legend>
-		<textarea name="code" id="bryxfr-theme-code" class="bryxfr-theme-code" rows="25" cols="80" spellcheck="false" data-language="{{ BRYXFR_THEME_CODE_LANGUAGE }}" data-file="{{ BRYXFR_THEME_FILE }}" data-kind="{{ BRYXFR_THEME_KIND }}"{% if not S_BRYXFR_THEME_CAN_EDIT %} readonly="readonly"{% endif %}>{{ BRYXFR_THEME_CODE }}</textarea>
+		<textarea name="code" id="bryxfr-theme-code" class="bryxfr-theme-code" rows="25" cols="80" spellcheck="false" data-language="{{ BRYXFR_THEME_CODE_LANGUAGE }}" data-file="{{ BRYXFR_THEME_FILE }}" data-kind="{{ BRYXFR_THEME_KIND }}" data-phrases="{{ BRYXFR_THEME_CODE_PHRASES }}"{% if not S_BRYXFR_THEME_CAN_EDIT %} readonly="readonly"{% endif %}>{{ BRYXFR_THEME_CODE }}</textarea>
 	</fieldset>
 
 	{% if S_BRYXFR_THEME_OPTIONS %}

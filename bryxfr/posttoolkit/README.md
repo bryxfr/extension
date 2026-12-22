@@ -4,7 +4,7 @@ Tout ce qui sert à rédiger et à suivre un message, dans une seule extension :
 
 - **BBCodes** : 29 BBCodes de plus que phpBB, un éditeur visuel et un aperçu en direct. Aucun attribut libre : les valeurs viennent de listes fixes, de couleurs ou de texte simple, jamais de style, d’adresse ni de script.
 - **Images hébergées** : les membres envoient des images depuis l’éditeur, vérifiées, nettoyées de leurs métadonnées et gardées sur le forum.
-- **Mentions** : `@pseudo` propose les membres, fait un lien vers leur profil et les avertit.
+- **Mentions** : `@nom` propose les membres, fait un lien vers leur profil et leur envoie une notification.
 - **Modèles de messages** : des textes prêts à l’emploi, avec variables et champs à remplir.
 - **Historique des modifications** : les versions précédentes des messages modifiés, leurs différences et leur restauration par les modérateurs.
 
@@ -18,7 +18,7 @@ Jusqu’à la version 1.1.7, elle s’appelait BBCode Box (`bryxfr/bbcodebox`). 
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/posttoolkit/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Post Toolkit**.
+2. ACP › Personnalisation › Gérer les extensions : activer **Post Toolkit**.
 3. ACP › Extensions › Bryxfr › **Post Toolkit** : une seule page, avec un onglet par fonction. Un onglet dont la fonction est arrêtée porte la mention « Désactivé ».
 
 | Onglet | Contenu | Permission |
@@ -47,7 +47,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 - `[spoiler]` utilise `<details>` : il s’ouvre sans JavaScript.
 - `[fx=fade]` (fondu) et `[scroll]` (texte défilant de droite à gauche ou vers le haut) sont animés en CSS seul, arrêtés au survol et immobiles quand l’appareil demande moins d’animations ; `[fx=fliph]` et `[fx=flipv]` retournent le texte en miroir ou à l’envers.
 - `[hidden]` n’est montré qu’aux membres inscrits ; les invités et les robots voient un message à la place. Pour eux, le contenu caché est aussi retiré des textes de citation et de modification, de l’index de recherche natif, et les pièces jointes d’un message dont le contenu caché contient une pièce jointe ne sont pas listées.
-- `[mod]` est réservé, à l’installation, aux groupes Administrateurs et Modérateurs globaux.
+- `[mod]` est réservé, à l’installation, aux groupes Administrateurs et Modérateurs généraux.
 
 ## Réglages des BBCodes (ACP)
 
@@ -71,7 +71,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 
 ## Images hébergées
 
-- Sous les boutons de l’éditeur des messages et des messages privés : **Envoyer une image** (plusieurs fichiers possibles). Les images peuvent aussi être collées ou glissées dans le message. Le BBCode `[img]…[/img]` de chaque image est inséré à l’endroit du curseur.
+- Sous les boutons de l’éditeur des messages et des messages privés : **Importer une image** (plusieurs fichiers possibles). Les images peuvent aussi être collées ou glissées dans le message. Le BBCode `[img]…[/img]` de chaque image est inséré à l’endroit du curseur.
 - **Mes images**, à côté du bouton d’envoi : un panneau qui montre l’espace utilisé, les envois des dernières 24 heures et les vignettes des images du membre (12 à la fois, bouton « Plus d’images »). Chaque vignette s’insère dans le message en un clic et se supprime en deux clics, sans quitter l’éditeur. Le panneau se met à jour après chaque envoi.
 - **Gérer toutes mes images** (`/imagehost/mine`) : les images du membre, avec leur BBCode, leurs dimensions, leur poids et un bouton de suppression (avec confirmation). Une image supprimée disparaît des messages qui l’affichent.
 - Les images sont publiques pour toute personne qui connaît leur adresse, comme une image dans un message.
@@ -83,7 +83,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 - Chaque image fixe est redessinée par GD : les métadonnées (EXIF, lieu, appareil, commentaires) et tout contenu caché du fichier d’origine disparaissent. Les photos sont d’abord remises à l’endroit d’après leur orientation EXIF. La transparence des PNG, WebP et GIF est gardée.
 - Le profil de couleurs ICC (RVB, 64 Kio au plus) des JPEG, PNG et WebP est relu puis remis dans l’image enregistrée, pour que les couleurs ne changent pas.
 - Avec le réglage « Convertir en WebP » (activé par défaut), les images fixes sont enregistrées en WebP (qualité 82), plus léger. Si GD ne sait pas écrire le WebP, les images gardent leur format et l’ACP le signale.
-- Les images plus grandes que le réglage « Plus grand côté conservé » (2048 pixels par défaut) sont réduites.
+- Les images plus grandes que le réglage « Largeur ou hauteur maximale » (2048 pixels par défaut) sont réduites.
 - Les GIF et WebP animés gardent toutes leurs images et leur boucle : ils ne sont ni redessinés ni convertis, seulement nettoyés de leurs commentaires et métadonnées. Leur taille doit déjà respecter les limites.
 
 ### Limites d’envoi
@@ -101,11 +101,11 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 
 | Réglage | Défaut | Limites |
 |---|---|---|
-| Autoriser l’envoi d’images | Oui | désactivé, les images déjà envoyées restent visibles |
-| Taille maximale d’un fichier envoyé | 2 Mio | 1 à 100 Mio, avertissement si PHP accepte moins |
+| Autoriser l’import d’images | Oui | désactivé, les images déjà importées restent visibles |
+| Taille maximale d’un fichier importé | 2 Mio | 1 à 100 Mio, avertissement si PHP accepte moins |
 | Espace par membre | 50 Mio | 1 à 100 000 Mio |
-| Espace pour le forum | 1024 Mio | 1 à 1 000 000 Mio |
-| Plus grand côté conservé | 2048 px | 0 (taille gardée) ou 320 à 8000 |
+| Espace total du forum | 1024 Mio | 1 à 1 000 000 Mio |
+| Largeur ou hauteur maximale | 2048 px | 0 (taille gardée) ou 320 à 8000 |
 | Convertir en WebP | Oui | images fixes seulement |
 | Images par membre en 24 heures | 100 | 0 (sans limite) à 10 000 |
 
@@ -118,8 +118,8 @@ Taille par fichier ≤ espace par membre ≤ espace du forum. La même page mont
 
 ## Mentions
 
-- Écrire `@pseudo`, ou `@"pseudo avec espaces"` pour un pseudo qui contient des espaces ou finit par une ponctuation. Dans l’éditeur des messages, des messages privés et de la réponse rapide (et dans le mode BBCode d’un éditeur visuel SCEditor), les membres dont le pseudo commence par le texte tapé sont proposés avec leur avatar et la couleur de leur groupe : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
-- À l’envoi, chaque `@pseudo` d’un membre existant (actif ou fondateur, sans tenir compte des majuscules) devient un lien vers son profil. Les guillemets ne s’affichent pas et reviennent à la modification du message.
+- Écrire `@nom`, ou `@"nom avec espaces"` pour un nom qui contient des espaces ou finit par une ponctuation. Dans l’éditeur des messages, des messages privés et de la réponse rapide (et dans le mode BBCode d’un éditeur visuel SCEditor), les membres dont le pseudo commence par le texte tapé sont proposés avec leur avatar et la couleur de leur groupe : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
+- À l’envoi, chaque `@nom` d’un membre existant (actif ou fondateur, sans tenir compte des majuscules) devient un lien vers son profil. Les guillemets ne s’affichent pas et reviennent à la modification du message.
 - À l’affichage, la mention montre le pseudo actuel du membre dans la couleur de son groupe, même s’il a changé de pseudo depuis.
 - Jamais de mention dans les citations, le code, les liens, les adresses e-mail ni les images.
 - La ponctuation qui suit un pseudo (`@admin,`) n’en fait pas partie.
@@ -138,10 +138,10 @@ Taille par fichier ≤ espace par membre ≤ espace du forum. La même page mont
 | Réglage | Défaut | Limites |
 |---|---|---|
 | Activer les mentions | Oui | désactivées, plus de nouveaux liens ni de notifications ; les liens existants restent |
-| Caractères avant les suggestions | 2 | 1 à 10 |
-| Suggestions affichées | 8 | 1 à 50 |
-| Membres mentionnés par message | 10 | 1 à 50 ; au-delà, les `@pseudo` suivants restent du texte |
-| Membres avertis par heure | 50 | 1 à 1000, par auteur ; au-delà, les mentions restent des liens sans notification |
+| Caractères à saisir avant les suggestions | 2 | 1 à 10 |
+| Nombre de suggestions | 8 | 1 à 50 |
+| Membres mentionnés par message | 10 | 1 à 50 ; au-delà, les `@nom` suivants restent du texte |
+| Membres notifiés par heure | 50 | 1 à 1000, par auteur ; au-delà, les mentions restent des liens sans notification |
 
 La recherche de membres est limitée à 60 requêtes par minute et par membre.
 
@@ -199,10 +199,10 @@ La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éd
 
 | Réglage | Défaut | Limites |
 |---|---|---|
-| Garder l’historique des modifications | Oui | désactivé, plus rien n’est enregistré et personne ne peut lire l’historique ; les versions déjà gardées restent en base |
-| Les auteurs peuvent lire l’historique de leurs messages | Non | lecture seule |
+| Conserver l’historique des modifications | Oui | désactivé, plus rien n’est enregistré et personne ne peut lire l’historique ; les versions déjà gardées restent en base |
+| Permettre aux auteurs de lire l’historique de leurs messages | Non | lecture seule |
 | Versions conservées par message | 25 | 1 à 100 ; les plus anciennes sont supprimées au-delà |
-| Conserver les versions, en jours | 0 | 0 (sans limite) à 3650 ; une tâche planifiée supprime une fois par jour les versions remplacées depuis plus longtemps |
+| Durée de conservation | 0 | en jours, de 0 (sans limite) à 3650 ; une tâche planifiée supprime une fois par jour les versions remplacées depuis plus longtemps |
 
 ### Messages supprimés
 
@@ -232,7 +232,7 @@ Un membre peut toujours voir et supprimer ses propres images. L’historique des
 
 ## Désactivation et suppression des données
 
-- La désactivation retire les BBCodes, la barre d’outils, l’aperçu, l’envoi d’images, les mentions, les modèles, l’historique et les pages de l’ACP. Les messages gardent leur texte : les BBCodes y apparaissent en texte brut et les mentions en simple `@pseudo`. **Les images hébergées ne s’affichent plus dans les messages**, mais restent sur le disque. Les versions gardées restent en base ; les modifications faites entre-temps ne sont pas enregistrées.
+- La désactivation retire les BBCodes, la barre d’outils, l’aperçu, l’envoi d’images, les mentions, les modèles, l’historique et les pages de l’ACP. Les messages gardent leur texte : les BBCodes y apparaissent en texte brut et les mentions en simple `@nom`. **Les images hébergées ne s’affichent plus dans les messages**, mais restent sur le disque. Les versions gardées restent en base ; les modifications faites entre-temps ne sont pas enregistrées.
 - La suppression des données retire les réglages, les permissions, les modèles, l’historique des modifications, les notifications de mention et les préférences des membres, et **toutes les images** du dossier `files/bryxfr_posttoolkit/`.
 
 ## Limites

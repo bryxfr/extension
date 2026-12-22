@@ -19,6 +19,6 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_AUTOPOLLS_POSTING_PREVIEW'	=> 'View the automatic poll',
-	'BRYXFR_AUTOPOLLS_POLL_REFUSED'		=> 'This forum’s automatic poll is refused by phpBB: the topic cannot be posted. Please contact an administrator.',
+	'BRYXFR_AUTOPOLLS_POSTING_PREVIEW'	=> 'Show the automatic poll',
+	'BRYXFR_AUTOPOLLS_POLL_REFUSED'		=> 'phpBB refuses the automatic poll of this forum: the topic cannot be posted. Please contact an administrator.',
 ));

@@ -19,9 +19,9 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN'	=> 'Templates are offered above the message editor, in the order of this list, to members allowed to use them. Inserting a template only fills in the message: the member can change it before sending.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED'			=> 'Offer post templates',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED_EXPLAIN'	=> 'Who may use them is set by the “Can insert post templates” forum permission and, for private messages, by the user permission of the same name.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN'	=> 'Templates are offered above the editor, in the order of this list, to the members allowed to use them. A template only fills in the message: the member can change it before sending it.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED'			=> 'Enable post templates',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED_EXPLAIN'	=> 'Two permissions say who may use them: “Can insert post templates” in the forum permissions and “Can insert post templates in private messages” in the user permissions.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_NONE'			=> 'There are no templates yet.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_PM_SHORT'		=> 'Private messages',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_DUPLICATE'		=> 'Duplicate',
@@ -31,7 +31,7 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ADD'				=> 'Add a template',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT'			=> 'Edit a template',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT_EXPLAIN'	=> 'Write the text as in the message editor, with BBCodes, smilies, variables and fields to fill in.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT_EXPLAIN'	=> 'Write the text as in the editor of a post, with BBCodes, smilies, variables and fields to fill in.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE'			=> 'Title',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT'			=> 'Text',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT_EXPLAIN'	=> '<strong>Variables</strong>, replaced when the template is inserted, or left empty where they do not apply:<br />
@@ -43,19 +43,19 @@ $lang = array_merge($lang, array(
 		<code>{FORUM_LINK}</code>, <code>{TOPIC_LINK}</code>, <code>{POST_LINK}</code> the same as ready-made BBCode links,<br />
 		<code>{CURRENT_DATE}</code> or <code>{DATE}</code>, <code>{CURRENT_TIME}</code> or <code>{TIME}</code> date and time in the member’s time zone.<br /><br />
 		<strong>Fields to fill in</strong>: <code>{{Name}}</code> asks the member for a value before inserting the template (up to 20 names of 60 characters at most). A name used twice gets the same value. Values are inserted as text: they cannot open or close a BBCode. In an attribute, such as <code>[url={{Address}}]{{Title}}[/url]</code>, the value is put between quotes when needed.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_WHERE'				=> 'Who and where',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_LEVEL'				=> 'Kept for',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_LEVEL_EXPLAIN'		=> 'Moderators see the templates kept for moderators in the forums they moderate; administrators and founders see all the templates up to their level.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_WHERE'				=> 'For whom and where',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_LEVEL'				=> 'Reserved for',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_LEVEL_EXPLAIN'		=> 'Moderators see the templates reserved for moderators in the forums they moderate. Administrators and founders see all the templates up to their level.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_PM'					=> 'Offer in private messages',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_PM_EXPLAIN'			=> 'Members also need the permission to insert templates in private messages.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_PM_EXPLAIN'			=> 'Members also need the permission “Can insert post templates in private messages”.',
 
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ADDED'				=> 'The template has been added.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDITED'				=> 'The template has been updated.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_DELETED'				=> 'The template has been deleted.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_DELETE_CONFIRM'		=> 'Are you sure you want to delete the template “%s”?',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EMPTY'				=> 'Enter a title and a text.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE_TOO_LONG'		=> 'The title may not be longer than %d characters.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT_TOO_LONG'	=> 'The text may not be longer than %d characters.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE_TOO_LONG'		=> 'The title must not exceed %d characters.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT_TOO_LONG'	=> 'The text must not exceed %d characters.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE_EXISTS'		=> 'Another template already has this title.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_FOUNDERS_ONLY'		=> 'Only a founder may handle templates kept for founders.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_FOUNDERS_ONLY'		=> 'Only a founder can manage the templates reserved for founders.',
 ));

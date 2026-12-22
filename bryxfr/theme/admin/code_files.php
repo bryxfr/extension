@@ -413,6 +413,7 @@ class code_files extends base
 			'BRYXFR_THEME_FILE'				=> $name,
 			'BRYXFR_THEME_CODE'				=> utf8_htmlspecialchars($file['code']),
 			'BRYXFR_THEME_CODE_LANGUAGE'	=> $this->kind === 'stylesheets' ? 'css' : 'javascript',
+			'BRYXFR_THEME_CODE_PHRASES'		=> $this->editor_phrases(),
 			'BRYXFR_THEME_TITLE'			=> utf8_htmlspecialchars($file['options']['title']),
 			'S_BRYXFR_THEME_DISABLED'		=> !empty($file['options']['disabled']),
 			'S_BRYXFR_THEME_FILE_DRAFT'		=> isset($data['draft'][$name]),

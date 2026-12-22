@@ -24,8 +24,8 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_MODELS_INSERT'				=> 'Insérer',
 	'BRYXFR_POSTTOOLKIT_MODELS_INSERTED'			=> 'Modèle inséré.',
 	'BRYXFR_POSTTOOLKIT_MODELS_FAILED'				=> 'Le modèle n’a pas pu être chargé.',
-	'BRYXFR_POSTTOOLKIT_MODELS_FIELDS'				=> 'Compléter le modèle :',
-	'BRYXFR_POSTTOOLKIT_MODELS_NOT_FOUND'			=> 'Ce modèle n’existe pas ou n’est pas proposé ici.',
+	'BRYXFR_POSTTOOLKIT_MODELS_FIELDS'				=> 'Complétez le modèle :',
+	'BRYXFR_POSTTOOLKIT_MODELS_NOT_FOUND'			=> 'Ce modèle n’existe pas ou n’est pas disponible ici.',
 	'BRYXFR_POSTTOOLKIT_MODELS_DATE_FORMAT'			=> 'd/m/Y',
 	'BRYXFR_POSTTOOLKIT_MODELS_SAMPLE_RECIPIENT'	=> 'Alex',
 

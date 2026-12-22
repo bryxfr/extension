@@ -22,5 +22,5 @@ $lang = array_merge($lang, array(
 	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
 
 	'ACP_BRYXFR_MEMBERTOOLKIT'			=> 'Member Toolkit',
-	'LOG_BRYXFR_MEMBERTOOLKIT_SETTINGS'	=> '<strong>Réglages de Member Toolkit modifiés</strong>',
+	'LOG_BRYXFR_MEMBERTOOLKIT_SETTINGS'	=> '<strong>Modification des paramètres de Member Toolkit</strong>',
 ));

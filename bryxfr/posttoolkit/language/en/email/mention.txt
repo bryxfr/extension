@@ -1,16 +1,16 @@
-Subject: Mentioned in "{TOPIC_TITLE}"
+Subject: Mentioned in “{TOPIC_TITLE}”
 
 Hello {USERNAME},
 
-"{AUTHOR_NAME}" mentioned you in the topic "{TOPIC_TITLE}" at "{SITENAME}".
+{AUTHOR_NAME} mentioned you in the topic “{TOPIC_TITLE}” on “{SITENAME}”.
 
-If you want to view the post, click the following link:
+To view the post, follow this link:
 {U_VIEW_POST}
 
-If you want to view the topic, click the following link:
+To view the topic, follow this link:
 {U_TOPIC}
 
-If you no longer wish to be told when you are mentioned, please update your notification settings here:
+If you no longer wish to receive notifications when someone mentions you, please update your notification settings here:
 {U_NOTIFICATION_SETTINGS}
 
 {EMAIL_SIG}

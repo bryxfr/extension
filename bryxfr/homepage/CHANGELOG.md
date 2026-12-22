@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.11
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Le texte d’exemple d’une nouvelle installation indique le bon chemin de la page d’administration. Les textes déjà enregistrés ne changent pas.
+
 ## 1.0.10
 
 - Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.

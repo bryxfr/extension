@@ -38,7 +38,7 @@ php tools/check.php membertoolkit seosuite  # seulement celles-ci
 | `syntax`   | `php -l` sur chaque fichier PHP, avec la version de PHP qui lance le script |
 | `composer` | `composer validate --no-check-publish` sur chaque `composer.json`        |
 | `epv`      | [EPV](https://github.com/phpbb/epv), le validateur d’extensions de phpBB |
-| `language` | packs `en` et `fr` : fichiers, clés, variables, formes du pluriel, modèles d’e-mail |
+| `language` | packs `en` et `fr` : fichiers, clés, variables, formes du pluriel, modèles d’e-mail, typographie des textes français |
 | `shared`   | fichiers communs : la même version dans chaque extension qui les utilise |
 
 Il faut PHP 8.1 ou plus récent et Composer. Au premier lancement, le script

@@ -19,6 +19,6 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_AUTOPOLLS_POSTING_PREVIEW'	=> 'Voir le sondage automatique',
-	'BRYXFR_AUTOPOLLS_POLL_REFUSED'		=> 'Le sondage automatique de ce forum est refusé par phpBB : le sujet ne peut pas être publié. Prévenez un administrateur.',
+	'BRYXFR_AUTOPOLLS_POSTING_PREVIEW'	=> 'Afficher le sondage automatique',
+	'BRYXFR_AUTOPOLLS_POLL_REFUSED'		=> 'phpBB refuse le sondage automatique de ce forum : le sujet ne peut pas être publié. Contactez un administrateur.',
 ));

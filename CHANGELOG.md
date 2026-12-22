@@ -4,6 +4,15 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.83] - 2026-12-22
+
+### Ajouté
+- Le contrôle `language` de `tools/check.php` vérifie la typographie des textes français : espaces insécables et apostrophes (issue #81).
+- `CLAUDE.md` : section « Textes et traductions », avec le vocabulaire commun des extensions.
+
+### Modifié
+Textes français et anglais des 11 extensions revus, avec un seul vocabulaire aligné sur le pack français de phpBB (issue #81) : Advertisements 1.0.9, Automatic Polls 1.0.25, Board Reset 1.0.6, Home Panel 1.0.11, Member Toolkit 1.0.3, Post Toolkit 1.1.13, Recycle Bin 1.0.8, SEO Suite 1.0.10, Site Menu 1.0.8, Theme Editor 1.0.12 et Whois 1.0.5.
+
 ## [0.0.82] - 2026-12-22
 
 ### Modifié

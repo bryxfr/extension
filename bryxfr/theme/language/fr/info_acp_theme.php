@@ -32,18 +32,18 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_TAB_SCRIPTS'			=> 'JavaScript',
 	'ACP_BRYXFR_THEME_TAB_TEMPLATES'		=> 'Templates',
 
-	'LOG_BRYXFR_THEME_CREATE'		=> '<strong>Thème créé</strong><br />» %s',
-	'LOG_BRYXFR_THEME_RENAME'		=> '<strong>Thèmes renommés</strong><br />» %s',
-	'LOG_BRYXFR_THEME_DUPLICATE'	=> '<strong>Thème dupliqué</strong><br />» %s',
-	'LOG_BRYXFR_THEME_USE'			=> '<strong>Thème mis en service</strong><br />» %s',
-	'LOG_BRYXFR_THEME_DELETE'		=> '<strong>Thème supprimé</strong><br />» %s',
-	'LOG_BRYXFR_THEME_CHANGED'		=> '<strong>Thème modifié</strong><br />» %1$s » %2$s : %3$s',
+	'LOG_BRYXFR_THEME_CREATE'		=> '<strong>Création d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_RENAME'		=> '<strong>Modification du nom de thèmes</strong><br />» %s',
+	'LOG_BRYXFR_THEME_DUPLICATE'	=> '<strong>Duplication d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_USE'			=> '<strong>Activation d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_DELETE'		=> '<strong>Suppression d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_CHANGED'		=> '<strong>Modification d’un thème</strong><br />» %1$s » %2$s : %3$s',
 
-	// Entrées de la 1.0.1
-	'LOG_BRYXFR_THEME_CREATED'		=> '<strong>Thème créé</strong><br />» %s',
-	'LOG_BRYXFR_THEME_RENAMED'		=> '<strong>Thème renommé</strong><br />» %1$s » %2$s',
-	'LOG_BRYXFR_THEME_DELETED'		=> '<strong>Thème supprimé</strong><br />» %s',
-	'LOG_BRYXFR_THEME_USED'			=> '<strong>Thème mis en service</strong><br />» %s',
-	'LOG_BRYXFR_THEME_PUBLISHED'	=> '<strong>Brouillon de thème publié</strong><br />» %s',
-	'LOG_BRYXFR_THEME_DISCARDED'	=> '<strong>Brouillon de thème abandonné</strong><br />» %s',
+	// Entries of 1.0.1
+	'LOG_BRYXFR_THEME_CREATED'		=> '<strong>Création d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_RENAMED'		=> '<strong>Modification du nom d’un thème</strong><br />» %1$s » %2$s',
+	'LOG_BRYXFR_THEME_DELETED'		=> '<strong>Suppression d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_USED'			=> '<strong>Activation d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_PUBLISHED'	=> '<strong>Publication du brouillon d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_DISCARDED'	=> '<strong>Abandon du brouillon d’un thème</strong><br />» %s',
 ));

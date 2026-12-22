@@ -18,5 +18,5 @@ if (empty($lang) || !is_array($lang))
 	$lang = array();
 }
 $lang = array_merge($lang, array(
-	'ACL_U_BRYXFR_ACTIVITY24HOURS_VIEW'	=> 'Peut voir l’aperçu de l’activité sur l’index du forum',
+	'ACL_U_BRYXFR_ACTIVITY24HOURS_VIEW'	=> 'Peut voir l’aperçu de l’activité sur l’accueil du forum',
 ));

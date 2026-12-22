@@ -18,5 +18,5 @@ if (empty($lang) || !is_array($lang))
 	$lang = array();
 }
 $lang = array_merge($lang, array(
-	'ACL_U_BRYXFR_WHOIS'	=> 'Peut utiliser la recherche Whois (toujours permis aux administrateurs et aux modérateurs)',
+	'ACL_U_BRYXFR_WHOIS'	=> 'Peut utiliser la recherche Whois (toujours autorisée pour les administrateurs et les modérateurs)',
 ));

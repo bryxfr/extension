@@ -27,10 +27,10 @@ $lang = array_merge($lang, array(
 	'BRYXFR_MTK_BADGES_LEVEL_EXPERT'	=> 'Expert',
 	'BRYXFR_MTK_BADGES_LEVEL_LEGEND'	=> 'Legend',
 
-	'NOTIFICATION_TYPE_BRYXFR_MTK_BADGES_LEVEL'	=> 'I reach a new level',
+	'NOTIFICATION_TYPE_BRYXFR_MTK_BADGES_LEVEL'	=> 'You reach a new level',
 	'BRYXFR_MTK_BADGES_NOTIFICATION'			=> '<strong>New level</strong>: you are now “%s”.',
 
-	'NOTIFICATION_TYPE_BRYXFR_MTK_REACTIONS'	=> 'Someone reacted to one of my posts',
+	'NOTIFICATION_TYPE_BRYXFR_MTK_REACTIONS'	=> 'Someone reacts to one of your posts',
 	'BRYXFR_MTK_REACTIONS_NOTIFICATION'			=> '<strong>Reaction</strong> %1$s from %2$s to your post:',
 	'BRYXFR_MTK_REACTIONS_NOTIFICATION_MANY'	=> '<strong>Reactions</strong> from %s to your post:',
 	'BRYXFR_MTK_REACTIONS_NOTIFICATION_OTHERS'	=> array(

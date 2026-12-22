@@ -20,16 +20,16 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS'					=> 'Whois',
 	'BRYXFR_WHOIS_QUERY'			=> 'Domain name or IP address',
-	'BRYXFR_WHOIS_QUERY_EXPLAIN'	=> 'For example example.com, 192.0.2.1 or 2001:db8::1. Data comes from the registries through RDAP.',
+	'BRYXFR_WHOIS_QUERY_EXPLAIN'	=> 'For example example.com, 192.0.2.1 or 2001:db8::1. The data comes from the registries, through the RDAP protocol.',
 	'BRYXFR_WHOIS_SUBMIT'			=> 'Look up',
-	'BRYXFR_WHOIS_NOT_ALLOWED'		=> 'Only administrators and moderators may use the Whois lookup.',
+	'BRYXFR_WHOIS_NOT_ALLOWED'		=> 'You are not allowed to use the Whois lookup.',
 
 	'BRYXFR_WHOIS_EMPTY'			=> 'Enter a domain name or an IP address.',
 	'BRYXFR_WHOIS_INVALID'			=> 'This is neither a valid domain name nor a valid IP address.',
 	'BRYXFR_WHOIS_PRIVATE'			=> 'Private and reserved addresses are not registered: there is nothing to look up.',
 	'BRYXFR_WHOIS_USER_LIMIT'		=> 'You have reached the number of lookups allowed per hour. Try again later.',
 	'BRYXFR_WHOIS_BOARD_LIMIT'		=> 'The board has reached the number of lookups allowed per hour. Try again later.',
-	'BRYXFR_WHOIS_NO_SERVICE'		=> 'No RDAP server is known for this domain extension or address.',
+	'BRYXFR_WHOIS_NO_SERVICE'		=> 'No registry is known for this domain extension or address.',
 	'BRYXFR_WHOIS_UNAVAILABLE'		=> 'The registry could not be reached. Try again later.',
 	'BRYXFR_WHOIS_NOT_FOUND'		=> 'The registry has no record for this query.',
 

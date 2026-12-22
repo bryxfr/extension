@@ -383,6 +383,16 @@ abstract class base
 	}
 
 	/**
+	 * Texts of the code editor in the language of the user, for an HTML attribute.
+	 *
+	 * @return string Escaped JSON
+	 */
+	protected function editor_phrases()
+	{
+		return utf8_htmlspecialchars(json_encode($this->language->lang_raw('ACP_BRYXFR_THEME_CODE_PHRASES')));
+	}
+
+	/**
 	 * Sends a file to download and stops.
 	 *
 	 * @param string $name

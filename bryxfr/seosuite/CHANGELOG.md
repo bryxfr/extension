@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.10
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- « Servir robots.txt » devient « Activer le fichier robots.txt », et « Refuser l’accès aux robots refusés » devient « Bloquer les robots refusés ».
+- L’enregistrement de l’onglet Robots affiche le même message que les pages de phpBB.
+
 ## 1.0.9
 
 - Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).

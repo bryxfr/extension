@@ -10,7 +10,7 @@ Garde un temps les sujets, messages, pièces jointes, messages privés et forums
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/recyclebin/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Recycle Bin**.
+2. ACP › Personnalisation › Gérer les extensions : activer **Recycle Bin**.
 3. ACP › Extensions › Bryxfr › Corbeille : durée de conservation (1 à 90 jours, 30 par défaut).
 
 ## Fonctionnement

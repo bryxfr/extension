@@ -122,7 +122,7 @@ class robots_page
 			{
 				$this->save($switches, $texts);
 
-				trigger_error($this->language->lang('ACP_BRYXFR_SEOSUITE_ROBOTS_SAVED') . adm_back_link($this->u_action));
+				trigger_error($this->language->lang('CONFIG_UPDATED') . adm_back_link($this->u_action));
 			}
 		}
 

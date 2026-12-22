@@ -22,6 +22,6 @@ $lang = array_merge($lang, array(
 	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
 
 	'ACP_BRYXFR_BOARDRESET'			=> 'Remise à zéro du forum',
-	'LOG_BRYXFR_BOARDRESET_START'	=> '<strong>Sauvegarde commencée avant une remise à zéro, forum fermé</strong>',
-	'LOG_BRYXFR_BOARDRESET_CANCEL'	=> '<strong>Remise à zéro du forum annulée</strong>',
+	'LOG_BRYXFR_BOARDRESET_START'	=> '<strong>Fermeture du forum et début de la sauvegarde avant sa remise à zéro</strong>',
+	'LOG_BRYXFR_BOARDRESET_CANCEL'	=> '<strong>Annulation de la remise à zéro du forum</strong>',
 ));

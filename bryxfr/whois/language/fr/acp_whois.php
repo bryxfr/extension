@@ -19,10 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_WHOIS_EXPLAIN'				=> 'Recherche de noms de domaine et d’adresses IP dans les registres, pour les administrateurs, les modérateurs et les utilisateurs autorisés.',
+	'ACP_BRYXFR_WHOIS_EXPLAIN'				=> 'La page Whois recherche les noms de domaine et les adresses IP dans les registres. Elle est ouverte aux administrateurs, aux modérateurs et aux utilisateurs autorisés.',
 	'ACP_BRYXFR_WHOIS_LIMITS'				=> 'Limites',
 	'ACP_BRYXFR_WHOIS_USER_LIMIT'			=> 'Recherches par utilisateur et par heure',
-	'ACP_BRYXFR_WHOIS_USER_LIMIT_EXPLAIN'	=> 'Les résultats gardés en cache (six heures) ne sont pas comptés.',
+	'ACP_BRYXFR_WHOIS_USER_LIMIT_EXPLAIN'	=> 'Les résultats conservés en cache (six heures) ne sont pas comptés.',
 	'ACP_BRYXFR_WHOIS_BOARD_LIMIT'			=> 'Recherches par heure pour tout le forum',
-	'ACP_BRYXFR_WHOIS_BOARD_LIMIT_EXPLAIN'	=> 'Évite que le forum soit bloqué par les registres.',
+	'ACP_BRYXFR_WHOIS_BOARD_LIMIT_EXPLAIN'	=> 'Évite que les registres bloquent le forum.',
 ));

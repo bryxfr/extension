@@ -175,7 +175,7 @@ class main_module
 
 				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_AUTOPOLLS_SAVED');
 
-				$message = $user->lang['BRYXFR_AUTOPOLLS_SETTINGS_SAVED'];
+				$message = $user->lang['CONFIG_UPDATED'];
 
 				if ($no_forum)
 				{

@@ -22,6 +22,6 @@ $lang = array_merge($lang, array(
 	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
 
 	'ACP_BRYXFR_BOARDRESET'			=> 'Board reset',
-	'LOG_BRYXFR_BOARDRESET_START'	=> '<strong>Backup started before a board reset, board closed</strong>',
-	'LOG_BRYXFR_BOARDRESET_CANCEL'	=> '<strong>Board reset cancelled</strong>',
+	'LOG_BRYXFR_BOARDRESET_START'	=> '<strong>Closed the board and started the backup before its reset</strong>',
+	'LOG_BRYXFR_BOARDRESET_CANCEL'	=> '<strong>Cancelled the board reset</strong>',
 ));

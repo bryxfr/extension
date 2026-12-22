@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Les demandes de confirmation et les messages d’erreur disent clairement ce qui a été fait et ce qui reste dans la corbeille.
+
 ## 1.0.7
 
 - Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.

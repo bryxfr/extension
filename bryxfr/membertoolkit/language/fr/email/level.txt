@@ -1,13 +1,13 @@
-Subject: Vous passez au niveau « {LEVEL} »
+Subject: Vous passez au niveau « {LEVEL} »
 
 Bonjour {USERNAME},
 
-Félicitations : avec {POINTS} points, vous passez au niveau « {LEVEL} » sur « {SITENAME} ».
+Félicitations : avec {POINTS} points, vous passez au niveau « {LEVEL} » sur « {SITENAME} ».
 
-Pour voir les niveaux et les badges, cliquez sur le lien suivant :
+Pour consulter les niveaux et les badges, cliquez sur le lien suivant :
 {U_BADGES}
 
-Pour ne plus recevoir ces e-mails, configurez vos préférences de notification depuis le lien suivant :
+Pour ne plus recevoir ces e-mails, configurez vos paramètres de notification depuis le lien suivant :
 {U_NOTIFICATION_SETTINGS}
 
 {EMAIL_SIG}

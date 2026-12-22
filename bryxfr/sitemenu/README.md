@@ -9,7 +9,7 @@ Ajoute sous l’en-tête du forum une barre de liens personnalisés, avec sous-m
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/sitemenu/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Site Menu**.
+2. ACP › Personnalisation › Gérer les extensions : activer **Site Menu**.
 3. ACP › Extensions › Bryxfr › Site Menu : ajouter les liens.
 
 ## Menu
@@ -29,7 +29,7 @@ Ajoute sous l’en-tête du forum une barre de liens personnalisés, avec sous-m
 - **Icône** : facultative ; nom d’une icône Font Awesome 4 (fournie par prosilver), comme `home`, `fa-book` ou `fa fa-envelope`.
 - **Ouverture dans un nouvel onglet**.
 - **Emplacement** : dans la barre ou dans un autre lien de la zone de gauche, zone gauche ou droite, affichage en lien, bouton ou icône seule.
-- **Affiché** ou masqué ; **vu par** tout le monde (invités compris), les membres, les modérateurs, les administrateurs ou les fondateurs. Chaque niveau comprend les suivants, et un lien masqué masque ses sous-liens.
+- **Afficher le lien** : oui ou non ; **visible par** tout le monde (invités compris), les membres, les modérateurs, les administrateurs ou les fondateurs. Chaque niveau comprend les suivants, et un lien masqué masque ses sous-liens.
 - Dans l’ACP, la liste montre les deux zones avec l’arborescence. On peut monter, descendre, modifier, afficher ou masquer, et supprimer avec confirmation un lien sans sous-lien.
 - Le menu compte 100 liens au plus. Chaque ajout, modification, affichage, masquage et suppression est inscrit dans le journal d’administration.
 

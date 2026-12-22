@@ -10,7 +10,7 @@ Affiche des blocs d’annonces Google AdSense ou des publicités image à des em
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/advertisements/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Advertisements**.
+2. ACP › Personnalisation › Gérer les extensions : activer **Advertisements**.
 3. ACP › Extensions › Bryxfr › Advertisements. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
 
 ## Emplacements
@@ -33,7 +33,7 @@ Les publicités ne s’affichent jamais sur les pages de connexion (y compris le
 
 - **Afficher aux membres** : non pour réserver les publicités aux invités.
 - **Masquer pour ces groupes** : les membres d’un groupe choisi ne voient jamais de publicité (le groupe Invités masque aussi les publicités aux invités).
-- **Avis aux bloqueurs de publicité** (non par défaut) : quand le script AdSense est bloqué, un petit avis invite à autoriser la publicité ; fermé, il ne revient pas avant une semaine.
+- **Message aux visiteurs qui bloquent la publicité** (non par défaut) : quand le script AdSense est bloqué, un petit message invite à autoriser la publicité ; fermé, il ne revient pas avant une semaine.
 
 ## Consentement (RGPD)
 

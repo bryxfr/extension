@@ -15,7 +15,7 @@ Quatre fonctions pour les membres, chacune avec son interrupteur :
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/membertoolkit/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Member Toolkit**.
+2. ACP › Personnalisation › Gérer les extensions : activer **Member Toolkit**.
 
 3. ACP › Extensions › Bryxfr › **Member Toolkit** : tous les réglages, dans trois onglets.
 
@@ -33,25 +33,25 @@ ACP › Extensions › Bryxfr › **Member Toolkit** (permission `a_board`). Un 
 
 | Fonction | Onglet | Interrupteur |
 |---|---|---|
-| Redimensionnement des avatars | Avatars | **Redimensionner les avatars envoyés** |
+| Redimensionnement des avatars | Avatars | **Redimensionner les avatars importés** |
 | Avatars devant les noms | Avatars | **Afficher les avatars devant les noms** |
-| Niveaux et badges | Niveaux et badges | **Niveaux et badges** |
-| Réactions | Réactions | **Réactions aux messages** |
+| Niveaux et badges | Niveaux et badges | **Activer les niveaux et les badges** |
+| Réactions | Réactions | **Activer les réactions** |
 
 Les dimensions maximales des avatars restent un réglage de phpBB (ACP › Général › Paramètres des avatars).
 
 - **Niveaux et badges** sur Non : les niveaux, les badges, leur page et leurs notifications disparaissent. Les points restent comptés, pour être justes si la fonction est remise en marche ; les niveaux passés entre-temps ne sont pas notifiés.
-- **Réactions aux messages** sur Non : la barre, la liste, l’encadré des messages les plus appréciés et les nouvelles notifications disparaissent. Les réactions déjà données sont gardées et comptent toujours dans les points.
+- **Activer les réactions** sur Non : la barre, la liste, l’encadré des messages les plus appréciés et les nouvelles notifications disparaissent. Les réactions déjà données sont gardées et comptent toujours dans les points.
 
 ## Redimensionnement des avatars
 
 - À l’envoi d’un avatar (UCP, ACP › Utilisateurs, groupes ; fichier ou adresse distante), l’image est traitée avant que phpBB ne contrôle ses dimensions :
   - trop grande ou couchée : redressée selon l’orientation enregistrée par les téléphones (EXIF), réduite pour tenir dans les dimensions maximales des avatars (proportions gardées, jamais agrandie), puis réencodée dans le même format (JPEG progressif et WebP à la qualité réglée, PNG compressé au maximum, en palette quand elle ne perd rien, transparence gardée) ;
-  - à la bonne taille : avec **Retirer les informations des photos** (activé par défaut), ses métadonnées sont retirées **sans réencodage** (aucune perte de qualité, jamais plus lourde). Elle n’est réencodée que si cela la rend au moins 10 % plus légère.
+  - à la bonne taille : avec **Retirer les informations cachées des photos** (activé par défaut), ses métadonnées sont retirées **sans réencodage** (aucune perte de qualité, jamais plus lourde). Elle n’est réencodée que si cela la rend au moins 10 % plus légère.
 - Métadonnées retirées : position GPS, appareil, date de prise de vue, EXIF, XMP, IPTC, commentaires, textes, vignettes intégrées, blocs des logiciels et données placées après la fin de l’image.
 - Gardé : le profil de couleurs (ICC jusqu’à 16 Kio, gamma, chromaticités et cICP d’un PNG), remis aussi dans l’image réencodée, la transparence et les animations.
 - Images animées (GIF, PNG animé, WebP animé) : nettoyées sans être réencodées (la boucle d’un GIF est gardée).
-- **Plus grande photo acceptée** (8 192 Kio par défaut) : une photo plus lourde que la taille maximale des avatars du forum est quand même acceptée à l’envoi, puis la taille maximale du forum s’applique au fichier réduit. La limite d’envoi de PHP du serveur (`upload_max_filesize`) s’applique toujours.
+- **Taille maximale d’un fichier importé** (8 192 Kio par défaut) : une photo plus lourde que la taille maximale des avatars du forum est quand même acceptée à l’envoi, puis la taille maximale du forum s’applique au fichier réduit. La limite d’envoi de PHP du serveur (`upload_max_filesize`) s’applique toujours.
 - Une image que l’extension ne peut pas traiter (trop grande pour le serveur, animée à réduire) reste telle qu’envoyée, et phpBB lui applique ses contrôles habituels.
 - Une image refusée par l’extension : structure illisible dont les métadonnées ne peuvent pas être retirées et que GD ne peut pas réencoder, ou JPEG dont l’en-tête lu par le décodeur ne correspond pas aux dimensions lues par phpBB (image piégée).
 
@@ -66,7 +66,7 @@ php bin/phpbbcli.php bryxfr:membertoolkit:optimize-avatars --apply  # nettoie le
 
 ### Sécurité du serveur
 
-- Une image de plus de **Plus grande image traitée** (40 mégapixels par défaut) n’est pas ouverte.
+- Une image de plus de **Nombre maximal de mégapixels** (40 mégapixels par défaut) n’est pas ouverte.
 - La mémoire libre de PHP est vérifiée avant d’ouvrir une image.
 - Les images animées (GIF à plusieurs images, PNG ou WebP animé) ne sont jamais réencodées : GD n’en garderait que la première image. Trop grandes, elles sont refusées par phpBB comme sans l’extension.
 - Un JPEG en CMJN sans en-tête Adobe n’est jamais réencodé (GD le rendrait presque noir).
@@ -100,7 +100,7 @@ php bin/phpbbcli.php bryxfr:membertoolkit:optimize-avatars --apply  # nettoie le
 | Expert | 1 000 points |
 | Légende | 5 000 points |
 
-Le niveau s’affiche sous le rang de l’auteur dans les sujets (désactivable) et dans le profil. Un membre qui atteint un niveau supérieur reçoit la notification « J’atteins un nouveau niveau » (désactivable dans son panneau de l’utilisateur). S’il active aussi l’e-mail pour cette notification, il reçoit un e-mail dans sa langue avec ses points et le lien vers la page des badges.
+Le niveau s’affiche sous le rang de l’auteur dans les sujets (désactivable) et dans le profil. Un membre qui atteint un niveau supérieur reçoit la notification « Vous avez atteint un nouveau niveau » (désactivable dans son panneau de l’utilisateur). S’il active aussi l’e-mail pour cette notification, il reçoit un e-mail dans sa langue avec ses points et le lien vers la page des badges.
 
 ### Badges
 
@@ -125,7 +125,7 @@ Les badges obtenus s’affichent dans le profil. La page `/badges` (`app.php/bad
 - Les réactions s’enregistrent sans recharger la page, par un formulaire (POST) : le focus reste sur le bouton utilisé et le résultat est annoncé aux lecteurs d’écran. Sans JavaScript, le formulaire fonctionne aussi et ramène au message. Un double clic ne change la réaction qu’une fois.
 - **Qui a réagi ?** ouvre sous le message un panneau avec les derniers membres de chaque réaction, chargé à la première ouverture. Son lien mène à la liste complète, du plus récent au plus ancien, filtrable par réaction et paginée (50 par page). Adresse `/reactions/{id}` (`app.php/reactions/{id}` sans réécriture des adresses). Un seul panneau reste ouvert ; un clic ailleurs ou Échap le ferme.
 - Sur la première page d’un sujet d’au moins 20 messages (réglable), un encadré **Messages les plus appréciés** liste, avec un extrait, les trois messages qui ont reçu le plus de réactions (réglable, au moins deux réactions par message). Les citations et le contenu masqué ne figurent pas dans l’extrait. La liste est gardée cinq minutes en cache et renouvelée à chaque réaction dans le sujet.
-- L’auteur du message reçoit une notification « Quelqu’un a réagi à l’un de mes messages » (désactivable dans son panneau de l’utilisateur). Une seule notification par message : tant qu’elle n’est pas lue, elle est mise à jour avec les derniers membres et remonte en tête de liste ; une fois lue, seule une nouvelle réaction la renouvelle. Elle disparaît si toutes les réactions sont retirées, ou avec le message. L’auteur peut aussi la recevoir par courriel en l’activant dans ses préférences de notification.
+- L’auteur du message reçoit une notification « Quelqu’un a réagi à l’un de vos messages » (désactivable dans son panneau de l’utilisateur). Une seule notification par message : tant qu’elle n’est pas lue, elle est mise à jour avec les derniers membres et remonte en tête de liste ; une fois lue, seule une nouvelle réaction la renouvelle. Elle disparaît si toutes les réactions sont retirées, ou avec le message. L’auteur peut aussi la recevoir par courriel en l’activant dans ses préférences de notification.
 
 ### Règles
 
@@ -162,6 +162,6 @@ L’événement `bryxfr.membertoolkit.reaction_after` est déclenché après cha
 ## Limites
 
 - Les avatars déjà enregistrés avant l’activation ne sont traités que par la commande `bryxfr:membertoolkit:optimize-avatars`.
-- Pendant l’affichage d’un formulaire d’envoi d’avatar, la taille maximale indiquée est celle de **Plus grande photo acceptée** : c’est la taille que le navigateur peut envoyer. Elle n’est jamais enregistrée à la place du réglage du forum.
+- Pendant l’affichage d’un formulaire d’envoi d’avatar, la taille maximale indiquée est celle de **Taille maximale d’un fichier importé** : c’est la taille que le navigateur peut envoyer. Elle n’est jamais enregistrée à la place du réglage du forum.
 - Les changements de messages faits pendant que l’extension est désactivée, ou par un outil qui ne passe pas par les fonctions de phpBB, ne sont rattrapés qu’au recompte de la nuit.
 - L’affichage est prévu pour les styles basés sur prosilver ; un style très différent peut demander une adaptation des feuilles de style.

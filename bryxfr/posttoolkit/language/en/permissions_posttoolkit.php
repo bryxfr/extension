@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACL_U_BRYXFR_POSTTOOLKIT_IMAGES'	=> 'Can send images from the editor',
+	'ACL_U_BRYXFR_POSTTOOLKIT_IMAGES'	=> 'Can upload images from the editor',
 
 	'ACL_U_BRYXFR_POSTTOOLKIT_MENTIONS'	=> 'Can mention members with @name',
 

@@ -376,7 +376,7 @@
 			if (stylesheet) {
 				live.css('file', code);
 			}
-		});
+		}, JSON.parse(textarea.getAttribute('data-phrases')));
 	}
 
 	/** Dialogs: close buttons. */

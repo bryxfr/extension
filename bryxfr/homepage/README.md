@@ -9,7 +9,7 @@ Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/homepage/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Home Panel**.
+2. ACP › Personnalisation › Gérer les extensions : activer **Home Panel**.
 3. ACP › Extensions › Bryxfr › Home Panel.
 
 À l’installation, les textes d’exemple des blocs Bienvenue et Présentation sont écrits dans la langue par défaut du forum (anglais quand l’extension n’a pas cette langue). Le panneau est affiché d’emblée avec les blocs Bienvenue et Derniers sujets.
@@ -45,7 +45,7 @@ Les chiffres sont recalculés par la tâche planifiée `bryxfr.homepage.cron.tas
 ### Reprise d’Activity Overview
 
 1. Sauvegarder la base de données.
-2. ACP › Personnaliser › Gestion des extensions : désactiver puis activer **Home Panel**, sans toucher à Activity Overview. Si Home Panel n’est pas installée, il suffit de l’activer.
+2. ACP › Personnalisation › Gérer les extensions : désactiver puis activer **Home Panel**, sans toucher à Activity Overview. Si Home Panel n’est pas installée, il suffit de l’activer.
 3. Ne supprimer les données d’aucune des deux extensions.
 
 Les réglages, la permission, les visites et les records sont conservés, et le bloc reste sous les statistiques. Si Activity Overview était désactivée, ses données sont reprises et le bloc reste masqué. Si Home Panel n’était pas installée, son panneau est masqué au départ, pour ne pas changer l’index. Activity Overview ne peut plus être activée ensuite.

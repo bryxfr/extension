@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Les préférences de notification s’adressent au membre comme celles de phpBB : « Quelqu’un a réagi à l’un de vos messages ».
+- « Plus grande photo acceptée » devient « Taille maximale d’un fichier importé », et « Plus grande image traitée » devient « Nombre maximal de mégapixels ».
+
 ## 1.0.2
 
 - Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).

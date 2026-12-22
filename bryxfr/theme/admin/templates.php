@@ -301,6 +301,7 @@ class templates extends base
 			'BRYXFR_THEME_FILE'				=> $name,
 			'BRYXFR_THEME_CODE'				=> utf8_htmlspecialchars($code),
 			'BRYXFR_THEME_CODE_LANGUAGE'	=> 'html',
+			'BRYXFR_THEME_CODE_PHRASES'		=> $this->editor_phrases(),
 			'BRYXFR_THEME_MISSING'			=> implode(', ', array_unique($missing)),
 			'S_BRYXFR_THEME_FILE_DRAFT'		=> $data['draft'] !== null,
 			'S_BRYXFR_THEME_FILE_PUBLISHED'	=> $data['active'] !== null,

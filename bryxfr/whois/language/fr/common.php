@@ -20,16 +20,16 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS'					=> 'Whois',
 	'BRYXFR_WHOIS_QUERY'			=> 'Nom de domaine ou adresse IP',
-	'BRYXFR_WHOIS_QUERY_EXPLAIN'	=> 'Par exemple exemple.fr, 192.0.2.1 ou 2001:db8::1. Les données viennent des registres via RDAP.',
+	'BRYXFR_WHOIS_QUERY_EXPLAIN'	=> 'Par exemple exemple.fr, 192.0.2.1 ou 2001:db8::1. Les données proviennent des registres, grâce au protocole RDAP.',
 	'BRYXFR_WHOIS_SUBMIT'			=> 'Rechercher',
-	'BRYXFR_WHOIS_NOT_ALLOWED'		=> 'Seuls les administrateurs et les modérateurs peuvent utiliser la recherche Whois.',
+	'BRYXFR_WHOIS_NOT_ALLOWED'		=> 'Vous n’avez pas l’autorisation d’utiliser la recherche Whois.',
 
 	'BRYXFR_WHOIS_EMPTY'			=> 'Saisissez un nom de domaine ou une adresse IP.',
 	'BRYXFR_WHOIS_INVALID'			=> 'Ce n’est ni un nom de domaine ni une adresse IP valide.',
-	'BRYXFR_WHOIS_PRIVATE'			=> 'Les adresses privées et réservées ne sont pas enregistrées : il n’y a rien à rechercher.',
+	'BRYXFR_WHOIS_PRIVATE'			=> 'Les adresses privées et réservées ne sont pas enregistrées : il n’y a rien à rechercher.',
 	'BRYXFR_WHOIS_USER_LIMIT'		=> 'Vous avez atteint le nombre de recherches autorisées par heure. Réessayez plus tard.',
 	'BRYXFR_WHOIS_BOARD_LIMIT'		=> 'Le forum a atteint le nombre de recherches autorisées par heure. Réessayez plus tard.',
-	'BRYXFR_WHOIS_NO_SERVICE'		=> 'Aucun serveur RDAP n’est connu pour cette extension de domaine ou cette adresse.',
+	'BRYXFR_WHOIS_NO_SERVICE'		=> 'Aucun registre n’est connu pour cette extension de domaine ou cette adresse.',
 	'BRYXFR_WHOIS_UNAVAILABLE'		=> 'Le registre n’a pas pu être joint. Réessayez plus tard.',
 	'BRYXFR_WHOIS_NOT_FOUND'		=> 'Le registre n’a aucune fiche pour cette recherche.',
 
@@ -51,5 +51,5 @@ $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS_COPY'				=> 'Copier',
 	'BRYXFR_WHOIS_COPIED'			=> 'Résumé copié.',
 	'BRYXFR_WHOIS_TEXT'				=> 'Résumé à copier',
-	'BRYXFR_WHOIS_SOURCE'			=> 'Source : %1$s, consultée le %2$s.',
+	'BRYXFR_WHOIS_SOURCE'			=> 'Source : %1$s, consultée le %2$s.',
 ));

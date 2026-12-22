@@ -20,29 +20,29 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'BRYXFR_HOMEPAGE_ACTIVITY_DURING_HOURS'	=> array(
 		1	=> 'au cours de la dernière heure',
-		2	=> 'au cours des %d dernières heures',
+		2	=> 'au cours des %d dernières heures',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_DURING_DAYS'	=> array(
 		1	=> 'au cours du dernier jour',
-		2	=> 'au cours des %d derniers jours',
+		2	=> 'au cours des %d derniers jours',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_DURING_WEEKS'	=> array(
 		1	=> 'au cours de la dernière semaine',
-		2	=> 'au cours des %d dernières semaines',
+		2	=> 'au cours des %d dernières semaines',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_TITLE'		=> 'Activité %s',
 
 	'BRYXFR_HOMEPAGE_ACTIVITY_TOTAL'		=> array(
-		1	=> 'Au total, il y a eu <strong>%1$d</strong> utilisateur en ligne, dont %2$s, %3$s, %4$s et %5$s.',
-		2	=> 'Au total, il y a eu <strong>%1$d</strong> utilisateurs en ligne, dont %2$s, %3$s, %4$s et %5$s.',
+		1	=> 'Au total, il y a eu <strong>%1$d</strong> utilisateur en ligne : %2$s, %3$s, %4$s et %5$s.',
+		2	=> 'Au total, il y a eu <strong>%1$d</strong> utilisateurs en ligne : %2$s, %3$s, %4$s et %5$s.',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_REGISTERED'	=> array(
-		1	=> '%d membre enregistré',
-		2	=> '%d membres enregistrés',
+		1	=> '%d inscrit',
+		2	=> '%d inscrits',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_HIDDEN'		=> array(
-		1	=> '%d membre invisible',
-		2	=> '%d membres invisibles',
+		1	=> '%d invisible',
+		2	=> '%d invisibles',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_BOTS'			=> array(
 		1	=> '%d robot',
@@ -68,11 +68,11 @@ $lang = array_merge($lang, array(
 	),
 
 	'BRYXFR_HOMEPAGE_ACTIVITY_RECORD'		=> array(
-		1	=> 'Record : <strong>%1$d</strong> utilisateur en ligne %2$s, atteint le %3$s.',
-		2	=> 'Record : <strong>%1$d</strong> utilisateurs en ligne %2$s, atteint le %3$s.',
+		1	=> 'Record : <strong>%1$d</strong> utilisateur en ligne %2$s, atteint le %3$s.',
+		2	=> 'Record : <strong>%1$d</strong> utilisateurs en ligne %2$s, atteint le %3$s.',
 	),
 
-	'BRYXFR_HOMEPAGE_ACTIVITY_CONNECTED'	=> 'Utilisateurs connectés %s :',
+	'BRYXFR_HOMEPAGE_ACTIVITY_CONNECTED'	=> 'Utilisateurs en ligne %s :',
 	'BRYXFR_HOMEPAGE_ACTIVITY_NOBODY'		=> 'aucun.',
 	'BRYXFR_HOMEPAGE_ACTIVITY_MORE'			=> array(
 		1	=> ' et %d autre',

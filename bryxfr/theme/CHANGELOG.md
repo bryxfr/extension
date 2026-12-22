@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.12
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Un thème « en service » devient « actif », comme un style de phpBB, et « Modèles de design » devient « Modèles de couleurs ».
+- Le panneau de recherche de l’éditeur de code, qui restait en anglais, suit la langue de l’administrateur.
+
 ## 1.0.11
 
 - La barre d’onglets est sur toutes les pages de Theme Editor, dès la liste des thèmes, qui devient l’onglet « Thèmes ». Depuis la liste, les autres onglets ouvrent le thème en service ; « Modifier » ouvre celui de sa ligne. Le lien « Retour » des pages d’un thème, qui menait à la liste, est retiré (issue #80).

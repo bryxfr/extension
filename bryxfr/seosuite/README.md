@@ -18,7 +18,7 @@ Jusqu’à la version 1.0.4, elle s’appelait SEO Meta (`bryxfr/seometa`). Les 
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/seosuite/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **SEO Suite**.
+2. ACP › Personnalisation › Gérer les extensions : activer **SEO Suite**.
 3. ACP › Extensions › Bryxfr › **SEO Suite** : une seule page, avec un onglet par fonction. Les balises sont actives aussitôt ; les trois autres fonctions sont désactivées sur une nouvelle installation, et leur onglet porte alors la mention « Désactivé ».
 
 | Onglet | Contenu | Permission |
@@ -114,12 +114,12 @@ Ordre du fichier :
 
 ### Réglages
 
-- **Servir robots.txt** : oui ou non.
-- **Fermer les pages privées de phpBB** : interdit `adm/`, `bin/`, `cache/`, `config/`, `docs/`, `files/`, `includes/`, `install/`, `language/`, `phpbb/`, `store/`, `vendor/`, `cron.php`, `mcp.php`, `memberlist.php`, `posting.php`, `report.php`, `search.php`, `ucp.php`, `viewonline.php` et `download/file.php` (avatars autorisés), sous le chemin du forum.
+- **Activer le fichier robots.txt** : oui ou non.
+- **Interdire les pages privées de phpBB** : interdit `adm/`, `bin/`, `cache/`, `config/`, `docs/`, `files/`, `includes/`, `install/`, `language/`, `phpbb/`, `store/`, `vendor/`, `cron.php`, `mcp.php`, `memberlist.php`, `posting.php`, `report.php`, `search.php`, `ucp.php`, `viewonline.php` et `download/file.php` (avatars autorisés), sous le chemin du forum.
 - **Règles personnalisées** : une par ligne, champs `User-agent`, `Allow`, `Disallow`, `Crawl-delay`, `Sitemap`, `Clean-param`, `Host` ou commentaire `#` ; 10 000 caractères au plus. Les lignes placées avant toute ligne `User-agent` s’appliquent à tous les robots.
 - **Refuser les robots d’IA** : les robots du groupe « Robots d’IA » (ACP › Général › Robots) sont refusés, avec leur nom tel que phpBB le reconnaît (`GPTBot/` donne `GPTBot`). La liste suit celle de phpBB : elle comprend aussi `Applebot` et `facebookexternalhit` (aperçus de liens). Retirer un robot du groupe dans l’ACP de phpBB pour le laisser passer.
 - **Robots indésirables** : un nom par ligne (lettres, chiffres, point, tiret, tiret bas ; 200 lignes au plus). Préremplie à l’installation avec `AhrefsBot`, `SemrushBot`, `MJ12bot`, `DotBot`, `BLEXBot`, `DataForSeoBot`, `serpstatbot` et `SeekportBot`.
-- **Refuser l’accès aux robots refusés** (désactivé par défaut) : répond « 403 Forbidden » aux invités dont la signature de navigateur contient le nom d’un robot indésirable, et aux robots d’IA reconnus par phpBB quand ils sont refusés. Les membres inscrits ne sont jamais refusés et `robots.txt` reste lisible.
+- **Bloquer les robots refusés** (désactivé par défaut) : répond « 403 Forbidden » aux invités dont la signature de navigateur contient le nom d’un robot indésirable, et aux robots d’IA reconnus par phpBB quand ils sont refusés. Les membres inscrits ne sont jamais refusés et `robots.txt` reste lisible.
 - **Adresses des plans du site** : adresses complètes `http(s)://`, 50 au plus.
 - **Ajouter le plan du site du forum** : ajoute `…/sitemap.xml` quand le plan du site est servi.
 

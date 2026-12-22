@@ -19,6 +19,6 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_POSTTOOLKIT_MENTIONS_NOTIFICATION'		=> '<strong>Mentionné</strong> par %1$s dans :',
-	'NOTIFICATION_TYPE_BRYXFR_POSTTOOLKIT_MENTIONS'	=> 'Quelqu’un vous mentionne avec @pseudo dans un message',
+	'BRYXFR_POSTTOOLKIT_MENTIONS_NOTIFICATION'		=> '<strong>Mentionné</strong> par %1$s dans :',
+	'NOTIFICATION_TYPE_BRYXFR_POSTTOOLKIT_MENTIONS'	=> 'Quelqu’un vous a mentionné dans un message',
 ));

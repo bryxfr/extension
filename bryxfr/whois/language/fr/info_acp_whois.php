@@ -22,5 +22,5 @@ $lang = array_merge($lang, array(
 	'ACP_CAT_BRYXFR'	=> 'Bryxfr',
 
 	'ACP_BRYXFR_WHOIS'				=> 'Whois',
-	'LOG_BRYXFR_WHOIS_SETTINGS'	=> '<strong>Réglages de Whois modifiés</strong>',
+	'LOG_BRYXFR_WHOIS_SETTINGS'	=> '<strong>Modification des paramètres de Whois</strong>',
 ));

@@ -19,9 +19,9 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACL_U_BRYXFR_POSTTOOLKIT_IMAGES'	=> 'Peut envoyer des images depuis l’éditeur',
+	'ACL_U_BRYXFR_POSTTOOLKIT_IMAGES'	=> 'Peut importer des images depuis l’éditeur',
 
-	'ACL_U_BRYXFR_POSTTOOLKIT_MENTIONS'	=> 'Peut mentionner des membres avec @pseudo',
+	'ACL_U_BRYXFR_POSTTOOLKIT_MENTIONS'	=> 'Peut mentionner des membres avec @nom',
 
 	'ACL_F_BRYXFR_POSTTOOLKIT_MODELS'		=> 'Peut insérer des modèles de messages',
 	'ACL_U_BRYXFR_POSTTOOLKIT_MODELS_PM'	=> 'Peut insérer des modèles de messages dans les messages privés',

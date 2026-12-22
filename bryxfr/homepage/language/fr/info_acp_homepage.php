@@ -23,5 +23,5 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_HOMEPAGE'				=> 'Home Panel',
 	'ACP_BRYXFR_HOMEPAGE_SETTINGS'		=> 'Home Panel',
-	'LOG_BRYXFR_HOMEPAGE_SETTINGS'		=> '<strong>Réglages du panneau d’accueil modifiés</strong>',
+	'LOG_BRYXFR_HOMEPAGE_SETTINGS'		=> '<strong>Modification des paramètres du panneau d’accueil</strong>',
 ));

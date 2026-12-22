@@ -14,7 +14,7 @@ use bryxfr\tools\report;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Compares the en and fr language packs
+ * Compares the en and fr language packs, and checks the typography of the French texts
  */
 class language implements check_interface
 {
@@ -25,6 +25,16 @@ class language implements check_interface
 
 	/** Template variables, such as {U_TOPIC} */
 	const VARIABLE_PATTERN = '#\{[A-Z][A-Z0-9_.]*\}#';
+
+	/**
+	 * Mistakes of French typography, as phpBB's own French pack avoids them. A closing
+	 * guillemet without an opening one is an arrow of the admin log.
+	 */
+	const FRENCH_PATTERNS = array(
+		'ordinary space before : ; ? ! or %, use a no-break space'	=> '# (?:[;?!]|%%|%(?=[\s.,;<]|$)|:(?=[\s<\[]|$))#',
+		'ordinary space inside « », use a no-break space'			=> '#« |«[^»]* »#',
+		'straight apostrophe, use ’'								=> "#\\p{L}'\\p{L}#u",
+	);
 
 	/**
 	 * {@inheritdoc}
@@ -175,7 +185,7 @@ class language implements check_interface
 	}
 
 	/**
-	 * Compare a text, or its plural forms
+	 * Compare a text, or its plural forms, and check the typography of the French one
 	 *
 	 * @param string $name   Name of the extension
 	 * @param string $label  File and key displayed in the messages
@@ -201,6 +211,14 @@ class language implements check_interface
 			if (in_array('', array_map('trim', $texts), true))
 			{
 				$report->add($name, report::WARNING, "$label is empty in $language");
+			}
+		}
+
+		foreach (self::FRENCH_PATTERNS as $mistake => $pattern)
+		{
+			if (preg_grep($pattern, $fr))
+			{
+				$report->add($name, report::WARNING, "$label in fr: $mistake");
 			}
 		}
 

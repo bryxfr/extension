@@ -9,8 +9,8 @@ Sondage pré-rempli pour chaque nouveau sujet des forums choisis.
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/autopolls/`.
-2. ACP › Personnaliser › Gestion des extensions : activer **Automatic Polls**.
-3. ACP › Extensions › Bryxfr › Sondages automatiques : choisir les forums, les choix communs (un par ligne) et, si besoin, d’autres choix pour un forum.
+2. ACP › Personnalisation › Gérer les extensions : activer **Automatic Polls**.
+3. ACP › Extensions › Bryxfr › Sondages automatiques : choisir les forums, les options du sondage (une par ligne) et, si besoin, d’autres options pour un forum.
 
 ## Fonctionnement
 

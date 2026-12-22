@@ -37,12 +37,12 @@ $lang = array_merge($lang, array(
 		2	=> 'In total there were <strong>%1$d</strong> users online: %2$s, %3$s, %4$s and %5$s.',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_REGISTERED'	=> array(
-		1	=> '%d registered member',
-		2	=> '%d registered members',
+		1	=> '%d registered',
+		2	=> '%d registered',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_HIDDEN'		=> array(
-		1	=> '%d hidden member',
-		2	=> '%d hidden members',
+		1	=> '%d hidden',
+		2	=> '%d hidden',
 	),
 	'BRYXFR_HOMEPAGE_ACTIVITY_BOTS'			=> array(
 		1	=> '%d bot',
@@ -72,7 +72,7 @@ $lang = array_merge($lang, array(
 		2	=> 'Record: <strong>%1$d</strong> users online %2$s, reached on %3$s.',
 	),
 
-	'BRYXFR_HOMEPAGE_ACTIVITY_CONNECTED'	=> 'Users connected %s:',
+	'BRYXFR_HOMEPAGE_ACTIVITY_CONNECTED'	=> 'Users online %s:',
 	'BRYXFR_HOMEPAGE_ACTIVITY_NOBODY'		=> 'none.',
 	'BRYXFR_HOMEPAGE_ACTIVITY_MORE'			=> array(
 		1	=> ' and %d other',

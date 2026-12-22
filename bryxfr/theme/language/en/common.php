@@ -19,6 +19,6 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_THEME_PREVIEWING'		=> 'Preview of the draft of the theme “%s”: only you see it.',
+	'BRYXFR_THEME_PREVIEWING'		=> 'Preview of the draft of the theme “%s”: nobody else sees it.',
 	'BRYXFR_THEME_BACK_TO_EDITOR'	=> 'Back to the editor',
 ));

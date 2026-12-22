@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.25
+
+- Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
+- Typographie française : espaces insécables devant les signes doubles et à l’intérieur des guillemets.
+- Les « choix » deviennent des « options », comme dans phpBB : « Options du sondage », « Options par utilisateur ».
+- L’enregistrement affiche le même message que les pages de phpBB.
+
 ## 1.0.24
 
 - Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.

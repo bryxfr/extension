@@ -24,5 +24,5 @@ $lang = array_merge($lang, array(
 
 [b]New here?[/b] Register to reply, start topics and follow the discussions you like.',
 	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT_TITLE'	=> 'About this board',
-	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT'		=> 'Use this block to present the board, its rules or the next events. Change this text in the ACP, under Extensions › Home Panel.',
+	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT'		=> 'Use this block to present the board, its rules or the next events. Change this text in the Administration Control Panel, under Extensions › Bryxfr › Home Panel.',
 ));

@@ -19,10 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_HOMEPAGE_SAMPLE_WELCOME_TITLE'	=> 'Bienvenue !',
+	'BRYXFR_HOMEPAGE_SAMPLE_WELCOME_TITLE'	=> 'Bienvenue !',
 	'BRYXFR_HOMEPAGE_SAMPLE_WELCOME'		=> 'Bienvenue sur notre forum. Parcourez les derniers sujets, présentez-vous et rejoignez la discussion.
 
-[b]Nouveau ici ?[/b] Inscrivez-vous pour répondre, lancer des sujets et suivre les discussions qui vous intéressent.',
+[b]Nouveau ici ?[/b] Inscrivez-vous pour répondre, créer des sujets et suivre les discussions qui vous intéressent.',
 	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT_TITLE'	=> 'À propos du forum',
-	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT'		=> 'Ce bloc sert à présenter le forum, ses règles ou les prochains événements. Modifiez ce texte dans l’ACP, sous Extensions › Home Panel.',
+	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT'		=> 'Utilisez ce bloc pour présenter le forum, ses règles ou les prochains événements. Modifiez ce texte dans le panneau de contrôle d’administration, sous Extensions › Bryxfr › Home Panel.',
 ));

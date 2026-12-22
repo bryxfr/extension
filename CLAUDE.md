@@ -58,6 +58,28 @@ Ces règles s’appliquent à tout agent ou toute personne qui modifie ce dépô
   (README, CHANGELOG, CLAUDE.md, issues) est en français (décision de Bryx du
   21/12/2026). Chaque extension fournit les packs de langue `en` et `fr`.
 
+## Textes et traductions
+
+* Reprendre les mots du pack français de phpBB : « paramètres » (et non
+  réglages), « pièce jointe », « importer » un fichier, « accueil du forum »
+  (et non index), « modérateurs généraux », « panneau de contrôle
+  d’administration » (et non ACP), « vider le cache », « notification » (un
+  « avertissement » est une sanction).
+* Une même fonction porte le même nom dans le menu, l’onglet, la permission et
+  le journal d’administration.
+* Consignes au « vous » et à l’impératif, boutons et libellés à l’infinitif,
+  confirmations sous la forme « Voulez-vous vraiment … ? », entrées du journal
+  sous forme de noms (« Modification des paramètres de … »).
+* Écrire « Si cette option est désactivée, … », « au maximum », « Indiquez 0
+  pour … » et « conserver » des données. Chemins avec « › ».
+* Pour l’enregistrement des paramètres, utiliser le message `CONFIG_UPDATED` de
+  phpBB.
+* Typographie de phpBB : espace fine insécable (U+202F) devant « ; ? ! % » et à
+  l’intérieur des guillemets, espace insécable (U+00A0) devant « : »,
+  apostrophe « ’ ». `php tools/check.php` signale les oublis.
+* Ne jamais écrire de texte affiché en dur dans un template, un script ou du
+  PHP. Ne pas modifier les textes déjà enregistrés en base.
+
 ## Environnement de test
 
 * L’environnement de test Docker du dépôt (phpBB 3.3 sous PHP 8.1, MariaDB,

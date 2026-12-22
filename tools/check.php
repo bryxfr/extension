@@ -25,7 +25,7 @@ Checks the extensions of the bryxfr/ folder, or only the named ones:
   - PHP syntax of every file (php -l, with the PHP version that runs the script)
   - composer.json (composer validate)
   - EPV, the phpBB extension pre validator
-  - en and fr language packs (files, keys, placeholders, plural forms)
+  - en and fr language packs (files, keys, placeholders, plural forms, French typography)
   - files shared by the extensions (same version in each of them)
 
 Example: php tools/check.php membertoolkit seosuite

@@ -1,16 +1,16 @@
-Subject: Mention dans « {TOPIC_TITLE} »
+Subject: Mention dans « {TOPIC_TITLE} »
 
 Bonjour {USERNAME},
 
-« {AUTHOR_NAME} » vous a mentionné dans le sujet « {TOPIC_TITLE} » sur « {SITENAME} ».
+{AUTHOR_NAME} vous a mentionné dans le sujet « {TOPIC_TITLE} » sur « {SITENAME} ».
 
-Pour voir le message, cliquez sur le lien suivant :
+Pour consulter le message, cliquez sur le lien suivant :
 {U_VIEW_POST}
 
-Pour voir le sujet, cliquez sur le lien suivant :
+Pour consulter le sujet, cliquez sur le lien suivant :
 {U_TOPIC}
 
-Si vous ne souhaitez plus être averti quand on vous mentionne, modifiez vos préférences de notification ici :
+Pour ne plus recevoir de notifications lorsque quelqu’un vous mentionne, configurez vos paramètres de notification depuis le lien suivant :
 {U_NOTIFICATION_SETTINGS}
 
 {EMAIL_SIG}
