@@ -59,7 +59,8 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 
 ## Éditeur
 
-- **Éditeur visuel** (SCEditor 3.2.3, licence MIT, fourni dans `styles/all/template/sceditor/` et `styles/all/theme/sceditor/`) à la place de la zone de texte, pour les messages et les messages privés. Le message reste du BBCode phpBB ; le bouton `<>` passe au BBCode brut et le navigateur retient ce choix. Sa barre d’outils, aux icônes Font Awesome de prosilver, a un bouton par BBCode : ceux de phpBB, ceux de la box proposés au membre (`[box]`, `[fx]`, `[float]`, `[dir]` et `[scroll]` ouvrent la liste de leurs valeurs, `[bgcolor]` une palette) et les BBCodes personnalisés du forum. Désactivable dans l’ACP ; sans JavaScript, la zone de texte de phpBB reste.
+- **Éditeur visuel** (SCEditor 3.2.3, licence MIT, fourni dans `styles/all/template/sceditor/` et `styles/all/theme/sceditor/`) à la place de la zone de texte, pour les messages et les messages privés. Le message reste du BBCode phpBB ; le bouton `<>` passe au BBCode brut et le navigateur retient ce choix. Sa barre d’outils, aux icônes Font Awesome de prosilver, a un bouton par BBCode : ceux de phpBB, ceux de la box proposés au membre (`[box]`, `[fx]`, `[float]`, `[dir]` et `[scroll]` ouvrent la liste de leurs valeurs, `[bgcolor]` une palette) et les BBCodes personnalisés du forum. Elle s’utilise aussi au clavier : Tab pour y entrer, flèches, Entrée. Désactivable dans l’ACP ; sans JavaScript, la zone de texte de phpBB reste.
+- **Outils** dans la même barre : **Modèles de messages**, **Importer une image** et **Mes images** (voir plus bas), dans l’éditeur visuel, en mode visuel comme en BBCode, et dans la barre de phpBB quand l’éditeur visuel est désactivé. Un outil n’a de bouton que si sa fonction est activée et permise au membre. Les modèles et les images s’ouvrent dans un panneau sous leur bouton (Échap pour fermer, flèches pour se déplacer), de la largeur de l’éditeur sur téléphone ; les messages d’importation s’affichent sous la barre.
 - Sans l’éditeur visuel, trois listes (**Texte**, **Mise en page**, **Blocs**) après les boutons de phpBB insèrent le BBCode autour de la sélection.
 - **Aperçu en direct** sous le message : rendu par phpBB, rafraîchi pendant la frappe, membres inscrits seulement, 60 aperçus par minute et 60 000 caractères au plus.
 
@@ -71,8 +72,8 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 
 ## Images hébergées
 
-- Sous les boutons de l’éditeur des messages et des messages privés : **Importer une image** (plusieurs fichiers possibles). Les images peuvent aussi être collées ou glissées dans le message. Le BBCode `[img]…[/img]` de chaque image est inséré à l’endroit du curseur.
-- **Mes images**, à côté du bouton d’envoi : un panneau qui montre l’espace utilisé, les envois des dernières 24 heures et les vignettes des images du membre (12 à la fois, bouton « Plus d’images »). Chaque vignette s’insère dans le message en un clic et se supprime en deux clics, sans quitter l’éditeur. Le panneau se met à jour après chaque envoi.
+- Dans la barre d’outils de l’éditeur des messages et des messages privés : **Importer une image** (plusieurs fichiers possibles). Les images peuvent aussi être collées ou glissées dans le message, dans l’éditeur visuel comme dans la zone de texte. Le BBCode `[img]…[/img]` de chaque image est inséré à l’endroit du curseur. Un refus s’affiche sous la barre avec le nom du fichier. Pas de bouton là où la balise `[img]` est interdite.
+- **Mes images**, à côté de ce bouton : un panneau qui montre l’espace utilisé, les envois des dernières 24 heures et les vignettes des images du membre (12 à la fois, bouton « Plus d’images »). Chaque vignette s’insère dans le message en un clic et se supprime en deux clics, sans quitter l’éditeur. Le panneau se met à jour après chaque envoi.
 - **Gérer toutes mes images** (`/imagehost/mine`) : les images du membre, avec leur BBCode, leurs dimensions, leur poids et un bouton de suppression (avec confirmation). Une image supprimée disparaît des messages qui l’affichent.
 - Les images sont publiques pour toute personne qui connaît leur adresse, comme une image dans un message.
 
@@ -147,9 +148,9 @@ La recherche de membres est limitée à 60 requêtes par minute et par membre.
 
 ## Modèles de messages
 
-Au-dessus du message, dans l’éditeur complet, la réponse rapide et les messages privés, la liste **Modèles de messages** donne les modèles proposés à ce membre dans ce forum (ou dans les messages privés). **Insérer** charge le texte du modèle et l’ajoute à l’endroit du curseur. Quand le modèle a des champs à remplir, un petit formulaire les demande d’abord. Le membre peut ensuite modifier le message avant de l’envoyer.
+Le bouton **Modèles de messages** est dans la barre d’outils de l’éditeur complet et des messages privés, et au-dessus de la réponse rapide (ou du message, là où le BBCode est interdit). Il ouvre la liste des modèles proposés à ce membre dans ce forum (ou dans les messages privés). Choisir un modèle charge son texte et l’ajoute à l’endroit du curseur. Quand le modèle a des champs à remplir, un petit formulaire les demande d’abord. Le membre peut ensuite modifier le message avant de l’envoyer.
 
-Le texte d’un modèle n’est envoyé qu’à l’insertion, après une nouvelle vérification des droits : la page ne contient que les titres. Il est demandé dès que le modèle est choisi dans la liste, puis gardé pour le reste de la page.
+Le texte d’un modèle n’est envoyé qu’à l’insertion, après une nouvelle vérification des droits : la page ne contient que les titres. Il est ensuite gardé pour le reste de la page.
 
 ### Rédiger un modèle
 
@@ -242,7 +243,8 @@ Un membre peut toujours voir et supprimer ses propres images. L’historique des
 - L’éditeur visuel ne connaît pas les BBCodes personnalisés du forum : ils restent en texte dans l’éditeur et sont rendus normalement dans le message. `[flash]` ne s’écrit qu’en mode BBCode.
 - La barre d’outils est placée par l’événement `posting_editor_buttons_custom_tags_before` et l’aperçu par `posting_editor_message_after` (prosilver et styles qui en héritent) ; ils n’apparaissent pas dans la réponse rapide.
 - La liste des suggestions s’ouvre sous la zone de texte, pas à côté du curseur.
-- La liste des modèles est placée par les événements `posting_editor_message_before` et `quickreply_editor_message_before` (prosilver et styles qui en héritent).
+- Les boutons des modèles et des images sont placés par les événements `posting_editor_buttons_custom_tags_before` et `posting_editor_buttons_after`, ou `posting_editor_message_before` sans BBCode, et `quickreply_editor_message_before` (prosilver et styles qui en héritent).
+- Après une mise à jour, l’ancienne présentation reste affichée jusqu’à ce que le cache de phpBB soit vidé.
 - Avec un éditeur visuel (WYSIWYG), c’est lui qui relit le texte inséré : le BBCode tapé dans un champ peut alors redevenir actif, comme s’il avait été tapé dans l’éditeur.
 - L’insertion d’un modèle utilise l’éditeur de phpBB et JavaScript.
 - Historique des modifications : seules les modifications faites après l’installation sont enregistrées. Les pièces jointes et les sondages ne sont pas versionnés. Pour un très long texte, la comparaison se fait ligne par ligne, ou en bloc au-delà d’une certaine taille, afin de garder la page rapide.

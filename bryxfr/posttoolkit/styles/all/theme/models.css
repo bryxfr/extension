@@ -1,4 +1,9 @@
-/* Post Toolkit: post templates */
+/**
+ * Post Toolkit: post templates.
+ *
+ * Replaced by tools.css. Only used by the pages the board compiled before version 1.1.14, until its cache is purged:
+ * to remove in a next version.
+ */
 .bryxfr-posttoolkit-models {
 	margin: 0 0 6px;
 }

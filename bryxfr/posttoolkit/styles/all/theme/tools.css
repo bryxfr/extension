@@ -1,0 +1,252 @@
+/**
+ * Post Toolkit: tools of the editor (templates, images), their line of messages and their panels.
+ *
+ * The script gives a panel the colours of the text area, so panels follow Theme Editor and dark styles.
+ */
+
+/* The tools need JavaScript, like the other buttons of the toolbar */
+.nojs .ptk-tool {
+	display: none;
+}
+
+.format-buttons.ptk-bar {
+	margin: 0 0 6px;
+}
+
+/* Messages under the toolbar */
+
+.ptk-status {
+	display: flex;
+	align-items: flex-start;
+	overflow: hidden;
+	flex-shrink: 0;
+	line-height: 1.5;
+}
+
+.ptk-status:not(.ptk-status-on) .icon,
+.ptk-status:not(.ptk-status-on) .ptk-status-close {
+	display: none;
+}
+
+.ptk-status.ptk-status-on {
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--ptk-ed-border, rgba(127, 127, 127, 0.3));
+	background-color: rgba(127, 127, 127, 0.08);
+	font-size: 13px;
+}
+
+.ptk-status.ptk-status-error {
+	border-left: 4px solid #c62828;
+	background-color: rgba(198, 40, 40, 0.12);
+}
+
+.ptk-status .icon {
+	flex-shrink: 0;
+	margin-right: 6px;
+	line-height: inherit;
+}
+
+.ptk-status-text {
+	flex-grow: 1;
+	white-space: pre-line;
+}
+
+.ptk-status-close {
+	margin: 0;
+	padding: 0 2px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.ptk-status .ptk-status-close .icon {
+	margin: 0;
+}
+
+/* Panels opened under a button */
+
+.ptk-panel {
+	position: absolute;
+	z-index: 10001;
+	box-sizing: border-box;
+	width: 420px;
+	max-width: 100%;
+	overflow: auto;
+	padding: 10px;
+	border: 1px solid;
+	border-radius: 4px;
+	outline: 0;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: left;
+}
+
+.rtl .ptk-panel {
+	text-align: right;
+}
+
+/* Buttons of phpBB set their own display, which would show hidden ones */
+.ptk-panel[hidden],
+.ptk-panel [hidden] {
+	display: none !important;
+}
+
+.ptk-panel p {
+	margin: 0 0 8px;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.ptk-panel .ptk-panel-title {
+	font-weight: bold;
+}
+
+.ptk-panel .ptk-panel-message:empty {
+	margin: 0;
+}
+
+.ptk-panel .ptk-panel-message {
+	font-style: italic;
+}
+
+.ptk-panel .ptk-panel-help {
+	margin: 10px 0 0;
+	font-size: 12px;
+	opacity: 0.85;
+}
+
+.ptk-images-usage {
+	display: block;
+	font-weight: bold;
+}
+
+/* Templates: a list, then the fields of the one chosen */
+
+.ptk-options {
+	margin: 0 -10px;
+	list-style: none;
+}
+
+.ptk-option {
+	display: block;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: inherit;
+	cursor: pointer;
+}
+
+.ptk-option:hover,
+.ptk-option:focus-visible {
+	background-color: rgba(127, 127, 127, 0.2);
+}
+
+.ptk-fields-list {
+	margin-bottom: 10px;
+}
+
+.ptk-fields label {
+	display: block;
+	margin: 6px 0 2px;
+	color: inherit;
+}
+
+.ptk-fields .inputbox {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	padding: 5px 6px;
+	border: 1px solid rgba(127, 127, 127, 0.5);
+	border-radius: 3px;
+	background: transparent;
+	color: inherit;
+}
+
+/* Images of the member */
+
+.ptk-images-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+	gap: 8px;
+	margin: 0 0 8px;
+	list-style: none;
+}
+
+.ptk-images-list li {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid rgba(127, 127, 127, 0.35);
+	border-radius: 4px;
+}
+
+.ptk-images-insert,
+.ptk-images-remove {
+	display: block;
+	width: 100%;
+	padding: 5px 4px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.ptk-images-insert img {
+	display: block;
+	width: 100%;
+	height: 70px;
+	margin-bottom: 4px;
+	object-fit: contain;
+}
+
+.ptk-images-remove {
+	margin-top: auto;
+	border-top: 1px solid rgba(127, 127, 127, 0.35);
+}
+
+.ptk-images-remove .icon {
+	margin-right: 3px;
+	font-size: 13px;
+}
+
+.ptk-images-insert:hover,
+.ptk-images-remove:hover {
+	background-color: rgba(127, 127, 127, 0.2);
+}
+
+.ptk-images-remove.ptk-images-sure {
+	background-color: #c62828;
+	color: #ffffff;
+}
+
+.ptk-option:focus-visible,
+.ptk-images-insert:focus-visible,
+.ptk-images-remove:focus-visible,
+.ptk-status-close:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+/* Small screens: larger targets, and fields large enough not to be zoomed in by the browser */
+
+@media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
+	.ptk-option {
+		padding: 11px 10px;
+	}
+
+	.ptk-images-insert,
+	.ptk-images-remove {
+		padding: 8px 4px;
+	}
+
+	.ptk-fields .inputbox {
+		font-size: 16px;
+	}
+}

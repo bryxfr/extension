@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.1.14
+
+- **Modèles de messages**, **Importer une image** et **Mes images** sont des boutons de la barre d’outils de l’éditeur, avec le même aspect que les autres (issue #82) : dans l’éditeur visuel, en mode visuel comme en BBCode, et dans la barre de phpBB quand l’éditeur visuel est désactivé. Les lignes de boutons et d’explications au-dessus de l’éditeur disparaissent.
+- Les modèles et les images s’ouvrent dans un panneau sous leur bouton, qui se ferme après l’insertion. Sur téléphone, il prend la largeur de l’éditeur. Au clavier : Échap pour fermer, flèches pour se déplacer.
+- Réponse rapide : un bouton « Modèles de messages » ouvre le même panneau, à la place de la liste.
+- Une image collée ou glissée dans l’éditeur visuel est importée. Avant, elle était collée dans le message sous une forme que phpBB refuse, ou ignorée.
+- Un refus s’affiche sous la barre d’outils avec le nom du fichier et reste jusqu’à sa fermeture. Quand plusieurs images sont importées, le message de l’une n’efface plus celui d’une autre. Un fichier qui n’est pas une image est signalé au lieu d’être ignoré.
+- La barre d’outils de l’éditeur visuel s’utilise au clavier : Tab, flèches, Entrée.
+- Les boutons d’image ne sont pas proposés là où la balise `[img]` est interdite, ni affichés sans JavaScript.
+- Après la mise à jour : vider le cache de phpBB. D’ici là, l’ancienne présentation reste affichée et fonctionne ; `images.js`, `models.js` et `models.css` ne sont gardés que pour elle.
+
 ## 1.1.13
 
 - Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).

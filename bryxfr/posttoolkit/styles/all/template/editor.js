@@ -95,6 +95,9 @@
 	/** Buttons of the board's own BBCodes, by command name: their tag */
 	var BOARD_TAGS = {};
 
+	/** Tools of the extension (templates, images), by command name: their button in the toolbar of phpBB */
+	var TOOLS = {};
+
 	/**
 	 * An icon of Font Awesome.
 	 *
@@ -149,6 +152,9 @@
 						label.insertBefore(icon('tag'), label.firstChild);
 
 						return label;
+					}
+					if (TOOLS[command]) {
+						return TOOLS[command].querySelector('.icon').cloneNode(true);
 					}
 
 					return null;
@@ -542,6 +548,18 @@
 			}));
 			command.get('ptkboard' + button.id).tooltip = button.title;
 		});
+
+		// Tools of the extension, which act from the button pressed
+		Array.prototype.forEach.call(document.querySelectorAll('#format-buttons .ptk-tool'), function (button) {
+			var tool = button.getAttribute('data-ptk-tool');
+
+			TOOLS['ptktool_' + tool] = button;
+
+			command.set('ptktool_' + tool, both(function (caller) {
+				window.bryxfrPosttoolkit.run(tool, caller);
+			}));
+			command.get('ptktool_' + tool).tooltip = button.title;
+		});
 	}
 
 	/**
@@ -592,8 +610,9 @@
 			})),
 			pick([['bulletlist', true], ['orderedlist', true], ['table', offered.indexOf('table') !== -1],
 				['horizontalrule', offered.indexOf('hr') !== -1]]),
-			pick([['quote', flags.quote === '1'], ['code', true], ['image', flags.img === '1'],
-				['link', flags.url === '1'], ['unlink', flags.url === '1'], ['email', flags.url === '1']])
+			pick([['ptktool_models', TOOLS.ptktool_models], ['quote', flags.quote === '1'], ['code', true]]),
+			pick([['image', flags.img === '1'], ['ptktool_upload', TOOLS.ptktool_upload], ['ptktool_images', TOOLS.ptktool_images]]),
+			pick([['link', flags.url === '1'], ['unlink', flags.url === '1'], ['email', flags.url === '1']])
 		];
 
 		// The BBCodes of the box, group by group, then those of the board
@@ -617,15 +636,15 @@
 	 * Styles the content of the editor like the posts, in the colours of the page.
 	 *
 	 * @param {Object}		editor
+	 * @param {HTMLElement}	container	Frame of the editor
 	 * @param {HTMLElement}	textarea
 	 * @param {string}		base		Address of the stylesheets of the extension
 	 * @param {string}		version		Version of the assets
 	 */
-	function styleContent(editor, textarea, base, version) {
+	function styleContent(editor, container, textarea, base, version) {
 		var body = editor.getBody();
 		var doc = body.ownerDocument;
 		var page = window.getComputedStyle(textarea);
-		var container = textarea.parentNode.querySelector('.sceditor-container');
 		var sheets = [base + 'posttoolkit.css'];
 		var awesome = document.querySelector('link[href*="font-awesome"]');
 
@@ -641,11 +660,9 @@
 			doc.head.insertBefore(link, doc.head.querySelector('link'));
 		});
 
-		if (container) {
-			container.style.setProperty('--ptk-ed-bg', page.backgroundColor);
-			container.style.setProperty('--ptk-ed-fg', page.color);
-			container.style.setProperty('--ptk-ed-border', page.borderTopColor);
-		}
+		container.style.setProperty('--ptk-ed-bg', page.backgroundColor);
+		container.style.setProperty('--ptk-ed-fg', page.color);
+		container.style.setProperty('--ptk-ed-border', page.borderTopColor);
 
 		doc.documentElement.style.colorScheme = window.getComputedStyle(document.documentElement).colorScheme || 'normal';
 		body.style.color = page.color;
@@ -744,6 +761,61 @@
 	}
 
 	/**
+	 * Makes the toolbar usable from the keyboard: one stop with Tab, then the arrows, Enter and Space.
+	 *
+	 * @param {HTMLElement} container
+	 */
+	function setupKeyboard(container) {
+		var toolbar = container.querySelector('.sceditor-toolbar');
+		var buttons = Array.prototype.slice.call(toolbar.querySelectorAll('.sceditor-button'));
+
+		toolbar.setAttribute('role', 'toolbar');
+		buttons.forEach(function (button, index) {
+			var tool = TOOLS[button.getAttribute('data-sceditor-command')];
+
+			button.setAttribute('role', 'button');
+			button.setAttribute('aria-label', button.title.split('\n')[0]);
+			button.tabIndex = index === 0 ? 0 : -1;
+			if (tool && tool.hasAttribute('aria-haspopup')) {
+				button.setAttribute('aria-haspopup', tool.getAttribute('aria-haspopup'));
+				button.setAttribute('aria-expanded', 'false');
+			}
+		});
+
+		toolbar.addEventListener('keydown', function (event) {
+			var index = buttons.indexOf(event.target);
+			var last = buttons.length - 1;
+			var next = {
+				ArrowRight: index === last ? 0 : index + 1,
+				ArrowLeft: index === 0 ? last : index - 1,
+				Home: 0,
+				End: last
+			}[event.key];
+
+			if (index === -1) {
+				return;
+			}
+
+			if (next !== undefined) {
+				event.preventDefault();
+				buttons[next].focus();
+			} else if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				event.target.click();
+			}
+		});
+
+		// Tab comes back to the last button used
+		toolbar.addEventListener('focusin', function (event) {
+			if (buttons.indexOf(event.target) !== -1) {
+				buttons.forEach(function (button) {
+					button.tabIndex = button === event.target ? 0 : -1;
+				});
+			}
+		});
+	}
+
+	/**
 	 * Hides the buttons of phpBB: the toolbar of the editor has them all, the board's own BBCodes included.
 	 */
 	function hideButtons() {
@@ -799,10 +871,16 @@
 		});
 
 		var editor = window.sceditor.instance(textarea);
+		var container = textarea.parentNode.querySelector('.sceditor-container');
 
-		styleContent(editor, textarea, base, version);
+		styleContent(editor, container, textarea, base, version);
 		bridge(editor, textarea);
+		setupKeyboard(container);
 		hideButtons();
+
+		if (window.bryxfrPosttoolkit) {
+			window.bryxfrPosttoolkit.adopt(container, editor.getBody().ownerDocument);
+		}
 	}
 
 	if (document.readyState === 'loading') {

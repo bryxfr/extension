@@ -1,5 +1,8 @@
 /**
  * Post Toolkit: loads the chosen template, asks for its fields, then inserts it in the editor.
+ *
+ * Replaced by tools_models.js. Only used by the pages the board compiled before version 1.1.14, until its cache is purged:
+ * to remove in a next version.
  */
 (function () {
 	'use strict';

@@ -1,5 +1,8 @@
 /**
  * Post Toolkit: sends images chosen, pasted or dropped in the editor, then inserts their BBCode.
+ *
+ * Replaced by tools_images.js. Only used by the pages the board compiled before version 1.1.14, until its cache is purged:
+ * to remove in a next version.
  */
 (function () {
 	'use strict';

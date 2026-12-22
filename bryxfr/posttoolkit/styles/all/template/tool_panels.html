@@ -1,0 +1,43 @@
+<div class="ptk-status">
+	<i class="icon fa fa-fw" aria-hidden="true"></i>
+	<span class="ptk-status-text" role="status" aria-live="polite"></span>
+	<button type="button" class="ptk-status-close" title="{{ lang('CLOSE_WINDOW') }}"><i class="icon fa fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('CLOSE_WINDOW') }}</span></button>
+</div>
+{% if S_BRYXFR_POSTTOOLKIT_MODELS %}
+	<div class="ptk-panel ptk-models" role="dialog" aria-labelledby="ptk-models-title" tabindex="-1" hidden data-failed="{{ lang('BRYXFR_POSTTOOLKIT_MODELS_FAILED')|e('html_attr') }}">
+		<p class="ptk-panel-title" id="ptk-models-title">{{ lang('BRYXFR_POSTTOOLKIT_MODELS_CHOOSE') }}</p>
+		<p class="ptk-panel-message" role="status" aria-live="polite"></p>
+		<ul class="ptk-options">
+			{% for model in bryxfr_posttoolkit_models %}
+				<li><button type="button" class="ptk-option" data-url="{{ model.U_CONTENT }}">{{ model.TITLE }}</button></li>
+			{% endfor %}
+		</ul>
+		<div class="ptk-fields" hidden>
+			<p>{{ lang('BRYXFR_POSTTOOLKIT_MODELS_FIELDS') }} <strong class="ptk-fields-title"></strong></p>
+			<div class="ptk-fields-list"></div>
+			<button type="button" class="button ptk-fields-insert">{{ lang('BRYXFR_POSTTOOLKIT_MODELS_INSERT') }}</button>
+			<button type="button" class="button button-secondary ptk-fields-cancel">{{ lang('CANCEL') }}</button>
+		</div>
+	</div>
+{% endif %}
+{% if S_BRYXFR_POSTTOOLKIT_IMAGES and S_BBCODE_IMG %}
+	<div class="ptk-panel ptk-images" role="dialog" aria-labelledby="ptk-images-title" tabindex="-1" hidden data-upload="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_UPLOAD }}" data-list="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_PANEL }}" data-delete="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_DELETE }}" data-max="{{ BRYXFR_POSTTOOLKIT_IMAGES_FILE_LIMIT }}" data-colon="{{ lang('COLON')|e('html_attr') }}" data-sending="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SENDING')|e('html_attr') }}" data-sent="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SENT')|e('html_attr') }}" data-failed="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_FAILED')|e('html_attr') }}" data-invalid="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_INVALID')|e('html_attr') }}" data-too-big="{{ BRYXFR_POSTTOOLKIT_IMAGES_TOO_BIG|e('html_attr') }}" data-confirm="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_DELETE_SURE')|e('html_attr') }}" data-error="{{ lang('AJAX_ERROR_TEXT')|e('html_attr') }}">
+		<p class="ptk-panel-title" id="ptk-images-title">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE') }}</p>
+		<p class="ptk-panel-message" role="status" aria-live="polite"></p>
+		<input type="file" class="ptk-images-file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden />
+		<p class="ptk-images-none" hidden>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_NONE') }}</p>
+		<ul class="ptk-images-list"></ul>
+		<button type="button" class="button button-secondary ptk-images-more" hidden>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MORE') }}</button>
+		<p class="ptk-panel-help">
+			<span class="ptk-images-usage"></span>
+			{{ BRYXFR_POSTTOOLKIT_IMAGES_HELP }}
+			<a href="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_MINE }}" target="_blank" rel="noopener">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ALL_MINE') }}</a>
+		</p>
+		<template class="ptk-images-item">
+			<li>
+				<button type="button" class="ptk-images-insert"><img src="" alt="" loading="lazy" /><span>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_INSERT') }}</span></button>
+				<button type="button" class="ptk-images-remove" title="{{ lang('DELETE') }}"><i class="icon fa fa-trash fa-fw" aria-hidden="true"></i><span>{{ lang('DELETE') }}</span></button>
+			</li>
+		</template>
+	</div>
+{% endif %}

@@ -1,0 +1,17 @@
+{% INCLUDECSS '@bryxfr_posttoolkit/tools.css' %}
+{% INCLUDEJS '@bryxfr_posttoolkit/tools.js' %}
+{% if S_BRYXFR_POSTTOOLKIT_MODELS %}
+	{% INCLUDEJS '@bryxfr_posttoolkit/tools_models.js' %}
+	<button type="button" class="button button-secondary{{ S_BBCODE_ALLOWED ? ' button-icon-only' }} ptk-tool" data-ptk-tool="models" title="{{ lang('BRYXFR_POSTTOOLKIT_MODELS') }}" aria-haspopup="dialog" aria-expanded="false">
+		<i class="icon fa fa-file-text-o fa-fw" aria-hidden="true"></i><span{{ S_BBCODE_ALLOWED ? ' class="sr-only"' }}>{{ lang('BRYXFR_POSTTOOLKIT_MODELS') }}</span>
+	</button>
+{% endif %}
+{% if S_BRYXFR_POSTTOOLKIT_IMAGES and S_BBCODE_IMG %}
+	{% INCLUDEJS '@bryxfr_posttoolkit/tools_images.js' %}
+	<button type="button" class="button button-icon-only ptk-tool" data-ptk-tool="upload" title="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SEND') }}&#10;{{ BRYXFR_POSTTOOLKIT_IMAGES_HELP }}">
+		<i class="icon fa fa-upload fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SEND') }}</span>
+	</button>
+	<button type="button" class="button button-icon-only ptk-tool" data-ptk-tool="images" title="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE') }}" aria-haspopup="dialog" aria-expanded="false">
+		<i class="icon fa fa-folder-open-o fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE') }}</span>
+	</button>
+{% endif %}

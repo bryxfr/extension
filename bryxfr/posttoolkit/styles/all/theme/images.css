@@ -1,19 +1,4 @@
-/* Post Toolkit: hosted images */
-.bryxfr-posttoolkit-images {
-	margin: 4px 0 6px;
-}
-
-.bryxfr-posttoolkit-images-status {
-	margin-left: 6px;
-	font-style: italic;
-}
-
-.bryxfr-posttoolkit-images-help {
-	margin-top: 2px;
-	font-size: 0.9em;
-	opacity: 0.8;
-}
-
+/* Post Toolkit: page of the hosted images of the member */
 .bryxfr-posttoolkit-images-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -64,6 +49,25 @@
 .bryxfr-posttoolkit-images-grid .button {
 	box-sizing: border-box;
 	width: 100%;
+}
+
+/**
+ * The rest is replaced by tools.css. Only used by the pages the board compiled before version 1.1.14, until its
+ * cache is purged: to remove in a next version.
+ */
+.bryxfr-posttoolkit-images {
+	margin: 4px 0 6px;
+}
+
+.bryxfr-posttoolkit-images-status {
+	margin-left: 6px;
+	font-style: italic;
+}
+
+.bryxfr-posttoolkit-images-help {
+	margin-top: 2px;
+	font-size: 0.9em;
+	opacity: 0.8;
 }
 
 /* Buttons of phpBB set their own display, which would show hidden ones */
