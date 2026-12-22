@@ -73,19 +73,13 @@ class generator
 	}
 
 	/**
-	 * Whether the sitemap is served. Until the migration v103_settings has run, the former Sitemap extension may still
-	 * be enabled: its addresses, which reach this extension first, are then served from its settings.
+	 * Whether the sitemap is served.
 	 *
 	 * @return bool
 	 */
 	public function is_enabled()
 	{
-		if (!isset($this->config[self::ENABLED]))
-		{
-			return isset($this->config[self::CONFIG_PREFIX . 'urls_per_file']);
-		}
-
-		return (bool) $this->config[self::ENABLED];
+		return !empty($this->config[self::ENABLED]);
 	}
 
 	/**

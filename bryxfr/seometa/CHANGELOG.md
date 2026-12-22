@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Fin de la fusion : les dossiers des extensions SEO Urls, Sitemap et Robots sont supprimés du dépôt (issue #65). Le code qui servait seulement pendant le passage est retiré.
+
 ## 1.0.3
 
 - SEO Meta reprend les extensions SEO Urls (1.0.8), Sitemap (1.0.2) et Robots (1.0.3) (issue #65). Adresses, redirections, règles du `.htaccess`, plan du site et `robots.txt` ne changent pas.

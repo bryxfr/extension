@@ -1,9 +1,0 @@
-bryxfr_sitemap_index:
-    path: /sitemap.xml
-    defaults: { _controller: bryxfr.sitemap.controller:index }
-
-bryxfr_sitemap_page:
-    path: /sitemap-{page}.xml
-    defaults: { _controller: bryxfr.sitemap.controller:page }
-    requirements:
-        page: '[1-9]\d{0,5}'

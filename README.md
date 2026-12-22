@@ -22,10 +22,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/postmodels/`      | `bryxfr/postmodels`      | Post Templates    |
 | `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
-| `bryxfr/robots/`          | `bryxfr/robots`          | Robots            |
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
-| `bryxfr/seourls/`         | `bryxfr/seourls`         | SEO Urls          |
-| `bryxfr/sitemap/`         | `bryxfr/sitemap`         | Sitemap           |
 | `bryxfr/sitemenu/`        | `bryxfr/sitemenu`        | Site Menu         |
 | `bryxfr/theme/`           | `bryxfr/theme`           | Theme Editor      |
 | `bryxfr/whois/`           | `bryxfr/whois`           | Whois             |
@@ -40,7 +37,7 @@ seulement celles qui sont nommées :
 
 ```sh
 php tools/check.php                  # toutes les extensions
-php tools/check.php badges seourls   # seulement celles-ci
+php tools/check.php badges seometa   # seulement celles-ci
 ```
 
 | Contrôle   | Contenu                                                                  |
@@ -169,7 +166,7 @@ phpBB : chaque extension du dépôt (y compris une nouvelle) est disponible sans
 reconstruire l’image :
 
 ```sh
-docker compose exec -u www-data phpbb php bin/phpbbcli.php extension:enable bryxfr/seourls
+docker compose exec -u www-data phpbb php bin/phpbbcli.php extension:enable bryxfr/seometa
 docker compose exec -u www-data phpbb php bin/phpbbcli.php cache:purge
 ```
 

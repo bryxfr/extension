@@ -91,7 +91,7 @@ Ces règles s’appliquent à tout agent ou toute personne qui modifie ce dépô
   phpBB isolé, compatible avec les versions déclarées dans son
   `composer.json`. Valider chaque manifeste depuis le dossier de l’extension.
 * Pour chaque extension concernée, notamment `bryxfr/autopolls`,
-  `bryxfr/recyclebin` et `bryxfr/seourls`, tester l’installation,
+  `bryxfr/recyclebin` et `bryxfr/seometa`, tester l’installation,
   l’activation, la désactivation, la mise à jour, les migrations et la
   suppression des données sur une base jetable.
 * Vérifier les fonctionnalités propres à l’extension, ses permissions, ses

@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.63] - 2026-12-22
+
+### Supprimé
+Extensions `bryxfr/seourls`, `bryxfr/sitemap` et `bryxfr/robots`, reprises par SEO Meta (seometa 1.0.4, issue #65).
+
 ## [0.0.62] - 2026-12-22
 
 ### Modifié

@@ -1,6 +1,6 @@
 # phpBB extensions test environment (Claude cloud, GitHub Codespaces, local computer)
 #
-# The bryxfr/ folder of the repository (autopolls, recyclebin, seourls...) is
+# The bryxfr/ folder of the repository (autopolls, recyclebin, seometa...) is
 # mounted live as ext/bryxfr/: a change is visible without rebuilding the image.
 #
 # Services:

@@ -33,7 +33,7 @@ Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le se
 ## Passage depuis SEO Urls, Sitemap et Robots
 
 1. Sauvegarder la base de données du forum.
-2. Envoyer SEO Meta 1.0.3 **sans supprimer** les dossiers `seourls`, `sitemap` et `robots`, et **sans désactiver** ces trois extensions.
+2. Envoyer SEO Meta 1.0.3 ou supérieure **sans supprimer** les dossiers `seourls`, `sitemap` et `robots`, et **sans désactiver** ces trois extensions.
 3. Gestion des extensions : désactiver **SEO Meta**, puis l’activer de nouveau.
 4. Supprimer ensuite les trois anciens dossiers.
 
