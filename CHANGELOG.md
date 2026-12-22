@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.73] - 2026-12-22
+
+### Supprimé
+Extension `bryxfr/activity24hours`, reprise par Home Panel (homepage 1.0.8, issue #70).
+
 ## [0.0.72] - 2026-12-22
 
 ### Supprimé
