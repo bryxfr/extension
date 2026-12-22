@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).
+- Liste « Qui a réagi ? » : même style pour les filtres, avec les couleurs du forum ou de Theme Editor.
+
 ## 1.0.1
 
 - Une page pour l’extension : ACP › Extensions › Bryxfr › **Member Toolkit**, avec les onglets Avatars, Niveaux et badges, Réactions (issue #78). Les réglages quittent les Paramètres des avatars et les Fonctionnalités du forum ; leurs valeurs ne changent pas.

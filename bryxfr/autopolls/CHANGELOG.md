@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.24
+
+- Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.
+
 ## 1.0.23
 
 - Page de l’ACP à la présentation commune des extensions bryxfr (issue #78). Les réglages ne changent pas.

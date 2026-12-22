@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.1.12
+
+- Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).
+
 ## 1.1.11
 
 - Une seule page pour l’extension : ACP › Extensions › Bryxfr › **Post Toolkit**, avec les onglets BBCodes, Images, Mentions, Modèles et Historique des modifications (issue #78). Elle remplace les trois entrées du menu, et les réglages des mentions et de l’historique quittent les Paramètres des messages. Les valeurs et les permissions ne changent pas : chaque onglet garde la sienne.

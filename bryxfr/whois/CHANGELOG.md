@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.
+
 ## 1.0.3
 
 - Une page pour ses réglages : ACP › Extensions › Bryxfr › **Whois** (issue #78). Les limites par heure quittent les Paramètres de sécurité ; leurs valeurs et la permission demandée (`a_server`) ne changent pas.

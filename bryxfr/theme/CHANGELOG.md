@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.10
+
+- Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).
+
 ## 1.0.9
 
 - Pages de l’ACP à la présentation commune des extensions bryxfr : mêmes onglets, cartes et boutons (issue #78). Les thèmes et leurs brouillons ne changent pas.

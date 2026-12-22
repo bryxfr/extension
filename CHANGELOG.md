@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.81] - 2026-12-22
+
+### Modifié
+Onglets des pages d’administration redessinés dans la présentation commune des 11 extensions, dont chacune gagne une version corrective (issue #79). Les filtres de « Qui a réagi ? » (Member Toolkit 1.0.2) prennent le même style.
+
 ## [0.0.80] - 2026-12-22
 
 ### Ajouté

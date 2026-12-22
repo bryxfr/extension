@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.9
+
+- Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).
+
 ## 1.0.8
 
 - Une seule page pour l’extension : ACP › Extensions › Bryxfr › **SEO Suite**, avec les onglets Balises et images, Adresses lisibles, Plan du site et Robots (issue #78). Elle remplace les deux entrées du menu, et les réglages des balises, des images et du plan du site quittent les Paramètres du forum. Les valeurs et les permissions ne changent pas : chaque onglet garde la sienne.

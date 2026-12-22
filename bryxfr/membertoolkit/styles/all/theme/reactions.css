@@ -170,32 +170,53 @@ button.bryxfr-mtk-reactions-item:focus {
 	font-size: 0.9em;
 }
 
+/* Filters of the list: a bar of buttons in the colours of the style, the chosen one filled */
 .bryxfr-mtk-reactions-tabs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
-	margin: 10px 0;
+	gap: 4px;
+	width: fit-content;
+	margin: 12px 0;
+	padding: 4px;
+	border: 1px solid rgba(128, 128, 128, 0.3);
+	border-radius: 9px;
 	list-style: none;
 }
 
 .bryxfr-mtk-reactions-tabs a {
 	display: inline-block;
-	padding: 5px 14px;
-	border: 1px solid rgba(128, 128, 128, 0.35);
-	border-radius: 15px;
+	padding: 6px 14px;
+	border-radius: 6px;
 	font-size: 1.1em;
 	text-decoration: none;
+	transition: background-color 0.15s;
 }
 
 .bryxfr-mtk-reactions-tabs a:hover {
-	border-color: currentColor;
+	background-color: rgba(128, 128, 128, 0.15);
 	text-decoration: none;
 }
 
+.bryxfr-mtk-reactions-tabs a:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
 .bryxfr-mtk-reactions-tabs .bryxfr-mtk-reactions-active a {
-	border-color: currentColor;
-	background-color: rgba(128, 128, 128, 0.12);
+	background-color: var(--bryxfr-theme-link, #105289);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	color: var(--bryxfr-theme-wrap, #ffffff);
 	font-weight: bold;
+}
+
+.bryxfr-mtk-reactions-tabs .bryxfr-mtk-reactions-active a:focus-visible {
+	outline-color: var(--bryxfr-theme-link, #105289);
+}
+
+@media (forced-colors: active) {
+	.bryxfr-mtk-reactions-tabs .bryxfr-mtk-reactions-active a {
+		outline: 2px solid Highlight;
+	}
 }
 
 .bryxfr-mtk-reactions-table th,
@@ -211,7 +232,8 @@ button.bryxfr-mtk-reactions-item:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.bryxfr-mtk-reactions-choice {
+	.bryxfr-mtk-reactions-choice,
+	.bryxfr-mtk-reactions-tabs a {
 		transition: none;
 	}
 }

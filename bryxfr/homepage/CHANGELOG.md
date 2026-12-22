@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.10
+
+- Fichiers communs des pages d’administration mis à jour avec les autres extensions (issue #79). Cette page n’a pas d’onglets : rien ne change à l’affichage.
+
 ## 1.0.9
 
 - Panneau de l’index : couleurs de Theme Editor quand un thème en règle, coins et ombres plus légers, et un bloc seul sur sa ligne prend toute la largeur (issue #78).
