@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Une page pour ses réglages : ACP › Extensions › Bryxfr › **Whois** (issue #78). Les limites par heure quittent les Paramètres de sécurité ; leurs valeurs et la permission demandée (`a_server`) ne changent pas.
+- Page de recherche : champ et bouton sur une ligne, fiche en liste lisible sur téléphone.
+- Migration `v103_page`. À faire après la mise à jour : désactiver puis activer Whois dans l’ACP.
+
 ## 1.0.2
 
 - Lien **Whois** dans les liens rapides de la barre de navigation, pour les utilisateurs qui ont accès à la page.

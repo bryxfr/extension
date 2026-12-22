@@ -1,0 +1,62 @@
+/* Whois: lookup page. The panels keep the colours of the style. */
+.bryxfr-whois-form label {
+	display: block;
+	font-size: 1.2em;
+	font-weight: bold;
+}
+
+.bryxfr-whois-search {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.bryxfr-whois-search .inputbox {
+	flex: 1 1 220px;
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 480px;
+	padding: 6px 8px;
+	border-radius: 4px;
+}
+
+.bryxfr-whois-list {
+	margin: 0.5em 0 1.5em;
+	font-size: 1.1em;
+}
+
+.bryxfr-whois-list > div {
+	display: grid;
+	grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr);
+	gap: 4px 16px;
+	padding: 7px 0;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.bryxfr-whois-list > div:last-child {
+	border-bottom: 0;
+}
+
+.bryxfr-whois-list dt {
+	font-weight: bold;
+}
+
+.bryxfr-whois-list dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+#bryxfr-whois-text {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	margin: 0.5em 0;
+	border-radius: 4px;
+}
+
+@media (max-width: 700px) {
+	.bryxfr-whois-list > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

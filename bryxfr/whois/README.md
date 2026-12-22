@@ -11,7 +11,7 @@ Recherche Whois moderne (RDAP) d’un nom de domaine ou d’une adresse IP, pour
 
 1. Copier l’extension dans `ext/bryxfr/whois/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Whois**.
-3. ACP › Configuration du serveur › Paramètres de sécurité, section **Recherches Whois** : limites par heure.
+3. ACP › Extensions › Bryxfr › **Whois** : limites par heure (permission `a_server`).
 
 ## Fonctionnement
 

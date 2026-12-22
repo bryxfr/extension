@@ -52,10 +52,4 @@ $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS_COPIED'			=> 'Résumé copié.',
 	'BRYXFR_WHOIS_TEXT'				=> 'Résumé à copier',
 	'BRYXFR_WHOIS_SOURCE'			=> 'Source : %1$s, consultée le %2$s.',
-
-	'ACP_BRYXFR_WHOIS'						=> 'Recherches Whois',
-	'ACP_BRYXFR_WHOIS_USER_LIMIT'			=> 'Recherches par utilisateur et par heure',
-	'ACP_BRYXFR_WHOIS_USER_LIMIT_EXPLAIN'	=> 'Les résultats gardés en cache (six heures) ne sont pas comptés.',
-	'ACP_BRYXFR_WHOIS_BOARD_LIMIT'			=> 'Recherches par heure pour tout le forum',
-	'ACP_BRYXFR_WHOIS_BOARD_LIMIT_EXPLAIN'	=> 'Évite que le forum soit bloqué par les registres.',
 ));

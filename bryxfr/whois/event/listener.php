@@ -14,7 +14,7 @@ use bryxfr\whois\lookup;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Permission, settings and the links that lead to the lookup page.
+ * Permission and the links that lead to the lookup page.
  */
 class listener implements EventSubscriberInterface
 {
@@ -79,7 +79,6 @@ class listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.permissions'					=> 'add_permission',
-			'core.acp_board_config_edit_add'	=> 'add_acp_settings',
 			'core.viewonline_modify_user_row'	=> 'link_viewonline',
 			'core.mcp_post_template_data'		=> 'link_mcp_post',
 			'core.get_logs_modify_entry_data'	=> 'link_log_entry',
@@ -99,30 +98,6 @@ class listener implements EventSubscriberInterface
 		$permissions = $event['permissions'];
 		$permissions['u_bryxfr_whois'] = array('lang' => 'ACL_U_BRYXFR_WHOIS', 'cat' => 'misc');
 		$event['permissions'] = $permissions;
-	}
-
-	/**
-	 * ACP › Server configuration › Security settings: lookup limits.
-	 *
-	 * @param \phpbb\event\data $event
-	 * @return void
-	 */
-	public function add_acp_settings($event)
-	{
-		if ($event['mode'] !== 'security')
-		{
-			return;
-		}
-
-		$this->language->add_lang('common', 'bryxfr/whois');
-
-		$display_vars = $event['display_vars'];
-		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
-			'legend_bryxfr_whois'						=> 'ACP_BRYXFR_WHOIS',
-			lookup::CONFIG_PREFIX . 'user_limit'		=> array('lang' => 'ACP_BRYXFR_WHOIS_USER_LIMIT', 'validate' => 'int:1:1000', 'type' => 'number:1:1000', 'explain' => true),
-			lookup::CONFIG_PREFIX . 'board_limit'		=> array('lang' => 'ACP_BRYXFR_WHOIS_BOARD_LIMIT', 'validate' => 'int:1:10000', 'type' => 'number:1:10000', 'explain' => true),
-		), array('before' => 'legend2'));
-		$event['display_vars'] = $display_vars;
 	}
 
 	/**
