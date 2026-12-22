@@ -1,0 +1,8 @@
+<ul class="bryxfr-mtk-reactions-who-list">
+	{% for group in bryxfr_mtk_reactions_who %}
+		<li><span class="bryxfr-mtk-reactions-who-head"><span aria-hidden="true">{{ group.EMOJI }}</span> {{ group.LABEL }} ({{ group.COUNT }}){{ lang('COLON') }}</span> {{ group.NAMES }}{% if group.OTHERS %} {{ group.OTHERS }}{% endif %}</li>
+	{% else %}
+		<li>{{ lang('BRYXFR_MTK_REACTIONS_NONE') }}</li>
+	{% endfor %}
+</ul>
+<p><a href="{{ U_BRYXFR_MTK_REACTIONS_ALL }}">{{ lang('BRYXFR_MTK_REACTIONS_WHO_ALL') }}</a></p>

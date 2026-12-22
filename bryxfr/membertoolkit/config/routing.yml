@@ -1,0 +1,16 @@
+bryxfr_membertoolkit_badges:
+    path: /badges
+    defaults: { _controller: bryxfr.membertoolkit.badges.controller:page }
+
+bryxfr_membertoolkit_reactions_react:
+    path: /reactions/{post_id}/react
+    defaults: { _controller: bryxfr.membertoolkit.reactions.controller:react }
+    methods: [POST]
+    requirements:
+        post_id: \d+
+
+bryxfr_membertoolkit_reactions_who:
+    path: /reactions/{post_id}
+    defaults: { _controller: bryxfr.membertoolkit.reactions.controller:who }
+    requirements:
+        post_id: \d+

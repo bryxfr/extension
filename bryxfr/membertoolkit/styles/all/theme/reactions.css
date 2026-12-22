@@ -1,0 +1,198 @@
+/* Reactions: bar under the posts, most appreciated posts and list of the members. */
+.bryxfr-mtk-reactions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	clear: both;
+	margin: 8px 0 4px;
+	font-size: 1.1em;
+}
+
+.bryxfr-mtk-reactions-form {
+	display: contents;
+}
+
+.bryxfr-mtk-reactions-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bryxfr-mtk-reactions button {
+	margin: 0;
+	color: inherit;
+	font: inherit;
+	background: none;
+	cursor: pointer;
+}
+
+.bryxfr-mtk-reactions-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 8px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 12px;
+	line-height: 1.6;
+	text-decoration: none;
+}
+
+button.bryxfr-mtk-reactions-item:hover,
+button.bryxfr-mtk-reactions-item:focus {
+	border-color: currentColor;
+	text-decoration: none;
+}
+
+.bryxfr-mtk-reactions-own {
+	border-color: currentColor;
+	font-weight: bold;
+}
+
+.bryxfr-mtk-reactions-emoji {
+	font-size: 1.15em;
+}
+
+.bryxfr-mtk-reactions-picker,
+.bryxfr-mtk-reactions-who {
+	position: relative;
+	display: inline-block;
+}
+
+.bryxfr-mtk-reactions-picker summary,
+.bryxfr-mtk-reactions-who summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	cursor: pointer;
+	list-style: none;
+	padding: 1px 6px;
+	border-radius: 12px;
+	line-height: 1.6;
+}
+
+.bryxfr-mtk-reactions-picker summary::-webkit-details-marker,
+.bryxfr-mtk-reactions-who summary::-webkit-details-marker {
+	display: none;
+}
+
+.bryxfr-mtk-reactions-choices {
+	position: absolute;
+	z-index: 10;
+	bottom: 100%;
+	left: 0;
+	display: flex;
+	gap: 2px;
+	padding: 4px 6px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 16px;
+	background-color: #ffffff;
+	background-color: Canvas;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+	white-space: nowrap;
+}
+
+.bryxfr-mtk-reactions-choice {
+	padding: 2px 4px;
+	border: 0;
+	border-radius: 50%;
+	font-size: 1.5em;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: transform 0.1s ease-in-out;
+}
+
+.bryxfr-mtk-reactions-choice:hover,
+.bryxfr-mtk-reactions-choice:focus {
+	transform: scale(1.25);
+	text-decoration: none;
+}
+
+.bryxfr-mtk-reactions-choice.bryxfr-mtk-reactions-own {
+	background-color: rgba(128, 128, 128, 0.2);
+}
+
+.bryxfr-mtk-reactions-who {
+	font-size: 0.9em;
+}
+
+.bryxfr-mtk-reactions-who-panel {
+	position: absolute;
+	z-index: 10;
+	bottom: 100%;
+	left: 0;
+	min-width: 220px;
+	max-width: 360px;
+	padding: 6px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 6px;
+	background-color: #ffffff;
+	background-color: Canvas;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.bryxfr-mtk-reactions-who-list {
+	margin: 0 0 4px;
+	padding: 0;
+	list-style: none;
+}
+
+.bryxfr-mtk-reactions-who-list li {
+	margin-bottom: 3px;
+}
+
+.bryxfr-mtk-reactions-who-head {
+	font-weight: bold;
+}
+
+.bryxfr-mtk-reactions-who-panel p {
+	margin: 0;
+}
+
+.bryxfr-mtk-reactions-busy {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.bryxfr-mtk-reactions-top ol {
+	margin: 0.5em 0 0 1.5em;
+}
+
+.bryxfr-mtk-reactions-top li {
+	margin-bottom: 0.3em;
+}
+
+.bryxfr-mtk-reactions-top-meta {
+	display: block;
+	font-size: 0.9em;
+}
+
+.bryxfr-mtk-reactions-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 10px 0;
+	list-style: none;
+}
+
+.bryxfr-mtk-reactions-tabs a {
+	display: inline-block;
+	padding: 3px 10px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 12px;
+	text-decoration: none;
+}
+
+.bryxfr-mtk-reactions-tabs .bryxfr-mtk-reactions-active a {
+	border-color: currentColor;
+	font-weight: bold;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bryxfr-mtk-reactions-choice {
+		transition: none;
+	}
+}

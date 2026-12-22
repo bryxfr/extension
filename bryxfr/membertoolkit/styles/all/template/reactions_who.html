@@ -1,0 +1,51 @@
+{% include 'overall_header.html' %}
+{% INCLUDECSS '@bryxfr_membertoolkit/reactions.css' %}
+
+<h2>{{ BRYXFR_MTK_REACTIONS_TITLE }}</h2>
+<p><a href="{{ U_BRYXFR_MTK_REACTIONS_POST }}" class="arrow-{S_CONTENT_FLOW_BEGIN}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span>{{ BRYXFR_MTK_REACTIONS_SUBJECT }}</span></a></p>
+
+<ul class="bryxfr-mtk-reactions-tabs">
+	{% for tab in bryxfr_mtk_reactions_tabs %}
+		<li{% if tab.S_ACTIVE %} class="bryxfr-mtk-reactions-active"{% endif %}><a href="{{ tab.U_TAB }}"{% if tab.S_ACTIVE %} aria-current="page"{% endif %}>{% if tab.EMOJI %}<span aria-hidden="true">{{ tab.EMOJI }}</span> {% endif %}{{ tab.LABEL }} ({{ tab.COUNT }})</a></li>
+	{% endfor %}
+</ul>
+
+<div class="action-bar bar-top">
+	<div class="pagination">
+		{{ BRYXFR_MTK_REACTIONS_TOTAL }}
+		{% if pagination %} &bull; {% include 'pagination.html' %}{% endif %}
+	</div>
+</div>
+
+<div class="forumbg forumbg-table">
+	<div class="inner">
+		<table class="table1">
+			<thead>
+				<tr>
+					<th class="name">{{ lang('USERNAME') }}</th>
+					<th>{{ lang('BRYXFR_MTK_REACTIONS_LABEL') }}</th>
+					<th>{{ lang('BRYXFR_MTK_REACTIONS_DATE') }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for row in bryxfr_mtk_reactions_who %}
+					<tr class="{% if loop.index is odd %}bg1{% else %}bg2{% endif %}">
+						<td>{{ row.USERNAME }}</td>
+						<td><span aria-hidden="true">{{ row.EMOJI }}</span> {{ row.LABEL }}</td>
+						<td>{{ row.TIME }}</td>
+					</tr>
+				{% else %}
+					<tr class="bg1"><td colspan="3">{{ lang('BRYXFR_MTK_REACTIONS_NONE') }}</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+{% if pagination %}
+<div class="action-bar bar-bottom">
+	<div class="pagination">{% include 'pagination.html' %}</div>
+</div>
+{% endif %}
+
+{% include 'overall_footer.html' %}

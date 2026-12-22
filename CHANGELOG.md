@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.75] - 2026-12-22
+
+### Modifié
+Avatar Resize et Badges and Levels deviennent une seule extension, Member Toolkit (`bryxfr/membertoolkit` 1.0.0), sans reprise des données des anciennes. Les dossiers `bryxfr/avatarresize` et `bryxfr/badges` sont retirés (issue #73).
+
 ## [0.0.74] - 2026-12-22
 
 ### Modifié

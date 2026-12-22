@@ -1,0 +1,15 @@
+{% if BRYXFR_MTK_BADGES_LEVEL %}
+	<dt>{{ lang('BRYXFR_MTK_BADGES_LEVEL') ~ lang('COLON') }}</dt>
+	<dd>
+		<a href="{{ U_BRYXFR_MTK_BADGES }}" class="bryxfr-mtk-badges-level bryxfr-mtk-badges-level-{{ BRYXFR_MTK_BADGES_LEVEL_KEY }}"><i class="icon fa-star fa-fw" aria-hidden="true"></i><span>{{ BRYXFR_MTK_BADGES_LEVEL }}</span></a>
+		&bull; {{ BRYXFR_MTK_BADGES_POINTS }}{% if BRYXFR_MTK_BADGES_NEXT %} &bull; {{ BRYXFR_MTK_BADGES_NEXT }}{% endif %}
+	</dd>
+	<dt>{{ lang('BRYXFR_MTK_BADGES') ~ lang('COLON') }}</dt>
+	<dd>
+		{% for badge in bryxfr_mtk_badges_profile %}
+			<span class="bryxfr-mtk-badges-badge" title="{{ badge.EXPLAIN }}"><i class="icon fa-{{ badge.ICON }} fa-fw" aria-hidden="true"></i><span>{{ badge.NAME }}</span></span>
+		{% else %}
+			{{ lang('BRYXFR_MTK_BADGES_NONE') }}
+		{% endfor %}
+	</dd>
+{% endif %}

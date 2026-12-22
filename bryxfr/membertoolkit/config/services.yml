@@ -1,0 +1,154 @@
+services:
+    bryxfr.membertoolkit.common_listener:
+        class: bryxfr\membertoolkit\event\common_listener
+        arguments:
+            - '@language'
+        tags:
+            - { name: event.listener }
+
+    # Avatars
+    bryxfr.membertoolkit.resize_listener:
+        class: bryxfr\membertoolkit\event\resize_listener
+        arguments:
+            - '@config'
+            - '@language'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.membertoolkit.thumbnail_listener:
+        class: bryxfr\membertoolkit\event\thumbnail_listener
+        arguments:
+            - '@config'
+            - '@request'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.membertoolkit.console.optimize:
+        class: bryxfr\membertoolkit\console\optimize
+        arguments:
+            - '@user'
+            - '@config'
+            - '%core.root_path%'
+        tags:
+            - { name: console.command }
+
+    # Levels and badges
+    bryxfr.membertoolkit.badges.rules:
+        class: bryxfr\membertoolkit\badges\rules
+        arguments:
+            - '@config'
+
+    bryxfr.membertoolkit.badges.counter:
+        class: bryxfr\membertoolkit\badges\counter
+        arguments:
+            - '@bryxfr.membertoolkit.badges.rules'
+            - '@config'
+            - '@dbal.conn'
+            - '@notification_manager'
+            - '%core.table_prefix%'
+
+    bryxfr.membertoolkit.badges.controller:
+        class: bryxfr\membertoolkit\controller\badges
+        arguments:
+            - '@bryxfr.membertoolkit.badges.rules'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+
+    bryxfr.membertoolkit.badges_listener:
+        class: bryxfr\membertoolkit\event\badges_listener
+        arguments:
+            - '@bryxfr.membertoolkit.badges.rules'
+            - '@bryxfr.membertoolkit.badges.counter'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.membertoolkit.cron.resync:
+        class: bryxfr\membertoolkit\cron\task\resync
+        arguments:
+            - '@config'
+            - '@bryxfr.membertoolkit.badges.counter'
+        calls:
+            - [set_name, [bryxfr.membertoolkit.cron.resync]]
+        tags:
+            - { name: cron.task }
+
+    bryxfr.membertoolkit.notification.type.level:
+        class: bryxfr\membertoolkit\notification\type\level
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_helper, ['@controller.helper']]
+            - [set_language_loader, ['@language.loader']]
+            - [set_config, ['@config']]
+        tags:
+            - { name: notification.type }
+
+    # Reactions
+    bryxfr.membertoolkit.reactions.manager:
+        class: bryxfr\membertoolkit\reactions\manager
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '@notification_manager'
+            - '@user'
+            - '%core.table_prefix%'
+
+    bryxfr.membertoolkit.reactions.bar:
+        class: bryxfr\membertoolkit\reactions\bar
+        arguments:
+            - '@bryxfr.membertoolkit.reactions.manager'
+            - '@controller.helper'
+            - '@language'
+            - '@user'
+            - '@text_formatter.utils'
+
+    bryxfr.membertoolkit.reactions.controller:
+        class: bryxfr\membertoolkit\controller\reactions
+        arguments:
+            - '@bryxfr.membertoolkit.reactions.manager'
+            - '@bryxfr.membertoolkit.reactions.bar'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.membertoolkit.reactions_listener:
+        class: bryxfr\membertoolkit\event\reactions_listener
+        arguments:
+            - '@bryxfr.membertoolkit.reactions.manager'
+            - '@bryxfr.membertoolkit.reactions.bar'
+            - '@config'
+            - '@language'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.membertoolkit.notification.type.reaction:
+        class: bryxfr\membertoolkit\notification\type\reaction
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_user_loader, ['@user_loader']]
+            - [set_config, ['@config']]
+        tags:
+            - { name: notification.type }

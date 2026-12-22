@@ -1,0 +1,94 @@
+/* Member Toolkit: level under the posts, badges on the profiles and levels page. */
+.bryxfr-mtk-badges-level {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 0 6px 0 2px;
+	border-radius: 10px;
+	color: #ffffff;
+	background-color: #8f8f8f;
+	font-weight: bold;
+	line-height: 1.6;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+a.bryxfr-mtk-badges-level:hover,
+a.bryxfr-mtk-badges-level:focus {
+	color: #ffffff;
+	text-decoration: underline;
+}
+
+.bryxfr-mtk-badges-level-member { background-color: #3d7a3d; }
+.bryxfr-mtk-badges-level-regular { background-color: #2b6ca3; }
+.bryxfr-mtk-badges-level-seasoned { background-color: #6a4aa5; }
+.bryxfr-mtk-badges-level-expert { background-color: #b5651d; }
+.bryxfr-mtk-badges-level-legend { background-color: #a31d3d; }
+
+.bryxfr-mtk-badges-post {
+	margin: 2px 0;
+}
+
+.bryxfr-mtk-badges-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	margin: 0 6px 4px 0;
+	white-space: nowrap;
+}
+
+.bryxfr-mtk-badges-rules,
+.bryxfr-mtk-badges-levels {
+	margin: 0.5em 0 0 1.5em;
+}
+
+.bryxfr-mtk-badges-levels li {
+	margin-bottom: 4px;
+}
+
+.bryxfr-mtk-badges-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 10px;
+	margin: 0.5em 0 0;
+	list-style: none;
+}
+
+.bryxfr-mtk-badges-item {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 8px;
+	border: 1px solid rgba(128, 128, 128, 0.3);
+	border-radius: 6px;
+	opacity: 0.75;
+}
+
+.bryxfr-mtk-badges-earned {
+	border-color: currentColor;
+	opacity: 1;
+}
+
+.bryxfr-mtk-badges-icon {
+	font-size: 1.6em;
+}
+
+.bryxfr-mtk-badges-explain,
+.bryxfr-mtk-badges-state {
+	font-size: 0.95em;
+}
+
+.bryxfr-mtk-badges-bar {
+	display: block;
+	overflow: hidden;
+	height: 6px;
+	margin-top: 4px;
+	border-radius: 3px;
+	background-color: rgba(128, 128, 128, 0.25);
+}
+
+.bryxfr-mtk-badges-bar span {
+	display: block;
+	height: 100%;
+	background-color: #3d7a3d;
+}

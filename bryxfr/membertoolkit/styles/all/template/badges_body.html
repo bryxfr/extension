@@ -1,0 +1,63 @@
+{% include 'overall_header.html' %}
+
+<h2>{{ lang('BRYXFR_MTK_BADGES_PAGE') }}</h2>
+<p>{{ lang('BRYXFR_MTK_BADGES_PAGE_EXPLAIN') }}</p>
+
+{% if S_BRYXFR_MTK_BADGES_MEMBER %}
+<div class="panel bg3 bryxfr-mtk-badges-status">
+	<div class="inner">
+		<h3>{{ lang('BRYXFR_MTK_BADGES_STATUS') }}</h3>
+		<p>
+			<span class="bryxfr-mtk-badges-level bryxfr-mtk-badges-level-{{ BRYXFR_MTK_BADGES_LEVEL_KEY }}"><i class="icon fa-star fa-fw" aria-hidden="true"></i><span>{{ BRYXFR_MTK_BADGES_LEVEL }}</span></span>
+			&bull; {{ BRYXFR_MTK_BADGES_POINTS }}{% if BRYXFR_MTK_BADGES_NEXT %} &bull; {{ BRYXFR_MTK_BADGES_NEXT }}{% endif %}
+		</p>
+		<div class="bryxfr-mtk-badges-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ BRYXFR_MTK_BADGES_PERCENT }}"><span style="width: {{ BRYXFR_MTK_BADGES_PERCENT }}%;"></span></div>
+	</div>
+</div>
+{% endif %}
+
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{{ lang('BRYXFR_MTK_BADGES_HOW') }}</h3>
+		<ul class="bryxfr-mtk-badges-rules">
+			{% for rule in bryxfr_mtk_badges_rules %}<li>{{ rule.TEXT }}</li>{% endfor %}
+		</ul>
+	</div>
+</div>
+
+<div class="panel bg2">
+	<div class="inner">
+		<h3>{{ lang('BRYXFR_MTK_BADGES_LEVELS') }}</h3>
+		<ul class="bryxfr-mtk-badges-levels">
+			{% for level in bryxfr_mtk_badges_levels %}
+				<li{% if level.S_CURRENT %} class="bryxfr-mtk-badges-current"{% endif %}>
+					<span class="bryxfr-mtk-badges-level bryxfr-mtk-badges-level-{{ level.KEY }}"><i class="icon fa-star fa-fw" aria-hidden="true"></i><span>{{ level.NAME }}</span></span>
+					{{ level.FROM }}{% if level.S_CURRENT %} &bull; <strong>{{ lang('BRYXFR_MTK_BADGES_CURRENT') }}</strong>{% elseif level.S_REACHED %} &bull; {{ lang('BRYXFR_MTK_BADGES_REACHED') }}{% endif %}
+				</li>
+			{% endfor %}
+		</ul>
+	</div>
+</div>
+
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{{ lang('BRYXFR_MTK_BADGES') }}</h3>
+		<ul class="bryxfr-mtk-badges-list">
+			{% for badge in bryxfr_mtk_badges_badges %}
+				<li class="bryxfr-mtk-badges-item{% if badge.S_EARNED %} bryxfr-mtk-badges-earned{% endif %}">
+					<i class="icon fa-{{ badge.ICON }} fa-fw bryxfr-mtk-badges-icon" aria-hidden="true"></i>
+					<strong>{{ badge.NAME }}</strong>
+					<span class="bryxfr-mtk-badges-explain">{{ badge.EXPLAIN }}</span>
+					{% if badge.S_EARNED %}
+						<span class="bryxfr-mtk-badges-state">{{ lang('BRYXFR_MTK_BADGES_EARNED') }}</span>
+					{% elseif badge.PROGRESS %}
+						<span class="bryxfr-mtk-badges-state">{{ badge.PROGRESS }}</span>
+						<span class="bryxfr-mtk-badges-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ badge.PERCENT }}"><span style="width: {{ badge.PERCENT }}%;"></span></span>
+					{% endif %}
+				</li>
+			{% endfor %}
+		</ul>
+	</div>
+</div>
+
+{% include 'overall_footer.html' %}

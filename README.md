@@ -10,11 +10,10 @@ Les extensions sont dans `bryxfr/` :
 |---------------------------|--------------------------|-------------------|
 | `bryxfr/advertisements/`  | `bryxfr/advertisements`  | Advertisements    |
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
-| `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
-| `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
+| `bryxfr/membertoolkit/`   | `bryxfr/membertoolkit`   | Member Toolkit    |
 | `bryxfr/posttoolkit/`     | `bryxfr/posttoolkit`     | Post Toolkit      |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
 | `bryxfr/seosuite/`        | `bryxfr/seosuite`        | SEO Suite         |
@@ -31,8 +30,8 @@ Le script `tools/check.php` contrôle toutes les extensions de `bryxfr/`, ou
 seulement celles qui sont nommées :
 
 ```sh
-php tools/check.php                  # toutes les extensions
-php tools/check.php badges seosuite  # seulement celles-ci
+php tools/check.php                         # toutes les extensions
+php tools/check.php membertoolkit seosuite  # seulement celles-ci
 ```
 
 | Contrôle   | Contenu                                                                  |
