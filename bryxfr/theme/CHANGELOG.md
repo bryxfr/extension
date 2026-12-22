@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.14
+
+- La couleur « texte des champs » s’applique aussi au texte du message en cours de rédaction, qui restait gris foncé, illisible sur un thème sombre (issue #82).
+
 ## 1.0.13
 
 - Le menu, la page d’administration et la permission s’appellent « Éditeur de thèmes » en français (issue #81).

@@ -54,7 +54,7 @@ class catalogue
 			'panel'			=> array('forms', '#ecf1f3', '.panel', 'background-color'),
 			'panel_text'	=> array('forms', '#28313f', '.panel', 'color'),
 			'input'			=> array('forms', '#ffffff', '.inputbox, select', 'background-color'),
-			'input_text'	=> array('forms', '#333333', '.inputbox, select', 'color'),
+			'input_text'	=> array('forms', '#333333', '.inputbox, .message-box textarea, select', 'color'),
 			'button'		=> array('forms', '#e9e9e9', '.button', 'background-color', 'flat'),
 			'button_text'	=> array('forms', '#d31141', '.button', 'color'),
 		);
