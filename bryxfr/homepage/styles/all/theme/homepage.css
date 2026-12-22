@@ -169,6 +169,17 @@
 	color: #98a6b8;
 }
 
+.bryxfr-homepage-activity p {
+	margin: 0 0 8px;
+	font-size: 1.1em;
+	line-height: 1.4em;
+	overflow-wrap: anywhere;
+}
+
+.bryxfr-homepage-activity p:last-child {
+	margin-bottom: 0;
+}
+
 .bryxfr-homepage-empty {
 	margin: 0;
 	color: var(--bryxfr-homepage-muted);

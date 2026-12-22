@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Home Panel reprend l’extension Activity Overview 1.0.4 : l’aperçu de l’activité devient un bloc à activer et à ordonner comme les autres, avec un titre facultatif (issue #70).
+- Position du bloc au choix : dans le panneau, ou sous les statistiques de l’index comme avant. Après la reprise, il reste sous les statistiques.
+- Données conservées : période, permission, visites et records. La période se règle maintenant sur la page Home Panel de l’ACP, et non plus dans les paramètres du forum.
+- À faire après la mise à jour : désactiver puis activer Home Panel dans l’ACP. D’ici là, Activity Overview continue de fonctionner.
+- Les visites ne sont enregistrées que lorsque le bloc est activé.
+- Sur un forum qui n’avait qu’Activity Overview, le panneau est masqué à l’installation de Home Panel.
+- Migrations `v108_activity`, `v108_visits` et `v108_merge`.
+
 ## 1.0.7
 
 - Les couleurs reprises de Night Mode sont retirées, l’extension étant supprimée du dépôt. L’apparence claire ne change pas (issue #64).

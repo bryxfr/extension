@@ -12,6 +12,9 @@ namespace bryxfr\homepage\migrations;
 
 /**
  * Home Panel 1.0.0: settings with sample texts in the default language of the board, and the ACP module.
+ *
+ * The panel starts hidden on a board that uses the former Activity Overview extension: taking over its block does
+ * not change the rest of the board index.
  */
 class v100 extends \phpbb\db\migration\migration
 {
@@ -28,7 +31,7 @@ class v100 extends \phpbb\db\migration\migration
 	public function update_data()
 	{
 		return array(
-			array('config.add', array('bryxfr_homepage_enabled', 1)),
+			array('config.add', array('bryxfr_homepage_enabled', $this->has_activity_overview() ? 0 : 1)),
 			array('config_text.add', array('bryxfr_homepage_settings', '')),
 			array('custom', array(array($this, 'add_samples'))),
 
@@ -38,6 +41,23 @@ class v100 extends \phpbb\db\migration\migration
 				'modes'				=> array('settings'),
 			))),
 		);
+	}
+
+	/**
+	 * Whether the former Activity Overview extension is enabled.
+	 *
+	 * @return bool
+	 */
+	protected function has_activity_overview()
+	{
+		$sql = 'SELECT ext_active
+			FROM ' . $this->table_prefix . "ext
+			WHERE ext_name = 'bryxfr/activity24hours'";
+		$result = $this->db->sql_query($sql);
+		$active = (bool) $this->db->sql_fetchfield('ext_active');
+		$this->db->sql_freeresult($result);
+
+		return $active;
 	}
 
 	/**

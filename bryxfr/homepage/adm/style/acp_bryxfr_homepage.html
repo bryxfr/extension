@@ -75,6 +75,25 @@
 		</dl>
 	</fieldset>
 
+	{% if S_BRYXFR_HOMEPAGE_ACTIVITY %}
+		<fieldset>
+			<legend>{{ lang('BRYXFR_HOMEPAGE_ACTIVITY') }}</legend>
+			<p>{{ lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PERMISSION') }}</p>
+			<dl>
+				<dt><label for="activity_place">{{ lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PLACE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PLACE_EXPLAIN') }}</span></dt>
+				<dd><select name="activity_place" id="activity_place">{% for place in bryxfr_homepage_places %}<option value="{{ place.VALUE }}"{% if place.SELECTED %} selected="selected"{% endif %}>{{ place.LABEL }}</option>{% endfor %}</select></dd>
+			</dl>
+			<dl>
+				<dt><label for="activity_period">{{ lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PERIOD') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PERIOD_EXPLAIN') }}</span></dt>
+				<dd><input type="number" name="activity_period" id="activity_period" min="1" max="{{ BRYXFR_HOMEPAGE_MAX_PERIOD }}" value="{{ BRYXFR_HOMEPAGE_ACTIVITY_PERIOD }}" /></dd>
+			</dl>
+			<dl>
+				<dt><label for="activity_unit">{{ lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_UNIT') ~ lang('COLON') }}</label></dt>
+				<dd><select name="activity_unit" id="activity_unit">{% for unit in bryxfr_homepage_units %}<option value="{{ unit.VALUE }}"{% if unit.SELECTED %} selected="selected"{% endif %}>{{ unit.LABEL }}</option>{% endfor %}</select></dd>
+			</dl>
+		</fieldset>
+	{% endif %}
+
 	<fieldset class="submit-buttons">
 		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
 		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />

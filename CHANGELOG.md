@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.69] - 2026-12-22
+
+### Modifié
+homepage 1.0.8 reprend Activity Overview : l’aperçu de l’activité devient un bloc de Home Panel. Le dossier `bryxfr/activity24hours` (1.0.4) sera retiré une fois la reprise faite sur le forum en ligne : désactiver puis activer Home Panel dans l’ACP (issue #70).
+
 ## [0.0.68] - 2026-12-22
 
 ### Supprimé

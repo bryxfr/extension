@@ -1,6 +1,6 @@
 # Home Panel (bryxfr/homepage)
 
-Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs que l’administrateur active et ordonne : bannière de bienvenue, barre de liens rapides, actualités du forum et texte de présentation.
+Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs que l’administrateur active et ordonne : bannière de bienvenue, barre de liens rapides, actualités du forum, texte de présentation et aperçu de l’activité.
 
 ## Prérequis
 
@@ -23,7 +23,32 @@ Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs
 
 `{SITENAME}` est remplacé par le nom du forum dans les titres et les textes.
 
+- **Aperçu de l’activité** : utilisateurs passés au cours des dernières 24 heures (ou de la période choisie), nouveaux membres, messages et sujets, record et liste des utilisateurs. Voir [Activité](#activité).
+
 Chaque bloc a une case « Afficher », un ordre et un titre facultatif (titre par défaut sinon). Les liens rapides et la présentation sans contenu ne sont pas affichés ; un bloc d’actualités vide l’indique.
+
+## Activité
+
+Ce bloc reprend l’extension Activity Overview (`bryxfr/activity24hours`). Il est masqué sur une nouvelle installation.
+
+- **Position** : dans le panneau, à son ordre, ou sous les statistiques, en bas de l’index. Sous les statistiques, il s’affiche même quand le panneau est masqué et ne figure pas dans l’aperçu.
+- **Période** : 24 heures par défaut, réglable en heures, jours ou semaines, 31 jours au plus.
+- **Permission** : seuls les utilisateurs qui **peuvent voir l’aperçu de l’activité** (`u_bryxfr_activity24hours_view`, onglet Divers) voient le bloc. Elle est accordée à l’installation aux rôles « Fonctionnalités standards » et « Toutes les fonctionnalités » et aux utilisateurs inscrits, pas aux invités.
+- **Membres et robots** : leur dernière visite, une visite enregistrée ou une session encore ouverte tombe dans la période. Au-delà de 200 noms, les suivants sont comptés (« et N autres »).
+- **Membres invisibles** : comptés pour tous ; leur nom, en italique, n’est affiché qu’à ceux qui peuvent voir les utilisateurs invisibles (`u_viewonline`) et à eux-mêmes.
+- **Invités** : connus par une clé anonyme de 8 caractères tirée de leur adresse et de leur navigateur avec un sel changé chaque jour. Ni l’adresse ni le navigateur ne sont enregistrés. Un invité revenu un autre jour, ou qui change d’adresse ou de navigateur, compte une fois de plus.
+- **Visites** : une ligne par visiteur, réécrite au plus toutes les 15 minutes, seulement quand le bloc est activé. Celles qui sont plus anciennes que la période sont retirées une fois par jour.
+- **Record** : plus grand total des six dernières semaines, propre à chaque durée de période.
+
+Les chiffres sont recalculés par la tâche planifiée `bryxfr.homepage.cron.task.activity`, toutes les 5 minutes pour un jour et au plus toutes les heures pour une longue période. L’index ne les calcule que s’ils manquent. Le comptage suppose que les identifiants croissent avec la date : après une importation d’anciens messages, il peut être approximatif pendant une période.
+
+### Reprise d’Activity Overview
+
+1. Sauvegarder la base de données.
+2. ACP › Personnaliser › Gestion des extensions : désactiver puis activer **Home Panel**, sans toucher à Activity Overview. Si Home Panel n’est pas installée, il suffit de l’activer.
+3. Ne supprimer les données d’aucune des deux extensions.
+
+Les réglages, la permission, les visites et les records sont conservés, et le bloc reste sous les statistiques. Si Activity Overview était désactivée, ses données sont reprises et le bloc reste masqué. Si Home Panel n’était pas installée, son panneau est masqué au départ, pour ne pas changer l’index. Activity Overview ne peut plus être activée ensuite.
 
 ## Mise en page
 
@@ -34,7 +59,7 @@ Chaque bloc a une case « Afficher », un ordre et un titre facultatif (titre pa
 
 ## Performances
 
-Les réglages sont gardés dans le cache de phpBB : l’index n’interroge pas la base pour le panneau. L’entrée est renouvelée à l’enregistrement.
+Les réglages des blocs sont gardés dans le cache de phpBB : l’index n’interroge pas la base pour le panneau. L’entrée est renouvelée à l’enregistrement.
 
 ## Aperçu
 
@@ -42,8 +67,9 @@ Le bas de la page de réglages montre le panneau enregistré en largeur mobile e
 
 ## Noms
 
-- Réglage `bryxfr_homepage_enabled`, `config_text` `bryxfr_homepage_settings` (JSON), route `bryxfr_homepage_preview`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, entrées de cache `_bryxfr_homepage_settings` et `_bryxfr_homepage_news_*`.
+- Réglage `bryxfr_homepage_enabled`, `config_text` `bryxfr_homepage_settings` (JSON), route `bryxfr_homepage_preview`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, entrées de cache `_bryxfr_homepage_settings_v108`, `_bryxfr_homepage_news_*` et `_bryxfr_homepage_activity`.
+- Activité : réglage `bryxfr_homepage_activity` (reprise faite) et, avec les noms d’Activity Overview, réglages `bryxfr_activity24hours_*`, tables `bryxfr_a24h_visits` et `bryxfr_a24h_history`, permission `u_bryxfr_activity24hours_view`, index `bryxfr_a24h_lastvisit` sur la table des utilisateurs.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire le panneau et le module ACP. La suppression des données retire les réglages et les textes.
+- La désactivation retire le panneau et le module ACP. La suppression des données retire les réglages, les textes, et les visites, les records, la permission et l’index de l’activité.

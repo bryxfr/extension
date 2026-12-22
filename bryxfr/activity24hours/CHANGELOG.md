@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Extension reprise par Home Panel 1.0.8, avec ses données et ses réglages : elle ne peut plus être activée une fois la reprise faite. Dernière version avant son retrait du dépôt (issue #70).
+
 ## 1.0.3
 
 - Visites enregistrées par l’extension (table `bryxfr_a24h_visits`) : les invités sont comptés sur toute la période, et plus seulement tant que phpBB garde leur session. Un invité n’est connu que par une clé anonyme courte tirée de son adresse et de son navigateur avec un sel changé chaque jour ; ni l’adresse ni le navigateur ne sont enregistrés. Une visite est réécrite au plus toutes les 15 minutes ; les appels qui ne sont pas une navigation (scripts, préchargements) sont ignorés.

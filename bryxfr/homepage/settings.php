@@ -22,7 +22,13 @@ class settings
 	const ENABLED = 'bryxfr_homepage_enabled';
 
 	/** @var array Blocks in their default order */
-	const BLOCKS = array('welcome', 'links', 'news', 'context');
+	const BLOCKS = array('welcome', 'links', 'news', 'context', 'activity');
+
+	/** @var string Setting present once the data of the activity block is in place */
+	const ACTIVITY_READY = 'bryxfr_homepage_activity';
+
+	/** @var array Places of the activity block: in the panel, or under the statistics of the board index */
+	const ACTIVITY_PLACES = array('panel', 'statistics');
 
 	/** @var array Layouts */
 	const LAYOUTS = array('grid', 'stacked');
@@ -39,8 +45,8 @@ class settings
 	/** @var array Sources of the news block: new topics, active topics (latest reply), recent posts */
 	const NEWS_SOURCES = array('topics', 'active', 'posts');
 
-	/** @var string Cache entry of the decoded settings */
-	const CACHE_KEY = '_bryxfr_homepage_settings';
+	/** @var string Cache entry of the decoded settings, renamed when blocks are added */
+	const CACHE_KEY = '_bryxfr_homepage_settings_v108';
 
 	/** @var \phpbb\config\db_text */
 	protected $config_text;
@@ -79,11 +85,13 @@ class settings
 				'links'		=> array('enabled' => false, 'order' => 2),
 				'news'		=> array('enabled' => true, 'order' => 3),
 				'context'	=> array('enabled' => false, 'order' => 4),
+				'activity'	=> array('enabled' => false, 'order' => 5),
 			),
 			'welcome'	=> $text,
 			'links'		=> array('title' => '', 'items' => array()),
 			'news'		=> array('title' => '', 'source' => 'topics', 'forums' => array(), 'count' => 5),
 			'context'	=> $text,
+			'activity'	=> array('title' => '', 'place' => 'panel'),
 		);
 	}
 

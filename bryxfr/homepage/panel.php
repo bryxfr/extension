@@ -10,6 +10,8 @@
 
 namespace bryxfr\homepage;
 
+use bryxfr\homepage\activity\view;
+
 /**
  * Fills the template with the blocks of the panel.
  */
@@ -41,6 +43,9 @@ class panel
 
 	/** @var \phpbb\user */
 	protected $user;
+
+	/** @var view|null */
+	protected $activity;
 
 	/** @var string */
 	protected $root_path;
@@ -77,6 +82,18 @@ class panel
 	}
 
 	/**
+	 * Sets the activity block. It is not a parameter of the constructor, so that a container built by an earlier
+	 * version still works until the cache of the board is purged.
+	 *
+	 * @param view $activity
+	 * @return void
+	 */
+	public function set_activity(view $activity)
+	{
+		$this->activity = $activity;
+	}
+
+	/**
 	 * Assigns the enabled blocks.
 	 *
 	 * @return void
@@ -85,14 +102,17 @@ class panel
 	{
 		$this->language->add_lang('common', 'bryxfr/homepage');
 		$settings = $this->settings->get();
-		$sitename = (string) $this->config['sitename'];
 
 		foreach ($this->settings->blocks() as $name)
 		{
-			$title = ($settings[$name]['title'] !== '') ? $settings[$name]['title'] : $this->language->lang('BRYXFR_HOMEPAGE_' . strtoupper($name));
+			if ($name === 'activity' && !$this->activity_shown_in('panel'))
+			{
+				continue;
+			}
+
 			$block = array(
 				'NAME'	=> $name,
-				'TITLE'	=> str_replace('{SITENAME}', $sitename, $title),
+				'TITLE'	=> $this->title($name),
 				'S_WIDE'	=> in_array($name, settings::WIDE_BLOCKS, true),
 			);
 
@@ -101,7 +121,7 @@ class panel
 				case 'welcome':
 				case 'context':
 					$block['TEXT'] = generate_text_for_display($settings[$name]['text'], $settings[$name]['uid'], $settings[$name]['bitfield'], $settings[$name]['flags']);
-					$block['TEXT'] = str_replace('{SITENAME}', $sitename, $block['TEXT']);
+					$block['TEXT'] = $this->replace_sitename($block['TEXT']);
 
 					if ($block['TEXT'] === '' && $name === 'context')
 					{
@@ -118,6 +138,10 @@ class panel
 
 				case 'news':
 					$news = $this->news($settings['news']);
+				break;
+
+				case 'activity':
+					$this->activity->assign();
 				break;
 			}
 
@@ -153,6 +177,65 @@ class panel
 			'S_BRYXFR_HOMEPAGE'			=> true,
 			'BRYXFR_HOMEPAGE_LAYOUT'	=> $settings['layout'],
 		));
+	}
+
+	/**
+	 * Assigns the activity block under the statistics of the board index, when it is placed there.
+	 *
+	 * @return void
+	 */
+	public function assign_statistics()
+	{
+		if (!$this->activity_shown_in('statistics'))
+		{
+			return;
+		}
+
+		$this->activity->assign();
+		$this->template->assign_vars(array(
+			'S_BRYXFR_HOMEPAGE_STATISTICS'		=> true,
+			'BRYXFR_HOMEPAGE_STATISTICS_TITLE'	=> $this->title('activity'),
+		));
+	}
+
+	/**
+	 * Whether the current user sees the activity block at a place of the board index.
+	 *
+	 * @param string $place Place of the block, from settings::ACTIVITY_PLACES
+	 * @return bool
+	 */
+	protected function activity_shown_in($place)
+	{
+		return $this->activity !== null && $this->activity->shown_in($place);
+	}
+
+	/**
+	 * Title of a block: the chosen one, or the default one.
+	 *
+	 * @param string $name Block name
+	 * @return string
+	 */
+	protected function title($name)
+	{
+		$title = $this->settings->get()[$name]['title'];
+
+		if ($title === '')
+		{
+			$title = ($name === 'activity') ? $this->activity->default_title() : $this->language->lang('BRYXFR_HOMEPAGE_' . strtoupper($name));
+		}
+
+		return $this->replace_sitename($title);
+	}
+
+	/**
+	 * Puts the board name in place of {SITENAME}.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	protected function replace_sitename($text)
+	{
+		return str_replace('{SITENAME}', (string) $this->config['sitename'], $text);
 	}
 
 	/**

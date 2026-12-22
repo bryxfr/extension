@@ -27,6 +27,8 @@
 						{% else %}
 							<p class="bryxfr-homepage-empty">{{ lang('BRYXFR_HOMEPAGE_NEWS_EMPTY') }}</p>
 						{% endif %}
+					{% elseif block.NAME == 'activity' %}
+						{% include '@bryxfr_homepage/homepage_activity.html' %}
 					{% else %}
 						<div class="content">{{ block.TEXT }}</div>
 					{% endif %}

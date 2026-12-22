@@ -16,7 +16,7 @@ namespace bryxfr\activity24hours;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later.
+	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later. Cannot be enabled once Home Panel 1.0.8 took over its data.
 	 *
 	 * @return bool
 	 */
@@ -24,7 +24,7 @@ class ext extends \phpbb\extension\base
 	{
 		$config = $this->container->get('config');
 
-		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
+		return !isset($config['bryxfr_homepage_activity']) && phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
 	}
 
 	/**

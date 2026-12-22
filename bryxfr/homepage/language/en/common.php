@@ -19,11 +19,12 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_HOMEPAGE_WELCOME'	=> 'Welcome',
-	'BRYXFR_HOMEPAGE_LINKS'		=> 'Quick links',
-	'BRYXFR_HOMEPAGE_NEWS'		=> 'News',
+	'BRYXFR_HOMEPAGE_WELCOME'		=> 'Welcome',
+	'BRYXFR_HOMEPAGE_LINKS'			=> 'Quick links',
+	'BRYXFR_HOMEPAGE_NEWS'			=> 'News',
 	'BRYXFR_HOMEPAGE_NEWS_EMPTY'	=> 'No item to show yet.',
-	'BRYXFR_HOMEPAGE_CONTEXT'	=> 'About this board',
-	'BRYXFR_HOMEPAGE_PREVIEW'	=> 'Home panel preview',
-	'BRYXFR_HOMEPAGE_EMPTY'		=> 'The panel has no block to show.',
+	'BRYXFR_HOMEPAGE_CONTEXT'		=> 'About this board',
+	'BRYXFR_HOMEPAGE_ACTIVITY'		=> 'Activity overview',
+	'BRYXFR_HOMEPAGE_PREVIEW'		=> 'Home panel preview',
+	'BRYXFR_HOMEPAGE_EMPTY'			=> 'The panel has no block to show.',
 ));

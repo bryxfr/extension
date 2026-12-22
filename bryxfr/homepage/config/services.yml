@@ -1,3 +1,7 @@
+parameters:
+    bryxfr.homepage.tables.visits: '%core.table_prefix%bryxfr_a24h_visits'
+    bryxfr.homepage.tables.history: '%core.table_prefix%bryxfr_a24h_history'
+
 services:
     bryxfr.homepage.settings:
         class: bryxfr\homepage\settings
@@ -18,6 +22,46 @@ services:
             - '@user'
             - '%core.root_path%'
             - '%core.php_ext%'
+        calls:
+            - [set_activity, ['@bryxfr.homepage.activity.view']]
+
+    bryxfr.homepage.activity.visits:
+        class: bryxfr\homepage\activity\visits
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@request'
+            - '@user'
+            - '%bryxfr.homepage.tables.visits%'
+
+    bryxfr.homepage.activity.counter:
+        class: bryxfr\homepage\activity\counter
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@bryxfr.homepage.settings'
+            - '@bryxfr.homepage.activity.visits'
+            - '%bryxfr.homepage.tables.history%'
+
+    bryxfr.homepage.activity.view:
+        class: bryxfr\homepage\activity\view
+        arguments:
+            - '@bryxfr.homepage.activity.counter'
+            - '@bryxfr.homepage.settings'
+            - '@auth'
+            - '@language'
+            - '@template'
+            - '@user'
+
+    bryxfr.homepage.cron.task.activity:
+        class: bryxfr\homepage\cron\task\activity
+        arguments:
+            - '@bryxfr.homepage.activity.counter'
+        calls:
+            - [set_name, [bryxfr.homepage.cron.task.activity]]
+        tags:
+            - { name: cron.task }
 
     bryxfr.homepage.controller:
         class: bryxfr\homepage\controller\main
@@ -32,5 +76,13 @@ services:
         arguments:
             - '@bryxfr.homepage.panel'
             - '@config'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.homepage.activity_listener:
+        class: bryxfr\homepage\event\activity_listener
+        arguments:
+            - '@bryxfr.homepage.activity.counter'
+            - '@bryxfr.homepage.panel'
         tags:
             - { name: event.listener }
