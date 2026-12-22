@@ -1,58 +1,59 @@
-{% include 'acp_bryxfr_header.html' with {'title': lang('ACP_BRYXFR_AUTOPOLLS_TITLE'), 'intro': lang('ACP_BRYXFR_AUTOPOLLS_EXPLAIN')} %}
-<!-- IF S_ERROR -->
-<div class="errorbox" role="alert"><h3>{L_WARNING}</h3><p>{ERROR_MSG}</p></div>
-<!-- ENDIF -->
-<form id="autopolls_settings" method="post" action="{U_ACTION}">
+{% import '@bryxfr_autopolls/bryxfr_macros.html' as form %}
+{% include '@bryxfr_autopolls/bryxfr_header.html' with {'extension': 'autopolls', 'title': lang('ACP_BRYXFR_AUTOPOLLS_TITLE'), 'intro': lang('ACP_BRYXFR_AUTOPOLLS_EXPLAIN'), 'error': S_ERROR ? ERROR_MSG : ''} %}
+
+<form id="autopolls_settings" method="post" action="{{ U_ACTION }}">
 	<fieldset>
-		<legend><i class="icon fa fa-cog fa-fw" aria-hidden="true"></i> {L_SETTINGS}</legend>
+		<legend>{{ lang('SETTINGS') }}</legend>
 		<dl>
-			<dt><label for="enabled">{L_BRYXFR_AUTOPOLLS_ENABLED}{L_COLON}</label><br /><span id="enabled_explain">{L_BRYXFR_AUTOPOLLS_ENABLED_EXPLAIN}</span></dt>
-			<dd><label><input type="radio" class="radio" id="enabled" aria-describedby="enabled_explain" name="enabled" value="1"<!-- IF ENABLED --> checked="checked"<!-- ENDIF --> /> {L_YES}</label>
-				<label><input type="radio" class="radio" aria-describedby="enabled_explain" name="enabled" value="0"<!-- IF not ENABLED --> checked="checked"<!-- ENDIF --> /> {L_NO}</label></dd>
+			<dt><label for="enabled">{{ lang('BRYXFR_AUTOPOLLS_ENABLED') ~ lang('COLON') }}</label><br /><span id="enabled_explain">{{ lang('BRYXFR_AUTOPOLLS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>{{ form.yes_no('enabled', ENABLED, 'enabled_explain') }}</dd>
 		</dl>
 		<dl>
-			<dt><label for="forum_ids">{L_BRYXFR_AUTOPOLLS_FORUMS}{L_COLON}</label><br /><span id="forum_ids_explain">{L_BRYXFR_AUTOPOLLS_FORUMS_EXPLAIN}</span></dt>
-			<dd><select id="forum_ids" aria-describedby="forum_ids_explain" name="forum_ids[]" multiple="multiple" size="10">{FORUM_OPTIONS}</select></dd>
+			<dt><label for="forum_ids">{{ lang('BRYXFR_AUTOPOLLS_FORUMS') ~ lang('COLON') }}</label><br /><span id="forum_ids_explain">{{ lang('BRYXFR_AUTOPOLLS_FORUMS_EXPLAIN') }}</span></dt>
+			<dd><select id="forum_ids" aria-describedby="forum_ids_explain" name="forum_ids[]" multiple="multiple" size="10">{{ FORUM_OPTIONS }}</select></dd>
 		</dl>
 	</fieldset>
+
 	<fieldset>
-		<legend><i class="icon fa fa-bar-chart fa-fw" aria-hidden="true"></i> {L_BRYXFR_AUTOPOLLS_POLL}</legend>
+		<legend>{{ lang('BRYXFR_AUTOPOLLS_POLL') }}</legend>
 		<dl>
-			<dt><strong>{L_BRYXFR_AUTOPOLLS_POLL_TITLE}{L_COLON}</strong><br /><span>{L_BRYXFR_AUTOPOLLS_POLL_TITLE_EXPLAIN}</span></dt>
-			<dd><strong>{L_BRYXFR_AUTOPOLLS_TOPIC_TITLE_VALUE}</strong></dd>
+			<dt><strong>{{ lang('BRYXFR_AUTOPOLLS_POLL_TITLE') ~ lang('COLON') }}</strong><br /><span>{{ lang('BRYXFR_AUTOPOLLS_POLL_TITLE_EXPLAIN') }}</span></dt>
+			<dd><strong>{{ lang('BRYXFR_AUTOPOLLS_TOPIC_TITLE_VALUE') }}</strong></dd>
 		</dl>
 		<dl>
-			<dt><label for="poll_options">{L_BRYXFR_AUTOPOLLS_POLL_OPTIONS}{L_COLON}</label><br /><span id="poll_options_explain">{L_BRYXFR_AUTOPOLLS_POLL_OPTIONS_EXPLAIN}</span></dt>
-			<dd><textarea id="poll_options" aria-describedby="poll_options_explain poll_options_limit" name="poll_options" rows="8" cols="60">{POLL_OPTIONS}</textarea><br /><span id="poll_options_limit">{L_BRYXFR_AUTOPOLLS_MAX_ALLOWED}{L_COLON} {MAX_POLL_OPTIONS}</span></dd>
+			<dt><label for="poll_options">{{ lang('BRYXFR_AUTOPOLLS_POLL_OPTIONS') ~ lang('COLON') }}</label><br /><span id="poll_options_explain">{{ lang('BRYXFR_AUTOPOLLS_POLL_OPTIONS_EXPLAIN') }}</span></dt>
+			<dd><textarea id="poll_options" aria-describedby="poll_options_explain poll_options_limit" name="poll_options" rows="8" cols="60">{{ POLL_OPTIONS }}</textarea><br /><span id="poll_options_limit">{{ lang('BRYXFR_AUTOPOLLS_MAX_ALLOWED') ~ lang('COLON') }} {{ MAX_POLL_OPTIONS }}</span></dd>
 		</dl>
 		<dl>
-			<dt><label for="poll_length">{L_BRYXFR_AUTOPOLLS_POLL_LENGTH}{L_COLON}</label><br /><span id="poll_length_explain">{L_BRYXFR_AUTOPOLLS_POLL_LENGTH_EXPLAIN}</span></dt>
-			<dd><input type="number" min="0" max="365" id="poll_length" aria-describedby="poll_length_explain" name="poll_length" value="{POLL_LENGTH}" /></dd>
+			<dt><label for="poll_length">{{ lang('BRYXFR_AUTOPOLLS_POLL_LENGTH') ~ lang('COLON') }}</label><br /><span id="poll_length_explain">{{ lang('BRYXFR_AUTOPOLLS_POLL_LENGTH_EXPLAIN') }}</span></dt>
+			<dd><input type="number" min="0" max="365" id="poll_length" aria-describedby="poll_length_explain" name="poll_length" value="{{ POLL_LENGTH }}" /></dd>
 		</dl>
 		<dl>
-			<dt><label for="poll_max_options">{L_BRYXFR_AUTOPOLLS_POLL_MAX_OPTIONS}{L_COLON}</label></dt>
-			<dd><input type="number" min="1" max="{MAX_POLL_OPTIONS}" id="poll_max_options" name="poll_max_options" value="{POLL_MAX_OPTIONS}" /></dd>
+			<dt><label for="poll_max_options">{{ lang('BRYXFR_AUTOPOLLS_POLL_MAX_OPTIONS') ~ lang('COLON') }}</label></dt>
+			<dd><input type="number" min="1" max="{{ MAX_POLL_OPTIONS }}" id="poll_max_options" name="poll_max_options" value="{{ POLL_MAX_OPTIONS }}" /></dd>
 		</dl>
 		<dl>
-			<dt><label for="poll_vote_change">{L_BRYXFR_AUTOPOLLS_VOTE_CHANGE}{L_COLON}</label></dt>
-			<dd><label><input type="radio" class="radio" id="poll_vote_change" name="poll_vote_change" value="1"<!-- IF POLL_VOTE_CHANGE --> checked="checked"<!-- ENDIF --> /> {L_YES}</label>
-				<label><input type="radio" class="radio" name="poll_vote_change" value="0"<!-- IF not POLL_VOTE_CHANGE --> checked="checked"<!-- ENDIF --> /> {L_NO}</label></dd>
+			<dt><label for="poll_vote_change">{{ lang('BRYXFR_AUTOPOLLS_VOTE_CHANGE') ~ lang('COLON') }}</label></dt>
+			<dd>{{ form.yes_no('poll_vote_change', POLL_VOTE_CHANGE) }}</dd>
 		</dl>
 	</fieldset>
+
 	<fieldset>
 		<legend>{{ lang('BRYXFR_AUTOPOLLS_FORUM_MODELS') }}</legend>
 		<p>{{ lang('BRYXFR_AUTOPOLLS_FORUM_MODELS_EXPLAIN') }}</p>
 		{% for model in loops.forum_models %}
-		<dl>
-			<dt><label for="autopolls-forum-{{ model.ID }}">{{ model.NAME }}</label></dt>
-			<dd><textarea id="autopolls-forum-{{ model.ID }}" name="forum_poll_options[{{ model.ID }}]" rows="5" cols="60">{{ model.OPTIONS }}</textarea></dd>
-		</dl>
+			<dl>
+				<dt><label for="autopolls-forum-{{ model.ID }}">{{ model.NAME }}</label></dt>
+				<dd><textarea id="autopolls-forum-{{ model.ID }}" name="forum_poll_options[{{ model.ID }}]" rows="5" cols="60">{{ model.OPTIONS }}</textarea></dd>
+			</dl>
 		{% endfor %}
 	</fieldset>
+
 	<fieldset class="submit-buttons">
-		<button class="button1" type="submit" name="submit" value="1"><i class="icon fa fa-floppy-o fa-fw" aria-hidden="true"></i> {L_SUBMIT}</button>
-		<button class="button2" type="reset"><i class="icon fa fa-undo fa-fw" aria-hidden="true"></i> {L_RESET}</button>
-		{S_FORM_TOKEN}
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+		{{ S_FORM_TOKEN }}
 	</fieldset>
 </form>
-{% include 'acp_bryxfr_footer.html' %}
+
+{% include '@bryxfr_autopolls/bryxfr_footer.html' %}

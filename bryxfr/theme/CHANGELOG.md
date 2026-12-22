@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.9
+
+- Pages de l’ACP à la présentation commune des extensions bryxfr : mêmes onglets, cartes et boutons (issue #78). Les thèmes et leurs brouillons ne changent pas.
+- Page des templates : l’explication sur les événements de template montre de nouveau leur écriture (`<!-- EVENT … -->`), que le navigateur masquait.
+- Correction : la touche Entrée dans un nom de thème enregistre ce nom ou crée le thème, au lieu de mettre un autre thème en service ou de dupliquer le premier.
+
 ## 1.0.8
 
 - Les feuilles de style, les scripts et les images des thèmes ne sont plus gardés que par les navigateurs (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). Les durées ne changent pas.

@@ -1,7 +1,4 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_BOARDRESET') }}</h1>
-<p>{{ lang('ACP_BRYXFR_BOARDRESET_EXPLAIN') }}</p>
+{% include '@bryxfr_boardreset/bryxfr_header.html' with {'extension': 'boardreset', 'title': lang('ACP_BRYXFR_BOARDRESET'), 'intro': lang('ACP_BRYXFR_BOARDRESET_EXPLAIN'), 'error': BRYXFR_BOARDRESET_ERROR} %}
 
 {% if S_BRYXFR_BOARDRESET_SUMMARY %}
 	{% if bryxfr_obstacles %}
@@ -26,9 +23,7 @@
 			</dl>
 			<dl>
 				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_FOLDERS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_FOLDERS_EXPLAIN') }}</span></dt>
-				{% for folder in bryxfr_folders %}
-					<dd><strong>{{ folder.NAME }}</strong> {{ lang('ACP_BRYXFR_BOARDRESET_ITEMS', folder.COUNT) }}</dd>
-				{% endfor %}
+				<dd>{% for folder in bryxfr_folders %}<strong>{{ folder.NAME }}</strong> {{ lang('ACP_BRYXFR_BOARDRESET_ITEMS', folder.COUNT) }}{% if not loop.last %}<br />{% endif %}{% endfor %}</dd>
 			</dl>
 		</fieldset>
 
@@ -53,13 +48,13 @@
 			{% if bryxfr_others %}
 				<dl>
 					<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_OTHERS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_OTHERS_EXPLAIN') }}</span></dt>
-					{% for other in bryxfr_others %}<dd>{{ other.NAME }}</dd>{% endfor %}
+					<dd>{% for other in bryxfr_others %}{{ other.NAME }}{% if not loop.last %}<br />{% endif %}{% endfor %}</dd>
 				</dl>
 			{% endif %}
 			{% if bryxfr_unknown %}
 				<dl>
 					<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_UNKNOWN') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_UNKNOWN_EXPLAIN') }}</span></dt>
-					{% for item in bryxfr_unknown %}<dd>{{ item.NAME }}</dd>{% endfor %}
+					<dd>{% for item in bryxfr_unknown %}{{ item.NAME }}{% if not loop.last %}<br />{% endif %}{% endfor %}</dd>
 				</dl>
 			{% endif %}
 		</fieldset>
@@ -76,8 +71,6 @@
 		{% endif %}
 	</form>
 {% elseif not S_BRYXFR_BOARDRESET_SAVED %}
-	{% if BRYXFR_BOARDRESET_ERROR %}<div class="errorbox"><p>{{ BRYXFR_BOARDRESET_ERROR }}</p></div>{% endif %}
-
 	<div class="successbox">
 		<p>{{ BRYXFR_BOARDRESET_PROGRESS }}</p>
 		<p><a href="{{ U_BRYXFR_BOARDRESET_NEXT }}">{{ lang('ACP_BRYXFR_BOARDRESET_NEXT') }}</a></p>
@@ -97,8 +90,7 @@
 			<legend>{{ lang('ACP_BRYXFR_BOARDRESET_BACKUP') }}</legend>
 			<dl>
 				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_FILE') ~ lang('COLON') }}</label></dt>
-				<dd>{{ BRYXFR_BOARDRESET_BACKUP }}</dd>
-				<dd>{{ BRYXFR_BOARDRESET_CHECKED }}</dd>
+				<dd>{{ BRYXFR_BOARDRESET_BACKUP }}<br />{{ BRYXFR_BOARDRESET_CHECKED }}</dd>
 			</dl>
 			<dl>
 				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_CREATED') ~ lang('COLON') }}</label></dt>
@@ -139,4 +131,4 @@
 	{% endif %}
 {% endif %}
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_boardreset/bryxfr_footer.html' %}

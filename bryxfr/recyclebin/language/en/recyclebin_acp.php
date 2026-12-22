@@ -20,6 +20,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'ACP_BRYXFR_RECYCLEBIN_EXPLAIN'		=> 'Anything permanently deleted (topics, posts, attachments, private messages, forums and categories) is kept here for %d days, then erased. Deleted members never go to the recycle bin.',
+	'ACP_BRYXFR_RECYCLEBIN_CONTENT'		=> 'Deleted items',
 	'ACP_BRYXFR_RECYCLEBIN_ITEM'			=> 'Item',
 	'ACP_BRYXFR_RECYCLEBIN_DELETED_BY'		=> 'Deleted by',
 	'ACP_BRYXFR_RECYCLEBIN_EXPIRES'		=> 'Erased on',

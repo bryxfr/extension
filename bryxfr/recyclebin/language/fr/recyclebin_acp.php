@@ -20,6 +20,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'ACP_BRYXFR_RECYCLEBIN_EXPLAIN'		=> 'Ce qui est supprimé définitivement (sujets, messages, pièces jointes, messages privés, forums et catégories) est gardé ici %d jours, puis effacé. Les membres supprimés n’y passent jamais.',
+	'ACP_BRYXFR_RECYCLEBIN_CONTENT'		=> 'Éléments supprimés',
 	'ACP_BRYXFR_RECYCLEBIN_ITEM'			=> 'Élément',
 	'ACP_BRYXFR_RECYCLEBIN_DELETED_BY'		=> 'Supprimé par',
 	'ACP_BRYXFR_RECYCLEBIN_EXPIRES'		=> 'Effacé le',

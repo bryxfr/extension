@@ -1,15 +1,6 @@
 {% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_THEME_THEMES') }}</h1>
-<p>{{ lang('ACP_BRYXFR_THEME_THEMES_EXPLAIN') }}</p>
+{% include '@bryxfr_theme/bryxfr_header.html' with {'extension': 'theme', 'title': lang('ACP_BRYXFR_THEME_THEMES'), 'intro': lang('ACP_BRYXFR_THEME_THEMES_EXPLAIN'), 'error': BRYXFR_THEME_ERROR, 'success': BRYXFR_THEME_ERROR ? '' : BRYXFR_THEME_SAVED} %}
 {% if not S_BRYXFR_THEME_FOUNDER %}<p><strong>{{ lang('ACP_BRYXFR_THEME_THEMES_FOUNDERS') }}</strong></p>{% endif %}
-
-{% if BRYXFR_THEME_ERROR %}
-	<div class="errorbox"><p>{{ BRYXFR_THEME_ERROR }}</p></div>
-{% elseif BRYXFR_THEME_SAVED %}
-	<div class="successbox"><p>{{ BRYXFR_THEME_SAVED }}</p></div>
-{% endif %}
 
 <form id="bryxfr_theme_themes" method="post" action="{{ U_ACTION }}">
 	<table class="table1 zebra-table">
@@ -41,9 +32,9 @@
 					<td class="actions">
 						<a href="{{ theme.U_EDIT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_EDIT') }}</a>
 						{% if S_BRYXFR_THEME_FOUNDER %}
-							{% if not theme.S_ACTIVE %}<button type="submit" class="button2" name="theme_action" value="use:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</button>{% endif %}
-							<button type="submit" class="button2" name="theme_action" value="duplicate:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_DUPLICATE') }}</button>
-							{% if not theme.S_ACTIVE and not theme.S_MAIN %}<button type="submit" class="button2" name="theme_action" value="delete:{{ theme.ID }}">{{ lang('DELETE') }}</button>{% endif %}
+							{% if not theme.S_ACTIVE %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="use:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</button>{% endif %}
+							<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="duplicate:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_DUPLICATE') }}</button>
+							{% if not theme.S_ACTIVE and not theme.S_MAIN %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="delete:{{ theme.ID }}">{{ lang('DELETE') }}</button>{% endif %}
 						{% endif %}
 					</td>
 				</tr>
@@ -55,7 +46,16 @@
 		<p class="submit-buttons">
 			<button type="submit" class="button1" name="theme_action" value="rename:0">{{ lang('ACP_BRYXFR_THEME_RENAME') }}</button>
 		</p>
+	{% endif %}
 
+	{{ S_FORM_TOKEN }}
+</form>
+
+{% if S_BRYXFR_THEME_FOUNDER %}
+	{# Forms of their own, so that the Enter key in a name saves it instead of using or duplicating a theme #}
+	<form id="bryxfr_theme_action" method="post" action="{{ U_ACTION }}">{{ S_FORM_TOKEN }}</form>
+
+	<form id="bryxfr_theme_create" method="post" action="{{ U_ACTION }}">
 		<fieldset>
 			<legend>{{ lang('ACP_BRYXFR_THEME_CREATE') }}</legend>
 			<dl>
@@ -73,11 +73,10 @@
 			</dl>
 			<p class="submit-buttons">
 				<button type="submit" class="button1" name="theme_action" value="create:0">{{ lang('ACP_BRYXFR_THEME_CREATE') }}</button>
+				{{ S_FORM_TOKEN }}
 			</p>
 		</fieldset>
-	{% endif %}
+	</form>
+{% endif %}
 
-	{{ S_FORM_TOKEN }}
-</form>
-
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_theme/bryxfr_footer.html' %}

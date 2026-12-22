@@ -1,10 +1,6 @@
 /* Recycle Bin: list of the deleted items in the ACP. */
 
-.bryxfr-recyclebin-table-wrap {
-	overflow-x: auto;
-}
-
-.bryxfr-recyclebin-actions-col {
+.bryxfr-page .table1 .bryxfr-recyclebin-actions-col {
 	width: 1%;
 	text-align: center;
 	white-space: nowrap;

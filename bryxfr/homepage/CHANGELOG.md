@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.9
+
+- Panneau de l’index : couleurs de Theme Editor quand un thème en règle, coins et ombres plus légers, et un bloc seul sur sa ligne prend toute la largeur (issue #78).
+- Page de l’ACP à la présentation commune des extensions bryxfr.
+
 ## 1.0.8
 
 - Home Panel reprend l’extension Activity Overview 1.0.4 : l’aperçu de l’activité devient un bloc à activer et à ordonner comme les autres, avec un titre facultatif (issue #70).

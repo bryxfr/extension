@@ -1,18 +1,12 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_HOMEPAGE_SETTINGS') }}</h1>
-<p>{{ lang('ACP_BRYXFR_HOMEPAGE_SETTINGS_EXPLAIN') }}</p>
-
-{% if BRYXFR_HOMEPAGE_ERRORS %}
-	<div class="errorbox"><p>{{ BRYXFR_HOMEPAGE_ERRORS }}</p></div>
-{% endif %}
+{% import '@bryxfr_homepage/bryxfr_macros.html' as form %}
+{% include '@bryxfr_homepage/bryxfr_header.html' with {'extension': 'homepage', 'title': lang('ACP_BRYXFR_HOMEPAGE_SETTINGS'), 'intro': lang('ACP_BRYXFR_HOMEPAGE_SETTINGS_EXPLAIN'), 'error': BRYXFR_HOMEPAGE_ERRORS} %}
 
 <form id="bryxfr_homepage" method="post" action="{{ U_ACTION }}">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_HOMEPAGE_PANEL') }}</legend>
 		<dl>
 			<dt><label for="enabled">{{ lang('ACP_BRYXFR_HOMEPAGE_ENABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_ENABLED_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_HOMEPAGE_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_HOMEPAGE_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('enabled', BRYXFR_HOMEPAGE_ENABLED) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="layout">{{ lang('ACP_BRYXFR_HOMEPAGE_LAYOUT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_HOMEPAGE_LAYOUT_EXPLAIN') }}</span></dt>
@@ -26,10 +20,10 @@
 		{% for block in bryxfr_homepage_blocks %}
 			<dl>
 				<dt><label for="{{ block.NAME }}_enabled">{{ block.LABEL ~ lang('COLON') }}</label></dt>
-				<dd>
+				<dd class="bryxfr-page-row">
 					<label><input type="checkbox" class="radio" name="{{ block.NAME }}_enabled" id="{{ block.NAME }}_enabled" value="1"{% if block.S_ENABLED %} checked="checked"{% endif %} /> {{ lang('ACP_BRYXFR_HOMEPAGE_SHOW') }}</label>
-					&nbsp; <label>{{ lang('ACP_BRYXFR_HOMEPAGE_ORDER') ~ lang('COLON') }} <input type="number" name="{{ block.NAME }}_order" min="1" max="99" value="{{ block.ORDER }}" style="width: 4em;" /></label>
-					&nbsp; <label>{{ lang('ACP_BRYXFR_HOMEPAGE_TITLE') ~ lang('COLON') }} <input type="text" name="{{ block.NAME }}_title" maxlength="100" size="30" value="{{ block.TITLE }}" placeholder="{{ block.LABEL }}" /></label>
+					<label>{{ lang('ACP_BRYXFR_HOMEPAGE_ORDER') ~ lang('COLON') }} <input type="number" name="{{ block.NAME }}_order" min="1" max="99" value="{{ block.ORDER }}" /></label>
+					<label>{{ lang('ACP_BRYXFR_HOMEPAGE_TITLE') ~ lang('COLON') }} <input type="text" name="{{ block.NAME }}_title" maxlength="100" size="30" value="{{ block.TITLE }}" placeholder="{{ block.LABEL }}" /></label>
 				</dd>
 			</dl>
 		{% endfor %}
@@ -95,7 +89,7 @@
 	{% endif %}
 
 	<fieldset class="submit-buttons">
-		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
 		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 		{{ S_FORM_TOKEN }}
 	</fieldset>
@@ -107,13 +101,13 @@
 	<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
 		<div>
 			<strong>{{ lang('ACP_BRYXFR_HOMEPAGE_PREVIEW_MOBILE') }}</strong><br />
-			<iframe src="{{ U_BRYXFR_HOMEPAGE_PREVIEW }}" title="{{ lang('ACP_BRYXFR_HOMEPAGE_PREVIEW_MOBILE') }}" style="width: 375px; height: 560px; border: 1px solid #999999;"></iframe>
+			<iframe src="{{ U_BRYXFR_HOMEPAGE_PREVIEW }}" title="{{ lang('ACP_BRYXFR_HOMEPAGE_PREVIEW_MOBILE') }}" style="width: 375px; max-width: 100%; height: 560px; border: 1px solid #999999;"></iframe>
 		</div>
-		<div style="flex: 1; min-width: 600px;">
+		<div style="flex: 1; min-width: min(600px, 100%);">
 			<strong>{{ lang('ACP_BRYXFR_HOMEPAGE_PREVIEW_DESKTOP') }}</strong><br />
 			<iframe src="{{ U_BRYXFR_HOMEPAGE_PREVIEW }}" title="{{ lang('ACP_BRYXFR_HOMEPAGE_PREVIEW_DESKTOP') }}" style="width: 100%; height: 560px; border: 1px solid #999999;"></iframe>
 		</div>
 	</div>
 </fieldset>
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_homepage/bryxfr_footer.html' %}

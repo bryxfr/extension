@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Page de l’ACP à la présentation commune des extensions bryxfr (issue #78).
+- Les sous-menus prennent la couleur de fond de Theme Editor quand un thème en règle une.
+
 ## 1.0.5
 
 - Les couleurs reprises de Night Mode sont retirées, l’extension étant supprimée du dépôt. L’apparence claire ne change pas (issue #64).

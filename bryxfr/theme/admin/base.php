@@ -191,7 +191,7 @@ abstract class base
 	{
 		foreach (self::TABS as $tab => $icon)
 		{
-			$this->template->assign_block_vars('bryxfr_theme_tabs', array(
+			$this->template->assign_block_vars('bryxfr_tabs', array(
 				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($tab)),
 				'ICON'		=> $icon,
 				'U_TAB'		=> $this->mode_url($tab, $this->theme['id']),

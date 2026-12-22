@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.7
+
+- Page de l’ACP à la présentation commune des extensions bryxfr : réglages et compteurs en cartes, un volet par emplacement (issue #78).
+- L’avis aux bloqueurs de publicité prend la couleur de fond de Theme Editor quand un thème en règle une.
+- Correction : la touche Entrée dans un champ enregistre les réglages, au lieu de remettre les compteurs à zéro.
+
 ## 1.0.6
 
 - Les images des annonces ne sont plus gardées que par les navigateurs (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). Les durées ne changent pas.

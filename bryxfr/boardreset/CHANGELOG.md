@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Page de l’ACP à la présentation commune des extensions bryxfr (issue #78). Les étapes et les contrôles de la remise à zéro ne changent pas.
+
 ## 1.0.3
 
 - Case à cocher avant la remise à zéro pour garder les comptes des membres (nom, mot de passe, adresse e-mail, date d’inscription) et la date de création du forum (décision de Bryx, issue #76). Sans elle, le forum repart avec le seul compte du fondateur.

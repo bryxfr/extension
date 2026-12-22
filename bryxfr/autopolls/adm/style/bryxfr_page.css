@@ -1,0 +1,511 @@
+/*
+ * ACP pages of the bryxfr extensions. The same file in every extension, checked by tools/check.php.
+ * Every rule stays inside .bryxfr-page: the pages of phpBB keep their look.
+ */
+.bryxfr-page {
+	--bryxfr-page-accent: #115098;
+	--bryxfr-page-accent-dark: #0c3d75;
+	--bryxfr-page-border: #cfd8e1;
+	--bryxfr-page-line: #e6ebf0;
+	--bryxfr-page-soft: #f1f5f9;
+	--bryxfr-page-muted: #536482;
+	--bryxfr-page-text: #28313f;
+	--bryxfr-page-error: #a8213f;
+	--bryxfr-page-success: #1c6b1c;
+}
+
+.bryxfr-page h1 {
+	margin-bottom: 4px;
+}
+
+.bryxfr-page-intro {
+	max-width: 900px;
+	margin: 8px 0 0;
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-page-back {
+	float: right;
+	margin-left: 12px;
+}
+
+.rtl .bryxfr-page-back {
+	float: left;
+	margin-right: 12px;
+	margin-left: 0;
+}
+
+/* Tabs */
+.bryxfr-page-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 4px;
+	margin: 14px 0 0;
+	padding: 0;
+	border-bottom: 1px solid var(--bryxfr-page-border);
+	list-style: none;
+}
+
+.bryxfr-page-tabs a {
+	display: block;
+	padding: 8px 12px 7px;
+	border-bottom: 3px solid transparent;
+	border-radius: 4px 4px 0 0;
+	color: var(--bryxfr-page-muted);
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.bryxfr-page-tabs a:hover,
+.bryxfr-page-tabs a:focus-visible {
+	background-color: #ffffff;
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-page-tabs a[aria-current] {
+	border-bottom-color: var(--bryxfr-page-accent);
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-page-off {
+	margin-left: 3px;
+	padding: 1px 6px;
+	border-radius: 8px;
+	background-color: #dfe4ea;
+	color: #4a5567;
+	font-size: 0.85em;
+	font-weight: normal;
+}
+
+/* Sections: white cards with their title inside */
+.bryxfr-page fieldset {
+	margin: 16px 0;
+	padding: 14px 18px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 6px;
+	box-shadow: 0 1px 2px rgba(40, 49, 63, 0.06);
+}
+
+.bryxfr-page legend {
+	float: left;
+	width: 100%;
+	box-sizing: border-box;
+	top: 0;
+	margin: 0 0 4px;
+	padding: 0 0 8px;
+	border-bottom: 1px solid var(--bryxfr-page-line);
+	color: var(--bryxfr-page-accent);
+	font-family: inherit;
+	font-size: 1.1em;
+}
+
+.bryxfr-page legend + * {
+	clear: both;
+}
+
+.bryxfr-page fieldset > p,
+.bryxfr-page fieldset > form > p {
+	margin: 0;
+	padding: 8px 0;
+	font-size: 0.95em;
+}
+
+.bryxfr-page pre {
+	max-height: 400px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 4px;
+	background-color: var(--bryxfr-page-soft);
+	overflow: auto;
+}
+
+.bryxfr-page fieldset.tabulated,
+.bryxfr-page fieldset.submit-buttons {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+/* Settings: name and explanation on one side, field on the other */
+.bryxfr-page fieldset dl {
+	display: grid;
+	grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+	gap: 6px 24px;
+	margin: 0;
+	padding: 12px 0;
+	border-top: 1px solid var(--bryxfr-page-line);
+}
+
+.bryxfr-page legend + dl {
+	border-top: 0;
+}
+
+.bryxfr-page fieldset dt,
+.bryxfr-page fieldset dd,
+.rtl .bryxfr-page fieldset dt,
+.rtl .bryxfr-page fieldset dd {
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.bryxfr-page fieldset dt {
+	font-size: 1em;
+	line-height: 1.45;
+}
+
+.bryxfr-page fieldset dt label,
+.bryxfr-page fieldset dt strong {
+	color: var(--bryxfr-page-text);
+	font-size: 1em;
+}
+
+.bryxfr-page fieldset dt span {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-page fieldset dt .error {
+	color: var(--bryxfr-page-error);
+}
+
+.bryxfr-page fieldset dd {
+	color: var(--bryxfr-page-text);
+	font-size: 1em;
+}
+
+.bryxfr-page fieldset dd.bryxfr-page-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 18px;
+}
+
+.bryxfr-page dd.bryxfr-page-row label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* Section folded until it is of use */
+.bryxfr-page-fold {
+	margin: 16px 0;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 6px;
+	background-color: #ffffff;
+	box-shadow: 0 1px 2px rgba(40, 49, 63, 0.06);
+}
+
+.bryxfr-page-fold summary {
+	padding: 12px 18px;
+	border-radius: 6px;
+	color: var(--bryxfr-page-accent);
+	font-size: 1.1em;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+.bryxfr-page-fold summary:hover {
+	background-color: var(--bryxfr-page-soft);
+}
+
+.bryxfr-page-fold fieldset {
+	margin: 0;
+	padding-top: 0;
+	border: 0;
+	box-shadow: none;
+}
+
+/* Fields */
+.bryxfr-page input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]):not([type="reset"]):not([type="color"]):not([type="range"]),
+.bryxfr-page textarea,
+.bryxfr-page select {
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 5px 8px;
+	border: 1px solid #a9b4c0;
+	border-radius: 4px;
+	background-color: #ffffff;
+	color: var(--bryxfr-page-text);
+	font-size: 1em;
+}
+
+.bryxfr-page input[type="number"] {
+	width: 90px;
+}
+
+.bryxfr-page textarea {
+	width: 100%;
+	line-height: 1.4;
+}
+
+.bryxfr-page input:not([type="submit"]):not([type="reset"]):hover,
+.bryxfr-page textarea:hover,
+.bryxfr-page select:hover {
+	border-color: #7b8896;
+}
+
+.bryxfr-page input:focus-visible,
+.bryxfr-page textarea:focus-visible,
+.bryxfr-page select:focus-visible,
+.bryxfr-page button:focus-visible,
+.bryxfr-page summary:focus-visible,
+.bryxfr-page a:focus-visible {
+	outline: 2px solid var(--bryxfr-page-accent);
+	outline-offset: 1px;
+}
+
+.bryxfr-page input[type="radio"],
+.bryxfr-page input[type="checkbox"] {
+	width: 15px;
+	height: 15px;
+	margin: 0 4px 0 0;
+	accent-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-page dd label {
+	color: inherit;
+	font-size: 1em;
+}
+
+/* Yes or no: two joined buttons, plain radio buttons in the browsers without :has() */
+@supports selector(:has(*)) {
+	.bryxfr-page dd:has(> label > input[type="radio"]) {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.bryxfr-page dd label:has(input[type="radio"]) {
+		position: relative;
+		align-self: flex-start;
+		margin: 0;
+		padding: 5px 14px;
+		border: 1px solid #a9b4c0;
+		background-color: #ffffff;
+		line-height: 1.3;
+	}
+
+	.bryxfr-page dd label:has(input[type="radio"]):first-of-type {
+		border-radius: 4px 0 0 4px;
+	}
+
+	.bryxfr-page dd label:has(input[type="radio"]):last-of-type {
+		border-radius: 0 4px 4px 0;
+	}
+
+	.bryxfr-page dd label + label:has(input[type="radio"]) {
+		margin-left: -1px;
+	}
+
+	.bryxfr-page dd label:has(input[type="radio"]:checked) {
+		z-index: 1;
+		border-color: var(--bryxfr-page-accent);
+		background-color: var(--bryxfr-page-accent);
+		color: #ffffff;
+	}
+
+	.bryxfr-page dd label:has(input[type="radio"]:focus-visible) {
+		outline: 2px solid var(--bryxfr-page-accent);
+		outline-offset: 2px;
+	}
+
+	.bryxfr-page dd label input[type="radio"] {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+}
+
+/* Buttons */
+.bryxfr-page .button1,
+.bryxfr-page .button2,
+.bryxfr-page a.button1,
+.bryxfr-page a.button2 {
+	display: inline-block;
+	width: auto;
+	margin: 0;
+	padding: 6px 14px;
+	border: 1px solid #a9b4c0;
+	border-radius: 4px;
+	background: #ffffff;
+	color: var(--bryxfr-page-accent);
+	font-family: inherit;
+	font-size: 1em;
+	font-weight: bold;
+	line-height: 1.3;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.bryxfr-page .button2:hover,
+.bryxfr-page a.button2:hover {
+	border-color: var(--bryxfr-page-accent);
+	background: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-accent-dark);
+}
+
+.bryxfr-page .button1,
+.bryxfr-page a.button1 {
+	border-color: var(--bryxfr-page-accent);
+	background: var(--bryxfr-page-accent);
+	color: #ffffff;
+}
+
+.bryxfr-page .button1:hover,
+.bryxfr-page a.button1:hover {
+	border-color: var(--bryxfr-page-accent-dark);
+	background: var(--bryxfr-page-accent-dark);
+	color: #ffffff;
+}
+
+.bryxfr-page .submit-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 12px 0 4px;
+	text-align: left;
+}
+
+.rtl .bryxfr-page .submit-buttons {
+	text-align: right;
+}
+
+.bryxfr-page fieldset .submit-buttons {
+	border-top: 1px solid var(--bryxfr-page-line);
+}
+
+/* Tables */
+.bryxfr-page-scroll {
+	overflow-x: auto;
+}
+
+.bryxfr-page .table1 {
+	margin: 12px 0;
+	border: 1px solid var(--bryxfr-page-border);
+	border-collapse: collapse;
+	border-radius: 6px;
+	background-color: #ffffff;
+}
+
+.bryxfr-page .table1 th {
+	padding: 8px 10px;
+	border: 0;
+	border-bottom: 1px solid var(--bryxfr-page-border);
+	background: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-accent);
+	font-size: 0.95em;
+	text-align: left;
+	text-transform: none;
+}
+
+.rtl .bryxfr-page .table1 th {
+	text-align: right;
+}
+
+.bryxfr-page .table1 td {
+	padding: 8px 10px;
+	border: 0;
+	border-bottom: 1px solid var(--bryxfr-page-line);
+	background-color: #ffffff;
+	font-size: 1em;
+	vertical-align: middle;
+}
+
+.bryxfr-page .table1 tbody td.row3 {
+	background-color: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-page .table1 tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.bryxfr-page .table1 tbody tr:hover td:not(.row3) {
+	background-color: #f8fafc;
+}
+
+.bryxfr-page .table1 th.centered-text,
+.bryxfr-page .table1 td.centered-text {
+	text-align: center;
+}
+
+.bryxfr-page .table1 td.actions {
+	white-space: nowrap;
+}
+
+/* Messages */
+.bryxfr-page .errorbox,
+.bryxfr-page .successbox {
+	margin: 14px 0;
+	padding: 10px 14px;
+	border: 1px solid #c9d3dd;
+	border-left: 4px solid var(--bryxfr-page-accent);
+	border-radius: 4px;
+	background-color: #ffffff;
+	text-align: left;
+}
+
+.bryxfr-page .errorbox {
+	border-color: #e3b9c3;
+	border-left-color: var(--bryxfr-page-error);
+	background-color: #fdf3f5;
+}
+
+.bryxfr-page .successbox:not(.notice) {
+	border-color: #b9d8b9;
+	border-left-color: var(--bryxfr-page-success);
+	background-color: #f2f9f2;
+}
+
+.bryxfr-page .errorbox p,
+.bryxfr-page .successbox p {
+	margin: 0;
+	color: var(--bryxfr-page-text);
+	font-size: 1em;
+}
+
+.bryxfr-page .errorbox p + p,
+.bryxfr-page .successbox p + p {
+	margin-top: 6px;
+}
+
+.bryxfr-page .errorbox a,
+.bryxfr-page .successbox a {
+	color: var(--bryxfr-page-accent);
+}
+
+@media (max-width: 700px) {
+	.bryxfr-page fieldset {
+		padding: 10px 12px;
+	}
+
+	.bryxfr-page fieldset dl {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.bryxfr-page-tabs a {
+		padding: 8px 8px 6px;
+	}
+}
+
+@media (forced-colors: active) {
+	.bryxfr-page-tabs a[aria-current] {
+		border-bottom-color: Highlight;
+	}
+
+	.bryxfr-page dd label input[type="radio"] {
+		position: static;
+		width: 15px;
+		height: 15px;
+		opacity: 1;
+	}
+}

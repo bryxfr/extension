@@ -1,6 +1,4 @@
-{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
-{% include 'overall_header.html' %}
-{% include 'acp_bryxfr_theme_tabs.html' %}
+{% include 'acp_bryxfr_theme_header.html' %}
 
 <a href="{{ U_BRYXFR_THEME_LIST }}" class="bryxfr-theme-back">&laquo; {{ lang('ACP_BRYXFR_THEME_BACK_TO_LIST') }}</a>
 <h2>{{ BRYXFR_THEME_FILE }}</h2>
@@ -62,4 +60,4 @@
 
 {% INCLUDEJS '@bryxfr_theme/editor/editor.min.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme.js' %}
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_theme/bryxfr_footer.html' %}

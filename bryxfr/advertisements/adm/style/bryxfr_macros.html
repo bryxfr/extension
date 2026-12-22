@@ -1,0 +1,7 @@
+{# Fields of the ACP pages of the extension. The same file in every bryxfr extension, checked by tools/check.php. #}
+
+{# Yes or no choice: name of the field, whether it is on, id of its explanation #}
+{% macro yes_no(name, value, explained_by) %}
+	<label><input type="radio" class="radio" name="{{ name }}" id="{{ name }}" value="1"{% if value %} checked="checked"{% endif %}{% if explained_by %} aria-describedby="{{ explained_by }}"{% endif %} /> {{ lang('YES') }}</label>
+	<label><input type="radio" class="radio" name="{{ name }}" value="0"{% if not value %} checked="checked"{% endif %}{% if explained_by %} aria-describedby="{{ explained_by }}"{% endif %} /> {{ lang('NO') }}</label>
+{% endmacro %}

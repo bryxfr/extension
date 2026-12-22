@@ -1,18 +1,12 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS') }}</h1>
-<p>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN') }}</p>
-
-{% if BRYXFR_ADS_ERRORS %}
-	<div class="errorbox"><p>{{ BRYXFR_ADS_ERRORS }}</p></div>
-{% endif %}
+{% import '@bryxfr_advertisements/bryxfr_macros.html' as form %}
+{% include '@bryxfr_advertisements/bryxfr_header.html' with {'extension': 'advertisements', 'title': lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS'), 'intro': lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'), 'error': BRYXFR_ADS_ERRORS} %}
 
 <form id="bryxfr_advertisements" method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_GENERAL') }}</legend>
 		<dl>
 			<dt><label for="enabled">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ENABLED') ~ lang('COLON') }}</label></dt>
-			<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_ADS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_ADS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('enabled', BRYXFR_ADS_ENABLED) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="client">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_CLIENT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_CLIENT_EXPLAIN') }}</span></dt>
@@ -20,7 +14,7 @@
 		</dl>
 		<dl>
 			<dt><label for="members">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MEMBERS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MEMBERS_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="members" id="members" value="1"{% if BRYXFR_ADS_MEMBERS %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="members" value="0"{% if not BRYXFR_ADS_MEMBERS %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('members', BRYXFR_ADS_MEMBERS) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="hide_groups">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_HIDE_GROUPS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_HIDE_GROUPS_EXPLAIN') }}</span></dt>
@@ -32,11 +26,11 @@
 		</dl>
 		<dl>
 			<dt><label for="adblock">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="adblock" id="adblock" value="1"{% if BRYXFR_ADS_ADBLOCK %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="adblock" value="0"{% if not BRYXFR_ADS_ADBLOCK %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('adblock', BRYXFR_ADS_ADBLOCK) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="stats">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="stats" id="stats" value="1"{% if BRYXFR_ADS_STATS %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="stats" value="0"{% if not BRYXFR_ADS_STATS %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('stats', BRYXFR_ADS_STATS) }}</dd>
 		</dl>
 	</fieldset>
 
@@ -63,56 +57,63 @@
 				{% endfor %}
 			</tbody>
 		</table>
-		<p class="submit-buttons"><input class="button2" type="submit" name="reset_stats" value="{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET') }}" /></p>
+		<p class="submit-buttons"><input class="button2" type="submit" name="reset_stats" form="bryxfr_advertisements_stats" value="{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET') }}" /></p>
 	</fieldset>
 
 	{% for place in bryxfr_ads_places %}
-		<fieldset>
-			<legend>{{ place.NAME }}</legend>
-			<p>{{ place.EXPLAIN }}</p>
-			<dl>
-				<dt><label for="{{ place.PLACE }}_source">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE') ~ lang('COLON') }}</label></dt>
-				<dd>
-					<select name="{{ place.PLACE }}_source" id="{{ place.PLACE }}_source">
-						<option value="none"{% if place.SOURCE == 'none' %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_NONE') }}</option>
-						<option value="adsense"{% if place.SOURCE == 'adsense' %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_ADSENSE') }}</option>
-						<option value="image"{% if place.SOURCE == 'image' %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_IMAGE') }}</option>
-					</select>
-				</dd>
-			</dl>
-			<dl>
-				<dt><label for="{{ place.PLACE }}_unit">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_UNIT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_UNIT_EXPLAIN') }}</span></dt>
-				<dd><input type="text" name="{{ place.PLACE }}_unit" id="{{ place.PLACE }}_unit" size="20" maxlength="20" value="{{ place.UNIT }}" inputmode="numeric" /></dd>
-			</dl>
-			{% for image in [
-				{'field': 'desktop', 'url': place.DESKTOP, 'label': lang('ACP_BRYXFR_ADVERTISEMENTS_DESKTOP'), 'explain': BRYXFR_ADS_IMAGE_LIMITS},
-				{'field': 'mobile', 'url': place.MOBILE, 'label': lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE'), 'explain': lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE_EXPLAIN')}
-			] %}
+		<details class="bryxfr-page-fold"{% if place.SOURCE != 'none' %} open="open"{% endif %}>
+			<summary>{{ place.NAME }}{% if place.SOURCE == 'none' %} <span class="bryxfr-page-off">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_NONE') }}</span>{% endif %}</summary>
+			<fieldset>
+				<p>{{ place.EXPLAIN }}</p>
 				<dl>
-					<dt><label for="{{ place.PLACE }}_{{ image.field }}">{{ image.label ~ lang('COLON') }}</label><br /><span>{{ image.explain }}</span></dt>
-					{% if image.url %}
-						<dd><img src="{{ image.url }}" alt="" style="max-width: 100%; max-height: 120px;" /></dd>
-						<dd><label><input type="checkbox" class="radio" name="{{ place.PLACE }}_{{ image.field }}_delete" value="1" /> {{ lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_DELETE') }}</label></dd>
-					{% endif %}
-					<dd><input type="file" class="inputbox autowidth" name="{{ place.PLACE }}_{{ image.field }}" id="{{ place.PLACE }}_{{ image.field }}" accept="{{ BRYXFR_ADS_IMAGE_TYPES }}" /></dd>
+					<dt><label for="{{ place.PLACE }}_source">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE') ~ lang('COLON') }}</label></dt>
+					<dd>
+						<select name="{{ place.PLACE }}_source" id="{{ place.PLACE }}_source">
+							<option value="none"{% if place.SOURCE == 'none' %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_NONE') }}</option>
+							<option value="adsense"{% if place.SOURCE == 'adsense' %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_ADSENSE') }}</option>
+							<option value="image"{% if place.SOURCE == 'image' %} selected="selected"{% endif %}>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_SOURCE_IMAGE') }}</option>
+						</select>
+					</dd>
 				</dl>
-			{% endfor %}
-			<dl>
-				<dt><label for="{{ place.PLACE }}_link">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_LINK') ~ lang('COLON') }}</label></dt>
-				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_link" id="{{ place.PLACE }}_link" size="60" maxlength="2000" value="{{ place.LINK }}" /></dd>
-			</dl>
-			<dl>
-				<dt><label for="{{ place.PLACE }}_alt">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ALT') ~ lang('COLON') }}</label></dt>
-				<dd><input type="text" name="{{ place.PLACE }}_alt" id="{{ place.PLACE }}_alt" size="60" maxlength="150" value="{{ place.ALT }}" /></dd>
-			</dl>
-		</fieldset>
+				<dl>
+					<dt><label for="{{ place.PLACE }}_unit">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_UNIT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_UNIT_EXPLAIN') }}</span></dt>
+					<dd><input type="text" name="{{ place.PLACE }}_unit" id="{{ place.PLACE }}_unit" size="20" maxlength="20" value="{{ place.UNIT }}" inputmode="numeric" /></dd>
+				</dl>
+				{% for image in [
+					{'field': 'desktop', 'url': place.DESKTOP, 'label': lang('ACP_BRYXFR_ADVERTISEMENTS_DESKTOP'), 'explain': BRYXFR_ADS_IMAGE_LIMITS},
+					{'field': 'mobile', 'url': place.MOBILE, 'label': lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE'), 'explain': lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE_EXPLAIN')}
+				] %}
+					<dl>
+						<dt><label for="{{ place.PLACE }}_{{ image.field }}">{{ image.label ~ lang('COLON') }}</label><br /><span>{{ image.explain }}</span></dt>
+						<dd>
+							{% if image.url %}
+								<img src="{{ image.url }}" alt="" style="max-width: 100%; max-height: 120px;" /><br />
+								<label><input type="checkbox" class="radio" name="{{ place.PLACE }}_{{ image.field }}_delete" value="1" /> {{ lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_DELETE') }}</label><br />
+							{% endif %}
+							<input type="file" class="inputbox autowidth" name="{{ place.PLACE }}_{{ image.field }}" id="{{ place.PLACE }}_{{ image.field }}" accept="{{ BRYXFR_ADS_IMAGE_TYPES }}" />
+						</dd>
+					</dl>
+				{% endfor %}
+				<dl>
+					<dt><label for="{{ place.PLACE }}_link">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_LINK') ~ lang('COLON') }}</label></dt>
+					<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_link" id="{{ place.PLACE }}_link" size="60" maxlength="2000" value="{{ place.LINK }}" /></dd>
+				</dl>
+				<dl>
+					<dt><label for="{{ place.PLACE }}_alt">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ALT') ~ lang('COLON') }}</label></dt>
+					<dd><input type="text" name="{{ place.PLACE }}_alt" id="{{ place.PLACE }}_alt" size="60" maxlength="150" value="{{ place.ALT }}" /></dd>
+				</dl>
+			</fieldset>
+		</details>
 	{% endfor %}
 
 	<fieldset class="submit-buttons">
-		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
 		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 		{{ S_FORM_TOKEN }}
 	</fieldset>
 </form>
 
-{% include 'overall_footer.html' %}
+{# Form of its own, so that the Enter key in a field saves the settings instead of resetting the counters #}
+<form id="bryxfr_advertisements_stats" method="post" action="{{ U_ACTION }}">{{ S_FORM_TOKEN }}</form>
+
+{% include '@bryxfr_advertisements/bryxfr_footer.html' %}

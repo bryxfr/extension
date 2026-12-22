@@ -1,6 +1,4 @@
-{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
-{% include 'overall_header.html' %}
-{% include 'acp_bryxfr_theme_tabs.html' %}
+{% include 'acp_bryxfr_theme_header.html' %}
 
 <p>{{ lang('ACP_BRYXFR_THEME_TEMPLATES_EXPLAIN') }}</p>
 {% if not S_BRYXFR_THEME_CAN_EDIT %}<p><strong>{{ lang('ACP_BRYXFR_THEME_CODE_READ_ONLY') }}</strong></p>{% endif %}
@@ -43,4 +41,4 @@
 	</tbody>
 </table>
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_theme/bryxfr_footer.html' %}

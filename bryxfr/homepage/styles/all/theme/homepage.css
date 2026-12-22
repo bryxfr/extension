@@ -1,15 +1,15 @@
-/* Home Panel: blocks above the board index. Colours of prosilver. */
+/* Home Panel: blocks above the board index. Colours of prosilver, or those of Theme Editor when it sets them. */
 .bryxfr-homepage {
-	--bryxfr-homepage-border: #cadceb;
-	--bryxfr-homepage-page: #f4f7fa;
-	--bryxfr-homepage-block: #ffffff;
-	--bryxfr-homepage-bar: #e1ebf2;
-	--bryxfr-homepage-text: #333333;
-	--bryxfr-homepage-muted: #536482;
-	--bryxfr-homepage-link: #105289;
-	--bryxfr-homepage-hover: #d31141;
+	--bryxfr-homepage-border: var(--bryxfr-theme-navbar, #cadceb);
+	--bryxfr-homepage-page: var(--bryxfr-theme-page, #f4f7fa);
+	--bryxfr-homepage-block: var(--bryxfr-theme-wrap, #ffffff);
+	--bryxfr-homepage-bar: var(--bryxfr-theme-post-two, #e1ebf2);
+	--bryxfr-homepage-text: var(--bryxfr-theme-post-text, #333333);
+	--bryxfr-homepage-muted: var(--bryxfr-theme-text, #536482);
+	--bryxfr-homepage-link: var(--bryxfr-theme-link, #105289);
+	--bryxfr-homepage-hover: var(--bryxfr-theme-link-hover, #d31141);
 	margin: 0 0 12px;
-	padding: 0 0 12px;
+	padding: 0 12px 12px;
 	overflow: hidden;
 	border: 1px solid var(--bryxfr-homepage-border);
 	border-radius: 7px;
@@ -17,36 +17,37 @@
 	color: var(--bryxfr-homepage-text);
 }
 
-/* Blocks side by side: two per row, the banner and the links on their own row. */
+/* Blocks side by side: two per row, and a block left alone takes the row. */
 .bryxfr-homepage-grid {
-	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+	display: flex;
+	flex-wrap: wrap;
 	column-gap: 12px;
 }
 
+.bryxfr-homepage-grid > .bryxfr-homepage-block {
+	flex: 1 1 calc(50% - 6px);
+	box-sizing: border-box;
+}
+
+/* The banner and the links go from edge to edge. */
 .bryxfr-homepage-wide {
-	grid-column: 1 / -1;
+	margin: 0 -12px;
 }
 
-.bryxfr-homepage-grid > .bryxfr-homepage-block:nth-of-type(odd) {
-	margin-left: 12px;
+.bryxfr-homepage-grid > .bryxfr-homepage-wide {
+	flex: 0 0 calc(100% + 24px);
+	box-sizing: border-box;
 }
 
-.bryxfr-homepage-grid > .bryxfr-homepage-block:nth-of-type(even) {
-	margin-right: 12px;
-}
-
-.bryxfr-homepage-stacked > .bryxfr-homepage-block {
-	margin-left: 12px;
-	margin-right: 12px;
+.bryxfr-homepage-block + .bryxfr-homepage-wide {
+	margin-top: 12px;
 }
 
 /* Welcome banner. */
 .bryxfr-homepage-banner {
-	padding: 12px 16px;
-	background: linear-gradient(to bottom, #6aceff 0%, #0076b1 2px, #12a3eb 92px, #12a3eb 100%);
-	background-color: #0076b1;
-	color: #ffffff;
+	padding: 16px 20px;
+	background: var(--bryxfr-theme-header, linear-gradient(to bottom, #6aceff 0%, #0076b1 2px, #12a3eb 92px, #12a3eb 100%));
+	color: var(--bryxfr-theme-header-text, #ffffff);
 }
 
 .bryxfr-homepage-banner h2 {
@@ -106,8 +107,8 @@
 }
 
 .bryxfr-homepage-links a:hover {
-	border-color: #98b5cb;
-	background: #f6f4d0;
+	border-color: currentColor;
+	background: var(--bryxfr-theme-row-hover, #f6f4d0);
 	color: var(--bryxfr-homepage-hover);
 	text-decoration: none;
 }
@@ -116,10 +117,11 @@
 .bryxfr-homepage-block {
 	min-width: 0;
 	margin-top: 12px;
-	padding: 10px 12px;
+	padding: 12px 14px;
 	border: 1px solid var(--bryxfr-homepage-border);
-	border-radius: 5px;
+	border-radius: 7px;
 	background: var(--bryxfr-homepage-block);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .bryxfr-homepage-block h3 {
@@ -166,7 +168,7 @@
 .bryxfr-homepage-meta span + span::before {
 	content: "\2022";
 	margin: 0 6px;
-	color: #98a6b8;
+	opacity: 0.6;
 }
 
 .bryxfr-homepage-activity p {
@@ -186,12 +188,7 @@
 }
 
 @media (max-width: 700px) {
-	.bryxfr-homepage-grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.bryxfr-homepage-grid > .bryxfr-homepage-block:nth-of-type(n) {
-		margin-left: 12px;
-		margin-right: 12px;
+	.bryxfr-homepage-grid > .bryxfr-homepage-block {
+		flex-basis: 100%;
 	}
 }

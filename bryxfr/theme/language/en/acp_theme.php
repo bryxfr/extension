@@ -315,7 +315,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_PAGE_TOPICS'			=> 'Topics',
 	'ACP_BRYXFR_THEME_PAGE_OTHER'			=> 'Other pages',
 
-	'ACP_BRYXFR_THEME_TEMPLATES_EXPLAIN'	=> 'Replace a template of prosilver: the editor starts from a copy of the original. A template is compiled before it is published; a mistake is shown with its line and nothing is published. Keep the template events (<!-- EVENT … -->): extensions show their content there.',
+	'ACP_BRYXFR_THEME_TEMPLATES_EXPLAIN'	=> 'Replace a template of prosilver: the editor starts from a copy of the original. A template is compiled before it is published; a mistake is shown with its line and nothing is published. Keep the template events (&lt;!-- EVENT … --&gt;): extensions show their content there.',
 	'ACP_BRYXFR_THEME_TEMPLATE'				=> 'Template',
 	'ACP_BRYXFR_THEME_TEMPLATE_REPLACED'	=> 'Replaced',
 	'ACP_BRYXFR_THEME_TEMPLATE_ORIGINAL'	=> 'Original',

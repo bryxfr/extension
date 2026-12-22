@@ -1,6 +1,4 @@
-{% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
-{% include 'overall_header.html' %}
-{% include 'acp_bryxfr_theme_tabs.html' %}
+{% include 'acp_bryxfr_theme_header.html' %}
 
 <form id="bryxfr_theme_colours" class="bryxfr-theme-colours" method="post" action="{{ U_ACTION }}">
 	<p class="bryxfr-theme-version">
@@ -92,4 +90,4 @@
 {% include 'acp_bryxfr_theme_preview.html' %}
 
 {% INCLUDEJS '@bryxfr_theme/acp_theme.js' %}
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_theme/bryxfr_footer.html' %}

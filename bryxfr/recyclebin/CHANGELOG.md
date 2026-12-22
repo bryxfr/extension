@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Page de l’ACP à la présentation commune des extensions bryxfr (issue #78). Les réglages ne changent pas.
+
 ## 1.0.5
 
 - Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).
