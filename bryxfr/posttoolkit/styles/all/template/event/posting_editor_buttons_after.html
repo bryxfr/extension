@@ -1,0 +1,26 @@
+{% if S_BRYXFR_POSTTOOLKIT_IMAGES %}
+	{% INCLUDECSS '@bryxfr_posttoolkit/images.css' %}
+	{% INCLUDEJS '@bryxfr_posttoolkit/images.js' %}
+	<div class="bryxfr-posttoolkit-images" data-url="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_UPLOAD }}" data-panel="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_PANEL }}" data-delete="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_DELETE }}" data-max="{{ BRYXFR_POSTTOOLKIT_IMAGES_FILE_LIMIT }}" data-sending="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SENDING')|e('html_attr') }}" data-sent="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SENT')|e('html_attr') }}" data-too-big="{{ BRYXFR_POSTTOOLKIT_IMAGES_TOO_BIG|e('html_attr') }}" data-failed="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_FAILED')|e('html_attr') }}" data-inserted="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_INSERTED')|e('html_attr') }}" data-confirm="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_DELETE_SURE')|e('html_attr') }}">
+		<button type="button" class="button bryxfr-posttoolkit-images-choose"><i class="icon fa-picture-o fa-fw" aria-hidden="true"></i> {{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SEND') }}</button>
+		<button type="button" class="button bryxfr-posttoolkit-images-toggle" aria-expanded="false"><i class="icon fa-th fa-fw" aria-hidden="true"></i> {{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE') }}</button>
+		<input type="file" class="bryxfr-posttoolkit-images-file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden />
+		<span class="bryxfr-posttoolkit-images-status" role="status" aria-live="polite"></span>
+		<div class="bryxfr-posttoolkit-images-help">{{ BRYXFR_POSTTOOLKIT_IMAGES_HELP }}</div>
+		<div class="bryxfr-posttoolkit-images-panel" hidden>
+			<div class="bryxfr-posttoolkit-images-usage"></div>
+			<ul class="bryxfr-posttoolkit-images-thumbs"></ul>
+			<p>
+				<button type="button" class="button bryxfr-posttoolkit-images-more" hidden>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MORE') }}</button>
+				<a href="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_MINE }}" target="_blank" rel="noopener">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ALL_MINE') }}</a>
+			</p>
+			<template class="bryxfr-posttoolkit-images-item">
+				<li>
+					<img src="" alt="" loading="lazy" />
+					<button type="button" class="button bryxfr-posttoolkit-images-insert">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_INSERT') }}</button>
+					<button type="button" class="button bryxfr-posttoolkit-images-remove">{{ lang('DELETE') }}</button>
+				</li>
+			</template>
+		</div>
+	</div>
+{% endif %}

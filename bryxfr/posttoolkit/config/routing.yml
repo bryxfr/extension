@@ -1,0 +1,41 @@
+bryxfr_posttoolkit_preview:
+    path: /posttoolkit/preview
+    defaults: { _controller: bryxfr.posttoolkit.controller:preview }
+    methods: [POST]
+
+bryxfr_posttoolkit_images_upload:
+    path: /imagehost/upload
+    defaults: { _controller: bryxfr.posttoolkit.images.controller:upload }
+    methods: [POST]
+
+bryxfr_posttoolkit_images_mine:
+    path: /imagehost/mine
+    defaults: { _controller: bryxfr.posttoolkit.images.controller:mine }
+
+bryxfr_posttoolkit_images_panel:
+    path: /imagehost/panel
+    defaults: { _controller: bryxfr.posttoolkit.images.controller:panel }
+
+bryxfr_posttoolkit_images_delete:
+    path: /imagehost/delete/{image_id}
+    defaults: { _controller: bryxfr.posttoolkit.images.controller:delete }
+    methods: [POST]
+    requirements:
+        image_id: \d+
+
+bryxfr_posttoolkit_images_view:
+    path: /imagehost/{key}.{ext}
+    defaults: { _controller: bryxfr.posttoolkit.images.controller:view }
+    requirements:
+        key: '[a-f0-9]{32}'
+        ext: jpg|png|gif|webp
+
+bryxfr_posttoolkit_mentions_search:
+    path: /posttoolkit/mentions
+    defaults: { _controller: bryxfr.posttoolkit.mentions.controller:search }
+
+bryxfr_posttoolkit_models_content:
+    path: /posttoolkit/models/{model_id}
+    defaults: { _controller: bryxfr.posttoolkit.models.controller:content }
+    requirements:
+        model_id: \d+

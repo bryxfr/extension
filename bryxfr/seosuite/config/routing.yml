@@ -1,0 +1,20 @@
+bryxfr_seosuite_image:
+    path: /seosuite/image/{name}
+    defaults: { _controller: bryxfr.seosuite.image_controller:view }
+    methods: [GET, HEAD]
+    requirements:
+        name: 'img-[a-f0-9]{32}\.(png|jpe?g|gif|webp)'
+
+bryxfr_seosuite_sitemap_index:
+    path: /sitemap.xml
+    defaults: { _controller: bryxfr.seosuite.sitemap.controller:index }
+
+bryxfr_seosuite_sitemap_page:
+    path: /sitemap-{page}.xml
+    defaults: { _controller: bryxfr.seosuite.sitemap.controller:page }
+    requirements:
+        page: '[1-9]\d{0,5}'
+
+bryxfr_seosuite_robots_txt:
+    path: /robots.txt
+    defaults: { _controller: bryxfr.seosuite.robots.controller:robots }

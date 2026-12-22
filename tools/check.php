@@ -27,7 +27,7 @@ Checks the extensions of the bryxfr/ folder, or only the named ones:
   - EPV, the phpBB extension pre validator
   - en and fr language packs (files, keys, placeholders, plural forms)
 
-Example: php tools/check.php badges seourls
+Example: php tools/check.php badges seosuite
 
 Exit codes: 0 nothing to fix, 1 errors or warnings found, 2 the script could not run.
 

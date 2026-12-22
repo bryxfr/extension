@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.74] - 2026-12-22
+
+### Modifié
+BBCode Box devient Post Toolkit (`bryxfr/posttoolkit` 1.1.8) et SEO Meta devient SEO Suite (`bryxfr/seosuite` 1.0.5), sans reprise des données des anciennes extensions. Les dossiers `bryxfr/bbcodebox` et `bryxfr/seometa` sont retirés (issue #72).
+
 ## [0.0.73] - 2026-12-22
 
 ### Supprimé

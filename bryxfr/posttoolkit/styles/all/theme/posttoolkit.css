@@ -1,0 +1,524 @@
+/**
+ * Post Toolkit
+ *
+ * Colours work on light and dark styles: tints are translucent, and accents switch with light-dark() where the
+ * browser knows it, following any style that declares "color-scheme: dark". Icons come from Font Awesome 4.7,
+ * loaded by prosilver.
+ */
+
+/* Accent colours of the blocks */
+
+.ptk-box-info { --ptk-accent: #2a7ab0; --ptk-tint: rgba(42, 122, 176, 0.12); }
+.ptk-box-success { --ptk-accent: #2e7d32; --ptk-tint: rgba(46, 125, 50, 0.12); }
+.ptk-box-warning { --ptk-accent: #b26a00; --ptk-tint: rgba(237, 162, 0, 0.15); }
+.ptk-box-error { --ptk-accent: #c62828; --ptk-tint: rgba(198, 40, 40, 0.12); }
+.ptk-mod { --ptk-accent: #b71c1c; --ptk-tint: rgba(183, 28, 28, 0.08); }
+.ptk-hidden { --ptk-accent: #5e4fc4; --ptk-tint: rgba(106, 90, 205, 0.1); }
+.ptk-offtopic { --ptk-accent: #6b7280; --ptk-tint: rgba(127, 127, 127, 0.08); }
+
+@supports (color: light-dark(#000, #fff)) {
+	.ptk-box-info { --ptk-accent: light-dark(#2a7ab0, #6cb6e8); }
+	.ptk-box-success { --ptk-accent: light-dark(#2e7d32, #7cc581); }
+	.ptk-box-warning { --ptk-accent: light-dark(#b26a00, #f0b44c); }
+	.ptk-box-error { --ptk-accent: light-dark(#c62828, #f28b82); }
+	.ptk-mod { --ptk-accent: light-dark(#b71c1c, #ef7a7a); }
+	.ptk-hidden { --ptk-accent: light-dark(#5e4fc4, #a99bf2); }
+	.ptk-offtopic { --ptk-accent: light-dark(#6b7280, #9aa3b0); }
+}
+
+/* Text */
+
+.ptk-mark {
+	padding: 0 2px;
+	border-radius: 2px;
+	background-color: #fff36b;
+	color: #000000;
+}
+
+.ptk-bgcolor {
+	padding: 0 2px;
+	border-radius: 2px;
+}
+
+.ptk-icode,
+.ptk-kbd {
+	padding: 1px 4px;
+	border-radius: 3px;
+	background-color: rgba(127, 127, 127, 0.15);
+	font-family: Monaco, "Andale Mono", "Courier New", monospace;
+	font-size: 0.9em;
+	white-space: pre-wrap;
+}
+
+.ptk-kbd {
+	border: 1px solid rgba(127, 127, 127, 0.5);
+	border-bottom-width: 2px;
+	white-space: nowrap;
+}
+
+.ptk-abbr {
+	text-decoration: underline dotted;
+	cursor: help;
+}
+
+.ptk-fx-glow { text-shadow: 0 0 6px #ffd700, 0 0 10px #ffd700; }
+.ptk-fx-shadow { text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5); }
+.ptk-fx-outline { -webkit-text-stroke: 1px currentColor; color: transparent; }
+
+.ptk-fx-blur {
+	filter: blur(4px);
+	transition: filter 0.2s;
+}
+
+.ptk-fx-blur:hover {
+	filter: none;
+}
+
+.ptk-fx-fliph,
+.ptk-fx-flipv {
+	display: inline-block;
+}
+
+.ptk-fx-fliph { transform: scaleX(-1); }
+.ptk-fx-flipv { transform: scaleY(-1); }
+
+/* Animated effects pause on hover and stay still when the device asks for less motion. */
+
+.ptk-fx-fade {
+	animation: ptk-fade 2s ease-in-out infinite alternate;
+}
+
+.ptk-scroll {
+	margin: 4px 0;
+	overflow: hidden;
+}
+
+.ptk-scroll-left {
+	white-space: nowrap;
+}
+
+.ptk-scroll-left .ptk-scroll-inner {
+	display: inline-block;
+	padding-left: 100%;
+	animation: ptk-scroll-left 12s linear infinite;
+}
+
+.ptk-scroll-up {
+	height: 6em;
+}
+
+.ptk-scroll-up .ptk-scroll-inner {
+	animation: ptk-scroll-up 8s linear infinite;
+}
+
+.ptk-fx-fade:hover,
+.ptk-scroll:hover .ptk-scroll-inner {
+	animation-play-state: paused;
+}
+
+@keyframes ptk-fade {
+	from { opacity: 1; }
+	to { opacity: 0.2; }
+}
+
+@keyframes ptk-scroll-left {
+	from { transform: translateX(0); }
+	to { transform: translateX(-100%); }
+}
+
+@keyframes ptk-scroll-up {
+	from { transform: translateY(6em); }
+	to { transform: translateY(-100%); }
+}
+
+/* Layout: prosilver styles every h3 of a post as its subject, these rules put the headings back in the flow */
+
+.postbody .content .ptk-h,
+.ptk-h {
+	float: none;
+	clear: none;
+	margin: 0.8em 0 0.4em !important;
+	padding: 0 0 0.2em;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.3);
+	color: inherit;
+	font-family: inherit;
+	font-weight: bold;
+	line-height: 1.3;
+	text-transform: none;
+}
+
+.postbody .content .ptk-h1,
+.ptk-h1 { font-size: 1.6em; }
+
+.postbody .content .ptk-h2,
+.ptk-h2 { font-size: 1.35em; }
+
+.postbody .content .ptk-h3,
+.ptk-h3 {
+	border-bottom: 0;
+	font-size: 1.15em;
+}
+
+.ptk-hr {
+	height: 0;
+	margin: 1em 0;
+	border: 0;
+	border-top: 1px solid rgba(127, 127, 127, 0.45);
+}
+
+.ptk-indent {
+	margin-left: 2.5em;
+}
+
+[dir="rtl"] .ptk-indent {
+	margin-left: 0;
+	margin-right: 2.5em;
+}
+
+.ptk-float {
+	max-width: 50%;
+	margin: 0.2em 1em 0.6em 0;
+}
+
+.ptk-float-left { float: left; }
+
+.ptk-float-right {
+	float: right;
+	margin: 0.2em 0 0.6em 1em;
+}
+
+/* Blocks */
+
+.ptk-box,
+.ptk-mod,
+.ptk-hidden,
+.ptk-offtopic {
+	margin: 0.8em 0;
+	padding: 8px 12px;
+	border: 1px solid var(--ptk-tint, rgba(127, 127, 127, 0.2));
+	border-left: 4px solid var(--ptk-accent, #888888);
+	border-radius: 4px;
+	background-color: var(--ptk-tint, transparent);
+	overflow: auto;
+}
+
+[dir="rtl"] .ptk-box,
+[dir="rtl"] .ptk-mod,
+[dir="rtl"] .ptk-hidden,
+[dir="rtl"] .ptk-offtopic {
+	border-left-width: 1px;
+	border-right: 4px solid var(--ptk-accent, #888888);
+}
+
+.ptk-box {
+	position: relative;
+	padding-left: 2.6em;
+}
+
+[dir="rtl"] .ptk-box {
+	padding-left: 12px;
+	padding-right: 2.6em;
+}
+
+.ptk-box::before,
+.ptk-title::before,
+.ptk-hidden-locked::before,
+.ptk-spoiler > summary::before {
+	display: inline-block;
+	font: normal normal normal 14px/1 FontAwesome;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: auto;
+}
+
+.ptk-box::before {
+	position: absolute;
+	top: 9px;
+	left: 0.75em;
+	color: var(--ptk-accent, inherit);
+	font-size: 1.3em;
+}
+
+[dir="rtl"] .ptk-box::before {
+	left: auto;
+	right: 0.75em;
+}
+
+.ptk-box-info::before { content: "\f05a"; }
+.ptk-box-success::before { content: "\f058"; }
+.ptk-box-warning::before { content: "\f071"; }
+.ptk-box-error::before { content: "\f057"; }
+
+.ptk-title {
+	margin-bottom: 6px;
+	color: var(--ptk-accent, inherit);
+	font-size: 0.85em;
+	font-weight: bold;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.ptk-title::before,
+.ptk-hidden-locked::before {
+	width: 1.3em;
+	font-size: 1.1em;
+	vertical-align: -1px;
+}
+
+.ptk-mod > .ptk-title::before { content: "\f132"; }
+.ptk-hidden > .ptk-title::before { content: "\f070"; }
+.ptk-offtopic > .ptk-title::before { content: "\f0e5"; }
+
+.ptk-offtopic {
+	font-size: 0.95em;
+	opacity: 0.85;
+}
+
+.ptk-hidden-locked {
+	font-style: italic;
+}
+
+.ptk-hidden-locked::before {
+	content: "\f023";
+	color: var(--ptk-accent, inherit);
+	font-style: normal;
+}
+
+.ptk-spoiler {
+	margin: 0.8em 0;
+	border: 1px solid rgba(127, 127, 127, 0.35);
+	border-radius: 4px;
+	background-color: rgba(127, 127, 127, 0.05);
+}
+
+.ptk-spoiler > summary {
+	display: block;
+	padding: 6px 10px;
+	border-radius: 4px;
+	font-weight: bold;
+	list-style: none;
+	cursor: pointer;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.ptk-spoiler > summary::-webkit-details-marker {
+	display: none;
+}
+
+.ptk-spoiler > summary::before {
+	content: "\f054";
+	width: 1.2em;
+	font-size: 0.85em;
+}
+
+[dir="rtl"] .ptk-spoiler > summary::before {
+	content: "\f053";
+}
+
+.ptk-spoiler[open] > summary::before {
+	content: "\f078";
+}
+
+.ptk-spoiler > summary:hover {
+	background-color: rgba(127, 127, 127, 0.1);
+}
+
+.ptk-spoiler > summary:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+.ptk-spoiler[open] > summary {
+	border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+	border-radius: 4px 4px 0 0;
+}
+
+.ptk-spoiler-content {
+	padding: 8px 10px;
+	overflow: auto;
+}
+
+.ptk-table-wrap {
+	max-width: 100%;
+	margin: 0.6em 0;
+	overflow-x: auto;
+}
+
+.ptk-table {
+	border-collapse: collapse;
+}
+
+.ptk-table th,
+.ptk-table td {
+	padding: 5px 10px;
+	border: 1px solid rgba(127, 127, 127, 0.4);
+	text-align: left;
+	vertical-align: top;
+}
+
+[dir="rtl"] .ptk-table th,
+[dir="rtl"] .ptk-table td {
+	text-align: right;
+}
+
+.ptk-table th {
+	background-color: rgba(127, 127, 127, 0.16);
+	font-weight: bold;
+}
+
+.ptk-table tr:nth-child(even) td {
+	background-color: rgba(127, 127, 127, 0.06);
+}
+
+/* Editor */
+
+.ptk-toolbar {
+	display: inline-block;
+	white-space: nowrap;
+}
+
+.ptk-select {
+	max-width: 11em;
+	margin: 0 2px 3px 0;
+	padding: 2px;
+	vertical-align: middle;
+	cursor: pointer;
+}
+
+.ptk-preview {
+	margin-top: 8px;
+}
+
+.ptk-preview-toggle[aria-expanded="true"] {
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.ptk-preview-box {
+	min-height: 3em;
+	max-height: 400px;
+	margin: 6px 0 0;
+	padding: 8px 12px;
+	overflow: auto;
+	border: 1px solid rgba(127, 127, 127, 0.3);
+	border-radius: 4px;
+	font-size: 1.3em;
+	transition: opacity 0.2s;
+}
+
+.ptk-preview-spinner {
+	display: none;
+}
+
+.ptk-loading .ptk-preview-spinner {
+	display: inline-block;
+}
+
+.ptk-loading .ptk-preview-box {
+	opacity: 0.6;
+}
+
+/* Small screens: floating blocks take the whole width */
+
+@media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
+	.ptk-float-left,
+	.ptk-float-right {
+		float: none;
+		max-width: none;
+		margin: 0.6em 0;
+	}
+
+	.ptk-indent {
+		margin-left: 1.2em;
+	}
+
+	[dir="rtl"] .ptk-indent {
+		margin-right: 1.2em;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ptk-fx-blur,
+	.ptk-preview-box {
+		transition: none;
+	}
+
+	.ptk-fx-fade,
+	.ptk-scroll .ptk-scroll-inner {
+		animation: none;
+	}
+
+	.ptk-scroll-left .ptk-scroll-inner {
+		padding-left: 0;
+	}
+
+	.ptk-scroll-left {
+		white-space: normal;
+	}
+
+	.ptk-scroll-up {
+		height: auto;
+	}
+}
+
+@media print {
+	.ptk-fx-blur {
+		filter: none;
+	}
+
+	.ptk-box,
+	.ptk-mod,
+	.ptk-hidden,
+	.ptk-offtopic,
+	.ptk-spoiler {
+		background-color: transparent;
+		break-inside: avoid;
+	}
+}
+
+/* Mentions */
+.bryxfr-posttoolkit-mention {
+	font-weight: bold;
+}
+
+.bryxfr-posttoolkit-mentions-list {
+	position: absolute;
+	z-index: 50;
+	min-width: 180px;
+	max-width: 320px;
+	margin: 0;
+	padding: 2px 0;
+	list-style: none;
+	background: Canvas;
+	color: CanvasText;
+	border: 1px solid #b4bac0;
+	border-radius: 4px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.bryxfr-posttoolkit-mentions-list li {
+	padding: 4px 10px;
+	cursor: pointer;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bryxfr-posttoolkit-mentions-avatar {
+	width: 20px;
+	height: 20px;
+	margin-right: 6px;
+	border-radius: 50%;
+	object-fit: cover;
+	vertical-align: middle;
+}
+
+.bryxfr-posttoolkit-mentions-list li[aria-selected="true"] {
+	background: #d1d7dc;
+	color: #000;
+}
+
+.bryxfr-posttoolkit-mentions-list .bryxfr-posttoolkit-mentions-empty {
+	cursor: default;
+	font-style: italic;
+}

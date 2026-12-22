@@ -1,0 +1,37 @@
+{% include 'overall_header.html' %}
+{% INCLUDECSS '@bryxfr_posttoolkit/images.css' %}
+
+<h2>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE') }}</h2>
+
+<div class="panel">
+	<div class="inner">
+		<p>{{ BRYXFR_POSTTOOLKIT_IMAGES_USAGE }}</p>
+		<p>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE_EXPLAIN') }}</p>
+
+		{% if bryxfr_posttoolkit_images %}
+			<ul class="bryxfr-posttoolkit-images-grid">
+				{% for image in bryxfr_posttoolkit_images %}
+					<li>
+						<a href="{{ image.URL }}" target="_blank" rel="noopener"><img src="{{ image.URL }}" alt="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_IMAGE_OF', image.TIME) }}" width="{{ image.WIDTH }}" height="{{ image.HEIGHT }}" loading="lazy" /></a>
+						<p>{{ image.TIME }}<br />{{ image.WIDTH }} × {{ image.HEIGHT }}, {{ image.SIZE }}</p>
+						<input type="text" class="inputbox" readonly="readonly" value="{{ image.BBCODE }}" aria-label="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_BBCODE') }}" onfocus="this.select();" />
+						<form method="post" action="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_MINE }}">
+							<input type="hidden" name="delete" value="{{ image.ID }}" />
+							<button type="submit" class="button">{{ lang('DELETE') }}</button>
+						</form>
+					</li>
+				{% endfor %}
+			</ul>
+
+			<div class="action-bar bar-bottom">
+				<div class="pagination">
+					{% include 'pagination.html' %}
+				</div>
+			</div>
+		{% else %}
+			<p><strong>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_NONE') }}</strong></p>
+		{% endif %}
+	</div>
+</div>
+
+{% include 'overall_footer.html' %}

@@ -1,0 +1,165 @@
+services:
+    bryxfr.posttoolkit.settings:
+        class: bryxfr\posttoolkit\settings
+        arguments:
+            - '@config_text'
+
+    bryxfr.posttoolkit.editor:
+        class: bryxfr\posttoolkit\editor
+        arguments:
+            - '@config'
+            - '@language'
+
+    bryxfr.posttoolkit.controller:
+        class: bryxfr\posttoolkit\controller\main
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@language'
+            - '@request'
+            - '@user'
+
+    bryxfr.posttoolkit.listener:
+        class: bryxfr\posttoolkit\event\listener
+        arguments:
+            - '@bryxfr.posttoolkit.settings'
+            - '@bryxfr.posttoolkit.editor'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '@template'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.posttoolkit.images.library:
+        class: bryxfr\posttoolkit\images\library
+        arguments:
+            - '@dbal.conn'
+            - '%core.root_path%'
+            - '%core.table_prefix%'
+
+    bryxfr.posttoolkit.images.processor:
+        class: bryxfr\posttoolkit\images\processor
+
+    bryxfr.posttoolkit.images.controller:
+        class: bryxfr\posttoolkit\controller\images
+        arguments:
+            - '@bryxfr.posttoolkit.images.library'
+            - '@bryxfr.posttoolkit.images.processor'
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+
+    bryxfr.posttoolkit.images.listener:
+        class: bryxfr\posttoolkit\event\images_listener
+        arguments:
+            - '@bryxfr.posttoolkit.images.library'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.posttoolkit.mentions.parser:
+        class: bryxfr\posttoolkit\mentions\parser
+        arguments:
+            - '@dbal.conn'
+
+    bryxfr.posttoolkit.mentions.notifier:
+        class: bryxfr\posttoolkit\mentions\notifier
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@notification_manager'
+            - '@user'
+
+    bryxfr.posttoolkit.mentions.controller:
+        class: bryxfr\posttoolkit\controller\mentions
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@request'
+            - '@user'
+
+    bryxfr.posttoolkit.mentions.listener:
+        class: bryxfr\posttoolkit\event\mentions_listener
+        arguments:
+            - '@bryxfr.posttoolkit.mentions.parser'
+            - '@bryxfr.posttoolkit.mentions.notifier'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@path_helper'
+            - '@template'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.posttoolkit.notification.type.mention:
+        class: bryxfr\posttoolkit\notification\type\mention
+        shared: false
+        parent: notification.type.post
+        tags:
+            - { name: notification.type }
+
+    bryxfr.posttoolkit.models.catalog:
+        class: bryxfr\posttoolkit\models\catalog
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '@user'
+            - '%core.table_prefix%'
+
+    bryxfr.posttoolkit.models.variables:
+        class: bryxfr\posttoolkit\models\variables
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.posttoolkit.models.controller:
+        class: bryxfr\posttoolkit\controller\models
+        arguments:
+            - '@bryxfr.posttoolkit.models.catalog'
+            - '@bryxfr.posttoolkit.models.variables'
+            - '@auth'
+            - '@config'
+            - '@language'
+            - '@request'
+
+    bryxfr.posttoolkit.models.listener:
+        class: bryxfr\posttoolkit\event\models_listener
+        arguments:
+            - '@bryxfr.posttoolkit.models.catalog'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@dbal.conn'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

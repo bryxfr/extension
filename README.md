@@ -12,12 +12,12 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/autopolls/`       | `bryxfr/autopolls`       | Automatic Polls   |
 | `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
 | `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
-| `bryxfr/bbcodebox/`       | `bryxfr/bbcodebox`       | BBCode Box        |
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
+| `bryxfr/posttoolkit/`     | `bryxfr/posttoolkit`     | Post Toolkit      |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
-| `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
+| `bryxfr/seosuite/`        | `bryxfr/seosuite`        | SEO Suite         |
 | `bryxfr/sitemenu/`        | `bryxfr/sitemenu`        | Site Menu         |
 | `bryxfr/theme/`           | `bryxfr/theme`           | Theme Editor      |
 | `bryxfr/whois/`           | `bryxfr/whois`           | Whois             |
@@ -32,7 +32,7 @@ seulement celles qui sont nommées :
 
 ```sh
 php tools/check.php                  # toutes les extensions
-php tools/check.php badges seometa   # seulement celles-ci
+php tools/check.php badges seosuite  # seulement celles-ci
 ```
 
 | Contrôle   | Contenu                                                                  |
@@ -161,7 +161,7 @@ phpBB : chaque extension du dépôt (y compris une nouvelle) est disponible sans
 reconstruire l’image :
 
 ```sh
-docker compose exec -u www-data phpbb php bin/phpbbcli.php extension:enable bryxfr/seometa
+docker compose exec -u www-data phpbb php bin/phpbbcli.php extension:enable bryxfr/seosuite
 docker compose exec -u www-data phpbb php bin/phpbbcli.php cache:purge
 ```
 

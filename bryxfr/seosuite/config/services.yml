@@ -1,0 +1,145 @@
+services:
+    bryxfr.seosuite.images:
+        class: bryxfr\seosuite\images
+        arguments:
+            - '@config'
+            - '@filesystem'
+            - '@language'
+            - '@request'
+            - '@files.upload'
+            - '%core.root_path%'
+
+    bryxfr.seosuite.image_controller:
+        class: bryxfr\seosuite\controller\image
+        arguments:
+            - '@bryxfr.seosuite.images'
+
+    bryxfr.seosuite.listener:
+        class: bryxfr\seosuite\event\listener
+        arguments:
+            - '@config'
+            - '@dispatcher'
+            - '@language'
+            - '@template'
+            - '@text_formatter.utils'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.seosuite.acp_listener:
+        class: bryxfr\seosuite\event\acp_listener
+        arguments:
+            - '@bryxfr.seosuite.images'
+            - '@config'
+            - '@language'
+            - '@request'
+        tags:
+            - { name: event.listener }
+
+    # Readable addresses
+    bryxfr.seosuite.urls.names:
+        class: bryxfr\seosuite\urls\names
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+
+    bryxfr.seosuite.urls.htaccess:
+        class: bryxfr\seosuite\urls\htaccess
+        factory: ['bryxfr\seosuite\urls\htaccess', 'create']
+        arguments:
+            - '@config'
+            - '%core.root_path%'
+
+    bryxfr.seosuite.urls.watcher:
+        class: bryxfr\seosuite\urls\watcher
+        arguments:
+            - '@bryxfr.seosuite.urls.htaccess'
+            - '@config'
+            - '@log'
+            - '@user'
+            - '%core.root_path%'
+
+    bryxfr.seosuite.urls.switcher:
+        class: bryxfr\seosuite\urls\switcher
+        arguments:
+            - '@config'
+            - '@bryxfr.seosuite.urls.htaccess'
+            - '@log'
+            - '@user'
+
+    bryxfr.seosuite.urls.listener:
+        class: bryxfr\seosuite\event\urls_listener
+        arguments:
+            - '@bryxfr.seosuite.urls.names'
+            - '@request'
+            - '@config'
+            - '@template'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '@bryxfr.seosuite.urls.watcher'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.seosuite.urls.acp_listener:
+        class: bryxfr\seosuite\event\urls_acp_listener
+        arguments:
+            - '@config'
+            - '@bryxfr.seosuite.urls.htaccess'
+            - '@auth'
+            - '@template'
+            - '%core.root_path%'
+            - '%core.adm_relative_path%'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    # Sitemap
+    bryxfr.seosuite.sitemap.generator:
+        class: bryxfr\seosuite\sitemap\generator
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@dispatcher'
+            - '%core.php_ext%'
+
+    bryxfr.seosuite.sitemap.controller:
+        class: bryxfr\seosuite\controller\sitemap
+        arguments:
+            - '@bryxfr.seosuite.sitemap.generator'
+            - '@controller.helper'
+
+    bryxfr.seosuite.sitemap.listener:
+        class: bryxfr\seosuite\event\sitemap_listener
+        arguments:
+            - '@config'
+            - '@bryxfr.seosuite.sitemap.generator'
+            - '@language'
+            - '@bryxfr.seosuite.robots.generator'
+        tags:
+            - { name: event.listener }
+
+    # robots.txt and crawlers
+    bryxfr.seosuite.robots.generator:
+        class: bryxfr\seosuite\robots\generator
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@config_text'
+            - '@dbal.conn'
+
+    bryxfr.seosuite.robots.controller:
+        class: bryxfr\seosuite\controller\robots
+        arguments:
+            - '@config'
+            - '@bryxfr.seosuite.robots.generator'
+            - '@symfony_request'
+
+    bryxfr.seosuite.robots.listener:
+        class: bryxfr\seosuite\event\robots_listener
+        arguments:
+            - '@config'
+            - '@bryxfr.seosuite.robots.generator'
+            - '@symfony_request'
+            - '@user'
+        tags:
+            - { name: event.listener }

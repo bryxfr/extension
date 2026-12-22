@@ -1,0 +1,85 @@
+# Journal des modifications
+
+## 1.1.8
+
+- BBCode Box devient Post Toolkit (`bryxfr/posttoolkit`) : dossier, services, routes, tables, réglages, permissions, clés de langue, classes CSS et type de notification prennent le nouveau nom (issue #72). Les fonctions ne changent pas.
+- Installation neuve : les données de BBCode Box, Image Hosting, Mentions et Post Templates ne sont pas reprises, et ce qu’elles ont laissé sur le forum n’est pas touché.
+- Les adresses des images hébergées (`/imagehost/…`) ne changent pas. Leur dossier devient `files/bryxfr_posttoolkit/`.
+- Migrations `v118_settings`, `v118_images`, `v118_models`, `v118_mentions` et `v118_pages`, à la place des précédentes.
+
+## 1.1.7
+
+- BBCode Box reprend les extensions Image Hosting 1.0.6 (images hébergées), Mentions 1.0.4 et Post Templates 1.0.7 (modèles de messages), avec toutes leurs fonctions (issue #68).
+- Données conservées : images et leurs adresses, modèles, réglages, permissions, notifications et préférences des membres. Les anciennes extensions sont retirées de la liste des extensions installées et ne peuvent plus être activées.
+- À faire après la mise à jour : désactiver puis activer BBCode Box dans l’ACP. D’ici là, les anciennes extensions continuent de fonctionner.
+- Pages « Hébergement d’images » et « Modèles de messages » sous « BBCode Box » dans l’ACP.
+- Sans l’extension GD de PHP, l’envoi d’images est coupé et l’ACP le signale ; le reste fonctionne.
+- Code commun aux contrôleurs regroupé : réponses d’erreur et limite de demandes rapprochées.
+- Suppression des données étendue aux données reprises, images comprises.
+- Migrations `v117_images`, `v117_models`, `v117_models_forums`, `v117_mentions` et `v117_merge`.
+
+## 1.1.6
+
+- Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).
+
+## 1.1.5
+
+- Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique des noms affichés, dans la langue par défaut du forum (sans tenir compte des majuscules ni des accents). Les pages d’une même extension restent ensemble. Toute la catégorie est triée à chaque installation d’une extension bryxfr : l’ordre ne dépend plus de l’ordre d’installation.
+- Migration `v115`.
+
+## 1.1.4
+
+- Page de l’ACP rangée dans la catégorie « Bryxfr » de l’onglet Extensions, commune aux extensions bryxfr : la première extension installée la crée, la dernière désinstallée la retire. Lien du menu « BBCode Box ».
+- Retour arrière : la catégorie propre à l’extension est rétablie.
+- Migration `v114`.
+
+## 1.1.3
+
+- Nouveaux effets `[fx=fade]` (fondu), `[fx=fliph]` (miroir) et `[fx=flipv]` (à l’envers) ; nouveau BBCode `[scroll=left|up]` (texte défilant), arrêtés au survol et immobiles quand l’appareil demande moins d’animations (issue #42).
+- `[strike]` reconnu comme `[s]`, avec les mêmes réglages.
+- Polices Arial Black, Comic Sans MS et Impact ajoutées à `[font]` et à l’éditeur visuel.
+
+## 1.1.2
+
+- Éditeur visuel : chaque BBCode a son propre bouton dans la barre d’outils, à la place des listes **Texte**, **Mise en page** et **Blocs** :
+  - un bouton à icône par BBCode de la box proposé au membre (titres `H1`, `H2`, `H3` en texte) ;
+  - `[box]`, `[fx]`, `[float]` et `[dir]` ouvrent la liste de leurs valeurs, `[bgcolor]` la palette de couleurs ;
+  - les BBCodes personnalisés du forum ont aussi leur bouton (icône d’étiquette et nom), et les boutons de phpBB au-dessus de l’éditeur sont masqués.
+
+## 1.1.1
+
+- Éditeur visuel : icônes Font Awesome de prosilver sur tous les boutons de la barre d’outils, comme les boutons de phpBB, et sur chaque BBCode des listes **Texte**, **Mise en page** et **Blocs**. Les icônes SVG de SCEditor (`monocons`) sont retirées.
+
+## 1.1.0
+
+- Éditeur visuel (WYSIWYG) SCEditor 3.2.3 à la place de la zone de texte de phpBB, sur la rédaction des messages et des messages privés (issue #35) :
+  - les messages restent du BBCode phpBB ; bouton pour passer au BBCode brut, choix gardé par le navigateur ;
+  - barre d’outils selon les droits du membre (images, liens, citations, BBCodes de la box proposés ou réservés), listes **Texte**, **Mise en page** et **Blocs** de la box ;
+  - BBCodes de phpBB (`[quote]` avec ses attributs, `[code=…]`, `[list]`, `[size]` en pourcentage, `[attachment]`…) et de la box affichés mis en forme ;
+  - émoticônes, pièces jointes (insertion et renumérotation), citations de la revue du sujet, aperçu de phpBB et aperçu en direct branchés sur l’éditeur ; les boutons des BBCodes personnalisés du forum restent ;
+  - couleurs de la zone de texte du style, en clair comme en sombre (Night Mode).
+- ACP : réglage **Éditeur visuel** (oui par défaut). Sans JavaScript, la zone de texte de phpBB reste.
+- Migration `v110` : réglage `bryxfr_bbcodebox_editor`.
+
+## 1.0.2
+
+- Revue du design (issue #31) :
+  - Couleurs des blocs adaptées aux styles clairs et sombres (Night Mode compris) avec `light-dark()`, et repli clair pour les anciens navigateurs.
+  - Icônes Font Awesome de prosilver pour `[box]`, `[hidden]`, `[offtopic]` et `[mod]`, titres colorés.
+  - `[spoiler]` avec chevron ouvert / fermé, survol et focus clavier visibles.
+  - `[h1]`, `[h2]` et `[h3]` ne flottent plus et ne gardent plus la marge droite du titre de prosilver dans les messages.
+  - `[table]` à lignes alternées, `[float]` et `[indent]` adaptés aux petits écrans, animations coupées si l’appareil le demande, impression sans fonds.
+  - Éditeur : listes alignées sur les boutons de phpBB, bouton d’aperçu avec icône et indicateur de chargement, aperçu à la taille des messages et limité en hauteur.
+  - ACP : BBCodes rangés par groupe, colonnes à largeur fixe, case « Proposé » liée à son BBCode.
+
+## 1.0.1
+
+- La suppression des données vide aussi le cache du forum, où l’extension gardait des données (issue #22).
+
+## 1.0.0
+
+- 28 BBCodes en trois groupes (texte, mise en page, blocs), aux attributs limités à des listes fixes, des couleurs ou du texte simple.
+- `[hidden]` réservé aux membres inscrits : retiré pour les invités et les robots de l’affichage, des citations et textes à modifier, de l’index de recherche natif et des pièces jointes concernées.
+- `[mod]` réservé aux administrateurs et modérateurs globaux à l’installation.
+- Barre d’outils de trois listes dans l’éditeur et aperçu en direct rendu par phpBB (jeton, 60 aperçus par minute).
+- ACP : BBCodes proposés, groupes autorisés par BBCode, aperçu en direct, journal d’administration ; un BBCode du forum du même nom passe avant.

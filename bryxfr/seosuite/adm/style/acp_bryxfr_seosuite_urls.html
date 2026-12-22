@@ -1,0 +1,33 @@
+{% include 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_HTACCESS') }}</h1>
+<p>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_HTACCESS_EXPLAIN') }}</p>
+
+{% if not S_BRYXFR_SEOSUITE_URLS_ON %}
+	<div class="successbox notice"><p>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_SWITCHED_OFF') }}</p></div>
+{% elseif S_BRYXFR_SEOSUITE_URLS_INTACT and not S_BRYXFR_SEOSUITE_URLS_LINKS_OFF %}
+	<div class="successbox"><p>{{ BRYXFR_SEOSUITE_URLS_STATE }}</p></div>
+{% else %}
+	<div class="errorbox">
+		<p>{{ BRYXFR_SEOSUITE_URLS_STATE }}</p>
+		{% if S_BRYXFR_SEOSUITE_URLS_LINKS_OFF %}<p>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_LINKS_OFF') }}</p>{% endif %}
+	</div>
+{% endif %}
+
+<form id="bryxfr_seosuite_urls" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_RULES') }}</legend>
+		<dl>
+			<dt><label for="bryxfr_seosuite_urls_expected">{{ lang('ACP_BRYXFR_SEOSUITE_URLS_EXPECTED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_EXPECTED_EXPLAIN') }}</span></dt>
+			<dd><textarea id="bryxfr_seosuite_urls_expected" rows="28" cols="80" readonly="readonly">{{ BRYXFR_SEOSUITE_URLS_EXPECTED }}</textarea></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="regenerate" name="regenerate" value="{{ S_BRYXFR_SEOSUITE_URLS_ON ? lang('ACP_BRYXFR_SEOSUITE_URLS_REGENERATE') : lang('ACP_BRYXFR_SEOSUITE_URLS_TURN_ON') }}" />
+		{% if S_BRYXFR_SEOSUITE_URLS_ON %}<input class="button2" type="submit" id="turn_off" name="turn_off" value="{{ lang('ACP_BRYXFR_SEOSUITE_URLS_TURN_OFF') }}" />{% endif %}
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include 'overall_footer.html' %}

@@ -1,0 +1,155 @@
+/**
+ * Post Toolkit: content of the WYSIWYG editor (SCEditor), loaded inside its frame after posttoolkit.css.
+ *
+ * Colours and fonts come from the page through the script; blocks show their BBCode name or title above them.
+ */
+
+html {
+	height: 100%;
+}
+
+body {
+	min-height: 100%;
+	margin: 0;
+	padding: 8px 10px;
+	box-sizing: border-box;
+	line-height: 1.4;
+	word-wrap: break-word;
+}
+
+body.placeholder::before {
+	content: attr(placeholder);
+	font-style: italic;
+	opacity: 0.6;
+}
+
+div,
+p {
+	min-height: 1.4em;
+}
+
+a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+img {
+	max-width: 100%;
+}
+
+ul,
+ol {
+	margin: 0.3em 0;
+	padding-left: 2em;
+}
+
+blockquote {
+	margin: 0.6em 0;
+	padding: 6px 10px;
+	border: 1px solid rgba(127, 127, 127, 0.35);
+	border-left-width: 4px;
+	background-color: rgba(127, 127, 127, 0.08);
+}
+
+code {
+	display: block;
+	margin: 0.6em 0;
+	padding: 6px 10px;
+	border: 1px solid rgba(127, 127, 127, 0.35);
+	background-color: rgba(127, 127, 127, 0.1);
+	font-family: Monaco, "Andale Mono", "Courier New", monospace;
+	font-size: 0.9em;
+	white-space: pre-wrap;
+	direction: ltr;
+	text-align: left;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table,
+td,
+th {
+	border: 1px dashed rgba(127, 127, 127, 0.6);
+}
+
+td,
+th {
+	min-width: 2em;
+	padding: 4px 8px;
+}
+
+/* Labels of the blocks, outside the text */
+
+blockquote[data-ptk-label]::before,
+code[data-ptk-label]::before,
+.ptk-wys-block::before,
+.ptk-hidden[data-ptk-label]::before,
+.ptk-offtopic[data-ptk-label]::before,
+.ptk-mod[data-ptk-label]::before {
+	content: attr(data-ptk-label);
+	display: block;
+	margin-bottom: 4px;
+	font-size: 0.8em;
+	font-weight: bold;
+	letter-spacing: 0.03em;
+	opacity: 0.75;
+	text-transform: uppercase;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+code[data-ptk-label]::before {
+	font-family: Verdana, Helvetica, Arial, sans-serif;
+	white-space: normal;
+}
+
+.ptk-hidden[data-ptk-label]::before,
+.ptk-offtopic[data-ptk-label]::before,
+.ptk-mod[data-ptk-label]::before {
+	color: var(--ptk-accent, inherit);
+	opacity: 1;
+}
+
+.ptk-wys-block {
+	margin: 0.6em 0;
+	padding: 6px 10px;
+	border: 1px dashed rgba(127, 127, 127, 0.6);
+	border-radius: 4px;
+}
+
+.ptk-wys-noparse {
+	outline: 1px dashed rgba(127, 127, 127, 0.6);
+}
+
+.ptk-wys-attach {
+	padding: 1px 6px;
+	border: 1px solid rgba(127, 127, 127, 0.5);
+	border-radius: 10px;
+	background-color: rgba(127, 127, 127, 0.12);
+}
+
+.ptk-wys-attach::before {
+	content: "\f0c6";
+	margin-right: 4px;
+	font: normal normal normal 1em/1 FontAwesome;
+}
+
+/* Spoilers and blurred text stay readable while writing */
+
+.ptk-fx-blur {
+	filter: none;
+	opacity: 0.6;
+}
+
+/* Moving text stays still while writing */
+
+.ptk-fx-fade {
+	opacity: 0.6;
+}
+
+.ptk-scroll-edit {
+	padding: 2px 4px;
+	border: 1px dashed rgba(127, 127, 127, 0.5);
+}

@@ -1,0 +1,29 @@
+{% if S_BRYXFR_POSTTOOLKIT %}
+	{% INCLUDEJS '@bryxfr_posttoolkit/posttoolkit.js' %}
+	<span class="ptk-toolbar">
+		{% for group in bryxfr_posttoolkit_groups %}
+			{% if group.codes %}
+				<select class="ptk-select" aria-label="{{ lang('BRYXFR_POSTTOOLKIT_GROUP_' ~ group.NAME|upper) }}">
+					<option value="">{{ lang('BRYXFR_POSTTOOLKIT_GROUP_' ~ group.NAME|upper) }}</option>
+					{% for code in group.codes %}
+						<option value="{{ code.NAME }}" data-open="{{ code.OPEN|e('html_attr') }}" data-close="{{ code.CLOSE|e('html_attr') }}">{{ lang('BRYXFR_POSTTOOLKIT_LABEL_' ~ code.NAME|upper) }}</option>
+					{% endfor %}
+				</select>
+			{% endif %}
+		{% endfor %}
+	</span>
+	{% if BRYXFR_POSTTOOLKIT_EDITOR %}
+		{% INCLUDECSS '@bryxfr_posttoolkit/sceditor/default.min.css' %}
+		{% INCLUDECSS '@bryxfr_posttoolkit/editor.css' %}
+		{% INCLUDEJS '@bryxfr_posttoolkit/sceditor/sceditor.min.js' %}
+		{% INCLUDEJS '@bryxfr_posttoolkit/sceditor/bbcode.min.js' %}
+		{% INCLUDEJS '@bryxfr_posttoolkit/editor.js' %}
+		<span id="ptk-editor" hidden
+			data-config="{{ BRYXFR_POSTTOOLKIT_EDITOR|e('html_attr') }}"
+			data-css="{{ ROOT_PATH ~ 'ext/bryxfr/posttoolkit/styles/all/theme/'|e('html_attr') }}"
+			data-version="{{ T_ASSETS_VERSION }}"
+			data-img="{{ S_BBCODE_IMG ? 1 : 0 }}"
+			data-url="{{ S_LINKS_ALLOWED ? 1 : 0 }}"
+			data-quote="{{ S_BBCODE_QUOTE ? 1 : 0 }}"></span>
+	{% endif %}
+{% endif %}

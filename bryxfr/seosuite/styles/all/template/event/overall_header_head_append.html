@@ -1,0 +1,9 @@
+{% if S_BRYXFR_SEOSUITE_NOINDEX %}
+<meta name="robots" content="noindex, follow" />
+{% endif %}
+{% for tag in loops.bryxfr_seosuite %}
+<meta {{ tag.ATTRIBUTE }}="{{ tag.KEY }}" content="{{ tag.CONTENT }}" />
+{% endfor %}
+{% if BRYXFR_SEOSUITE_JSONLD %}
+<script type="application/ld+json">{{ BRYXFR_SEOSUITE_JSONLD }}</script>
+{% endif %}

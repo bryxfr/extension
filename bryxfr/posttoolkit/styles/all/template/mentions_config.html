@@ -1,0 +1,4 @@
+{% if S_BRYXFR_POSTTOOLKIT_MENTIONS %}
+	{% INCLUDEJS '@bryxfr_posttoolkit/mentions.js' %}
+	<div class="bryxfr-posttoolkit-mentions-config" hidden data-url="{{ U_BRYXFR_POSTTOOLKIT_MENTIONS_SEARCH }}" data-min="{{ BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS }}" data-label="{{ lang('BRYXFR_POSTTOOLKIT_MENTIONS_LIST')|e('html_attr') }}" data-none="{{ lang('BRYXFR_POSTTOOLKIT_MENTIONS_NONE')|e('html_attr') }}"></div>
+{% endif %}

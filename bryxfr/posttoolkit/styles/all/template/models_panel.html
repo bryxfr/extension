@@ -1,0 +1,16 @@
+{% if S_BRYXFR_POSTTOOLKIT_MODELS %}
+	{% INCLUDECSS '@bryxfr_posttoolkit/models.css' %}
+	{% INCLUDEJS '@bryxfr_posttoolkit/models.js' %}
+	<div class="bryxfr-posttoolkit-models" data-inserted="{{ lang('BRYXFR_POSTTOOLKIT_MODELS_INSERTED')|e('html_attr') }}" data-failed="{{ lang('BRYXFR_POSTTOOLKIT_MODELS_FAILED')|e('html_attr') }}" data-fields="{{ lang('BRYXFR_POSTTOOLKIT_MODELS_FIELDS')|e('html_attr') }}" data-cancel="{{ lang('CANCEL')|e('html_attr') }}" data-insert="{{ lang('BRYXFR_POSTTOOLKIT_MODELS_INSERT')|e('html_attr') }}">
+		<label for="bryxfr_posttoolkit_models_select">{{ lang('BRYXFR_POSTTOOLKIT_MODELS') ~ lang('COLON') }}</label>
+		<select id="bryxfr_posttoolkit_models_select" class="bryxfr-posttoolkit-models-select">
+			<option value="">{{ lang('BRYXFR_POSTTOOLKIT_MODELS_CHOOSE') }}</option>
+			{% for model in bryxfr_posttoolkit_models %}
+				<option value="{{ model.U_CONTENT }}">{{ model.TITLE }}</option>
+			{% endfor %}
+		</select>
+		<button type="button" class="button bryxfr-posttoolkit-models-load">{{ lang('BRYXFR_POSTTOOLKIT_MODELS_INSERT') }}</button>
+		<span class="bryxfr-posttoolkit-models-status" role="status" aria-live="polite"></span>
+		<div class="bryxfr-posttoolkit-models-fields" hidden></div>
+	</div>
+{% endif %}

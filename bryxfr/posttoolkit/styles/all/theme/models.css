@@ -1,0 +1,43 @@
+/* Post Toolkit: post templates */
+.bryxfr-posttoolkit-models {
+	margin: 0 0 6px;
+}
+
+.bryxfr-posttoolkit-models-select {
+	max-width: 100%;
+}
+
+.bryxfr-posttoolkit-models-status {
+	margin-left: 6px;
+	font-style: italic;
+}
+
+.bryxfr-posttoolkit-models-fields {
+	margin-top: 6px;
+	padding: 6px 8px;
+	border: 1px solid #b4bac0;
+	border-radius: 4px;
+}
+
+.bryxfr-posttoolkit-models-fields legend {
+	font-weight: bold;
+}
+
+.bryxfr-posttoolkit-models-fields label {
+	display: block;
+	margin: 4px 0 2px;
+}
+
+.bryxfr-posttoolkit-models-fields input[type="text"] {
+	width: 100%;
+	max-width: 400px;
+	box-sizing: border-box;
+}
+
+.bryxfr-posttoolkit-models-actions {
+	margin-top: 6px;
+}
+
+.bryxfr-posttoolkit-models-fields[hidden] {
+	display: none;
+}

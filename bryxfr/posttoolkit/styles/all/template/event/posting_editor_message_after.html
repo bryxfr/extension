@@ -1,0 +1,10 @@
+{% if S_BRYXFR_POSTTOOLKIT and S_BRYXFR_POSTTOOLKIT_PREVIEW %}
+	<div class="ptk-preview" data-url="{{ U_BRYXFR_POSTTOOLKIT_PREVIEW }}" data-failed="{{ lang('BRYXFR_POSTTOOLKIT_PREVIEW_FAILED')|e('html_attr') }}">
+		<button type="button" class="button button-secondary ptk-preview-toggle" aria-expanded="false" aria-controls="ptk-preview-box">
+			<i class="icon fa-eye fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_POSTTOOLKIT_PREVIEW') }}</span>
+			<i class="icon fa-refresh fa-spin fa-fw ptk-preview-spinner" aria-hidden="true"></i>
+		</button>
+		<div id="ptk-preview-box" class="ptk-preview-box content bg1" aria-live="polite" hidden></div>
+	</div>
+{% endif %}
+{% include '@bryxfr_posttoolkit/mentions_config.html' %}
