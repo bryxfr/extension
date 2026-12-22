@@ -31,6 +31,7 @@ class menu_order
 		'boardreset',
 		'membertoolkit',
 		'posttoolkit',
+		'nightmode',
 		'advertisements',
 		'recyclebin',
 		'whois',

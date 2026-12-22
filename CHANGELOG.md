@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.91] - 2026-12-22
+
+### Modifié
+- Menu *Extensions › Bryxfr* : Night Mode passe avant Advertisements (demande de Bryx, issue #89). Advertisements 1.0.14, Automatic Polls 1.0.28, Board Reset 1.0.9, Home Panel 1.0.16, Member Toolkit 1.0.7, Night Mode 1.0.10, Post Toolkit 1.1.19, Recycle Bin 1.0.11, SEO Suite 1.0.14, Site Menu 1.0.14, Theme Editor 1.0.19 et Whois 1.0.8.
+
 ## [0.0.90] - 2026-12-22
 
 ### Ajouté

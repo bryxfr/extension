@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.14
+
+- Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
+- Migration `v1014_menu`. À faire après la mise à jour si les extensions sont déjà activées : désactiver puis activer une seule extension bryxfr, qui range tout le menu.
+
 ## 1.0.13
 
 - L’explication du favicon cite l’éditeur de thèmes du forum sous son nouveau nom. Rien ne change en anglais (issue #88).

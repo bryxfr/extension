@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.1.19
+
+- Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
+- Migration `v1119_menu`. À faire après la mise à jour si les extensions sont déjà activées : désactiver puis activer une seule extension bryxfr, qui range tout le menu.
+
 ## 1.1.18
 
 - L’éditeur de messages prend les couleurs de la page quand elles changent pendant la rédaction, par exemple avec le bouton de Night Mode (issue #87).

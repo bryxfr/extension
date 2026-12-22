@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.19
+
+- Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
+- Migration `v1019_menu`. À faire après la mise à jour si les extensions sont déjà activées : désactiver puis activer une seule extension bryxfr, qui range tout le menu.
+
 ## 1.0.18
 
 - Les couleurs d’un thème suivent Night Mode (1.0.9 ou plus récent) : les règles du thème lisent ses propriétés CSS `--bryxfr-theme-*`, et Night Mode leur donne une valeur de nuit. En mode jour, rien ne change (issue #87).

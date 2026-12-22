@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Search engine tools for phpBB: meta descriptions, share previews and schema.org data, readable addresses, XML sitemap, robots.txt and crawlers.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [

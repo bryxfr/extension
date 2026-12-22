@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.10
+
+- Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
+- Migration `v1010_menu`. À faire après la mise à jour si les extensions sont déjà activées : désactiver puis activer une seule extension bryxfr, qui range tout le menu.
+
 ## 1.0.9
 
 Retour de l’extension, retirée du dépôt par l’issue #64, avec un mode nuit plus complet (issue #87).
