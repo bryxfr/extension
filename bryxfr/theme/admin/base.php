@@ -13,6 +13,7 @@ namespace bryxfr\theme\admin;
 use bryxfr\theme\builder;
 use bryxfr\theme\files;
 use bryxfr\theme\prosilver;
+use bryxfr\theme\schedule as periods;
 use bryxfr\theme\store;
 
 /**
@@ -24,9 +25,10 @@ abstract class base
 	/** @var string Key of the forms of the editor */
 	const FORM_KEY = 'bryxfr_theme';
 
-	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes, then the pages of a theme */
+	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes and their periods, then the pages of a theme */
 	const TABS = array(
 		'themes'		=> 'fa-list-ul',
+		'schedule'		=> 'fa-calendar',
 		'colours'		=> 'fa-paint-brush',
 		'images'		=> 'fa-picture-o',
 		'stylesheets'	=> 'fa-css3',
@@ -76,6 +78,9 @@ abstract class base
 	/** @var string */
 	protected $php_ext;
 
+	/** @var periods|null Periods of the themes; null until the cache is purged after an update from 1.0.20 */
+	protected $schedule;
+
 	/** @var string Address of the page, with the edited theme */
 	protected $u_action;
 
@@ -122,6 +127,35 @@ abstract class base
 	}
 
 	/**
+	 * Sets the periods of the themes.
+	 *
+	 * @param periods $schedule
+	 * @return void
+	 */
+	public function set_schedule(periods $schedule)
+	{
+		$this->schedule = $schedule;
+	}
+
+	/**
+	 * Shows a page about all the themes, or handles its form.
+	 *
+	 * @param object	$module
+	 * @param string	$template
+	 * @return void
+	 */
+	protected function run_for_all($module, $template)
+	{
+		$this->module = $module;
+		$this->language->add_lang('acp_theme', 'bryxfr/theme');
+		$module->tpl_name = $template;
+		$module->page_title = 'ACP_BRYXFR_THEME_THEMES';
+
+		$this->assign_tabs($this->builder->in_use()['theme']);
+		$this->handle();
+	}
+
+	/**
 	 * Shows the page of the tab, or handles its form.
 	 *
 	 * @param object $module
@@ -132,7 +166,7 @@ abstract class base
 		$this->module = $module;
 		$this->language->add_lang('acp_theme', 'bryxfr/theme');
 
-		$theme_id = $this->request->variable('theme_id', (int) $this->config['bryxfr_theme_active']);
+		$theme_id = $this->request->variable('theme_id', $this->builder->in_use()['theme']);
 		$this->theme = $this->store->theme($theme_id);
 
 		if ($this->theme === null)
@@ -181,7 +215,7 @@ abstract class base
 	{
 		global $phpbb_admin_path;
 
-		return append_sid($phpbb_admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=' . $mode . ($theme_id ? '&amp;theme_id=' . (int) $theme_id : ''));
+		return append_sid($phpbb_admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=' . ($mode === 'schedule' ? 'themes&amp;tab=schedule' : $mode) . ($theme_id ? '&amp;theme_id=' . (int) $theme_id : ''));
 	}
 
 	/**
@@ -194,10 +228,15 @@ abstract class base
 	{
 		foreach (self::TABS as $tab => $icon)
 		{
+			if ($tab === 'schedule' && !$this->schedule)
+			{
+				continue;
+			}
+
 			$this->template->assign_block_vars('bryxfr_tabs', array(
 				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($tab)),
 				'ICON'		=> $icon,
-				'U_TAB'		=> $this->mode_url($tab, $tab === 'themes' ? 0 : $theme_id),
+				'U_TAB'		=> $this->mode_url($tab, in_array($tab, array('themes', 'schedule'), true) ? 0 : $theme_id),
 				'S_ACTIVE'	=> $tab === $this->tab(),
 			));
 		}
@@ -212,7 +251,7 @@ abstract class base
 	{
 		$this->template->assign_vars(array(
 			'BRYXFR_THEME_NAME'		=> $this->theme['name'],
-			'S_BRYXFR_THEME_IN_USE'	=> $this->theme['id'] === (int) $this->config['bryxfr_theme_active'],
+			'S_BRYXFR_THEME_IN_USE'	=> $this->theme['id'] === $this->builder->in_use()['theme'],
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
 			'U_ACTION'				=> $this->u_action,
 			'S_BRYXFR_THEME_SAVED'	=> $this->request->variable('saved', '') !== '',
@@ -289,7 +328,7 @@ abstract class base
 		{
 			$this->store->touch($this->theme['id']);
 
-			if ($this->theme['id'] === (int) $this->config['bryxfr_theme_active'])
+			if ($this->theme['id'] === $this->builder->in_use()['theme'])
 			{
 				$this->builder->refresh();
 			}

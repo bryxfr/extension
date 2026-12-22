@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.21
+
+- **Activation et désactivation automatiques** : nouvel onglet « Programmation », où un fondateur choisit un thème, une date et une heure de début et de fin, et une répétition chaque année si besoin. Le thème habituel revient ensuite tout seul (issue #93).
+- Une période sans fin change le thème habituel à la date de début ; une période sans début commence tout de suite. Quand deux périodes se croisent, celle qui a commencé en dernier passe avant.
+- La liste des thèmes indique le thème programmé, le thème habituel et la prochaine date de chaque thème. Le thème habituel ne peut plus être supprimé pendant qu’un autre prend sa place.
+- Migration `v1021` : entrée `bryxfr_theme_schedule`, retirée avec les données de l’extension. À faire après la mise à jour : vider le cache de phpBB, puis désactiver et activer l’extension une fois. L’onglet apparaît dès que le cache est vidé.
+
 ## 1.0.20
 
 - **Exporter un thème** : un bouton sur chaque ligne de la liste enregistre tout le thème dans un seul fichier `.json` : couleurs, police, tailles, images (fond de la page et icône de l’onglet compris), feuilles de style, scripts et leurs options, templates, versions publiées et brouillons (issue #92).

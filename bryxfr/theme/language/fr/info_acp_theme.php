@@ -26,6 +26,7 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_THEME_THEMES'				=> 'Éditeur de thèmes du forum',
 	'ACP_BRYXFR_THEME_TAB_THEMES'			=> 'Thèmes',
+	'ACP_BRYXFR_THEME_TAB_SCHEDULE'			=> 'Programmation',
 	'ACP_BRYXFR_THEME_TAB_COLOURS'			=> 'Couleurs',
 	'ACP_BRYXFR_THEME_TAB_IMAGES'			=> 'Images',
 	'ACP_BRYXFR_THEME_TAB_STYLESHEETS'		=> 'CSS',
@@ -38,6 +39,8 @@ $lang = array_merge($lang, array(
 	'LOG_BRYXFR_THEME_IMPORT'		=> '<strong>Importation d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_REPLACE'		=> '<strong>Remplacement d’un thème par un thème importé</strong><br />» %s',
 	'LOG_BRYXFR_THEME_USE'			=> '<strong>Activation d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_SCHEDULE_SAVE'	=> '<strong>Programmation d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_SCHEDULE_DELETE'	=> '<strong>Suppression d’une période d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_DELETE'		=> '<strong>Suppression d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_CHANGED'		=> '<strong>Modification d’un thème</strong><br />» %1$s » %2$s : %3$s',
 

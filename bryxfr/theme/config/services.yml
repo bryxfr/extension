@@ -29,6 +29,13 @@ services:
             - '@bryxfr.theme.prosilver'
             - '@bryxfr.theme.store'
             - '@dispatcher'
+            - '@bryxfr.theme.schedule'
+
+    bryxfr.theme.schedule:
+        class: bryxfr\theme\schedule
+        arguments:
+            - '@config'
+            - '@config_text'
 
     bryxfr.theme.package:
         class: bryxfr\theme\package
@@ -78,6 +85,12 @@ services:
             - '@bryxfr.theme.store'
             - '%core.root_path%'
             - '%core.php_ext%'
+        calls:
+            - [set_schedule, ['@bryxfr.theme.schedule']]
+
+    bryxfr.theme.admin.schedule:
+        class: bryxfr\theme\admin\schedule
+        parent: bryxfr.theme.admin.base
 
     bryxfr.theme.admin.themes:
         class: bryxfr\theme\admin\themes

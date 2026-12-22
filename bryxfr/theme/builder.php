@@ -48,6 +48,9 @@ class builder
 	/** @var prosilver */
 	protected $prosilver;
 
+	/** @var schedule|null */
+	protected $schedule;
+
 	/** @var store */
 	protected $store;
 
@@ -60,8 +63,9 @@ class builder
 	 * @param prosilver								$prosilver
 	 * @param store									$store
 	 * @param \phpbb\event\dispatcher_interface		$dispatcher	Null until the cache is purged after an update from 1.0.17
+	 * @param schedule								$schedule	Null until the cache is purged after an update from 1.0.20
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store, ?\phpbb\event\dispatcher_interface $dispatcher = null)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store, ?\phpbb\event\dispatcher_interface $dispatcher = null, ?schedule $schedule = null)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
@@ -69,10 +73,21 @@ class builder
 		$this->prosilver = $prosilver;
 		$this->store = $store;
 		$this->dispatcher = $dispatcher;
+		$this->schedule = $schedule;
 	}
 
 	/**
-	 * Build of the theme in use, from the cache.
+	 * Theme in use: the usual one, or the one that a period puts in its place.
+	 *
+	 * @return array ID of the theme, period, its end and next change, as schedule::status() gives them
+	 */
+	public function in_use()
+	{
+		return $this->schedule ? $this->schedule->status() : array('theme' => (int) $this->config['bryxfr_theme_active'], 'entry' => 0, 'end' => 0, 'next' => 0);
+	}
+
+	/**
+	 * Build of the theme in use, from the cache until a period starts or ends.
 	 *
 	 * @return array
 	 */
@@ -80,7 +95,7 @@ class builder
 	{
 		$build = $this->cache->get(self::CACHE);
 
-		if (!is_array($build) || !isset($build['colours'], $build['backgrounds'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']) || !$this->exists($build))
+		if (!is_array($build) || !isset($build['colours'], $build['backgrounds'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']) || (!empty($build['next']) && $build['next'] <= time()) || !$this->exists($build))
 		{
 			$build = $this->refresh();
 		}
@@ -90,13 +105,16 @@ class builder
 
 	/**
 	 * Builds the theme in use again, caches it and deletes the compiled files of older versions.
-	 * Called after each publication, each change of the theme in use and on a cold cache.
+	 * Called after each publication, each change of the theme in use or of its periods, when a period
+	 * starts or ends, and on a cold cache.
 	 *
 	 * @return array
 	 */
 	public function refresh()
 	{
-		$build = $this->build((int) $this->config['bryxfr_theme_active'], false);
+		$in_use = $this->in_use();
+		$build = $this->build($in_use['theme'], false);
+		$build['next'] = $in_use['next'];
 		$this->cache->put(self::CACHE, $build);
 
 		$keep = array_merge(array($build['colours'], $build['backgrounds']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));

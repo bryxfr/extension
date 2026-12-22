@@ -26,6 +26,7 @@
 					</td>
 					<td>
 						{% if theme.S_ACTIVE %}<strong>{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</strong>{% else %}{{ lang('ACP_BRYXFR_THEME_NOT_IN_USE') }}{% endif %}
+						{% if theme.NOTE %}<br /><span class="small">{{ theme.NOTE }}</span>{% endif %}
 						{% if theme.S_DRAFT %}<br /><span class="small">{{ lang('ACP_BRYXFR_THEME_DRAFTS_WAITING') }}</span>{% endif %}
 					</td>
 					<td>{{ theme.TIME }}</td>
@@ -33,9 +34,9 @@
 						<a href="{{ theme.U_EDIT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_EDIT') }}</a>
 						{% if theme.U_EXPORT %}<a href="{{ theme.U_EXPORT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_EXPORT') }}</a>{% endif %}
 						{% if S_BRYXFR_THEME_FOUNDER %}
-							{% if not theme.S_ACTIVE %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="use:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</button>{% endif %}
+							{% if not theme.S_ACTIVE and not theme.S_USUAL %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="use:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</button>{% endif %}
 							<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="duplicate:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_DUPLICATE') }}</button>
-							{% if not theme.S_ACTIVE and not theme.S_MAIN %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="delete:{{ theme.ID }}">{{ lang('DELETE') }}</button>{% endif %}
+							{% if not theme.S_ACTIVE and not theme.S_USUAL and not theme.S_MAIN %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="delete:{{ theme.ID }}">{{ lang('DELETE') }}</button>{% endif %}
 						{% endif %}
 					</td>
 				</tr>

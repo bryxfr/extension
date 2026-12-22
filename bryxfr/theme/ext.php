@@ -41,7 +41,8 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
-	 * Purge: names of the ACP pages loaded before the migrations are reverted.
+	 * Purge: names of the ACP pages loaded before the migrations are reverted, and the periods deleted
+	 * even when they were saved before the migration that adds their entry ran.
 	 *
 	 * @param mixed $old_state
 	 * @return mixed
@@ -49,6 +50,11 @@ class ext extends \phpbb\extension\base
 	public function purge_step($old_state)
 	{
 		$this->load_page_names();
+
+		if ($old_state === false)
+		{
+			$this->container->get('config_text')->delete('bryxfr_theme_schedule');
+		}
 
 		return parent::purge_step($old_state);
 	}

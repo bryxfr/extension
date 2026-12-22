@@ -43,14 +43,8 @@ class themes extends base
 	 */
 	public function run($module)
 	{
-		$this->module = $module;
-		$this->language->add_lang('acp_theme', 'bryxfr/theme');
 		$this->u_action = $module->u_action;
-		$module->tpl_name = 'acp_bryxfr_theme_themes';
-		$module->page_title = 'ACP_BRYXFR_THEME_THEMES';
-
-		$this->assign_tabs((int) $this->config['bryxfr_theme_active']);
-		$this->handle();
+		$this->run_for_all($module, 'acp_bryxfr_theme_themes');
 	}
 
 	/**
@@ -94,15 +88,35 @@ class themes extends base
 		add_form_key(self::FORM_KEY);
 		$themes = $this->store->themes();
 		$drafts = $this->store->themes_with_drafts();
-		$active = (int) $this->config['bryxfr_theme_active'];
+		$in_use = $this->builder->in_use();
+		$usual = (int) $this->config['bryxfr_theme_active'];
+		$starts = $this->next_starts();
 
 		foreach ($themes as $theme)
 		{
+			$active = $theme['id'] === $in_use['theme'];
+			$note = '';
+
+			if ($active && $in_use['entry'])
+			{
+				$note = $this->language->lang('ACP_BRYXFR_THEME_SCHEDULED_UNTIL', $this->user->format_date($in_use['end']));
+			}
+			else if (!$active && $theme['id'] === $usual)
+			{
+				$note = $this->language->lang('ACP_BRYXFR_THEME_USUAL_EXPLAIN');
+			}
+			else if (isset($starts[$theme['id']]))
+			{
+				$note = $this->language->lang('ACP_BRYXFR_THEME_SCHEDULED_FROM', $this->user->format_date($starts[$theme['id']]));
+			}
+
 			$this->template->assign_block_vars('bryxfr_themes', array(
 				'ID'		=> $theme['id'],
 				'NAME'		=> $theme['name'],
 				'TIME'		=> $this->user->format_date($theme['time']),
-				'S_ACTIVE'	=> $theme['id'] === $active,
+				'NOTE'		=> $note,
+				'S_ACTIVE'	=> $active,
+				'S_USUAL'	=> $theme['id'] === $usual,
 				'S_MAIN'	=> $theme['main'],
 				'S_DRAFT'	=> in_array($theme['id'], $drafts, true),
 				'U_EDIT'	=> $this->mode_url('colours', $theme['id']),
@@ -110,11 +124,10 @@ class themes extends base
 			));
 		}
 
-		$saved = $this->request->variable('saved', '');
 		$this->template->assign_vars(array(
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
 			'BRYXFR_THEME_ERROR'		=> $error,
-			'BRYXFR_THEME_SAVED'		=> in_array($saved, array_merge(self::OPERATIONS, array('replace')), true) ? $this->language->lang('ACP_BRYXFR_THEME_DONE_' . strtoupper($saved)) : '',
+			'BRYXFR_THEME_SAVED'		=> $this->saved_message($this->request->variable('saved', '')),
 			'BRYXFR_THEME_NAME_MAX'		=> store::NAME_MAX,
 			'BRYXFR_THEME_NEW_NAME'		=> $this->request->variable('theme_name', '', true),
 			'S_BRYXFR_THEME_IMPORT'		=> $this->package !== null,
@@ -123,6 +136,50 @@ class themes extends base
 			'BRYXFR_THEME_IMPORT_TARGET'	=> $this->request->variable('import_target', 0),
 			'U_ACTION'					=> $this->u_action,
 		));
+	}
+
+	/**
+	 * Message shown after an operation. A theme put in use during a period waits for its end.
+	 *
+	 * @param string $operation
+	 * @return string
+	 */
+	protected function saved_message($operation)
+	{
+		if (!in_array($operation, array_merge(self::OPERATIONS, array('replace')), true))
+		{
+			return '';
+		}
+
+		$in_use = $this->builder->in_use();
+		if ($operation === 'use' && $in_use['entry'])
+		{
+			return $this->language->lang('ACP_BRYXFR_THEME_DONE_USE_LATER', $this->user->format_date($in_use['end']));
+		}
+
+		return $this->language->lang('ACP_BRYXFR_THEME_DONE_' . strtoupper($operation));
+	}
+
+	/**
+	 * Next start of the periods of each theme.
+	 *
+	 * @return array ID of the theme => timestamp
+	 */
+	protected function next_starts()
+	{
+		$starts = array();
+		$now = time();
+
+		foreach ($this->schedule ? $this->schedule->entries() : array() as $entry)
+		{
+			$dates = $this->schedule->dates($entry, $now);
+			if ($dates !== null && $dates[0] > $now)
+			{
+				$starts[$entry['theme']] = isset($starts[$entry['theme']]) ? min($starts[$entry['theme']], $dates[0]) : $dates[0];
+			}
+		}
+
+		return $starts;
 	}
 
 	/**
@@ -222,7 +279,8 @@ class themes extends base
 	}
 
 	/**
-	 * Deletes a theme after confirmation; the main theme and the theme in use stay.
+	 * Deletes a theme and its periods after confirmation; the main theme, the usual one and the one
+	 * in use stay.
 	 *
 	 * @param array		$theme
 	 * @param string	$action
@@ -231,7 +289,7 @@ class themes extends base
 	 */
 	protected function delete(array $theme, $action)
 	{
-		if ($theme['main'] || $theme['id'] === (int) $this->config['bryxfr_theme_active'])
+		if ($theme['main'] || in_array($theme['id'], array((int) $this->config['bryxfr_theme_active'], $this->builder->in_use()['theme']), true))
 		{
 			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_DELETE_REFUSED');
 		}
@@ -246,6 +304,11 @@ class themes extends base
 		}
 
 		$this->store->delete($theme['id']);
+		if ($this->schedule)
+		{
+			$this->schedule->delete_theme($theme['id']);
+			$this->builder->refresh();
+		}
 		$this->files->clean_images($this->store->used_image_files());
 		$this->log_theme('delete', $theme['name']);
 
@@ -322,7 +385,7 @@ class themes extends base
 
 		if ($target && $key === '')
 		{
-			$in_use = $target === (int) $this->config['bryxfr_theme_active'];
+			$in_use = $target === $this->builder->in_use()['theme'];
 			$message = $this->language->lang('ACP_BRYXFR_THEME_IMPORT_CONFIRM' . ($in_use ? '_IN_USE' : ''), $themes[$target]['name'], utf8_htmlspecialchars($package['name']));
 
 			confirm_box(false, implode('<br /><br />', array_merge(array($message), $notes)), build_hidden_fields(array(
@@ -337,7 +400,7 @@ class themes extends base
 		$name = $target ? $themes[$target]['name'] : $this->imported_name($package['name']);
 		$this->package->write($package, $name, $target);
 
-		if ($target && $target === (int) $this->config['bryxfr_theme_active'])
+		if ($target && $target === $this->builder->in_use()['theme'])
 		{
 			$this->builder->refresh();
 		}

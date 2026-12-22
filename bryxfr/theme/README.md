@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de couleurs, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié. Un thème entier s’exporte dans un fichier et s’importe.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de couleurs, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
 
 ## Prérequis
 
@@ -16,8 +16,20 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Thèmes
 
 - La liste montre chaque thème, celui qui est actif, les brouillons en attente et la date de la dernière publication.
-- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, supprimer. Le thème principal et le thème actif ne peuvent pas être supprimés ; une suppression demande confirmation.
-- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), puis les cinq onglets d’un thème, **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
+- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, supprimer. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
+- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), **Programmation**, puis les cinq onglets d’un thème, **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
+
+## Programmation
+
+- Le **thème habituel** est celui activé à la main dans la liste. Entre deux dates, un **thème programmé** prend sa place ; ensuite, le thème habituel revient tout seul.
+- **Fondateurs seulement** : ajouter, modifier et supprimer une période, 50 au plus. Les autres administrateurs les voient.
+- **Début vide** : la période commence tout de suite. **Fin vide** : à la date de début, le thème devient le thème habituel et la période disparaît de la liste.
+- **Chaque année** : la période revient aux mêmes dates, à partir de l’année de début. Elle peut passer d’une année à l’autre et dure un an au plus. Le 29 février devient le 1er mars les autres années.
+- **Périodes qui se croisent** : celle qui a commencé en dernier passe avant, puis l’autre reprend si elle n’est pas terminée. De deux périodes qui commencent ensemble, la plus courte passe avant.
+- **Activer un thème pendant une période** change le thème habituel : il s’affiche à la fin de la période.
+- Les dates sont à l’heure du forum (*Général › Paramètres du forum*), changements d’heure compris ; la page indique l’heure actuelle du forum.
+- Le changement se fait à la première page affichée après l’heure prévue, sans tâche planifiée.
+- Un thème supprimé perd ses périodes. Un thème remplacé par une importation les garde. Elles ne font partie ni d’une copie, ni d’un fichier exporté.
 
 ## Export et import
 
@@ -67,7 +79,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 ## Fonctionnement
 
-- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB.
+- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période : le thème à afficher est alors calculé à nouveau.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs.
 - Un fichier exporté porte un numéro de format (`package::VERSION`), différent de la version de l’extension : l’augmenter seulement si les anciens fichiers ne peuvent plus être lus de la même façon, et continuer à lire les anciens. Pendant la confirmation d’un remplacement, le fichier importé attend dans `files/bryxfr_theme/`, une heure au plus ; il n’est jamais servi aux visiteurs.
 - Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, et le dossier de templates est placé en tête du chemin des templates (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. Les balises `<img>` des templates qui pointent vers une image remplacée sont réécrites à l’affichage. Aucun fichier de phpBB ni du style n’est modifié.
@@ -80,8 +92,8 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 ## Noms
 
-- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), réglage `bryxfr_theme_active`, dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
-- Chaque création, importation, renommage, duplication, activation, suppression et publication est inscrite dans le journal d’administration.
+- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), réglage `bryxfr_theme_active` (thème habituel), entrée `bryxfr_theme_schedule` de la table `phpbb_config_text` (périodes), dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
+- Chaque création, importation, renommage, duplication, activation, programmation, suppression et publication est inscrite dans le journal d’administration.
 
 ## Mise à jour depuis la 1.0.1
 
@@ -91,7 +103,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Désactivation et suppression des données
 
 - La désactivation retire le thème des pages, la route et le module ACP ; les données et fichiers restent.
-- La suppression des données retire les deux tables, le réglage, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
+- La suppression des données retire les deux tables, les réglages, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
 
 ## Limites
 

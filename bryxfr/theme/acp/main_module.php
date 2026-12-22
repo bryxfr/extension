@@ -11,7 +11,8 @@
 namespace bryxfr\theme\acp;
 
 /**
- * ACP module: each mode is a page of the editor, handled by its service.
+ * ACP module: each mode is a page of the editor, handled by its service. The list of the themes has
+ * a second page, their periods.
  */
 class main_module
 {
@@ -35,7 +36,13 @@ class main_module
 	{
 		global $phpbb_container;
 
-		$service = 'bryxfr.theme.admin.' . ($mode === 'manage' ? 'themes' : $mode);
+		$page = $mode === 'manage' ? 'themes' : $mode;
+		if ($page === 'themes' && $phpbb_container->get('request')->variable('tab', '') === 'schedule')
+		{
+			$page = 'schedule';
+		}
+
+		$service = 'bryxfr.theme.admin.' . $page;
 		if (!$phpbb_container->has($service))
 		{
 			trigger_error('NO_MODE', E_USER_ERROR);

@@ -26,6 +26,7 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_THEME_THEMES'				=> 'Theme Editor',
 	'ACP_BRYXFR_THEME_TAB_THEMES'			=> 'Themes',
+	'ACP_BRYXFR_THEME_TAB_SCHEDULE'			=> 'Schedule',
 	'ACP_BRYXFR_THEME_TAB_COLOURS'			=> 'Colours',
 	'ACP_BRYXFR_THEME_TAB_IMAGES'			=> 'Images',
 	'ACP_BRYXFR_THEME_TAB_STYLESHEETS'		=> 'CSS',
@@ -38,6 +39,8 @@ $lang = array_merge($lang, array(
 	'LOG_BRYXFR_THEME_IMPORT'		=> '<strong>Imported theme</strong><br />» %s',
 	'LOG_BRYXFR_THEME_REPLACE'		=> '<strong>Replaced theme with an imported one</strong><br />» %s',
 	'LOG_BRYXFR_THEME_USE'			=> '<strong>Put theme in use</strong><br />» %s',
+	'LOG_BRYXFR_THEME_SCHEDULE_SAVE'	=> '<strong>Scheduled theme</strong><br />» %s',
+	'LOG_BRYXFR_THEME_SCHEDULE_DELETE'	=> '<strong>Deleted a scheduled period of a theme</strong><br />» %s',
 	'LOG_BRYXFR_THEME_DELETE'		=> '<strong>Deleted theme</strong><br />» %s',
 	'LOG_BRYXFR_THEME_CHANGED'		=> '<strong>Edited theme</strong><br />» %1$s » %2$s: %3$s',
 
