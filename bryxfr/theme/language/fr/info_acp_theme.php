@@ -25,6 +25,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_MANAGE'	=> 'Thèmes',
 
 	'ACP_BRYXFR_THEME_THEMES'				=> 'Theme Editor',
+	'ACP_BRYXFR_THEME_TAB_THEMES'			=> 'Thèmes',
 	'ACP_BRYXFR_THEME_TAB_COLOURS'			=> 'Couleurs',
 	'ACP_BRYXFR_THEME_TAB_IMAGES'			=> 'Images',
 	'ACP_BRYXFR_THEME_TAB_STYLESHEETS'		=> 'CSS',

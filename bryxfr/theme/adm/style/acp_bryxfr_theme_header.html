@@ -1,4 +1,4 @@
 {# Start of the pages of the editor. intro: what the page is for #}
 {% INCLUDECSS '@bryxfr_theme/acp_theme.css' %}
 {% set state %}{% if S_BRYXFR_THEME_IN_USE %}<strong>{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</strong>{% else %}{{ lang('ACP_BRYXFR_THEME_NOT_IN_USE') }}{% endif %} &bull; {{ lang('ACP_BRYXFR_THEME_EDIT_EXPLAIN') }}{% endset %}
-{% include '@bryxfr_theme/bryxfr_header.html' with {'extension': 'theme', 'title': lang('ACP_BRYXFR_THEME_EDITING', BRYXFR_THEME_NAME), 'intro': state, 'back': U_BRYXFR_THEME_THEMES, 'error': BRYXFR_THEME_ERROR, 'success': BRYXFR_THEME_ERROR ? '' : BRYXFR_THEME_SAVED} %}
+{% include '@bryxfr_theme/bryxfr_header.html' with {'extension': 'theme', 'title': lang('ACP_BRYXFR_THEME_EDITING', BRYXFR_THEME_NAME), 'intro': state, 'error': BRYXFR_THEME_ERROR, 'success': BRYXFR_THEME_ERROR ? '' : BRYXFR_THEME_SAVED} %}

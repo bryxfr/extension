@@ -24,8 +24,9 @@ abstract class base
 	/** @var string Key of the forms of the editor */
 	const FORM_KEY = 'bryxfr_theme';
 
-	/** @var array Tabs of the editor of a theme and their Font Awesome icon */
+	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes, then the pages of a theme */
 	const TABS = array(
+		'themes'		=> 'fa-list-ul',
 		'colours'		=> 'fa-paint-brush',
 		'images'		=> 'fa-picture-o',
 		'stylesheets'	=> 'fa-css3',
@@ -140,7 +141,8 @@ abstract class base
 		}
 
 		$this->u_action = $module->u_action . '&amp;theme_id=' . $this->theme['id'];
-		$this->assign_tabs();
+		$this->assign_tabs($this->theme['id']);
+		$this->assign_theme();
 		$this->handle();
 	}
 
@@ -183,28 +185,35 @@ abstract class base
 	}
 
 	/**
-	 * Tabs of the editor, the edited theme and the common files of the pages.
+	 * Tabs of the editor.
 	 *
+	 * @param int $theme_id Theme opened by the tabs
 	 * @return void
 	 */
-	protected function assign_tabs()
+	protected function assign_tabs($theme_id)
 	{
 		foreach (self::TABS as $tab => $icon)
 		{
 			$this->template->assign_block_vars('bryxfr_tabs', array(
 				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($tab)),
 				'ICON'		=> $icon,
-				'U_TAB'		=> $this->mode_url($tab, $this->theme['id']),
+				'U_TAB'		=> $this->mode_url($tab, $tab === 'themes' ? 0 : $theme_id),
 				'S_ACTIVE'	=> $tab === $this->tab(),
 			));
 		}
+	}
 
+	/**
+	 * Edited theme and what its pages share.
+	 *
+	 * @return void
+	 */
+	protected function assign_theme()
+	{
 		$this->template->assign_vars(array(
 			'BRYXFR_THEME_NAME'		=> $this->theme['name'],
 			'S_BRYXFR_THEME_IN_USE'	=> $this->theme['id'] === (int) $this->config['bryxfr_theme_active'],
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
-			'BRYXFR_THEME_TAB'		=> $this->tab(),
-			'U_BRYXFR_THEME_THEMES'	=> $this->mode_url('themes'),
 			'U_ACTION'				=> $this->u_action,
 			'S_BRYXFR_THEME_SAVED'	=> $this->request->variable('saved', '') !== '',
 			'BRYXFR_THEME_SAVED'	=> $this->saved_message($this->request->variable('saved', '')),

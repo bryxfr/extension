@@ -5,7 +5,7 @@
 
 <ul class="bryxfr-theme-filter">
 	{% for filter in bryxfr_filters %}
-		<li>{% if filter.S_ACTIVE %}<strong>{{ filter.LABEL }}</strong>{% else %}<a href="{{ filter.U_FILTER }}">{{ filter.LABEL }}</a>{% endif %}</li>
+		<li><a href="{{ filter.U_FILTER }}"{% if filter.S_ACTIVE %} aria-current="true"{% endif %}>{{ filter.LABEL }}</a></li>
 	{% endfor %}
 </ul>
 

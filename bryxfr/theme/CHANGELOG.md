@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.11
+
+- La barre d’onglets est sur toutes les pages de Theme Editor, dès la liste des thèmes, qui devient l’onglet « Thèmes ». Depuis la liste, les autres onglets ouvrent le thème en service ; « Modifier » ouvre celui de sa ligne. Le lien « Retour » des pages d’un thème, qui menait à la liste, est retiré (issue #80).
+- Pages CSS, JavaScript et Templates : les filtres de la liste sont des boutons, avec le filtre choisi bien visible (issue #80).
+
 ## 1.0.10
 
 - Onglets de la page d’administration redessinés : barre de boutons, onglet ouvert bien visible, survol, contour au clavier et icônes ; sur téléphone, l’icône passe au-dessus du nom et tous les onglets restent visibles (issue #79).

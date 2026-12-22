@@ -32,6 +32,7 @@ class themes extends base
 		$module->tpl_name = 'acp_bryxfr_theme_themes';
 		$module->page_title = 'ACP_BRYXFR_THEME_THEMES';
 
+		$this->assign_tabs((int) $this->config['bryxfr_theme_active']);
 		$this->handle();
 	}
 

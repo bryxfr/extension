@@ -20,7 +20,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	// Thèmes
-	'ACP_BRYXFR_THEME_THEMES_EXPLAIN'		=> 'Un thème personnalise prosilver et les styles qui en héritent, sans modifier aucun fichier du style. Un seul thème est en service ; le thème principal garde son nom et ne peut pas être supprimé.',
+	'ACP_BRYXFR_THEME_THEMES_EXPLAIN'		=> 'Un thème personnalise prosilver et les styles qui en héritent, sans modifier aucun fichier du style. Un seul thème est en service ; le thème principal garde son nom et ne peut pas être supprimé. Les onglets ouvrent le thème en service, et « Modifier » ouvre celui de sa ligne.',
 	'ACP_BRYXFR_THEME_THEMES_FOUNDERS'		=> 'Seuls les fondateurs peuvent créer, renommer, dupliquer, mettre en service ou supprimer des thèmes, car un thème contient aussi du code.',
 	'ACP_BRYXFR_THEME_FOUNDERS_ONLY'		=> 'Seuls les fondateurs peuvent faire cela.',
 	'ACP_BRYXFR_THEME_NOT_FOUND'			=> 'Ce thème n’existe pas.',

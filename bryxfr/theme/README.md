@@ -17,7 +17,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - La liste montre chaque thème, celui qui est en service, les brouillons en attente et la date de la dernière publication.
 - **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), renommer, dupliquer, utiliser, supprimer. Le thème principal et le thème en service ne peuvent pas être supprimés ; une suppression demande confirmation.
-- Chaque thème s’ouvre sur cinq onglets : **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
+- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), puis les cinq onglets d’un thème, **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
 
 ## Brouillons par ressource
 

@@ -6,7 +6,7 @@
 
 <ul class="bryxfr-theme-filter">
 	{% for group in bryxfr_groups %}
-		<li>{% if group.S_ACTIVE %}<strong>{{ group.LABEL }} ({{ group.COUNT }})</strong>{% else %}<a href="{{ group.U_GROUP }}">{{ group.LABEL }} ({{ group.COUNT }})</a>{% endif %}</li>
+		<li><a href="{{ group.U_GROUP }}"{% if group.S_ACTIVE %} aria-current="true"{% endif %}>{{ group.LABEL }} ({{ group.COUNT }})</a></li>
 	{% endfor %}
 </ul>
 

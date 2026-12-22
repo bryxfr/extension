@@ -20,7 +20,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	// Themes
-	'ACP_BRYXFR_THEME_THEMES_EXPLAIN'		=> 'A theme customises prosilver and the styles based on it, without editing any file of the style. One theme is in use; the main theme keeps its name and cannot be deleted.',
+	'ACP_BRYXFR_THEME_THEMES_EXPLAIN'		=> 'A theme customises prosilver and the styles based on it, without editing any file of the style. One theme is in use; the main theme keeps its name and cannot be deleted. The tabs open the theme in use, and “Edit” opens the theme of its row.',
 	'ACP_BRYXFR_THEME_THEMES_FOUNDERS'		=> 'Only founders can create, rename, duplicate, put in use or delete themes, as a theme also holds code.',
 	'ACP_BRYXFR_THEME_FOUNDERS_ONLY'		=> 'Only founders can do this.',
 	'ACP_BRYXFR_THEME_NOT_FOUND'			=> 'This theme does not exist.',

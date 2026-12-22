@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.82] - 2026-12-22
+
+### Modifié
+Theme Editor 1.0.11 : la barre d’onglets est présente dès la liste des thèmes, et les filtres des listes de fichiers prennent le même esprit (issue #80).
+
 ## [0.0.81] - 2026-12-22
 
 ### Modifié

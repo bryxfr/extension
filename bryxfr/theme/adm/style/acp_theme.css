@@ -12,13 +12,42 @@
 	display: none;
 }
 
+/* Filters of a list of files: the look of the tabs, smaller and lighter */
 .bryxfr-theme-filter {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 14px;
-	margin: 10px 0;
+	gap: 6px;
+	margin: 12px 0;
 	padding: 0;
 	list-style: none;
+}
+
+.bryxfr-theme-filter a {
+	display: block;
+	padding: 5px 12px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 14px;
+	background-color: #ffffff;
+	color: var(--bryxfr-page-muted);
+	text-decoration: none;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.bryxfr-theme-filter a:hover {
+	background-color: #e4edf7;
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-theme-filter a:focus-visible {
+	outline: 2px solid var(--bryxfr-page-accent);
+	outline-offset: 2px;
+}
+
+.bryxfr-theme-filter a[aria-current] {
+	border-color: var(--bryxfr-page-accent);
+	background-color: #e4edf7;
+	color: var(--bryxfr-page-accent-dark);
+	font-weight: bold;
 }
 
 /* Presets */
