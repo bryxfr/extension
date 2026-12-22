@@ -10,3 +10,11 @@ bryxfr_advertisements_click:
     defaults: { _controller: bryxfr.advertisements.controller:click }
     requirements:
         place: top|bottom|post|list
+
+# Neutral address: ad blockers hide the images whose address holds the word "advertisements"
+bryxfr_advertisements_image:
+    path: /bryxfr/visual/{name}
+    defaults: { _controller: bryxfr.advertisements.image_controller:view }
+    methods: [GET, HEAD]
+    requirements:
+        name: 'img-[a-f0-9]{32}\.(png|jpe?g|gif|webp)'

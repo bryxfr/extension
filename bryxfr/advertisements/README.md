@@ -25,7 +25,7 @@ Affiche des blocs d’annonces Google AdSense ou des publicités image à des em
 Chaque emplacement reçoit, au choix :
 
 - **un bloc AdSense** : identifiant du bloc (chiffres seulement), avec l’identifiant d’éditeur `ca-pub-` suivi de 16 chiffres. Le bloc a une taille fixe selon la largeur de l’écran (320 × 100, 468 × 60 ou 728 × 90), réservée dès l’affichage : la page ne bouge pas. Les blocs hors du haut de page ne sont demandés qu’à 300 pixels de l’écran. Un bloc que Google laisse vide reste invisible ;
-- **une image** : adresse HTTPS (ou du site, commençant par `/`), image facultative pour les écrans de 700 pixels de large au plus, lien facultatif (ouvert dans un nouvel onglet, marqué `sponsored`) et description de l’image.
+- **une image** : fichier PNG, JPEG, GIF ou WebP envoyé depuis l’ACP (2 Mio et 4000 pixels par côté au plus), image facultative pour les écrans de 700 pixels de large au plus, lien facultatif (ouvert dans un nouvel onglet, marqué `sponsored`) et description de l’image.
 
 Les publicités ne s’affichent jamais sur les pages de connexion (y compris le mot de passe d’un forum), dans l’ACP, dans les réponses AJAX ni dans la version imprimable d’un sujet ; elles sont masquées à l’impression.
 
@@ -48,13 +48,19 @@ Avec **Compter les affichages et les clics des images** (non par défaut), chaqu
 
 Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, et les robots ne sont pas comptés. Le tableau de l’ACP donne affichages, clics et taux de clics, avec un bouton pour remettre les compteurs à zéro.
 
+## Fichiers envoyés
+
+- Les images sont vérifiées par les classes d’envoi de phpBB, puis enregistrées sous un nom aléatoire dans `files/bryxfr_advertisements/`, hors du dossier de l’extension : une mise à jour de l’extension n’y touche pas. Un fichier remplacé ou supprimé est effacé.
+- Le dossier `files/` reste fermé : les images sont servies par la route `/bryxfr/visual/{fichier}`, avec un cache d’un an.
+- Une adresse d’image réglée avant la version 1.0.5 reste affichée jusqu’à son remplacement.
+
 ## Noms
 
 - Réglages `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every` `bryxfr_advertisements_adblock` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (réglages dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON), pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire toutes les publicités et le module ACP. La suppression des données retire les réglages, les compteurs et les emplacements.
+- La désactivation retire toutes les publicités et le module ACP. La suppression des données retire les réglages, les compteurs, les emplacements et les images envoyées.
 
 ## Limites
 

@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.58] - 2026-12-22
+
+### Modifié
+Les images se choisissent par l’envoi d’un fichier, plus par une adresse à saisir : advertisements 1.0.5 (images des publicités), seometa 1.0.2 (image de partage) et theme 1.0.6 (champ d’adresse retiré). Les adresses déjà enregistrées restent utilisées (issue #63).
+
 ## [0.0.57] - 2026-12-22
 
 ### Corrigé

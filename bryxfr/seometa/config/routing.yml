@@ -1,0 +1,6 @@
+bryxfr_seometa_image:
+    path: /seometa/image/{name}
+    defaults: { _controller: bryxfr.seometa.image_controller:view }
+    methods: [GET, HEAD]
+    requirements:
+        name: 'img-[a-f0-9]{32}\.(png|jpe?g|gif|webp)'

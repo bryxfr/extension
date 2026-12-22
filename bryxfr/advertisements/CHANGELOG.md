@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Les images des publicités s’envoient par fichier, au lieu d’une adresse à saisir : image et image pour petit écran de chaque emplacement, avec aperçu et case de suppression (issue #63).
+- Contrôle par les classes d’envoi de phpBB : PNG, JPEG, GIF ou WebP, 2 Mio et 4000 pixels par côté au plus, contenu conforme à l’extension, nom aléatoire. Un fichier remplacé ou supprimé est effacé du serveur.
+- Les adresses déjà enregistrées restent affichées jusqu’à leur remplacement.
+- Route `/bryxfr/visual/{fichier}`, dossier `files/bryxfr_advertisements/`, migration `v105`.
+
 ## 1.0.4
 
 - Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).

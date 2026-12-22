@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Onglet Images : le champ « Ou adresse » est retiré, une image se remplace par l’envoi d’un fichier ou avec l’éditeur d’image. Les images déjà réglées par leur adresse `https` restent affichées jusqu’à leur remplacement (issue #63).
+
 ## 1.0.5
 
 - Mode nuit : les couleurs du thème sont chargées avant la feuille de Night Mode, qui choisit donc les couleurs de l’apparence sombre. Une couleur de lien foncée rendait les liens illisibles la nuit. Les images remplacées gardent la priorité, et l’aperçu en direct suit le même ordre (issue #62).

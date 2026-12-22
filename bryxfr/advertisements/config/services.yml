@@ -1,4 +1,19 @@
 services:
+    bryxfr.advertisements.images:
+        class: bryxfr\advertisements\images
+        arguments:
+            - '@config'
+            - '@filesystem'
+            - '@language'
+            - '@request'
+            - '@files.upload'
+            - '%core.root_path%'
+
+    bryxfr.advertisements.image_controller:
+        class: bryxfr\advertisements\controller\image
+        arguments:
+            - '@bryxfr.advertisements.images'
+
     bryxfr.advertisements.slots:
         class: bryxfr\advertisements\slots
         arguments:

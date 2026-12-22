@@ -25,6 +25,13 @@ Ajoute une description, des aperçus de partage (Open Graph, carte Twitter) et d
 - L’adresse de la page est l’adresse canonique de phpBB (`U_CANONICAL`) : une extension qui réécrit les liens de phpBB réécrit aussi celle-ci.
 - Aucune requête SQL n’est ajoutée : tout vient des données déjà chargées par phpBB pour la page.
 
+## Image de partage
+
+- Fichier PNG, JPEG, GIF ou WebP envoyé depuis les Paramètres du forum (2 Mio et 4000 pixels par côté au plus), vérifié par les classes d’envoi de phpBB. L’envoi a besoin de JavaScript dans le navigateur de l’administrateur : le formulaire de phpBB n’envoie pas de fichier de lui-même.
+- Il est enregistré sous un nom aléatoire dans `files/bryxfr_seometa/`, hors du dossier de l’extension : une mise à jour n’y touche pas. L’image remplacée est effacée à l’affichage suivant de la page des réglages.
+- Le dossier `files/` reste fermé : l’image est servie par la route `/seometa/image/{fichier}`, avec un cache d’un an.
+- Une adresse réglée avant la version 1.0.2 reste utilisée jusqu’à son remplacement.
+
 ## Contenus jamais repris
 
 - Le contenu des BBCodes `quote`, `attachment`, `img`, `spoiler` et `hidden` ne va jamais dans une description. Une autre extension peut changer cette liste avec l’événement `bryxfr.seometa.removed_bbcodes` (variable `removed_bbcodes`).
@@ -35,4 +42,4 @@ Ajoute une description, des aperçus de partage (Open Graph, carte Twitter) et d
 
 ## Désactivation et suppression des données
 
-- La désactivation retire les balises. La suppression des données retire les trois réglages.
+- La désactivation retire les balises. La suppression des données retire les trois réglages et l’image envoyée.

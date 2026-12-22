@@ -122,16 +122,13 @@ class slots
 	}
 
 	/**
-	 * Whether an address is absolute (HTTPS for images) or starts at the root of the site.
+	 * Whether the address of a link is absolute or starts at the root of the site.
 	 *
-	 * @param string	$url
-	 * @param bool		$image
+	 * @param string $url
 	 * @return bool
 	 */
-	public static function valid_url($url, $image)
+	public static function valid_url($url)
 	{
-		$schemes = $image ? 'https://' : 'https?://';
-
-		return strlen($url) <= 2000 && (bool) preg_match('#^(' . $schemes . '[^\s"<>]+|/[^\s"<>]*)$#i', $url);
+		return strlen($url) <= 2000 && (bool) preg_match('#^(https?://[^\s"<>]+|/[^\s"<>]*)$#i', $url);
 	}
 }

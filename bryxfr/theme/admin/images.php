@@ -16,8 +16,8 @@ use bryxfr\theme\prosilver;
 
 /**
  * Images tab: every image of prosilver shown by its style sheets or templates, the page
- * background and the icon of the browser tab, replaced by a file, an image made with the image
- * editor of the browser or an https address.
+ * background and the icon of the browser tab, replaced by a file or an image made with the image
+ * editor of the browser.
  */
 class images extends base
 {
@@ -200,7 +200,7 @@ class images extends base
 	}
 
 	/**
-	 * The new image of the form: made by the image editor, uploaded or given by its address.
+	 * The new image of the form: made by the image editor or uploaded.
 	 *
 	 * @param string $name
 	 * @return array
@@ -211,7 +211,6 @@ class images extends base
 		$max_side = $name === builder::ICON ? files::ICON_MAX_SIDE : files::IMAGE_MAX_SIDE;
 		$edited = $this->request->variable('image_edited', '');
 		$upload = $this->request->file('image_file');
-		$url = $this->request->variable('image_url', '');
 
 		if ($edited !== '')
 		{
@@ -221,11 +220,6 @@ class images extends base
 		if (!empty($upload['name']))
 		{
 			return $this->files->store_upload($upload, $max_side);
-		}
-
-		if (trim($url) !== '')
-		{
-			return array('url' => builder::check_url($url));
 		}
 
 		throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_MISSING');
@@ -301,7 +295,6 @@ class images extends base
 			'BRYXFR_THEME_IMAGE_LABEL'		=> $path === '' ? $this->language->lang('ACP_BRYXFR_THEME_IMAGE_' . strtoupper(substr($name, 1))) : $name,
 			'BRYXFR_THEME_IMAGE_ORIGINAL'	=> $path !== '' ? $this->root_path . prosilver::THEME . $name : '',
 			'BRYXFR_THEME_IMAGE_CURRENT'	=> $image !== null ? utf8_htmlspecialchars($this->builder->image_url($image)) : '',
-			'BRYXFR_THEME_IMAGE_URL'		=> isset($image['url']) ? utf8_htmlspecialchars($image['url']) : '',
 			'BRYXFR_THEME_IMAGE_WIDTH'		=> $size ? $size[0] : 0,
 			'BRYXFR_THEME_IMAGE_HEIGHT'		=> $size ? $size[1] : 0,
 			'BRYXFR_THEME_IMAGE_SIZE'		=> isset($image['width'], $image['height']) ? $image['width'] . ' × ' . $image['height'] : '',

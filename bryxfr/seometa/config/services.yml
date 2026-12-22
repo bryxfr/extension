@@ -1,4 +1,19 @@
 services:
+    bryxfr.seometa.images:
+        class: bryxfr\seometa\images
+        arguments:
+            - '@config'
+            - '@filesystem'
+            - '@language'
+            - '@request'
+            - '@files.upload'
+            - '%core.root_path%'
+
+    bryxfr.seometa.image_controller:
+        class: bryxfr\seometa\controller\image
+        arguments:
+            - '@bryxfr.seometa.images'
+
     bryxfr.seometa.listener:
         class: bryxfr\seometa\event\listener
         arguments:
@@ -7,5 +22,15 @@ services:
             - '@language'
             - '@template'
             - '@text_formatter.utils'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.seometa.acp_listener:
+        class: bryxfr\seometa\event\acp_listener
+        arguments:
+            - '@bryxfr.seometa.images'
+            - '@config'
+            - '@language'
+            - '@request'
         tags:
             - { name: event.listener }

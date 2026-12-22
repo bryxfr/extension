@@ -142,7 +142,6 @@
 		var edited = form.querySelector('[data-image-edited]');
 		var warning = form.querySelector('[data-image-warning]');
 		var file = form.querySelector('#image_file');
-		var url = form.querySelector('#image_url');
 
 		/** Shows a new image in the form and in the live preview. */
 		function show(source, imageWidth, imageHeight) {
@@ -183,22 +182,9 @@
 		file.addEventListener('change', function () {
 			if (file.files.length) {
 				edited.value = '';
-				url.value = '';
 				var source = URL.createObjectURL(file.files[0]);
 				loadImage(source).then(function (image) {
 					show(source, image.naturalWidth, image.naturalHeight);
-				});
-			}
-		});
-
-		url.addEventListener('change', function () {
-			if (/^https:\/\//.test(url.value.trim())) {
-				edited.value = '';
-				file.value = '';
-				loadImage(url.value.trim()).then(function (image) {
-					show(url.value.trim(), image.naturalWidth, image.naturalHeight);
-				}, function () {
-					show(url.value.trim(), 0, 0);
 				});
 			}
 		});
@@ -323,7 +309,6 @@
 			var data = canvas.toDataURL('image/png');
 			edited.value = data;
 			file.value = '';
-			url.value = '';
 			show(data, canvas.width, canvas.height);
 			dialog.close();
 		});

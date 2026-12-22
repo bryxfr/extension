@@ -10,6 +10,7 @@
 
 namespace bryxfr\advertisements\acp;
 
+use bryxfr\advertisements\images;
 use bryxfr\advertisements\slots;
 
 /**
@@ -29,8 +30,14 @@ class main_module
 	/** @var string */
 	public $u_action;
 
+	/** @var array Images of a place */
+	const IMAGES = array('desktop', 'mobile');
+
 	/** @var \phpbb\config\config */
 	protected $config;
+
+	/** @var images */
+	protected $images;
 
 	/** @var \phpbb\language\language */
 	protected $language;
@@ -53,6 +60,7 @@ class main_module
 		global $phpbb_container;
 
 		$this->config = $phpbb_container->get('config');
+		$this->images = $phpbb_container->get('bryxfr.advertisements.images');
 		$this->language = $phpbb_container->get('language');
 		$this->request = $phpbb_container->get('request');
 		$this->template = $phpbb_container->get('template');
@@ -111,11 +119,27 @@ class main_module
 				'adblock'		=> $this->request->variable('adblock', 0) ? 1 : 0,
 				'stats'			=> $this->request->variable('stats', 0) ? 1 : 0,
 			);
-			$places = $this->read_places($values['client'], $errors);
+			$places = $this->read_places($values['client'], $places, $errors);
 
 			if ($values['list_every'] < 1 || $values['list_every'] > 50)
 			{
 				$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY_INVALID');
+			}
+
+			// Files are saved last, once the rest of the form is right
+			if (!$errors)
+			{
+				$places = $this->store_images($places, $errors);
+			}
+
+			if ($errors)
+			{
+				// Nothing is saved: the form shows the saved images again, and the files just received go away
+				foreach ($store->get() as $place => $slot)
+				{
+					$places[$place] = array_merge($places[$place], array_intersect_key($slot, array_flip(self::IMAGES)));
+				}
+				$this->images->clean($this->used_images($places));
 			}
 
 			if (!$errors)
@@ -125,6 +149,7 @@ class main_module
 					$this->config->set($prefix . $key, is_array($value) ? implode(',', $value) : $value);
 				}
 				$store->set($places);
+				$this->images->clean($this->used_images($places));
 
 				$user = $phpbb_container->get('user');
 				$phpbb_container->get('log')->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_ADVERTISEMENTS_SETTINGS');
@@ -132,17 +157,24 @@ class main_module
 			}
 		}
 
+		else if ($this->request->server('REQUEST_METHOD') === 'POST')
+		{
+			// PHP empties the form when all the files together exceed post_max_size
+			$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_POST_SIZE');
+		}
+
 		$this->assign($values, $places, $errors, $phpbb_container->get('dbal.conn'), $phpbb_container->get('group_helper'));
 	}
 
 	/**
-	 * Reads and checks the posted places.
+	 * Reads and checks the posted places. Their images stay those already saved, unless they are deleted.
 	 *
-	 * @param string	$client	Publisher ID
+	 * @param string	$client		Publisher ID
+	 * @param array		$current	Saved places
 	 * @param array		$errors
 	 * @return array
 	 */
-	protected function read_places($client, array &$errors)
+	protected function read_places($client, array $current, array &$errors)
 	{
 		$places = array();
 		$adsense = false;
@@ -154,9 +186,13 @@ class main_module
 			$source = $this->request->variable($place . '_source', 'none');
 			$slot['source'] = in_array($source, slots::SOURCES, true) ? $source : 'none';
 
-			foreach (array('unit', 'desktop', 'mobile', 'link') as $field)
+			foreach (array('unit', 'link') as $field)
 			{
 				$slot[$field] = trim($this->request->variable($place . '_' . $field, ''));
+			}
+			foreach (self::IMAGES as $image)
+			{
+				$slot[$image] = $this->request->variable($place . '_' . $image . '_delete', 0) ? '' : $current[$place][$image];
 			}
 			$slot['alt'] = utf8_substr(trim($this->request->variable($place . '_alt', '', true)), 0, 150);
 
@@ -170,12 +206,12 @@ class main_module
 			}
 			else if ($slot['source'] === 'image')
 			{
-				if (!slots::valid_url($slot['desktop'], true) || ($slot['mobile'] !== '' && !slots::valid_url($slot['mobile'], true)))
+				if ($slot['desktop'] === '' && !$this->images->is_sent($place . '_desktop'))
 				{
-					$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_INVALID', $name);
+					$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_MISSING', $name);
 				}
 
-				if ($slot['link'] !== '' && !slots::valid_url($slot['link'], false))
+				if ($slot['link'] !== '' && !slots::valid_url($slot['link']))
 				{
 					$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_LINK_INVALID', $name);
 				}
@@ -190,6 +226,65 @@ class main_module
 		}
 
 		return $places;
+	}
+
+	/**
+	 * Saves the files of the sent images.
+	 *
+	 * @param array $places
+	 * @param array $errors
+	 * @return array The places with their new images
+	 */
+	protected function store_images(array $places, array &$errors)
+	{
+		foreach ($places as $place => $slot)
+		{
+			$name = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_PLACE_' . strtoupper($place));
+
+			foreach (self::IMAGES as $image)
+			{
+				if (!$this->images->is_sent($place . '_' . $image))
+				{
+					continue;
+				}
+
+				$refused = array();
+				$file = $this->images->store($place . '_' . $image, $refused);
+
+				if ($file !== '')
+				{
+					$places[$place][$image] = $file;
+				}
+
+				foreach ($refused as $message)
+				{
+					$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_REFUSED', $name, $message);
+				}
+			}
+		}
+
+		return $places;
+	}
+
+	/**
+	 * Images of all the places.
+	 *
+	 * @param array $places
+	 * @return array
+	 */
+	protected function used_images(array $places)
+	{
+		$used = array();
+
+		foreach ($places as $slot)
+		{
+			foreach (self::IMAGES as $image)
+			{
+				$used[] = $slot[$image];
+			}
+		}
+
+		return array_filter($used);
 	}
 
 	/**
@@ -234,8 +329,8 @@ class main_module
 				'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_PLACE_' . strtoupper($place) . '_EXPLAIN'),
 				'SOURCE'	=> $slot['source'],
 				'UNIT'		=> $slot['unit'],
-				'DESKTOP'	=> $slot['desktop'],
-				'MOBILE'	=> $slot['mobile'],
+				'DESKTOP'	=> images::url($slot['desktop']),
+				'MOBILE'	=> images::url($slot['mobile']),
 				'LINK'		=> $slot['link'],
 				'ALT'		=> $slot['alt'],
 			));
@@ -249,6 +344,8 @@ class main_module
 			'BRYXFR_ADS_LIST_EVERY'	=> $values['list_every'],
 			'BRYXFR_ADS_ADBLOCK'	=> $values['adblock'],
 			'BRYXFR_ADS_STATS'		=> $values['stats'],
+			'BRYXFR_ADS_IMAGE_LIMITS'	=> $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_EXPLAIN', get_formatted_filesize(images::MAX_BYTES), images::MAX_SIDE),
+			'BRYXFR_ADS_IMAGE_TYPES'	=> implode(',', array_unique(images::TYPES)),
 			'U_ACTION'				=> $this->u_action,
 		));
 	}

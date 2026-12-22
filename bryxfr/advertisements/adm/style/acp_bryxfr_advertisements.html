@@ -7,7 +7,7 @@
 	<div class="errorbox"><p>{{ BRYXFR_ADS_ERRORS }}</p></div>
 {% endif %}
 
-<form id="bryxfr_advertisements" method="post" action="{{ U_ACTION }}">
+<form id="bryxfr_advertisements" method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_GENERAL') }}</legend>
 		<dl>
@@ -84,14 +84,19 @@
 				<dt><label for="{{ place.PLACE }}_unit">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_UNIT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_UNIT_EXPLAIN') }}</span></dt>
 				<dd><input type="text" name="{{ place.PLACE }}_unit" id="{{ place.PLACE }}_unit" size="20" maxlength="20" value="{{ place.UNIT }}" inputmode="numeric" /></dd>
 			</dl>
-			<dl>
-				<dt><label for="{{ place.PLACE }}_desktop">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_DESKTOP') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_EXPLAIN') }}</span></dt>
-				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_desktop" id="{{ place.PLACE }}_desktop" size="60" maxlength="2000" value="{{ place.DESKTOP }}" /></dd>
-			</dl>
-			<dl>
-				<dt><label for="{{ place.PLACE }}_mobile">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE_EXPLAIN') }}</span></dt>
-				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_mobile" id="{{ place.PLACE }}_mobile" size="60" maxlength="2000" value="{{ place.MOBILE }}" /></dd>
-			</dl>
+			{% for image in [
+				{'field': 'desktop', 'url': place.DESKTOP, 'label': lang('ACP_BRYXFR_ADVERTISEMENTS_DESKTOP'), 'explain': BRYXFR_ADS_IMAGE_LIMITS},
+				{'field': 'mobile', 'url': place.MOBILE, 'label': lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE'), 'explain': lang('ACP_BRYXFR_ADVERTISEMENTS_MOBILE_EXPLAIN')}
+			] %}
+				<dl>
+					<dt><label for="{{ place.PLACE }}_{{ image.field }}">{{ image.label ~ lang('COLON') }}</label><br /><span>{{ image.explain }}</span></dt>
+					{% if image.url %}
+						<dd><img src="{{ image.url }}" alt="" style="max-width: 100%; max-height: 120px;" /></dd>
+						<dd><label><input type="checkbox" class="radio" name="{{ place.PLACE }}_{{ image.field }}_delete" value="1" /> {{ lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_DELETE') }}</label></dd>
+					{% endif %}
+					<dd><input type="file" class="inputbox autowidth" name="{{ place.PLACE }}_{{ image.field }}" id="{{ place.PLACE }}_{{ image.field }}" accept="{{ BRYXFR_ADS_IMAGE_TYPES }}" /></dd>
+				</dl>
+			{% endfor %}
 			<dl>
 				<dt><label for="{{ place.PLACE }}_link">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_LINK') ~ lang('COLON') }}</label></dt>
 				<dd><input type="text" class="inputbox" name="{{ place.PLACE }}_link" id="{{ place.PLACE }}_link" size="60" maxlength="2000" value="{{ place.LINK }}" /></dd>

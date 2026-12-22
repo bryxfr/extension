@@ -25,5 +25,10 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SEOMETA_JSONLD'				=> 'Données structurées',
 	'ACP_BRYXFR_SEOMETA_JSONLD_EXPLAIN'		=> 'Données schema.org lues par les moteurs de recherche : le forum sur l’index, la discussion sur la première page d’un sujet.',
 	'ACP_BRYXFR_SEOMETA_IMAGE'				=> 'Image de partage',
-	'ACP_BRYXFR_SEOMETA_IMAGE_EXPLAIN'		=> 'Adresse complète de l’image affichée dans les aperçus de partage, par exemple une bannière de 1200 × 630 pixels. Laisser vide pour aucune.',
+	'ACP_BRYXFR_SEOMETA_IMAGE_EXPLAIN'		=> 'Image affichée dans les aperçus de partage, par exemple une bannière de 1200 × 630 pixels. Fichier PNG, JPEG, GIF ou WebP de %1$s au plus, %2$d pixels par côté au plus.',
+	'ACP_BRYXFR_SEOMETA_IMAGE_DELETE'		=> 'Supprimer cette image',
+	'ACP_BRYXFR_SEOMETA_IMAGE_UNREADABLE'	=> 'Image de partage : ce fichier n’est pas une image lisible.',
+	'ACP_BRYXFR_SEOMETA_IMAGE_FOLDER'		=> 'Le dossier %s ne peut pas être créé ou écrit : vérifiez ses droits sur le serveur.',
+	'ACP_BRYXFR_SEOMETA_IMAGE_SCRIPT'		=> 'Image de partage : le fichier n’a pas été envoyé. Activez JavaScript dans votre navigateur, puis réessayez.',
+	'ACP_BRYXFR_SEOMETA_IMAGE_POST_SIZE'	=> 'Le formulaire dépasse la taille acceptée par le serveur (post_max_size) : rien n’a été enregistré.',
 ));

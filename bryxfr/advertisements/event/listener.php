@@ -10,6 +10,7 @@
 
 namespace bryxfr\advertisements\event;
 
+use bryxfr\advertisements\images;
 use bryxfr\advertisements\slots;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -164,8 +165,8 @@ class listener implements EventSubscriberInterface
 				// Counted, the click goes through the board, which then goes to the link
 				$ads[$place] = array(
 					'SOURCE'	=> 'image',
-					'DESKTOP'	=> $slot['desktop'],
-					'MOBILE'	=> $slot['mobile'],
+					'DESKTOP'	=> images::url($slot['desktop']),
+					'MOBILE'	=> images::url($slot['mobile']),
 					'LINK'		=> ($stats && $slot['link'] !== '') ? $this->helper->route('bryxfr_advertisements_click', array('place' => $place)) : $slot['link'],
 					'ALT'		=> $slot['alt'],
 					'VIEW'		=> $stats ? $this->helper->route('bryxfr_advertisements_view', array('place' => $place)) : '',

@@ -36,9 +36,9 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Images
 
 - Toutes les images de prosilver utilisées par ses feuilles de style et ses templates sont listées par groupe (général, icônes de forums, icônes de sujets, etc.), avec l’original et l’image du thème. S’y ajoutent le **fond de la page** et l’**icône de l’onglet**.
-- Chaque image peut être remplacée par un fichier PNG, JPEG, GIF ou WebP (2 Mio au plus, 4000 pixels par côté, 512 pour l’icône), par une adresse `https`, ou par une image faite dans l’**éditeur d’image** du navigateur : taille et cadrage, zoom, marge, coins arrondis, fond, couleur rendue transparente, teinte, saturation, luminosité.
+- Chaque image peut être remplacée par un fichier PNG, JPEG, GIF ou WebP (2 Mio au plus, 4000 pixels par côté, 512 pour l’icône) ou par une image faite dans l’**éditeur d’image** du navigateur : taille et cadrage, zoom, marge, coins arrondis, fond, couleur rendue transparente, teinte, saturation, luminosité.
 - **Recolorer un groupe** : toutes les icônes d’un groupe sont refaites depuis leur original avec les mêmes réglages de couleur, puis enregistrées dans le brouillon.
-- Le logo garde au plus 150 pixels de haut. Les images envoyées sont vérifiées puis enregistrées dans `files/bryxfr_theme/` ; celles que plus aucun thème n’utilise sont supprimées.
+- Le logo garde au plus 150 pixels de haut. Les images envoyées sont vérifiées puis enregistrées dans `files/bryxfr_theme/` ; celles que plus aucun thème n’utilise sont supprimées. Une image réglée par son adresse `https` avant la version 1.0.6 reste affichée jusqu’à son remplacement.
 
 ## CSS et JavaScript
 

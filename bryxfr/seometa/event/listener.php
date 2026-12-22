@@ -10,6 +10,7 @@
 
 namespace bryxfr\seometa\event;
 
+use bryxfr\seometa\images;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -78,38 +79,12 @@ class listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return array(
-			'core.acp_board_config_edit_add'		=> 'add_acp_settings',
 			'core.index_modify_page_title'			=> 'describe_index',
 			'core.viewforum_modify_page_title'		=> 'describe_forum',
 			'core.viewtopic_modify_post_row'		=> 'read_post',
 			'core.viewtopic_modify_page_title'		=> 'describe_topic',
 			'core.page_footer'						=> 'assign_tags',
 		);
-	}
-
-	/**
-	 * ACP › Board configuration › Board settings: the settings of the extension.
-	 *
-	 * @param \phpbb\event\data $event
-	 * @return void
-	 */
-	public function add_acp_settings($event)
-	{
-		if ($event['mode'] !== 'settings')
-		{
-			return;
-		}
-
-		$this->language->add_lang('acp_seometa', 'bryxfr/seometa');
-
-		$display_vars = $event['display_vars'];
-		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
-			'legend_bryxfr_seometa'				=> 'ACP_BRYXFR_SEOMETA',
-			self::CONFIG_PREFIX . 'opengraph'	=> array('lang' => 'ACP_BRYXFR_SEOMETA_OPENGRAPH', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
-			self::CONFIG_PREFIX . 'jsonld'		=> array('lang' => 'ACP_BRYXFR_SEOMETA_JSONLD', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
-			self::CONFIG_PREFIX . 'image'		=> array('lang' => 'ACP_BRYXFR_SEOMETA_IMAGE', 'validate' => 'url', 'type' => 'url:40:255', 'explain' => true),
-		), array('before' => 'legend2'));
-		$event['display_vars'] = $display_vars;
 	}
 
 	/**
@@ -257,7 +232,7 @@ class listener implements EventSubscriberInterface
 
 		if (!empty($this->config[self::CONFIG_PREFIX . 'opengraph']))
 		{
-			$image = !empty($this->page['image']) ? $this->page['image'] : (string) $this->config[self::CONFIG_PREFIX . 'image'];
+			$image = !empty($this->page['image']) ? $this->page['image'] : images::url(htmlspecialchars_decode((string) $this->config[self::CONFIG_PREFIX . 'image'], ENT_COMPAT));
 			$tags = array_merge($tags, array(
 				array('property', 'og:site_name', $this->plain_text((string) $this->config['sitename'], 0, true)),
 				array('property', 'og:type', ($this->page['type'] === 'topic') ? 'article' : 'website'),

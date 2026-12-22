@@ -291,7 +291,7 @@ class builder
 	}
 
 	/**
-	 * Address of an image: a file sent to the board or an https address.
+	 * Address of an image: a file sent to the board, or an https address saved before version 1.0.6.
 	 *
 	 * @param array $image
 	 * @return string
@@ -299,27 +299,6 @@ class builder
 	public function image_url(array $image)
 	{
 		return isset($image['file']) ? $this->files->url($image['file']) : (isset($image['url']) ? $image['url'] : '');
-	}
-
-	/**
-	 * Checks an https address of an image, shown by the browser and never fetched by the board.
-	 *
-	 * @param string $url
-	 * @return string
-	 * @throws \InvalidArgumentException
-	 */
-	public static function check_url($url)
-	{
-		$url = trim($url);
-		$parts = parse_url($url);
-
-		if (strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL) || !$parts || strtolower(isset($parts['scheme']) ? $parts['scheme'] : '') !== 'https'
-			|| empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || preg_match('#[\x00-\x20\x7f<>"\'\\\\()]#', $url))
-		{
-			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_URL_INVALID');
-		}
-
-		return $url;
 	}
 
 	/**

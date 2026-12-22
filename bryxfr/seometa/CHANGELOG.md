@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.2
+
+- L’image de partage s’envoie par fichier, au lieu d’une adresse à saisir, avec aperçu et case de suppression (issue #63).
+- Contrôle par les classes d’envoi de phpBB : PNG, JPEG, GIF ou WebP, 2 Mio et 4000 pixels par côté au plus, contenu conforme à l’extension, nom aléatoire.
+- L’adresse déjà enregistrée reste utilisée jusqu’à son remplacement. Correction : le signe `&` d’une telle adresse était échappé deux fois dans `og:image`.
+- Route `/seometa/image/{fichier}`, dossier `files/bryxfr_seometa/`, migration `v102`.
+
 ## 1.0.1
 
 - Pages minces (catégorie, lien, forum sans sujet visible) : `noindex, follow` et pas d’adresse canonique.
