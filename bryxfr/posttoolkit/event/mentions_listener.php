@@ -19,8 +19,6 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  */
 class mentions_listener implements EventSubscriberInterface
 {
-	use post_settings;
-
 	/** @var parser */
 	protected $parser;
 
@@ -98,7 +96,6 @@ class mentions_listener implements EventSubscriberInterface
 			'core.approve_posts_after'						=> 'notify_approved_posts',
 			'core.approve_topics_after'						=> 'notify_approved_topics',
 			'core.delete_posts_after'						=> 'forget_posts',
-			'core.acp_board_config_edit_add'				=> 'add_acp_settings',
 		);
 	}
 
@@ -293,24 +290,6 @@ class mentions_listener implements EventSubscriberInterface
 	public function forget_posts($event)
 	{
 		$this->notifier->forget((array) $event['post_ids']);
-	}
-
-	/**
-	 * Settings in General › Posting › Post settings.
-	 *
-	 * @param \phpbb\event\data $event
-	 * @return void
-	 */
-	public function add_acp_settings($event)
-	{
-		$this->insert_post_settings($event, 'mentions', array(
-			'legend_bryxfr_posttoolkit_mentions'		=> 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS',
-			'bryxfr_posttoolkit_mentions_enabled'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_ENABLED', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
-			'bryxfr_posttoolkit_mentions_min_chars'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS', 'validate' => 'int:1:10', 'type' => 'number:1:10', 'explain' => true),
-			'bryxfr_posttoolkit_mentions_max_results'	=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MAX_RESULTS', 'validate' => 'int:1:50', 'type' => 'number:1:50', 'explain' => true),
-			'bryxfr_posttoolkit_mentions_per_post'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_POST', 'validate' => 'int:1:50', 'type' => 'number:1:50', 'explain' => true),
-			'bryxfr_posttoolkit_mentions_per_hour'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_HOUR', 'validate' => 'int:1:1000', 'type' => 'number:1:1000', 'explain' => true),
-		));
 	}
 
 	/**

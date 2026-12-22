@@ -11,7 +11,7 @@
 namespace bryxfr\posttoolkit\acp;
 
 /**
- * ACP module info
+ * ACP module info: one page for the whole extension, open to the administrators who may open one of its tabs
  */
 class main_info
 {
@@ -23,17 +23,7 @@ class main_info
 			'modes'		=> array(
 				'manage'	=> array(
 					'title'	=> 'ACP_BRYXFR_POSTTOOLKIT_MANAGE',
-					'auth'	=> 'ext_bryxfr/posttoolkit && acl_a_bbcode',
-					'cat'	=> array('ACP_CAT_BRYXFR'),
-				),
-				'images'	=> array(
-					'title'	=> 'ACP_BRYXFR_POSTTOOLKIT_IMAGES_MANAGE',
-					'auth'	=> 'ext_bryxfr/posttoolkit && acl_a_board',
-					'cat'	=> array('ACP_CAT_BRYXFR'),
-				),
-				'models'	=> array(
-					'title'	=> 'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE',
-					'auth'	=> 'ext_bryxfr/posttoolkit && acl_a_bryxfr_posttoolkit_models',
+					'auth'	=> 'ext_bryxfr/posttoolkit && (acl_a_bbcode || acl_a_board || acl_a_bryxfr_posttoolkit_models)',
 					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
 			),

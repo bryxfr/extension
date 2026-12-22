@@ -1,18 +1,16 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MANAGE') }}</h1>
-<p>{{ lang('ACP_BRYXFR_POSTTOOLKIT_EXPLAIN') }}</p>
+{% import '@bryxfr_posttoolkit/bryxfr_macros.html' as form %}
+{% include '@bryxfr_posttoolkit/bryxfr_header.html' with {'extension': 'posttoolkit', 'title': lang('ACP_BRYXFR_POSTTOOLKIT'), 'intro': lang('ACP_BRYXFR_POSTTOOLKIT_EXPLAIN')} %}
 
 <form id="bryxfr_posttoolkit" method="post" action="{{ U_ACTION }}">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_POSTTOOLKIT_EDITOR') }}</legend>
 		<dl>
 			<dt><label for="editor">{{ lang('ACP_BRYXFR_POSTTOOLKIT_WYSIWYG') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTTOOLKIT_WYSIWYG_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="editor" id="editor" value="1"{% if BRYXFR_POSTTOOLKIT_EDITOR %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="editor" value="0"{% if not BRYXFR_POSTTOOLKIT_EDITOR %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('editor', BRYXFR_POSTTOOLKIT_EDITOR) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="preview">{{ lang('ACP_BRYXFR_POSTTOOLKIT_PREVIEW') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTTOOLKIT_PREVIEW_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="preview" id="preview" value="1"{% if BRYXFR_POSTTOOLKIT_PREVIEW %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="preview" value="0"{% if not BRYXFR_POSTTOOLKIT_PREVIEW %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('preview', BRYXFR_POSTTOOLKIT_PREVIEW) }}</dd>
 		</dl>
 	</fieldset>
 
@@ -24,7 +22,7 @@
 			<thead>
 				<tr>
 					<th>{{ lang('ACP_BRYXFR_POSTTOOLKIT_USAGE') }}</th>
-					<th style="width: 10%;">{{ lang('ACP_BRYXFR_POSTTOOLKIT_OFFERED') }}</th>
+					<th class="centered-text" style="width: 10%;">{{ lang('ACP_BRYXFR_POSTTOOLKIT_OFFERED') }}</th>
 					<th style="width: 30%;">{{ lang('ACP_BRYXFR_POSTTOOLKIT_GROUPS') }}</th>
 				</tr>
 			</thead>
@@ -43,9 +41,12 @@
 						</td>
 						<td class="centered-text"><input type="checkbox" class="radio" name="offered[{{ code.NAME }}]" id="offered_{{ code.NAME }}" value="1"{% if code.S_OFFERED %} checked="checked"{% endif %} /></td>
 						<td>
-							<select name="groups_{{ code.NAME }}[]" multiple="multiple" size="4" style="width: 100%;" aria-label="{{ lang('ACP_BRYXFR_POSTTOOLKIT_GROUPS') }}">
-								{% for group in code.groups %}<option value="{{ group.ID }}"{% if group.SELECTED %} selected="selected"{% endif %}>{{ group.NAME }}</option>{% endfor %}
-							</select>
+							<details>
+								<summary>{{ code.GROUPS ?: lang('ACP_BRYXFR_POSTTOOLKIT_EVERYONE') }}</summary>
+								<select name="groups_{{ code.NAME }}[]" multiple="multiple" size="6" style="width: 100%;" aria-label="{{ lang('ACP_BRYXFR_POSTTOOLKIT_GROUPS') ~ lang('COLON') ~ ' ' ~ code.NAME }}">
+									{% for group in code.groups %}<option value="{{ group.ID }}"{% if group.SELECTED %} selected="selected"{% endif %}>{{ group.NAME }}</option>{% endfor %}
+								</select>
+							</details>
 						</td>
 					</tr>
 				{% endfor %}
@@ -54,10 +55,10 @@
 	</fieldset>
 
 	<fieldset class="submit-buttons">
-		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
 		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 		{{ S_FORM_TOKEN }}
 	</fieldset>
 </form>
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_posttoolkit/bryxfr_footer.html' %}

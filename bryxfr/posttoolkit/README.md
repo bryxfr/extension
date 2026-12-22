@@ -19,7 +19,17 @@ Jusqu’à la version 1.1.7, elle s’appelait BBCode Box (`bryxfr/bbcodebox`). 
 
 1. Copier l’extension dans `ext/bryxfr/posttoolkit/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Post Toolkit**.
-3. ACP › Extensions › Bryxfr › Post Toolkit : choisir les BBCodes proposés, les groupes qui y ont droit et l’aperçu en direct. Les pages **Hébergement d’images** et **Modèles de messages** sont dans le même menu, et les réglages des mentions et de l’historique des modifications dans ACP › Général › Messages › Paramètres des messages.
+3. ACP › Extensions › Bryxfr › **Post Toolkit** : une seule page, avec un onglet par fonction. Un onglet dont la fonction est arrêtée porte la mention « Désactivé ».
+
+| Onglet | Contenu | Permission |
+|---|---|---|
+| BBCodes | éditeur visuel, aperçu en direct, BBCodes proposés et groupes qui y ont droit | `a_bbcode` |
+| Images | envoi, limites, espace utilisé, dernières images | `a_board` |
+| Mentions | activation, suggestions et limites | `a_board` |
+| Modèles | modèles de messages | `a_bryxfr_posttoolkit_models` |
+| Historique des modifications | activation, durée et accès des auteurs | `a_board` |
+
+Un administrateur ne voit que les onglets auxquels ses permissions donnent droit.
 
 Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la langue par défaut du forum, sont créés à l’activation.
 
@@ -45,7 +55,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 - **Aperçu en direct** : oui ou non.
 - Pour chaque BBCode : **Proposé** (un BBCode retiré n’est plus reconnu dans les nouveaux messages mais reste affiché dans les anciens) et **Réservé aux groupes** (aucun groupe : tout le monde).
 - Un BBCode personnalisé du forum qui porte le même nom passe avant celui de l’extension ; l’ACP le signale.
-- Chaque enregistrement est inscrit dans le journal d’administration. Le module demande la permission `a_bbcode`.
+- Chaque enregistrement est inscrit dans le journal d’administration. L’onglet demande la permission `a_bbcode`.
 
 ## Éditeur
 

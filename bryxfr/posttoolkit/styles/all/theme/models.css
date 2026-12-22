@@ -14,9 +14,9 @@
 
 .bryxfr-posttoolkit-models-fields {
 	margin-top: 6px;
-	padding: 6px 8px;
-	border: 1px solid #b4bac0;
-	border-radius: 4px;
+	padding: 10px 12px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 7px;
 }
 
 .bryxfr-posttoolkit-models-fields legend {

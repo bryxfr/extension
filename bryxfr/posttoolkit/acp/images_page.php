@@ -35,9 +35,6 @@ class images_page
 	);
 
 	/** @var string */
-	public $page_title;
-
-	/** @var string */
 	public $tpl_name;
 
 	/** @var string */
@@ -63,7 +60,6 @@ class images_page
 
 		$language->add_lang(array('images', 'acp_images'), 'bryxfr/posttoolkit');
 		$this->tpl_name = 'acp_bryxfr_posttoolkit_images';
-		$this->page_title = 'ACP_BRYXFR_POSTTOOLKIT_IMAGES_MANAGE';
 		add_form_key(self::FORM_KEY);
 
 		$values = array(

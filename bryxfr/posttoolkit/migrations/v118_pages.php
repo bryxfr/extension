@@ -11,7 +11,7 @@
 namespace bryxfr\posttoolkit\migrations;
 
 /**
- * Post Toolkit 1.1.8: ACP pages in the Bryxfr category, shared by the bryxfr extensions.
+ * Post Toolkit 1.1.8: ACP page in the Bryxfr category, shared by the bryxfr extensions.
  *
  * The first extension that needs the category creates it and the last one reverted deletes it, so that each
  * extension stays independent.
@@ -19,6 +19,8 @@ namespace bryxfr\posttoolkit\migrations;
 class v118_pages extends \phpbb\db\migration\container_aware_migration
 {
 	const SHARED_CATEGORY = 'ACP_CAT_BRYXFR';
+	const MODULE = '\bryxfr\posttoolkit\acp\main_module';
+	const MODE = 'manage';
 
 	public static function depends_on()
 	{
@@ -30,8 +32,8 @@ class v118_pages extends \phpbb\db\migration\container_aware_migration
 		return array(
 			array('custom', array(array($this, 'add_category'))),
 			array('module.add', array('acp', self::SHARED_CATEGORY, array(
-				'module_basename'	=> '\bryxfr\posttoolkit\acp\main_module',
-				'modes'				=> array('manage', 'images', 'models'),
+				'module_basename'	=> self::MODULE,
+				'modes'				=> array(self::MODE),
 			))),
 			array('custom', array(array($this, 'sort_modules'))),
 		);
@@ -41,6 +43,7 @@ class v118_pages extends \phpbb\db\migration\container_aware_migration
 	{
 		// phpBB reverts the module.add steps of update_data() by itself, before this step.
 		return array(
+			array('custom', array(array($this, 'remove_pages'))),
 			array('custom', array(array($this, 'remove_category'))),
 		);
 	}
@@ -56,6 +59,48 @@ class v118_pages extends \phpbb\db\migration\container_aware_migration
 		{
 			$this->container->get('migrator.tool.module')->add('acp', 'ACP_CAT_DOT_MODS', self::SHARED_CATEGORY);
 		}
+	}
+
+	/**
+	 * Delete the pages left by a version where each feature had its own.
+	 *
+	 * @return void
+	 */
+	public function remove_pages()
+	{
+		$this->delete_pages('');
+	}
+
+	/**
+	 * Delete the ACP pages of the extension, except one.
+	 *
+	 * @param string $kept_mode	Mode of the page to keep
+	 * @return void
+	 */
+	protected function delete_pages($kept_mode)
+	{
+		$module_ids = array();
+
+		$sql = 'SELECT module_id
+			FROM ' . $this->table_prefix . "modules
+			WHERE module_class = 'acp'
+				AND module_basename = '" . $this->db->sql_escape(self::MODULE) . "'
+				AND module_mode <> '" . $this->db->sql_escape($kept_mode) . "'";
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$module_ids[] = (int) $row['module_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		/** @var \phpbb\module\module_manager $module_manager */
+		$module_manager = $this->container->get('module.manager');
+
+		foreach ($module_ids as $module_id)
+		{
+			$module_manager->delete_module($module_id, 'acp');
+		}
+		$module_manager->remove_cache_file('acp');
 	}
 
 	/**

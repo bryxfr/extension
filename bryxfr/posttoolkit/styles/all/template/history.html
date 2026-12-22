@@ -30,7 +30,7 @@
 						<input type="hidden" name="version_id" value="{{ version.VERSION_ID }}" />
 						<input type="hidden" name="checksum" value="{{ BRYXFR_POSTTOOLKIT_HISTORY_CHECKSUM }}" />
 						{{ S_FORM_TOKEN }}
-						<input type="submit" class="button2" value="{{ lang('BRYXFR_POSTTOOLKIT_HISTORY_RESTORE') }}" onclick="return confirm(this.getAttribute('data-confirm'));" data-confirm="{{ lang('BRYXFR_POSTTOOLKIT_HISTORY_RESTORE_CONFIRM') }}" />
+						<button type="submit" class="button" onclick="return confirm(this.getAttribute('data-confirm'));" data-confirm="{{ lang('BRYXFR_POSTTOOLKIT_HISTORY_RESTORE_CONFIRM') }}"><i class="icon fa-undo fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_POSTTOOLKIT_HISTORY_RESTORE') }}</span></button>
 					</form>
 				{% endif %}
 			</div>

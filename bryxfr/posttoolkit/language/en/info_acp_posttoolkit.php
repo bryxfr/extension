@@ -26,12 +26,8 @@ $lang = array_merge($lang, array(
 
 	'LOG_BRYXFR_POSTTOOLKIT_SETTINGS'	=> '<strong>Altered Post Toolkit settings</strong>',
 
-	'ACP_BRYXFR_POSTTOOLKIT_IMAGES_MANAGE'		=> 'Image Hosting',
-
 	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_SETTINGS'	=> '<strong>Altered image hosting settings</strong>',
 	'LOG_BRYXFR_POSTTOOLKIT_IMAGES_DELETED'		=> '<strong>Deleted hosted images</strong><br />» %d',
-
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE'		=> 'Post Templates',
 
 	'LOG_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'	=> '<strong>Altered post templates settings</strong>',
 	'LOG_BRYXFR_POSTTOOLKIT_MODELS_ADDED'		=> '<strong>Added post template</strong><br />» %s',

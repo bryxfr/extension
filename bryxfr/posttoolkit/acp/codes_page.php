@@ -22,9 +22,6 @@ class codes_page
 	const FORM_KEY = 'bryxfr_posttoolkit';
 
 	/** @var string */
-	public $page_title;
-
-	/** @var string */
 	public $tpl_name;
 
 	/** @var string */
@@ -47,9 +44,8 @@ class codes_page
 		$request = $phpbb_container->get('request');
 		$template = $phpbb_container->get('template');
 
-		$language->add_lang(array('common', 'acp_posttoolkit'), 'bryxfr/posttoolkit');
+		$language->add_lang('common', 'bryxfr/posttoolkit');
 		$this->tpl_name = 'acp_bryxfr_posttoolkit';
-		$this->page_title = 'ACP_BRYXFR_POSTTOOLKIT_MANAGE';
 		add_form_key(self::FORM_KEY);
 
 		$groups = $this->groups($db, $phpbb_container->get('group_helper'));
@@ -93,11 +89,14 @@ class codes_page
 
 		foreach (definitions::main() as $name => $definition)
 		{
+			$selected = isset($settings['groups'][$name]) ? $settings['groups'][$name] : array();
+
 			$template->assign_block_vars('bryxfr_posttoolkit_codes', array(
 				'NAME'		=> $name,
 				'GROUP'		=> $language->lang('BRYXFR_POSTTOOLKIT_GROUP_' . strtoupper($definition[0])),
 				'USAGE'		=> $definition[1],
 				'EXPLAIN'	=> $language->lang('BRYXFR_POSTTOOLKIT_EXPLAIN_' . strtoupper($name)),
+				'GROUPS'	=> implode($language->lang('COMMA_SEPARATOR'), array_intersect_key($groups, array_flip($selected))),
 
 				'S_FIRST_OF_GROUP'	=> $definition[0] !== $last_group,
 				'S_OFFERED'			=> !in_array($name, $settings['disabled'], true),
@@ -105,7 +104,6 @@ class codes_page
 			));
 			$last_group = $definition[0];
 
-			$selected = isset($settings['groups'][$name]) ? $settings['groups'][$name] : array();
 			foreach ($groups as $group_id => $group_name)
 			{
 				$template->assign_block_vars('bryxfr_posttoolkit_codes.groups', array(

@@ -1,11 +1,5 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_POSTTOOLKIT_IMAGES_MANAGE') }}</h1>
-<p>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_EXPLAIN') }}</p>
-
-{% if BRYXFR_POSTTOOLKIT_IMAGES_ERRORS %}
-	<div class="errorbox"><p>{{ BRYXFR_POSTTOOLKIT_IMAGES_ERRORS }}</p></div>
-{% endif %}
+{% import '@bryxfr_posttoolkit/bryxfr_macros.html' as form %}
+{% include '@bryxfr_posttoolkit/bryxfr_header.html' with {'extension': 'posttoolkit', 'title': lang('ACP_BRYXFR_POSTTOOLKIT'), 'intro': lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_EXPLAIN'), 'error': BRYXFR_POSTTOOLKIT_IMAGES_ERRORS} %}
 
 {% if BRYXFR_POSTTOOLKIT_IMAGES_GD_MISSING %}
 	<div class="errorbox"><p>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_GD_MISSING') }}</p></div>
@@ -17,14 +11,14 @@
 
 <form id="bryxfr_posttoolkit_images" method="post" action="{{ U_ACTION }}">
 	<fieldset>
-		<legend>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_SETTINGS') }}</legend>
+		<legend>{{ lang('ACP_BRYXFR_POSTTOOLKIT_SETTINGS') }}</legend>
 		<dl>
 			<dt><label for="enabled">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_ENABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_ENABLED_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_POSTTOOLKIT_IMAGES_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_POSTTOOLKIT_IMAGES_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('enabled', BRYXFR_POSTTOOLKIT_IMAGES_ENABLED) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="webp">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_WEBP') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_WEBP_EXPLAIN') }}</span>{% if BRYXFR_POSTTOOLKIT_IMAGES_WEBP_MISSING %}<br /><span class="error">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_WEBP_MISSING') }}</span>{% endif %}</dt>
-			<dd><label><input type="radio" class="radio" name="webp" id="webp" value="1"{% if BRYXFR_POSTTOOLKIT_IMAGES_WEBP %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="webp" value="0"{% if not BRYXFR_POSTTOOLKIT_IMAGES_WEBP %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('webp', BRYXFR_POSTTOOLKIT_IMAGES_WEBP) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="file_limit">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_FILE_LIMIT') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_FILE_LIMIT_EXPLAIN') }}</span></dt>
@@ -66,10 +60,11 @@
 	</fieldset>
 </form>
 
-<form id="bryxfr_posttoolkit_images_filter" method="get" action="{{ U_ACTION }}">
-	<fieldset>
-		<legend>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_IMAGES') }}</legend>
-		<p>{{ BRYXFR_POSTTOOLKIT_IMAGES_TOTAL }}</p>
+<fieldset>
+	<legend>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_IMAGES') }}</legend>
+	<p>{{ BRYXFR_POSTTOOLKIT_IMAGES_TOTAL }}</p>
+
+	<form id="bryxfr_posttoolkit_images_filter" method="get" action="{{ U_ACTION }}">
 		<dl>
 			<dt><label for="member">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_MEMBER') ~ lang('COLON') }}</label><br /><span>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_MEMBER_EXPLAIN') }}</span>{% if BRYXFR_POSTTOOLKIT_IMAGES_MEMBER_UNKNOWN %}<br /><span class="error">{{ BRYXFR_POSTTOOLKIT_IMAGES_MEMBER_UNKNOWN }}</span>{% endif %}</dt>
 			<dd>
@@ -78,12 +73,9 @@
 				{{ S_BRYXFR_POSTTOOLKIT_IMAGES_HIDDEN }}
 			</dd>
 		</dl>
-	</fieldset>
-</form>
+	</form>
 
-<form id="bryxfr_posttoolkit_images" method="post" action="{{ U_ACTION }}">
-	<fieldset>
-
+	<form id="bryxfr_posttoolkit_images_list" method="post" action="{{ U_ACTION }}">
 		{% if bryxfr_posttoolkit_images %}
 			<table class="table1 zebra-table">
 				<thead>
@@ -92,7 +84,7 @@
 						<th>{{ lang('AUTHOR') }}</th>
 						<th>{{ lang('TIME') }}</th>
 						<th>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_DETAILS') }}</th>
-						<th>{{ lang('MARK') }}</th>
+						<th class="centered-text">{{ lang('MARK') }}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -102,7 +94,7 @@
 							<td>{{ image.AUTHOR }}</td>
 							<td>{{ image.TIME }}</td>
 							<td>{{ image.WIDTH }} × {{ image.HEIGHT }}, {{ image.SIZE }}</td>
-							<td style="text-align: center;"><input type="checkbox" class="radio" name="images[]" value="{{ image.ID }}" /></td>
+							<td class="centered-text"><input type="checkbox" class="radio" name="images[]" value="{{ image.ID }}" /></td>
 						</tr>
 					{% endfor %}
 				</tbody>
@@ -118,7 +110,7 @@
 		{% else %}
 			<p><strong>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_NONE') }}</strong></p>
 		{% endif %}
-	</fieldset>
-</form>
+	</form>
+</fieldset>
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_posttoolkit/bryxfr_footer.html' %}

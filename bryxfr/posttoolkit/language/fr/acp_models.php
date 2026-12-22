@@ -20,7 +20,6 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN'	=> 'Les modèles sont proposés au-dessus de l’éditeur de message, dans l’ordre de cette liste, aux membres autorisés à les utiliser. Insérer un modèle ne fait que remplir le message : le membre peut le modifier avant de l’envoyer.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'		=> 'Réglages',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED'			=> 'Proposer les modèles de messages',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED_EXPLAIN'	=> 'Qui peut les utiliser dépend de la permission de forum « Peut insérer des modèles de messages » et, pour les messages privés, de la permission d’utilisateur correspondante.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_NONE'			=> 'Aucun modèle pour le moment.',
@@ -33,7 +32,6 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ADD'				=> 'Ajouter un modèle',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT'			=> 'Modifier un modèle',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT_EXPLAIN'	=> 'Rédigez le texte comme dans l’éditeur de message, avec BBCodes, émoticônes, variables et champs à remplir.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TEMPLATE'		=> 'Modèle',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE'			=> 'Titre',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT'			=> 'Texte',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT_EXPLAIN'	=> '<strong>Variables</strong>, remplacées à l’insertion du modèle, ou laissées vides quand elles ne s’appliquent pas :<br />

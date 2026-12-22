@@ -24,9 +24,6 @@ class models_page
 	const CONTENT_LENGTH = 60000;
 
 	/** @var string */
-	public $page_title;
-
-	/** @var string */
 	public $tpl_name;
 
 	/** @var string */
@@ -72,7 +69,6 @@ class models_page
 
 		$this->language->add_lang(array('models', 'acp_models'), 'bryxfr/posttoolkit');
 		$this->tpl_name = 'acp_bryxfr_posttoolkit_models';
-		$this->page_title = 'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE';
 		add_form_key(self::FORM_KEY);
 
 		$action = $this->request->variable('action', '');

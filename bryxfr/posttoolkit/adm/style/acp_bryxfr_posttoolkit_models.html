@@ -1,14 +1,7 @@
-{% include 'overall_header.html' %}
+{% import '@bryxfr_posttoolkit/bryxfr_macros.html' as form %}
 
 {% if S_BRYXFR_POSTTOOLKIT_MODELS_EDIT %}
-	<a href="{{ U_BACK }}" style="float: {{ S_CONTENT_FLOW_END }};">&laquo; {{ lang('BACK') }}</a>
-
-	<h1>{{ BRYXFR_POSTTOOLKIT_MODELS_HEADING }}</h1>
-	<p>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT_EXPLAIN') }}</p>
-
-	{% if BRYXFR_POSTTOOLKIT_MODELS_ERRORS %}
-		<div class="errorbox"><p>{{ BRYXFR_POSTTOOLKIT_MODELS_ERRORS }}</p></div>
-	{% endif %}
+	{% include '@bryxfr_posttoolkit/bryxfr_header.html' with {'extension': 'posttoolkit', 'title': lang('ACP_BRYXFR_POSTTOOLKIT'), 'intro': lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT_EXPLAIN'), 'back': U_BACK, 'error': BRYXFR_POSTTOOLKIT_MODELS_ERRORS} %}
 
 	{% if BRYXFR_POSTTOOLKIT_MODELS_PREVIEW %}
 		<fieldset>
@@ -20,7 +13,7 @@
 
 	<form id="bryxfr_posttoolkit_models_edit" method="post" action="{{ U_ACTION }}">
 		<fieldset>
-			<legend>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_TEMPLATE') }}</legend>
+			<legend>{{ BRYXFR_POSTTOOLKIT_MODELS_HEADING }}</legend>
 			<dl>
 				<dt><label for="model_title">{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE') ~ lang('COLON') }}</label></dt>
 				<dd><input type="text" class="text medium" name="model_title" id="model_title" maxlength="{{ BRYXFR_POSTTOOLKIT_MODELS_TITLE_MAX }}" value="{{ BRYXFR_POSTTOOLKIT_MODELS_TITLE }}" /></dd>
@@ -39,27 +32,26 @@
 			</dl>
 			<dl>
 				<dt><label for="model_pm">{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_PM') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_PM_EXPLAIN') }}</span></dt>
-				<dd><label><input type="radio" class="radio" name="model_pm" id="model_pm" value="1"{% if BRYXFR_POSTTOOLKIT_MODELS_PM %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="model_pm" value="0"{% if not BRYXFR_POSTTOOLKIT_MODELS_PM %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+				<dd>{{ form.yes_no('model_pm', BRYXFR_POSTTOOLKIT_MODELS_PM) }}</dd>
 			</dl>
 		</fieldset>
 
 		<fieldset class="submit-buttons">
-			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
-			<input class="button2" type="submit" id="preview" name="preview" value="{{ lang('PREVIEW') }}" />&nbsp;
+			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+			<input class="button2" type="submit" id="preview" name="preview" value="{{ lang('PREVIEW') }}" />
 			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 			{{ S_FORM_TOKEN }}
 		</fieldset>
 	</form>
 {% else %}
-	<h1>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE') }}</h1>
-	<p>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN') }}</p>
+	{% include '@bryxfr_posttoolkit/bryxfr_header.html' with {'extension': 'posttoolkit', 'title': lang('ACP_BRYXFR_POSTTOOLKIT'), 'intro': lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN')} %}
 
 	<form id="bryxfr_posttoolkit_models" method="post" action="{{ U_ACTION }}">
 		<fieldset>
-			<legend>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS') }}</legend>
+			<legend>{{ lang('ACP_BRYXFR_POSTTOOLKIT_SETTINGS') }}</legend>
 			<dl>
 				<dt><label for="enabled">{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED_EXPLAIN') }}</span></dt>
-				<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if BRYXFR_POSTTOOLKIT_MODELS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not BRYXFR_POSTTOOLKIT_MODELS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+				<dd>{{ form.yes_no('enabled', BRYXFR_POSTTOOLKIT_MODELS_ENABLED) }}</dd>
 			</dl>
 			<p class="submit-buttons">
 				<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
@@ -92,7 +84,7 @@
 					</td>
 				</tr>
 			{% else %}
-				<tr><td colspan="4" style="text-align: center;">{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_NONE') }}</td></tr>
+				<tr><td class="centered-text" colspan="4">{{ lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_NONE') }}</td></tr>
 			{% endfor %}
 		</tbody>
 	</table>
@@ -102,4 +94,4 @@
 	</form>
 {% endif %}
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_posttoolkit/bryxfr_footer.html' %}

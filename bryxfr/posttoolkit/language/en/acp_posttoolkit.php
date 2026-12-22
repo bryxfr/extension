@@ -19,6 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_BRYXFR_POSTTOOLKIT_IMAGES'				=> 'Images',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS'				=> 'Templates',
+	'ACP_BRYXFR_POSTTOOLKIT_SETTINGS'			=> 'Settings',
+
 	'ACP_BRYXFR_POSTTOOLKIT_EXPLAIN'			=> 'BBCodes added to those of phpBB. Their attributes only take values from fixed lists, colours or plain text: no free style, no address, no script. A BBCode that is not offered can no longer be used in new messages, but still shows in existing ones.',
 	'ACP_BRYXFR_POSTTOOLKIT_EDITOR'				=> 'Editor',
 	'ACP_BRYXFR_POSTTOOLKIT_WYSIWYG'			=> 'Visual editor',
@@ -30,6 +34,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_OFFERED'			=> 'Offered',
 	'ACP_BRYXFR_POSTTOOLKIT_GROUPS'				=> 'Kept for these groups',
 	'ACP_BRYXFR_POSTTOOLKIT_GROUPS_EXPLAIN'		=> 'Select no group to offer the BBCode to everyone. Hold Ctrl or Shift to select several groups.',
+	'ACP_BRYXFR_POSTTOOLKIT_EVERYONE'			=> 'Everyone',
 	'ACP_BRYXFR_POSTTOOLKIT_TAKEN'				=> 'The board has its own BBCode with this name: it is used instead.',
 
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_S'			=> 'Strikethrough text.',
@@ -58,4 +63,28 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_MOD'		=> 'Note from the moderation, with an optional name. Kept for administrators and global moderators when installed.',
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_TABLE'		=> 'Table made of [tr] rows holding [th] header cells and [td] cells.',
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_NOPARSE'	=> 'Text shown as written, BBCodes, smilies and links included.',
+
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS'						=> 'Mentions',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_EXPLAIN'				=> 'Members named in a message, as @name, get a link to their profile and a notification.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_ENABLED'				=> 'Enable mentions',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_ENABLED_EXPLAIN'		=> 'Members with the permission to mention can write @name, or @"name with spaces", to link to a member and notify them. Turned off, existing mentions still link to the profiles but nobody is notified.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS'				=> 'Characters before suggestions',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS_EXPLAIN'		=> 'Characters typed after @ before members are suggested. Raise it on large boards.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MAX_RESULTS'			=> 'Suggestions shown',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MAX_RESULTS_EXPLAIN'	=> 'Most members suggested at once.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_POST'				=> 'Members mentioned per post',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_POST_EXPLAIN'		=> 'Beyond this, the next @names stay plain text and notify nobody.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_HOUR'				=> 'Members notified per hour',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_HOUR_EXPLAIN'		=> 'Most members one author can notify in an hour. Beyond this, mentions still link but notify nobody until the hour is over.',
+
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY'					=> 'Edit history',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_EXPLAIN'			=> 'Earlier versions of the posts, with what changed between them.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_ENABLED'			=> 'Keep the edit history',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_ENABLED_EXPLAIN'	=> 'Each edit of a post keeps the version it replaces. Moderators who can edit the posts of a forum can read and restore the earlier versions; guests and bots never see them. Turned off, edits are no longer kept and nobody can read the history, but the versions already kept stay in the database.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_AUTHOR'				=> 'Authors can read the history of their posts',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_AUTHOR_EXPLAIN'		=> 'Authors can only read them, not restore them.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_MAX'				=> 'Versions kept per post',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_MAX_EXPLAIN'		=> 'The oldest versions are deleted beyond this number.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_DAYS'				=> 'Keep versions for',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_DAYS_EXPLAIN'		=> 'Versions replaced longer ago are deleted once a day. 0 keeps them without limit.',
 ));

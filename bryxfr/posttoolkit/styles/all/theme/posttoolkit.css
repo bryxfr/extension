@@ -489,9 +489,9 @@
 	margin: 0;
 	padding: 2px 0;
 	list-style: none;
-	background: Canvas;
-	color: CanvasText;
-	border: 1px solid #b4bac0;
+	background: var(--bryxfr-theme-input, Canvas);
+	color: var(--bryxfr-theme-input-text, CanvasText);
+	border: 1px solid rgba(128, 128, 128, 0.35);
 	border-radius: 4px;
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
@@ -514,8 +514,7 @@
 }
 
 .bryxfr-posttoolkit-mentions-list li[aria-selected="true"] {
-	background: #d1d7dc;
-	color: #000;
+	background: rgba(128, 128, 128, 0.25);
 }
 
 .bryxfr-posttoolkit-mentions-list .bryxfr-posttoolkit-mentions-empty {

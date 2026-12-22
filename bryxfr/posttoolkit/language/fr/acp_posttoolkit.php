@@ -19,6 +19,10 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_BRYXFR_POSTTOOLKIT_IMAGES'				=> 'Images',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS'				=> 'Modèles',
+	'ACP_BRYXFR_POSTTOOLKIT_SETTINGS'			=> 'Réglages',
+
 	'ACP_BRYXFR_POSTTOOLKIT_EXPLAIN'			=> 'BBCodes ajoutés à ceux de phpBB. Leurs attributs ne prennent que des valeurs de listes fixes, des couleurs ou du texte simple : pas de style libre, pas d’adresse, pas de script. Un BBCode qui n’est plus proposé ne peut plus servir dans les nouveaux messages, mais s’affiche toujours dans les messages existants.',
 	'ACP_BRYXFR_POSTTOOLKIT_EDITOR'				=> 'Éditeur',
 	'ACP_BRYXFR_POSTTOOLKIT_WYSIWYG'			=> 'Éditeur visuel',
@@ -30,6 +34,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_OFFERED'			=> 'Proposé',
 	'ACP_BRYXFR_POSTTOOLKIT_GROUPS'				=> 'Réservé à ces groupes',
 	'ACP_BRYXFR_POSTTOOLKIT_GROUPS_EXPLAIN'		=> 'Ne sélectionnez aucun groupe pour proposer le BBCode à tous. Ctrl ou Maj pour en choisir plusieurs.',
+	'ACP_BRYXFR_POSTTOOLKIT_EVERYONE'			=> 'Tout le monde',
 	'ACP_BRYXFR_POSTTOOLKIT_TAKEN'				=> 'Le forum a son propre BBCode de ce nom : c’est lui qui est utilisé.',
 
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_S'			=> 'Texte barré.',
@@ -58,4 +63,28 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_MOD'		=> 'Message de la modération, avec un nom facultatif. Réservé aux administrateurs et aux modérateurs globaux à l’installation.',
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_TABLE'		=> 'Tableau fait de lignes [tr] contenant des cellules d’en-tête [th] et des cellules [td].',
 	'BRYXFR_POSTTOOLKIT_EXPLAIN_NOPARSE'	=> 'Texte affiché tel quel, BBCodes, émoticônes et liens compris.',
+
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS'						=> 'Mentions',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_EXPLAIN'				=> 'Les membres nommés dans un message, avec @nom, reçoivent une notification et un lien mène à leur profil.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_ENABLED'				=> 'Activer les mentions',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_ENABLED_EXPLAIN'		=> 'Les membres autorisés à mentionner peuvent écrire @pseudo, ou @"pseudo avec espaces", pour faire un lien vers un membre et l’avertir. Désactivées, les mentions existantes restent des liens vers les profils, mais personne n’est averti.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS'				=> 'Caractères avant les suggestions',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MIN_CHARS_EXPLAIN'		=> 'Nombre de caractères à taper après @ avant de proposer des membres. À augmenter sur les grands forums.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MAX_RESULTS'			=> 'Suggestions affichées',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_MAX_RESULTS_EXPLAIN'	=> 'Nombre maximal de membres proposés à la fois.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_POST'				=> 'Membres mentionnés par message',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_POST_EXPLAIN'		=> 'Au-delà, les @pseudo suivants restent du simple texte et n’avertissent personne.',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_HOUR'				=> 'Membres avertis par heure',
+	'ACP_BRYXFR_POSTTOOLKIT_MENTIONS_PER_HOUR_EXPLAIN'		=> 'Nombre maximal de membres qu’un même auteur peut avertir en une heure. Au-delà, les mentions restent des liens mais n’avertissent personne jusqu’à la fin de l’heure.',
+
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY'					=> 'Historique des modifications',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_EXPLAIN'			=> 'Versions précédentes des messages, avec ce qui a changé de l’une à l’autre.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_ENABLED'			=> 'Garder l’historique des modifications',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_ENABLED_EXPLAIN'	=> 'Chaque modification d’un message garde la version qu’elle remplace. Les modérateurs qui peuvent modifier les messages d’un forum peuvent lire et restaurer les versions précédentes ; les invités et les robots ne les voient jamais. Désactivé, les modifications ne sont plus gardées et personne ne peut lire l’historique, mais les versions déjà gardées restent dans la base.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_AUTHOR'				=> 'Les auteurs peuvent lire l’historique de leurs messages',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_AUTHOR_EXPLAIN'		=> 'Les auteurs peuvent seulement les lire, sans les restaurer.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_MAX'				=> 'Versions conservées par message',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_MAX_EXPLAIN'		=> 'Les versions les plus anciennes sont supprimées au-delà de ce nombre.',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_DAYS'				=> 'Conserver les versions',
+	'ACP_BRYXFR_POSTTOOLKIT_HISTORY_DAYS_EXPLAIN'		=> 'Les versions remplacées depuis plus longtemps sont supprimées une fois par jour. 0 les conserve sans limite.',
 ));

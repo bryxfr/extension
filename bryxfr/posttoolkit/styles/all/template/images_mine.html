@@ -5,7 +5,7 @@
 
 <div class="panel">
 	<div class="inner">
-		<p>{{ BRYXFR_POSTTOOLKIT_IMAGES_USAGE }}</p>
+		<p><strong>{{ BRYXFR_POSTTOOLKIT_IMAGES_USAGE }}</strong></p>
 		<p>{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE_EXPLAIN') }}</p>
 
 		{% if bryxfr_posttoolkit_images %}
@@ -17,7 +17,7 @@
 						<input type="text" class="inputbox" readonly="readonly" value="{{ image.BBCODE }}" aria-label="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_BBCODE') }}" onfocus="this.select();" />
 						<form method="post" action="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_MINE }}">
 							<input type="hidden" name="delete" value="{{ image.ID }}" />
-							<button type="submit" class="button">{{ lang('DELETE') }}</button>
+							<button type="submit" class="button"><i class="icon fa-trash fa-fw" aria-hidden="true"></i><span>{{ lang('DELETE') }}</span></button>
 						</form>
 					</li>
 				{% endfor %}

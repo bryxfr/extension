@@ -11,41 +11,44 @@
 namespace bryxfr\posttoolkit\acp;
 
 /**
- * ACP module: opens the page of the chosen mode.
+ * ACP module: every feature of the extension on one page, each in its tab.
  */
-class main_module
+class main_module extends tabs
 {
-	/** @var array Page of each mode */
-	const PAGES = array(
-		'manage'	=> codes_page::class,
-		'images'	=> images_page::class,
-		'models'	=> models_page::class,
+	const TABS = array(
+		'codes'		=> array(
+			'page'		=> codes_page::class,
+			'auth'		=> 'a_bbcode',
+			'label'		=> 'ACP_BRYXFR_POSTTOOLKIT_CODES',
+			'icon'		=> 'fa-code',
+		),
+		'images'	=> array(
+			'page'		=> images_page::class,
+			'auth'		=> 'a_board',
+			'label'		=> 'ACP_BRYXFR_POSTTOOLKIT_IMAGES',
+			'icon'		=> 'fa-picture-o',
+			'switches'	=> array('bryxfr_posttoolkit_images_enabled'),
+		),
+		'mentions'	=> array(
+			'page'		=> mentions_page::class,
+			'auth'		=> 'a_board',
+			'label'		=> 'ACP_BRYXFR_POSTTOOLKIT_MENTIONS',
+			'icon'		=> 'fa-at',
+			'switches'	=> array('bryxfr_posttoolkit_mentions_enabled'),
+		),
+		'models'	=> array(
+			'page'		=> models_page::class,
+			'auth'		=> 'a_bryxfr_posttoolkit_models',
+			'label'		=> 'ACP_BRYXFR_POSTTOOLKIT_MODELS',
+			'icon'		=> 'fa-file-text-o',
+			'switches'	=> array('bryxfr_posttoolkit_models_enabled'),
+		),
+		'history'	=> array(
+			'page'		=> history_page::class,
+			'auth'		=> 'a_board',
+			'label'		=> 'ACP_BRYXFR_POSTTOOLKIT_HISTORY',
+			'icon'		=> 'fa-history',
+			'switches'	=> array('bryxfr_posttoolkit_history_enabled'),
+		),
 	);
-
-	/** @var string */
-	public $page_title;
-
-	/** @var string */
-	public $tpl_name;
-
-	/** @var string */
-	public $u_action;
-
-	/**
-	 * Main ACP module
-	 *
-	 * @param int		$id
-	 * @param string	$mode
-	 * @return void
-	 */
-	public function main($id, $mode)
-	{
-		$class = self::PAGES[$mode];
-		$page = new $class();
-		$page->u_action = $this->u_action;
-		$page->main();
-
-		$this->page_title = $page->page_title;
-		$this->tpl_name = $page->tpl_name;
-	}
 }

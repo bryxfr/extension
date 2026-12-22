@@ -15,13 +15,10 @@ use bryxfr\posttoolkit\history\versions;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Keeps the replaced version on each edit, forgets the versions of deleted posts, shows the history button and adds
- * the settings.
+ * Keeps the replaced version on each edit, forgets the versions of deleted posts and shows the history button.
  */
 class history_listener implements EventSubscriberInterface
 {
-	use post_settings;
-
 	/** @var access */
 	protected $access;
 
@@ -75,7 +72,6 @@ class history_listener implements EventSubscriberInterface
 			'core.delete_posts_after'			=> 'forget_posts',
 			'core.viewtopic_modify_post_data'	=> 'count_versions',
 			'core.viewtopic_modify_post_row'	=> 'add_button',
-			'core.acp_board_config_edit_add'	=> 'add_acp_settings',
 		);
 	}
 
@@ -158,28 +154,5 @@ class history_listener implements EventSubscriberInterface
 		$post_row['U_BRYXFR_POSTTOOLKIT_HISTORY'] = $this->helper->route('bryxfr_posttoolkit_history_view', array('post_id' => $post_id));
 		$post_row['BRYXFR_POSTTOOLKIT_HISTORY_COUNT'] = $this->counts[$post_id];
 		$event['post_row'] = $post_row;
-	}
-
-	/**
-	 * Settings in General › Posting › Post settings.
-	 *
-	 * @param \phpbb\event\data $event
-	 * @return void
-	 */
-	public function add_acp_settings($event)
-	{
-		// Saving the page would create the settings without their table
-		if (!$this->versions->installed())
-		{
-			return;
-		}
-
-		$this->insert_post_settings($event, 'history', array(
-			'legend_bryxfr_posttoolkit_history'		=> 'ACP_BRYXFR_POSTTOOLKIT_HISTORY',
-			'bryxfr_posttoolkit_history_enabled'	=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_HISTORY_ENABLED', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
-			'bryxfr_posttoolkit_history_author'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_HISTORY_AUTHOR', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
-			'bryxfr_posttoolkit_history_max'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_HISTORY_MAX', 'validate' => 'int:1:100', 'type' => 'number:1:100', 'explain' => true),
-			'bryxfr_posttoolkit_history_days'		=> array('lang' => 'ACP_BRYXFR_POSTTOOLKIT_HISTORY_DAYS', 'validate' => 'int:0:3650', 'type' => 'number:0:3650', 'explain' => true, 'append' => ' ' . $this->language->lang('DAYS')),
-		));
 	}
 }

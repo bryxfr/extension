@@ -20,7 +20,6 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_IMAGES_ACP_EXPLAIN'				=> 'Les membres autorisés envoient des images depuis l’éditeur des messages et des messages privés. Chaque image est vérifiée, débarrassée de ses métadonnées (lieu, appareil…) en gardant son profil de couleurs, convertie en WebP quand elle est fixe et conservée dans files/bryxfr_posttoolkit/. Les GIF et WebP animés gardent leur animation.',
-	'BRYXFR_POSTTOOLKIT_IMAGES_ACP_SETTINGS'			=> 'Réglages',
 	'BRYXFR_POSTTOOLKIT_IMAGES_ACP_ENABLED'				=> 'Autoriser l’envoi d’images',
 	'BRYXFR_POSTTOOLKIT_IMAGES_ACP_ENABLED_EXPLAIN'		=> 'Désactivé, personne ne peut envoyer d’image, mais les images déjà envoyées restent visibles.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_ACP_WEBP'				=> 'Convertir en WebP',

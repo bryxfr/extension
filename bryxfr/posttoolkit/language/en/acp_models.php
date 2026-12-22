@@ -20,7 +20,6 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN'	=> 'Templates are offered above the message editor, in the order of this list, to members allowed to use them. Inserting a template only fills in the message: the member can change it before sending.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_SETTINGS'		=> 'Settings',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED'			=> 'Offer post templates',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED_EXPLAIN'	=> 'Who may use them is set by the “Can insert post templates” forum permission and, for private messages, by the user permission of the same name.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_NONE'			=> 'There are no templates yet.',
@@ -33,7 +32,6 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ADD'				=> 'Add a template',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT'			=> 'Edit a template',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EDIT_EXPLAIN'	=> 'Write the text as in the message editor, with BBCodes, smilies, variables and fields to fill in.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TEMPLATE'		=> 'Template',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE'			=> 'Title',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT'			=> 'Text',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT_EXPLAIN'	=> '<strong>Variables</strong>, replaced when the template is inserted, or left empty where they do not apply:<br />
