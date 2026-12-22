@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.60] - 2026-12-22
+
+### Supprimé
+Fichier d’état du déploiement FTP (`bryxfr/.ftp-deploy-sync-state.json`), ajouté au `.gitignore` et exclu de l’envoi : seul le serveur garde le sien, que l’action tient à jour (issue #67).
+
 ## [0.0.59] - 2026-12-22
 
 ### Supprimé

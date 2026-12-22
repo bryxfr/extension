@@ -5,5 +5,8 @@
 docker/archives/*
 !docker/archives/.gitkeep
 
+# State file of the FTP deployment, kept on the server only
+bryxfr/.ftp-deploy-sync-state.json
+
 # Dependencies of the checks
 tools/vendor/

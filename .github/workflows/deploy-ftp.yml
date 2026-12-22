@@ -87,4 +87,5 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+            **/.ftp-deploy-sync-state.json
           log-level: standard
