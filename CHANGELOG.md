@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.66] - 2026-12-22
+
+### Modifié
+Board Reset 1.0.1 laisse les fichiers de toutes les extensions en place (issue #66).
+
 ## [0.0.65] - 2026-12-22
 
 ### Supprimé

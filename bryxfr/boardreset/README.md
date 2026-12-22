@@ -24,7 +24,7 @@ Remet un forum phpBB dans l’état d’une nouvelle installation, après une sa
 2. **Construction du nouveau forum** dans des tables provisoires, par les tâches de l’installateur de phpBB. L’ancien forum n’est que lu.
 3. **Échange des tables** en une seule requête : la base de données la fait en entier ou pas du tout.
 4. **Déplacement des fichiers ajoutés** dans `store/boardreset_<date>_<code>/files/`, au même emplacement. Ils ne sont pas effacés : le déplacement ne demande pas de place sur le disque, mais n’en libère pas non plus.
-5. **Suppression des anciennes tables**, puis déplacement des extensions bryxfr, celle-ci comprise.
+5. **Suppression des anciennes tables.** Les extensions restent dans `ext/`, désactivées : le nouveau forum ne les connaît pas encore.
 
 La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum intact.
 
@@ -32,7 +32,8 @@ La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum int
 |---|---|
 | Toutes les tables qui portent le préfixe du forum | Tables sans ce préfixe, et tables d’un autre forum dont le préfixe commence de la même façon (`phpbb_` et `phpbb_test_`) |
 | Pièces jointes, avatars, galerie, rangs, émoticônes et icônes ajoutés | Images livrées avec phpBB |
-| Extensions, styles et langues ajoutés | `phpbb/viglink`, `prosilver`, anglais |
+| Styles et langues ajoutés | `prosilver`, anglais |
+| Données et réglages des extensions | Fichiers de toutes les extensions (`ext/`) |
 | Règles des extensions bryxfr dans le `.htaccess` | Les autres lignes du `.htaccess`, `config.php` |
 | Cache | Sauvegardes de `store/` |
 | Membres, réglages, permissions | Compte du fondateur (nom, mot de passe, adresse), adresse du forum, cookies, envoi des e-mails |
@@ -67,7 +68,6 @@ Le dossier et la sauvegarde contiennent des données personnelles : les effacer 
 - Les fichiers inconnus à la racine du forum, les dossiers d’envoi personnalisés et les fichiers de phpBB modifiés à la main ne sont pas touchés. La page de l’ACP cite les premiers.
 - Une table est sauvegardée en une fois, comme le fait phpBB : une très grosse table peut atteindre la limite de temps de l’hébergeur. Rien n’est alors effacé.
 - La restauration de phpBB se fait en une seule requête, avec la même limite.
-- Déploiement FTP du dépôt : après une remise à zéro, `ext/bryxfr/` n’existe plus sur le serveur, fichier de suivi compris. Le déploiement suivant envoie de nouveau toutes les extensions, sans les activer.
 
 ## Suppression des données
 

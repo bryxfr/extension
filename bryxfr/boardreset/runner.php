@@ -288,11 +288,8 @@ class runner
 		$this->files->clean_htaccess();
 		$this->tables->drop(array_values($this->job->get('old')));
 
-		// Everything needed after the move of this extension is loaded before it.
-		$notice = $this->page->get_notice($this->job);
-		$this->files->move_last();
 		$this->purge_cache();
-		@file_put_contents($this->job->path('README.txt'), $notice);
+		@file_put_contents($this->job->path('README.txt'), $this->page->get_notice($this->job));
 		$this->job->save(array('state' => job::DONE, 'token' => ''));
 		$this->page->show_end($this->job);
 	}

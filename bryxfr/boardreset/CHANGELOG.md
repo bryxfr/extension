@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Les fichiers des extensions restent dans `ext/`, celle-ci comprise (demande de Bryx, issue #66). Leurs données et leurs réglages partent toujours avec les tables : elles sont à activer de nouveau sur le nouveau forum.
+
 ## 1.0.0
 
 - Première version (issue #66) : remise du forum dans l’état d’une nouvelle installation de phpBB, depuis une page de l’ACP réservée aux fondateurs. Activer l’extension n’efface rien.

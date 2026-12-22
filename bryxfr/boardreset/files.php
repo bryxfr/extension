@@ -16,11 +16,12 @@ use bryxfr\boardreset\exception\step_failed;
  * Files added to the board since its installation. They are moved into the folder of the reset, never erased: a move
  * needs no disk space, cannot stop halfway through a file and never follows a symbolic link.
  *
- * Only the folders in which phpBB, its administrators or its members add files are cleaned.
+ * Only the folders in which phpBB, its administrators or its members add files are cleaned. The extensions stay in
+ * place: the new board does not know them until they are enabled again.
  */
 class files
 {
-	/** Folders to clean, and what phpBB itself puts in them. The extensions of bryxfr, this one included, go last. */
+	/** Folders to clean, and what phpBB itself puts in them. */
 	const FOLDERS = array(
 		'files'						=> array('.htaccess', 'index.htm'),
 		'images/avatars/gallery'	=> array('index.htm'),
@@ -44,15 +45,10 @@ class files
 		'store'						=> array('.htaccess', 'index.htm'),
 		'language'					=> array('en', 'index.htm'),
 		'styles'					=> array('all', 'index.htm', 'prosilver'),
-		'ext/phpbb'					=> array('viglink'),
-		'ext'						=> array('bryxfr', 'index.htm', 'phpbb'),
 	);
 
 	/** Name of a database backup made by phpBB, in the store folder. */
 	const BACKUP = '/\Abackup_[0-9]{10,}_[a-z0-9]{16,32}\.sql(?:\.gz|\.bz2)?\z/i';
-
-	/** Folder moved at the very end, as it holds the code that is running. */
-	const LAST = 'ext/bryxfr';
 
 	/** Root of a phpBB release, and the files that its installation creates. */
 	const ROOT = array(
@@ -106,7 +102,6 @@ class files
 		{
 			$summary[$folder] = count($this->get_added($folder));
 		}
-		$summary[self::LAST] = count($this->scan(self::LAST));
 
 		return array_filter($summary);
 	}
@@ -155,15 +150,13 @@ class files
 
 		foreach (array_keys($this->get_summary()) as $folder)
 		{
-			$parent = $folder === self::LAST ? 'ext' : $folder;
-
-			if (!$this->is_inside($parent) || !is_writable($this->root_path . $parent))
+			if (!$this->is_inside($folder) || !is_writable($this->root_path . $folder))
 			{
-				$locked[] = $parent;
+				$locked[] = $folder;
 			}
 		}
 
-		return array_values(array_unique($locked));
+		return $locked;
 	}
 
 	/**
@@ -191,19 +184,6 @@ class files
 		}
 
 		return true;
-	}
-
-	/**
-	 * Move the extensions of bryxfr away, the running one included.
-	 *
-	 * @return void
-	 */
-	public function move_last()
-	{
-		if (file_exists($this->root_path . self::LAST))
-		{
-			$this->move_item(self::LAST);
-		}
 	}
 
 	/**
