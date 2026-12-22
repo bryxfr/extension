@@ -11,7 +11,7 @@ Affiche des blocs d’annonces Google AdSense ou des publicités image à des em
 
 1. Copier l’extension dans `ext/bryxfr/advertisements/`.
 2. ACP › Personnalisation › Gérer les extensions : activer **Advertisements**.
-3. ACP › Extensions › Bryxfr › Advertisements. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
+3. ACP › Extensions › Bryxfr › Publicités. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
 
 ## Emplacements
 

@@ -67,6 +67,10 @@ Ces règles s’appliquent à tout agent ou toute personne qui modifie ce dépô
   « avertissement » est une sanction).
 * Une même fonction porte le même nom dans le menu, l’onglet, la permission et
   le journal d’administration.
+* Noms des extensions dans l’administration en français (décision de Bryx du
+  22/12/2026) : Corbeille, Éditeur de thèmes, Menu du site, Panneau d’accueil,
+  Publicités, Remise à zéro du forum et Sondages automatiques. Member Toolkit,
+  Post Toolkit, SEO Suite et Whois gardent leur nom. En anglais, rien ne change.
 * Consignes au « vous » et à l’impératif, boutons et libellés à l’infinitif,
   confirmations sous la forme « Voulez-vous vraiment … ? », entrées du journal
   sous forme de noms (« Modification des paramètres de … »).

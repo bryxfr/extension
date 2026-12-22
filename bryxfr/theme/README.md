@@ -11,7 +11,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 1. Copier l’extension dans `ext/bryxfr/theme/`.
 2. ACP › Personnalisation › Gérer les extensions : activer **Theme Editor**. Le thème principal « prosilver » est créé et actif ; il ne change rien tant qu’il n’est pas modifié.
-3. ACP › Extensions › Bryxfr › Theme Editor.
+3. ACP › Extensions › Bryxfr › Éditeur de thèmes.
 
 ## Thèmes
 

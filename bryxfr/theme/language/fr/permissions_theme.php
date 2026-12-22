@@ -19,5 +19,5 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACL_A_BRYXFR_THEME'	=> 'Peut utiliser Theme Editor (code réservé aux fondateurs)',
+	'ACL_A_BRYXFR_THEME'	=> 'Peut utiliser l’éditeur de thèmes (code réservé aux fondateurs)',
 ));

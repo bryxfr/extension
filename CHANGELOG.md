@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.84] - 2026-12-22
+
+### Modifié
+Dans l’administration en français, quatre extensions portent un nom français (décision de Bryx, issue #81) : « Publicités » (Advertisements 1.0.10), « Panneau d’accueil » (Home Panel 1.0.12), « Menu du site » (Site Menu 1.0.9) et « Éditeur de thèmes » (Theme Editor 1.0.13). SEO Suite 1.0.11 cite l’éditeur de thèmes sous ce nom.
+
 ## [0.0.83] - 2026-12-22
 
 ### Ajouté

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.10
+
+- Le menu et la page d’administration s’appellent « Publicités » en français (issue #81).
+
 ## 1.0.9
 
 - Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).

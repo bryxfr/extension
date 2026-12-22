@@ -10,7 +10,7 @@ Ajoute sous l’en-tête du forum une barre de liens personnalisés, avec sous-m
 
 1. Copier l’extension dans `ext/bryxfr/sitemenu/`.
 2. ACP › Personnalisation › Gérer les extensions : activer **Site Menu**.
-3. ACP › Extensions › Bryxfr › Site Menu : ajouter les liens.
+3. ACP › Extensions › Bryxfr › Menu du site : ajouter les liens.
 
 ## Menu
 

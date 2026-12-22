@@ -24,5 +24,5 @@ $lang = array_merge($lang, array(
 
 [b]Nouveau ici ?[/b] Inscrivez-vous pour répondre, créer des sujets et suivre les discussions qui vous intéressent.',
 	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT_TITLE'	=> 'À propos du forum',
-	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT'		=> 'Utilisez ce bloc pour présenter le forum, ses règles ou les prochains événements. Modifiez ce texte dans le panneau de contrôle d’administration, sous Extensions › Bryxfr › Home Panel.',
+	'BRYXFR_HOMEPAGE_SAMPLE_CONTEXT'		=> 'Utilisez ce bloc pour présenter le forum, ses règles ou les prochains événements. Modifiez ce texte dans le panneau de contrôle d’administration, sous Extensions › Bryxfr › Panneau d’accueil.',
 ));

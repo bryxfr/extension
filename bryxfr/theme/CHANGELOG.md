@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.13
+
+- Le menu, la page d’administration et la permission s’appellent « Éditeur de thèmes » en français (issue #81).
+
 ## 1.0.12
 
 - Textes français et anglais revus : un seul vocabulaire dans toutes les extensions, celui du pack français de phpBB, et des explications plus claires (issue #81).
