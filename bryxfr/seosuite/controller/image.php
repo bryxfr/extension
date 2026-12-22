@@ -40,18 +40,42 @@ class image
 	 */
 	public function view($name)
 	{
+		return $this->send($name, 'max-age=31536000, immutable');
+	}
+
+	/**
+	 * Sends the favicon at the address that browsers and robots ask for by themselves, without reading a page. This
+	 * address never changes, so it is cached for a day.
+	 *
+	 * @return Response
+	 */
+	public function favicon()
+	{
+		return $this->send($this->images->current('favicon'), 'max-age=86400');
+	}
+
+	/**
+	 * Response with the file. It is kept by browsers only: phpBB may add session cookies, which a shared cache must not
+	 * give to other visitors. An SVG file opened by itself can neither run a script nor load anything.
+	 *
+	 * @param string $name
+	 * @param string $lifetime
+	 * @return Response
+	 */
+	protected function send($name, $lifetime)
+	{
 		$path = $this->images->path($name);
 
 		if ($path === null)
 		{
-			return new Response('', 404, array('Content-Type' => 'text/plain'));
+			return new Response('', Response::HTTP_NOT_FOUND, array('Content-Type' => 'text/plain'));
 		}
 
-		return new BinaryFileResponse($path, 200, array(
-			'Content-Type'				=> images::TYPES[pathinfo($name, PATHINFO_EXTENSION)],
-			'Cache-Control'				=> 'public, max-age=31536000, immutable',
+		return new BinaryFileResponse($path, Response::HTTP_OK, array(
+			'Content-Type'				=> images::type($name),
+			'Cache-Control'				=> 'private, ' . $lifetime,
 			'X-Content-Type-Options'	=> 'nosniff',
-			'Content-Security-Policy'	=> "default-src 'none'",
-		), true, 'inline');
+			'Content-Security-Policy'	=> "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+		), false, 'inline');
 	}
 }

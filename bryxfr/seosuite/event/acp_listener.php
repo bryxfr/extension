@@ -14,18 +14,18 @@ use bryxfr\seosuite\images;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Settings of the extension in ACP › General › Board settings, with the share image sent as a file.
+ * Settings of the extension in ACP › General › Board settings, with the share image and the favicon sent as files.
  */
 class acp_listener implements EventSubscriberInterface
 {
-	/** @var string Setting of the share image, also the kind of its check */
-	const IMAGE = listener::CONFIG_PREFIX . 'image';
+	/** @var string Kind of check of the settings that hold a file */
+	const VALIDATE = listener::CONFIG_PREFIX . 'file';
 
-	/** @var string File field of the share image */
-	const FILE_FIELD = 'bryxfr_seosuite_file';
+	/** @var string End of the name of a file field, after the name of its setting */
+	const FILE_FIELD = '_file';
 
-	/** @var string Box that deletes the share image */
-	const DELETE_FIELD = 'bryxfr_seosuite_delete';
+	/** @var string End of the name of the box that deletes a file */
+	const DELETE_FIELD = '_delete';
 
 	/** @var images */
 	protected $images;
@@ -62,7 +62,7 @@ class acp_listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.acp_board_config_edit_add'	=> 'add_settings',
-			'core.validate_config_variable'		=> 'receive_image',
+			'core.validate_config_variable'		=> 'receive_file',
 		);
 	}
 
@@ -83,8 +83,8 @@ class acp_listener implements EventSubscriberInterface
 
 		if (!$event['submit'])
 		{
-			// phpBB saves the settings after the image: the one it replaced is deleted at the next display
-			$this->images->clean(array((string) $this->config[self::IMAGE]));
+			// phpBB saves the settings after the files: those they replaced are deleted at the next display
+			$this->images->clean();
 		}
 
 		$display_vars = $event['display_vars'];
@@ -92,83 +92,109 @@ class acp_listener implements EventSubscriberInterface
 			'legend_bryxfr_seosuite'				=> 'ACP_BRYXFR_SEOSUITE',
 			listener::CONFIG_PREFIX . 'opengraph'	=> array('lang' => 'ACP_BRYXFR_SEOSUITE_OPENGRAPH', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
 			listener::CONFIG_PREFIX . 'jsonld'		=> array('lang' => 'ACP_BRYXFR_SEOSUITE_JSONLD', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
-			self::IMAGE								=> array(
-				'lang'			=> 'ACP_BRYXFR_SEOSUITE_IMAGE',
-				'validate'		=> self::IMAGE,
-				'type'			=> 'custom',
-				'function'		=> array($this, 'image_field'),
-				'explain'		=> true,
-				'lang_explain'	=> $this->language->lang('ACP_BRYXFR_SEOSUITE_IMAGE_EXPLAIN', get_formatted_filesize(images::MAX_BYTES), images::MAX_SIDE),
-			),
+			listener::CONFIG_PREFIX . 'image'		=> $this->file_setting('image'),
+			listener::CONFIG_PREFIX . 'favicon'		=> $this->file_setting('favicon'),
 		), array('before' => 'legend2'));
 		$event['display_vars'] = $display_vars;
 	}
 
 	/**
-	 * Field of the share image: the current image, a box to delete it and the file to send.
+	 * Definition of a setting that holds a file.
+	 *
+	 * @param string $kind Key of images::KINDS
+	 * @return array
+	 */
+	protected function file_setting($kind)
+	{
+		$limits = images::KINDS[$kind];
+		$name = 'ACP_BRYXFR_SEOSUITE_' . strtoupper($kind);
+
+		return array(
+			'lang'			=> $name,
+			'validate'		=> self::VALIDATE,
+			'type'			=> 'custom',
+			'function'		=> array($this, 'file_field'),
+			'params'		=> array('{CONFIG_VALUE}', '{KEY}', $kind),
+			'explain'		=> true,
+			'lang_explain'	=> $this->language->lang($name . '_EXPLAIN', get_formatted_filesize($limits['max_bytes']), $limits['max_side']),
+		);
+	}
+
+	/**
+	 * Field of a file: the current image, a box to delete it and the file to send.
 	 *
 	 * The form of phpBB sends no file by itself: its encoding is changed once a file is chosen.
 	 *
 	 * @param string $value	Current value
 	 * @param string $key	Name of the setting
+	 * @param string $kind	Key of images::KINDS
 	 * @return string
 	 */
-	public function image_field($value, $key)
+	public function file_field($value, $key, $kind)
 	{
 		$html = '<input type="hidden" name="config[' . $key . ']" value="" />';
+		$url = utf8_htmlspecialchars(images::url((string) $value));
 
-		if ((string) $value !== '')
+		if ($url !== '')
 		{
-			$url = utf8_htmlspecialchars(images::url($value));
-			$html .= '<img src="' . $url . '" alt="" style="max-width: 100%; max-height: 160px;" /><br />';
-			$html .= '<label><input type="checkbox" class="radio" name="' . self::DELETE_FIELD . '" value="1" /> ' . $this->language->lang('ACP_BRYXFR_SEOSUITE_IMAGE_DELETE') . '</label><br />';
+			$html .= '<img src="' . $url . '" alt="" style="max-width: 100%; max-height: ' . ($kind === 'favicon' ? 64 : 160) . 'px;" /><br />';
+			$html .= '<label><input type="checkbox" class="radio" name="' . $key . self::DELETE_FIELD . '" value="1" /> ' . $this->language->lang('ACP_BRYXFR_SEOSUITE_FILE_DELETE') . '</label><br />';
 		}
 
-		return $html . '<input type="file" class="inputbox autowidth" id="' . $key . '" name="' . self::FILE_FIELD . '" accept="' . implode(',', array_unique(images::TYPES)) . '" onchange="this.form.enctype = \'multipart/form-data\';" />';
+		return $html . '<input type="file" class="inputbox autowidth" id="' . $key . '" name="' . $key . self::FILE_FIELD . '" accept=".' . implode(',.', images::KINDS[$kind]['extensions']) . '" onchange="this.form.enctype = \'multipart/form-data\';" />';
 	}
 
 	/**
-	 * Gives the setting its value: the sent file, nothing when the image is deleted, otherwise the saved value. The
-	 * value of the form is never used.
+	 * Gives a setting its value: the sent file, nothing when the image is deleted, otherwise the saved value. The value
+	 * of the form is never used.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
 	 */
-	public function receive_image($event)
+	public function receive_file($event)
 	{
-		if ($event['config_definition']['validate'] !== self::IMAGE)
+		if ($event['config_definition']['validate'] !== self::VALIDATE)
 		{
 			return;
 		}
 
+		$key = $event['config_name'];
+		$kind = substr($key, strlen(listener::CONFIG_PREFIX));
 		$cfg_array = $event['cfg_array'];
 		$error = $event['error'];
-		$value = (string) $this->config[self::IMAGE];
+		$value = $this->images->current($kind);
 
 		if ($this->request->is_set_post('submit') && !$error && check_form_key('acp_board'))
 		{
-			if ($this->images->is_sent(self::FILE_FIELD))
+			$messages = array();
+
+			if ($this->images->is_sent($key . self::FILE_FIELD))
 			{
-				$name = $this->images->store(self::FILE_FIELD, $error);
+				$name = $this->images->store($kind, $key . self::FILE_FIELD, $messages);
 				$value = ($name !== '') ? $name : $value;
 			}
-			else if ($this->request->variable(self::FILE_FIELD, '') !== '')
+			else if ($this->request->variable($key . self::FILE_FIELD, '') !== '')
 			{
 				// Only the name of the file came: the encoding of the form was not changed
-				$error[] = $this->language->lang('ACP_BRYXFR_SEOSUITE_IMAGE_SCRIPT');
+				$messages[] = $this->language->lang('ACP_BRYXFR_SEOSUITE_FILE_SCRIPT');
 			}
-			else if ($this->request->variable(self::DELETE_FIELD, 0))
+			else if ($this->request->variable($key . self::DELETE_FIELD, 0))
 			{
 				$value = '';
+			}
+
+			foreach ($messages as $message)
+			{
+				$error[] = $this->language->lang($event['config_definition']['lang']) . $this->language->lang('COLON') . ' ' . $message;
 			}
 		}
 		else if (!$this->request->is_set_post('submit') && $this->request->server('REQUEST_METHOD') === 'POST')
 		{
-			// PHP empties the form when the file exceeds post_max_size
-			$error[] = $this->language->lang('ACP_BRYXFR_SEOSUITE_IMAGE_POST_SIZE');
+			// PHP empties the form when the files exceed post_max_size: one message for all the fields
+			$error = array_unique(array_merge($error, array($this->language->lang('ACP_BRYXFR_SEOSUITE_FILE_POST_SIZE'))));
 		}
 
-		$cfg_array[self::IMAGE] = $value;
+		$cfg_array[$key] = $value;
 		$event['cfg_array'] = $cfg_array;
 		$event['error'] = $error;
 	}

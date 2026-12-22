@@ -2,7 +2,7 @@
 
 Tout le référencement du forum dans une seule extension :
 
-- **Balises** : description, aperçus de partage (Open Graph, carte Twitter) et données structurées schema.org sur l’index, les forums et les sujets ;
+- **Balises** : description, aperçus de partage (Open Graph, carte Twitter) et données structurées schema.org sur l’index, les forums et les sujets, et favicon du forum ;
 - **Adresses lisibles** : `/f3-nom-du-forum`, `/t12-titre-du-sujet`, `/u5`… ;
 - **Plan du site** : `/sitemap.xml` ;
 - **Robots** : `/robots.txt`, robots d’IA et robots indésirables.
@@ -47,7 +47,18 @@ Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le se
 
 - Fichier PNG, JPEG, GIF ou WebP envoyé depuis les Paramètres du forum (2 Mio et 4000 pixels par côté au plus), vérifié par les classes d’envoi de phpBB. L’envoi a besoin de JavaScript dans le navigateur de l’administrateur : le formulaire de phpBB n’envoie pas de fichier de lui-même.
 - Il est enregistré sous un nom aléatoire dans `files/bryxfr_seosuite/`, hors du dossier de l’extension : une mise à jour n’y touche pas. L’image remplacée est effacée à l’affichage suivant de la page des réglages.
-- Le dossier `files/` reste fermé : l’image est servie par la route `/seosuite/image/{fichier}`, avec un cache d’un an.
+- Le dossier `files/` reste fermé : l’image est servie par la route `/seosuite/image/{fichier}`, et gardée un an par les navigateurs.
+
+### Favicon
+
+- Fichier ICO, PNG, JPEG, GIF, WebP ou SVG envoyé depuis les Paramètres du forum, à côté de l’image de partage et de la même façon : carré, 512 Kio au plus, de 16 à 1024 pixels par côté. Un SVG n’a pas de limite de taille d’affichage.
+- **Un PNG de 192 × 192 pixels convient à tous les usages.** [Google](https://developers.google.com/search/docs/appearance/favicon-in-search?hl=fr) demande une image carrée de plus de 48 pixels, sans WebP ni SVG parmi ses formats. Safari n’affiche les SVG que depuis la version 26.
+- Il est déclaré (`<link rel="icon">`) sur les pages du forum, les fenêtres, les pages d’impression et l’ACP. Un PNG l’est aussi en `<link rel="apple-touch-icon">`, pour l’écran d’accueil des appareils Apple, qui remplace la transparence par un fond.
+- `/favicon.ico` renvoie le même fichier, pour les navigateurs et les robots qui le demandent sans lire la page (gardé un jour). Un vrai fichier `favicon.ico` à la racine du forum passe avant : le supprimer. Pour un forum dans un sous-dossier, cette adresse et le favicon de Google dépendent du site à la racine du domaine.
+- Contrôle du contenu, que phpBB ne sait pas faire pour ces deux formats :
+  - ICO : en-tête, puis chacune des images qu’il contient. Un PNG renommé en `.ico` est refusé : l’envoyer en `.png`.
+  - SVG : dessin seulement. Un script, un événement, une animation, un lien, du HTML ou un appel à un autre fichier le font refuser ; l’exporter alors en « SVG simple ». De plus, les images sont servies avec une politique de sécurité (`Content-Security-Policy: … sandbox`) qui empêche tout script.
+- Theme Editor : l’icône d’onglet d’un thème remplace ce favicon sur les pages du forum affichées avec ce thème. Un style qui déclare lui-même un favicon dans son `overall_header.html` doit perdre cette ligne.
 
 ### Contenus jamais repris
 
@@ -132,12 +143,12 @@ La page des adresses demande la permission `a_server` de phpBB, les Paramètres 
 - Réglages `bryxfr_seosuite_*`, avec `urls_`, `sitemap_` et `robots_` pour ceux de ces trois fonctions.
 - Le paramètre `seourls=0` des redirections garde son nom : des navigateurs peuvent l’avoir en cache.
 - Routes `bryxfr_seosuite_*`, entrées de cache `_bryxfr_seosuite_sitemap_*` et `_bryxfr_seosuite_robots`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
-- Bloc de template `bryxfr_seosuite`, variables `BRYXFR_SEOSUITE_JSONLD` et `S_BRYXFR_SEOSUITE_NOINDEX`.
+- Bloc de template `bryxfr_seosuite`, variables `BRYXFR_SEOSUITE_JSONLD`, `S_BRYXFR_SEOSUITE_NOINDEX`, `U_BRYXFR_SEOSUITE_FAVICON`, `BRYXFR_SEOSUITE_FAVICON_TYPE` et `S_BRYXFR_SEOSUITE_FAVICON_TOUCH`.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire les balises, le plan du site, `robots.txt`, le refus d’accès et les pages de l’ACP. Les adresses lisibles, si elles sont actives, deviennent des redirections 301 vers les adresses de phpBB (entre `# BEGIN bryxfr/seosuite readable addresses redirected` et son marqueur END) : celles déjà partagées ou indexées continuent de fonctionner. « Désactiver les adresses lisibles » dans l’ACP fait de même.
-- La suppression des données retire tous les réglages, la permission, les pages de l’ACP et l’image envoyée, et vide le cache du forum. Les redirections du `.htaccess` et sa copie `.bak` restent.
+- La désactivation retire les balises, le favicon, le plan du site, `robots.txt`, le refus d’accès et les pages de l’ACP. Les adresses lisibles, si elles sont actives, deviennent des redirections 301 vers les adresses de phpBB (entre `# BEGIN bryxfr/seosuite readable addresses redirected` et son marqueur END) : celles déjà partagées ou indexées continuent de fonctionner. « Désactiver les adresses lisibles » dans l’ACP fait de même.
+- La suppression des données retire tous les réglages, la permission, les pages de l’ACP et les images envoyées, et vide le cache du forum. Les redirections du `.htaccess` et sa copie `.bak` restent.
 - Après une désactivation en ligne de commande (`extension:disable`), lancer `cache:purge`.
 
 ## Limites

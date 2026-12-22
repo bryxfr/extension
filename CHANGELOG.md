@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.77] - 2026-12-22
+
+### Modifié
+SEO Suite 1.0.6 reçoit le favicon du forum, envoyé par fichier (issue #75).
+
 ## [0.0.76] - 2026-12-22
 
 ### Ajouté

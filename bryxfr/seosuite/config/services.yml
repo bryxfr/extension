@@ -35,6 +35,14 @@ services:
         tags:
             - { name: event.listener }
 
+    bryxfr.seosuite.favicon_listener:
+        class: bryxfr\seosuite\event\favicon_listener
+        arguments:
+            - '@config'
+            - '@template'
+        tags:
+            - { name: event.listener }
+
     # Readable addresses
     bryxfr.seosuite.urls.names:
         class: bryxfr\seosuite\urls\names

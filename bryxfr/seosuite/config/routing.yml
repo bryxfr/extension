@@ -3,7 +3,12 @@ bryxfr_seosuite_image:
     defaults: { _controller: bryxfr.seosuite.image_controller:view }
     methods: [GET, HEAD]
     requirements:
-        name: 'img-[a-f0-9]{32}\.(png|jpe?g|gif|webp)'
+        name: '(img|icon)-[a-f0-9]{32}\.(ico|png|jpe?g|gif|webp|svg)'
+
+bryxfr_seosuite_favicon:
+    path: /favicon.ico
+    defaults: { _controller: bryxfr.seosuite.image_controller:favicon }
+    methods: [GET, HEAD]
 
 bryxfr_seosuite_sitemap_index:
     path: /sitemap.xml

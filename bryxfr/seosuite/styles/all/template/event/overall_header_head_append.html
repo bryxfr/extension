@@ -7,3 +7,7 @@
 {% if BRYXFR_SEOSUITE_JSONLD %}
 <script type="application/ld+json">{{ BRYXFR_SEOSUITE_JSONLD }}</script>
 {% endif %}
+{# The icon of the theme, chosen in Theme Editor, goes first: a page has a single favicon #}
+{% if not U_BRYXFR_THEME_ICON %}
+{% include '@bryxfr_seosuite/bryxfr_seosuite_favicon.html' %}
+{% endif %}

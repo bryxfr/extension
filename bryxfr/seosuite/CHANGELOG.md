@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Favicon du forum, envoyé par fichier depuis les Paramètres du forum : ICO, PNG, JPEG, GIF, WebP ou SVG, carré, 512 Kio et 1024 pixels par côté au plus, avec aperçu et case de suppression (issue #75).
+- Il est déclaré sur les pages du forum, les fenêtres, les pages d’impression et l’ACP, et répond à l’adresse `/favicon.ico`. Un fichier PNG est aussi donné comme icône d’écran d’accueil des appareils Apple.
+- phpBB ne contrôle ni l’ICO ni le SVG : l’extension lit leur contenu. Un SVG qui contient autre chose qu’un dessin (script, animation, lien, contenu d’un autre fichier) est refusé, et les images sont servies avec une politique de sécurité qui bloque tout script.
+- Un thème de Theme Editor qui a sa propre icône d’onglet la garde : une page n’a jamais deux favicons.
+- Image de partage : elle n’est plus gardée que par les navigateurs (`Cache-Control: private`). phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé ne doit pas redonner à d’autres visiteurs.
+- Migration `v106_favicon`.
+
 ## 1.0.5
 
 - SEO Meta devient SEO Suite (`bryxfr/seosuite`) : dossier, services, routes, réglages, permission, clés de langue et événements prennent le nouveau nom (issue #72). Les fonctions ne changent pas.
