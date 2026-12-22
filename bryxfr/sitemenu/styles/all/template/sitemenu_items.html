@@ -1,21 +1,18 @@
+{# Links of a level of the menu, each one followed by its sub-menu. Without address, a link is the title of its sub-menu. #}
 {% for item in items %}
-	<li class="bryxfr-sitemenu-item">
+	<li{% if item.S_ANCESTOR %} class="bryxfr-sitemenu-ancestor"{% endif %}>
+		{% if item.URL %}
+			{% include '@bryxfr_sitemenu/sitemenu_link.html' %}
+		{% endif %}
 		{% if item.S_CHILDREN %}
-			<details class="bryxfr-sitemenu-parent">
-				<summary>{% if item.ICON %}<i class="icon fa-{{ item.ICON }} fa-fw" aria-hidden="true"></i> {% endif %}{{ item.LABEL|e }}</summary>
-				<ul class="bryxfr-sitemenu-sub">
-					{% if item.URL %}
-						<li class="bryxfr-sitemenu-item"><a href="{{ item.URL|e('html_attr') }}"{% if item.S_NEW_WINDOW %} target="_blank" rel="noopener"{% endif %}>{{ item.LABEL|e }}</a></li>
-					{% endif %}
-					{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': item.sub} %}
-				</ul>
-			</details>
-		{% elseif item.URL %}
-			<a href="{{ item.URL|e('html_attr') }}" class="{% if item.S_BUTTON %}button {% endif %}bryxfr-sitemenu-link"{% if item.S_ICON_ONLY %} title="{{ item.LABEL|e('html_attr') }}" aria-label="{{ item.LABEL|e('html_attr') }}"{% endif %}{% if item.S_NEW_WINDOW %} target="_blank" rel="noopener"{% endif %}>
-				{% if item.ICON %}<i class="icon fa-{{ item.ICON }} fa-fw" aria-hidden="true"></i>{% endif %}{% if not item.S_ICON_ONLY %}<span>{{ item.LABEL|e }}</span>{% endif %}
-			</a>
-		{% else %}
-			<span class="bryxfr-sitemenu-text">{% if item.ICON %}<i class="icon fa-{{ item.ICON }} fa-fw" aria-hidden="true"></i> {% endif %}{{ item.LABEL|e }}</span>
+			{% if item.URL %}
+				<button type="button" class="bryxfr-sitemenu-toggle" aria-expanded="false" aria-label="{{ lang('BRYXFR_SITEMENU_SUBMENU', item.LABEL)|e('html_attr') }}"><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i></button>
+			{% else %}
+				<button type="button" class="bryxfr-sitemenu-toggle bryxfr-sitemenu-link" aria-expanded="false">{{ item.SVG }}<span>{{ item.LABEL|e }}</span><i class="icon fa-angle-down fa-fw" aria-hidden="true"></i></button>
+			{% endif %}
+			<ul class="bryxfr-sitemenu-sub">
+				{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': item.sub} %}
+			</ul>
 		{% endif %}
 	</li>
 {% endfor %}

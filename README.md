@@ -68,6 +68,17 @@ Code de sortie : `0` si rien n’est à corriger (les lignes `notice` sont
 données pour information), `1` s’il y a des erreurs ou des avertissements, `2`
 si le script n’a pas pu fonctionner.
 
+## Icônes de Site Menu
+
+Le script `tools/fontawesome.php` écrit à nouveau `bryxfr/sitemenu/icons/` à
+partir du paquet npm de Font Awesome Free, pour passer à une nouvelle version :
+
+```sh
+npm pack @fortawesome/fontawesome-free
+tar xzf fortawesome-fontawesome-free-*.tgz
+php tools/fontawesome.php package
+```
+
 ## Déploiement FTP
 
 Le workflow `.github/workflows/deploy-ftp.yml` envoie **uniquement** le

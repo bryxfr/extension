@@ -13,5 +13,6 @@ services:
             - '@template'
             - '@user'
             - '@bryxfr.sitemenu.menu'
+            - '@request'
         tags:
             - { name: event.listener }

@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.85] - 2026-12-22
+
+### Ajouté
+- `tools/fontawesome.php` : écrit à nouveau les icônes de Site Menu à partir du paquet npm de Font Awesome Free, pour passer à une nouvelle version (issue #83).
+
+### Modifié
+Site Menu 1.0.10 : nouveau fonctionnement du menu, avec des sous-menus au survol et au clavier, un bouton « Menu » sur petit écran, la page en cours signalée, les icônes de Font Awesome 7 et une page d’administration revue (issue #83).
+
 ## [0.0.84] - 2026-12-22
 
 ### Modifié

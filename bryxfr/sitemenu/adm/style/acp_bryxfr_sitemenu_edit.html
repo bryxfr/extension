@@ -1,0 +1,79 @@
+{% import '@bryxfr_sitemenu/bryxfr_macros.html' as form %}
+{% INCLUDECSS '@bryxfr_sitemenu/acp_sitemenu.css' %}
+{% INCLUDEJS '@bryxfr_sitemenu/acp_sitemenu.js' %}
+
+{% macro select(name, options, explained_by) %}
+	<select name="{{ name }}" id="{{ name }}"{% if explained_by %} aria-describedby="{{ explained_by }}"{% endif %}>
+		{% for option in options %}
+			<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected="selected"{% endif %}>{{ option.NAME }}</option>
+		{% endfor %}
+	</select>
+{% endmacro %}
+{% import _self as field %}
+
+{% include '@bryxfr_sitemenu/bryxfr_header.html' with {'extension': 'sitemenu', 'title': BRYXFR_SITEMENU_HEADING, 'back': U_BACK, 'error': BRYXFR_SITEMENU_ERRORS} %}
+
+<form id="bryxfr_sitemenu_edit" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_SITEMENU_LINK') }}</legend>
+		<dl>
+			<dt><label for="item_label">{{ lang('ACP_BRYXFR_SITEMENU_LABEL') ~ lang('COLON') }}</label></dt>
+			<dd><input type="text" class="text medium" name="item_label" id="item_label" maxlength="{{ BRYXFR_SITEMENU_LABEL_MAX }}" value="{{ BRYXFR_SITEMENU_LABEL|e('html_attr') }}" required="required" /></dd>
+		</dl>
+		<dl>
+			<dt><label for="item_url">{{ lang('ACP_BRYXFR_SITEMENU_URL') ~ lang('COLON') }}</label><br /><span id="item_url_explain">{{ lang('ACP_BRYXFR_SITEMENU_URL_EXPLAIN') }}</span></dt>
+			<dd><input type="text" class="text full" name="item_url" id="item_url" maxlength="255" value="{{ BRYXFR_SITEMENU_URL|e('html_attr') }}" placeholder="https://" inputmode="url" spellcheck="false" aria-describedby="item_url_explain" /></dd>
+		</dl>
+		<dl>
+			<dt><label for="item_icon">{{ lang('ACP_BRYXFR_SITEMENU_ICON') ~ lang('COLON') }}</label><br /><span id="item_icon_explain">{{ lang('ACP_BRYXFR_SITEMENU_ICON_EXPLAIN') }}</span></dt>
+			<dd>
+				<input type="text" class="text medium" name="item_icon" id="item_icon" maxlength="255" value="{{ BRYXFR_SITEMENU_ICON|e('html_attr') }}" list="item_icon_list" autocomplete="off" spellcheck="false" aria-describedby="item_icon_explain" />
+				<span id="item_icon_preview" class="bryxfr-sitemenu-preview" data-url="{{ U_ICON }}">{{ BRYXFR_SITEMENU_SVG }}</span>
+				<datalist id="item_icon_list">
+					{% for icon in BRYXFR_SITEMENU_ICONS %}<option value="{{ icon }}"></option>{% endfor %}
+				</datalist>
+				<br /><a href="https://fontawesome.com/search?ic=free" target="_blank" rel="noopener noreferrer">{{ lang('ACP_BRYXFR_SITEMENU_ICON_LIST') }}</a>
+			</dd>
+		</dl>
+		<dl>
+			<dt><label for="item_new_window">{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') ~ lang('COLON') }}</label></dt>
+			<dd>{{ form.yes_no('item_new_window', S_BRYXFR_SITEMENU_NEW_WINDOW) }}</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_SITEMENU_PLACE') }}</legend>
+		<dl>
+			<dt><label for="parent_id">{{ lang('ACP_BRYXFR_SITEMENU_PARENT') ~ lang('COLON') }}</label><br /><span id="parent_id_explain">{{ lang('ACP_BRYXFR_SITEMENU_PARENT_EXPLAIN') }}</span></dt>
+			<dd>{{ field.select('parent_id', bryxfr_sitemenu_parent, 'parent_id_explain') }}</dd>
+		</dl>
+		<dl>
+			<dt><label for="item_zone">{{ lang('ACP_BRYXFR_SITEMENU_ZONE') ~ lang('COLON') }}</label><br /><span id="item_zone_explain">{{ lang('ACP_BRYXFR_SITEMENU_ZONE_EXPLAIN') }}</span></dt>
+			<dd>{{ field.select('item_zone', bryxfr_sitemenu_zone, 'item_zone_explain') }}</dd>
+		</dl>
+		<dl>
+			<dt><label for="item_style">{{ lang('ACP_BRYXFR_SITEMENU_STYLE') ~ lang('COLON') }}</label><br /><span id="item_style_explain">{{ lang('ACP_BRYXFR_SITEMENU_STYLE_EXPLAIN') }}</span></dt>
+			<dd>{{ field.select('item_style', bryxfr_sitemenu_style, 'item_style_explain') }}</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_SITEMENU_DISPLAY') }}</legend>
+		<dl>
+			<dt><label for="item_visible">{{ lang('ACP_BRYXFR_SITEMENU_VISIBLE') ~ lang('COLON') }}</label></dt>
+			<dd>{{ form.yes_no('item_visible', S_BRYXFR_SITEMENU_VISIBLE) }}</dd>
+		</dl>
+		<dl>
+			<dt><label for="item_audience">{{ lang('ACP_BRYXFR_SITEMENU_AUDIENCE') ~ lang('COLON') }}</label><br /><span id="item_audience_explain">{{ lang('ACP_BRYXFR_SITEMENU_AUDIENCE_EXPLAIN') }}</span></dt>
+			<dd>{{ field.select('item_audience', bryxfr_sitemenu_audience, 'item_audience_explain') }}</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+		<a class="button2" href="{{ U_BACK }}">{{ lang('CANCEL') }}</a>
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include '@bryxfr_sitemenu/bryxfr_footer.html' %}

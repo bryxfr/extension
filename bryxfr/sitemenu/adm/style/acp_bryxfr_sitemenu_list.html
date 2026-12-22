@@ -1,0 +1,72 @@
+{% INCLUDECSS '@bryxfr_sitemenu/acp_sitemenu.css' %}
+
+{# Button of a link of the list: action, name of the icon, text, label of the link, whether it is of no use #}
+{% macro action(name, id, icon, text, label, disabled) %}
+	<button type="submit" class="button2" name="{{ name }}" value="{{ id }}" title="{{ text }}" aria-label="{{ text ~ lang('COLON') ~ ' ' ~ label|e('html_attr') }}"{% if disabled %} disabled="disabled"{% endif %}><i class="icon fa {{ icon }} fa-fw" aria-hidden="true"></i></button>
+{% endmacro %}
+{% import _self as button %}
+
+{% include '@bryxfr_sitemenu/bryxfr_header.html' with {'extension': 'sitemenu', 'title': lang('ACP_BRYXFR_SITEMENU_MANAGE'), 'intro': lang('ACP_BRYXFR_SITEMENU_MANAGE_EXPLAIN'), 'success': S_BRYXFR_SITEMENU_SAVED ? lang('ACP_BRYXFR_SITEMENU_SAVED') : ''} %}
+
+<p class="submit-buttons">
+	{% if S_BRYXFR_SITEMENU_FULL %}
+		{{ lang('ACP_BRYXFR_SITEMENU_LIMIT', BRYXFR_SITEMENU_MAX) }}
+	{% else %}
+		<a class="button1" href="{{ U_ADD }}">{{ lang('ACP_BRYXFR_SITEMENU_ADD') }}</a>
+	{% endif %}
+</p>
+
+<form id="bryxfr_sitemenu" class="bryxfr-page-scroll" method="post" action="{{ U_ACTION }}">
+	<table class="table1 bryxfr-sitemenu-table">
+		<thead>
+			<tr>
+				<th scope="col">{{ lang('ACP_BRYXFR_SITEMENU_LABEL') }}</th>
+				<th scope="col">{{ lang('ACP_BRYXFR_SITEMENU_URL') }}</th>
+				<th scope="col">{{ lang('ACP_BRYXFR_SITEMENU_STYLE') }}</th>
+				<th scope="col">{{ lang('ACP_BRYXFR_SITEMENU_AUDIENCE') }}</th>
+				<th scope="col">{{ lang('ACP_BRYXFR_SITEMENU_STATE') }}</th>
+				<th scope="col">{{ lang('ACTIONS') }}</th>
+			</tr>
+		</thead>
+		{% for zone in bryxfr_sitemenu_zones %}
+			<tbody>
+				<tr>
+					<td class="row3" colspan="6"><strong>{{ zone.NAME }}</strong></td>
+				</tr>
+				{% for item in zone.links %}
+					<tr{% if not item.S_VISIBLE %} class="bryxfr-sitemenu-hidden"{% endif %}>
+						<td class="bryxfr-sitemenu-depth-{{ item.DEPTH }}">
+							{% if item.DEPTH > 1 %}<span aria-hidden="true">&#8627;</span>{% endif %}
+							{{ item.SVG }}
+							<a href="{{ item.U_EDIT }}"><strong>{{ item.LABEL|e }}</strong></a>
+						</td>
+						<td class="bryxfr-sitemenu-url">{% if item.URL %}{{ item.URL|e }}{% if item.S_NEW_WINDOW %} <i class="icon fa fa-external-link fa-fw" title="{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') }}" role="img" aria-label="{{ lang('ACP_BRYXFR_SITEMENU_NEW_WINDOW') }}"></i>{% endif %}{% else %}<em>{{ lang('ACP_BRYXFR_SITEMENU_NO_URL') }}</em>{% endif %}</td>
+						<td>{{ item.STYLE }}</td>
+						<td>{{ item.AUDIENCE }}</td>
+						<td>{{ item.S_VISIBLE ? lang('ACP_BRYXFR_SITEMENU_SHOWN') : lang('ACP_BRYXFR_SITEMENU_HIDDEN') }}</td>
+						<td class="bryxfr-sitemenu-actions">
+							{{ button.action('up', item.ID, 'fa-arrow-up', lang('MOVE_UP'), item.LABEL, item.S_FIRST) }}
+							{{ button.action('down', item.ID, 'fa-arrow-down', lang('MOVE_DOWN'), item.LABEL, item.S_LAST) }}
+							<a class="button2" href="{{ item.U_EDIT }}" title="{{ lang('EDIT') }}" aria-label="{{ lang('EDIT') ~ lang('COLON') ~ ' ' ~ item.LABEL|e('html_attr') }}"><i class="icon fa fa-pencil fa-fw" aria-hidden="true"></i></a>
+							{% if item.S_VISIBLE %}
+								{{ button.action('hide', item.ID, 'fa-eye-slash', lang('ACP_BRYXFR_SITEMENU_HIDE'), item.LABEL) }}
+							{% else %}
+								{{ button.action('show', item.ID, 'fa-eye', lang('ACP_BRYXFR_SITEMENU_SHOW'), item.LABEL) }}
+							{% endif %}
+							{{ button.action('delete', item.ID, 'fa-trash', item.S_CHILDREN ? lang('ACP_BRYXFR_SITEMENU_HAS_CHILDREN') : lang('DELETE'), item.LABEL, item.S_CHILDREN) }}
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		{% else %}
+			<tbody>
+				<tr>
+					<td colspan="6">{{ lang('ACP_BRYXFR_SITEMENU_EMPTY') }}</td>
+				</tr>
+			</tbody>
+		{% endfor %}
+	</table>
+	<input type="hidden" name="hash" value="{{ BRYXFR_SITEMENU_HASH }}" />
+</form>
+
+{% include '@bryxfr_sitemenu/bryxfr_footer.html' %}

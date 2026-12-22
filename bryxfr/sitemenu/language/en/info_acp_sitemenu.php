@@ -26,6 +26,7 @@ $lang = array_merge($lang, array(
 
 	'LOG_BRYXFR_SITEMENU_ADDED'		=> '<strong>Added site menu link</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_EDITED'	=> '<strong>Edited site menu link</strong><br />» %s',
+	'LOG_BRYXFR_SITEMENU_MOVED'		=> '<strong>Moved site menu link</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_DELETED'	=> '<strong>Deleted site menu link</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_SHOWN'		=> '<strong>Showed site menu link</strong><br />» %s',
 	'LOG_BRYXFR_SITEMENU_HIDDEN'	=> '<strong>Hid site menu link</strong><br />» %s',

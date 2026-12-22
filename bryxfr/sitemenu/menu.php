@@ -16,7 +16,7 @@ namespace bryxfr\sitemenu;
 class menu
 {
 	/** @var string Cache entry of the links */
-	const CACHE_KEY = '_bryxfr_sitemenu';
+	const CACHE_KEY = '_bryxfr_sitemenu_links';
 
 	/** @var int Most links in the menu */
 	const MAX_ITEMS = 100;
@@ -64,7 +64,7 @@ class menu
 	}
 
 	/**
-	 * All links, by ID, in their order.
+	 * All links, by ID, in their order. Icons saved under a name of Font Awesome 4 get their name of today.
 	 *
 	 * @return array
 	 */
@@ -82,13 +82,16 @@ class menu
 			$result = $this->db->sql_query($sql);
 			while ($row = $this->db->sql_fetchrow($result))
 			{
+				$icon = icons::name($row['item_icon']);
+
 				$items[(int) $row['item_id']] = array(
 					'id'			=> (int) $row['item_id'],
 					'parent_id'		=> (int) $row['parent_id'],
 					'order'			=> (int) $row['item_order'],
 					'label'			=> $row['item_label'],
 					'url'			=> $row['item_url'],
-					'icon'			=> $row['item_icon'],
+					'icon'			=> $icon,
+					'svg'			=> icons::svg($icon),
 					'audience'		=> (int) $row['item_audience'],
 					'visible'		=> (bool) $row['item_visible'],
 					'new_window'	=> (bool) $row['item_new_window'],
@@ -144,7 +147,27 @@ class menu
 	}
 
 	/**
+	 * Tree as a list, each link followed by its sub-links.
+	 *
+	 * @param array $tree
+	 * @return array
+	 */
+	public static function flatten(array $tree)
+	{
+		$list = array();
+
+		foreach ($tree as $item)
+		{
+			$list[] = $item;
+			$list = array_merge($list, self::flatten($item['children']));
+		}
+
+		return $list;
+	}
+
+	/**
 	 * Part of a tree a visitor sees: shown links of their level, a hidden link taking its sub-links with it.
+	 * The title of a sub-menu goes away when nothing is left in it.
 	 *
 	 * @param array	$tree
 	 * @param int	$level
@@ -159,11 +182,41 @@ class menu
 			if ($item['visible'] && $item['audience'] <= $level)
 			{
 				$item['children'] = $this->visible($item['children'], $level);
-				$branch[] = $item;
+
+				if ($item['url'] !== '' || $item['children'])
+				{
+					$branch[] = $item;
+				}
 			}
 		}
 
 		return $branch;
+	}
+
+	/**
+	 * Marks the links of the page being viewed ('current') and the links whose sub-menu holds one ('ancestor').
+	 *
+	 * @param array	$tree
+	 * @param array	$current From page::current()
+	 * @return array
+	 */
+	public static function mark(array $tree, array $current)
+	{
+		foreach ($tree as $key => $item)
+		{
+			$item['children'] = self::mark($item['children'], $current);
+			$item['current'] = isset($current[$item['id']]) ? $current[$item['id']] : '';
+			$item['ancestor'] = false;
+
+			foreach ($item['children'] as $child)
+			{
+				$item['ancestor'] = $item['ancestor'] || $child['ancestor'] || $child['current'] !== '';
+			}
+
+			$tree[$key] = $item;
+		}
+
+		return $tree;
 	}
 
 	/**
@@ -367,19 +420,5 @@ class menu
 		}
 
 		return (bool) preg_match('#^https?://[a-z0-9.-]+(?::[0-9]{1,5})?(?:[/?\#].*)?$#iD', $url);
-	}
-
-	/**
-	 * Font Awesome icon name, from "home", "fa-home" or "fa fa-home"; empty when the name is not usable.
-	 *
-	 * @param string $icon
-	 * @return string
-	 */
-	public static function icon($icon)
-	{
-		$icon = strtolower(trim($icon));
-		$icon = preg_replace('#^(?:fa\s+)?fa-#', '', $icon);
-
-		return preg_match('#^[a-z0-9]+(?:-[a-z0-9]+)*$#', $icon) && strlen($icon) <= 40 ? $icon : '';
 	}
 }

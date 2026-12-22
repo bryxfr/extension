@@ -10,6 +10,7 @@
 
 namespace bryxfr\sitemenu\acp;
 
+use bryxfr\sitemenu\icons;
 use bryxfr\sitemenu\menu;
 
 /**
@@ -17,11 +18,20 @@ use bryxfr\sitemenu\menu;
  */
 class main_module
 {
-	/** @var string Form key, also used for the hashes of links */
+	/** @var string Form key, also used for the hash of the list */
 	const FORM_KEY = 'bryxfr_sitemenu';
 
 	/** @var int Longest label */
 	const LABEL_MAX = 64;
+
+	/** Buttons of the list, by name of the field that holds the ID of the link, and what each one logs */
+	const LIST_ACTIONS = array(
+		'up'		=> 'LOG_BRYXFR_SITEMENU_MOVED',
+		'down'		=> 'LOG_BRYXFR_SITEMENU_MOVED',
+		'show'		=> 'LOG_BRYXFR_SITEMENU_SHOWN',
+		'hide'		=> 'LOG_BRYXFR_SITEMENU_HIDDEN',
+		'delete'	=> 'LOG_BRYXFR_SITEMENU_DELETED',
+	);
 
 	/** @var string */
 	public $page_title;
@@ -69,35 +79,33 @@ class main_module
 		$this->user = $phpbb_container->get('user');
 
 		$this->language->add_lang('acp_sitemenu', 'bryxfr/sitemenu');
-		$this->tpl_name = 'acp_bryxfr_sitemenu';
 		$this->page_title = 'ACP_BRYXFR_SITEMENU_MANAGE';
-		add_form_key(self::FORM_KEY);
 
-		$action = $this->request->variable('action', '');
-		$item_id = $this->request->variable('item_id', 0);
 		$items = $this->menu->all();
 
-		if ($item_id && !isset($items[$item_id]))
+		foreach (self::LIST_ACTIONS as $action => $log)
 		{
-			trigger_error($this->language->lang('ACP_BRYXFR_SITEMENU_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
+			if ($this->request->is_set_post($action))
+			{
+				$this->change($items, $this->request->variable($action, 0), $action);
+			}
 		}
 
-		switch ($action)
+		switch ($this->request->variable('action', ''))
 		{
 			case 'add':
+				$this->edit($items, 0);
+			break;
+
 			case 'edit':
-				$this->edit($items, $action === 'edit' ? $item_id : 0);
+				$item_id = $this->request->variable('item_id', 0);
+				$this->check_exists($items, $item_id);
+				$this->edit($items, $item_id);
 			break;
 
-			case 'up':
-			case 'down':
-			case 'show':
-			case 'hide':
-				$this->quick_action($items, $item_id, $action);
-			break;
-
-			case 'delete':
-				$this->delete($items, $item_id);
+			case 'icon':
+				$json_response = new \phpbb\json_response();
+				$json_response->send(array('svg' => icons::svg($this->typed_icon('icon')['name'])));
 			break;
 
 			default:
@@ -114,40 +122,64 @@ class main_module
 	 */
 	protected function list_items(array $items)
 	{
-		$hash = generate_link_hash(self::FORM_KEY);
+		$this->tpl_name = 'acp_bryxfr_sitemenu_list';
 
-		foreach (array(menu::ZONE_LEFT => 'bryxfr_sitemenu_left', menu::ZONE_RIGHT => 'bryxfr_sitemenu_right') as $zone => $block)
+		foreach (array(menu::ZONE_LEFT, menu::ZONE_RIGHT) as $zone)
 		{
-			foreach ($this->flatten($this->menu->tree($items, $zone)) as $item)
-			{
-				$u_item = $this->u_action . '&amp;item_id=' . $item['id'];
+			$tree = $this->menu->tree($items, $zone);
 
-				$this->template->assign_block_vars($block, array(
-					'LABEL'			=> $item['label'],
-					'URL'			=> $item['url'],
-					'ICON'			=> $item['icon'],
-					'DEPTH'			=> $item['depth'],
-					'AUDIENCE'		=> $this->language->lang('ACP_BRYXFR_SITEMENU_AUDIENCE_' . $item['audience']),
-					'STYLE'			=> $this->language->lang('ACP_BRYXFR_SITEMENU_STYLE_' . $item['style']),
-					'S_VISIBLE'		=> $item['visible'],
-					'S_NEW_WINDOW'	=> $item['new_window'],
-					'S_CHILDREN'	=> !empty($item['children']),
-					'U_EDIT'		=> $u_item . '&amp;action=edit',
-					'U_UP'			=> $u_item . '&amp;action=up&amp;hash=' . $hash,
-					'U_DOWN'		=> $u_item . '&amp;action=down&amp;hash=' . $hash,
-					'U_SHOW'		=> $u_item . '&amp;action=show&amp;hash=' . $hash,
-					'U_HIDE'		=> $u_item . '&amp;action=hide&amp;hash=' . $hash,
-					'U_DELETE'		=> $u_item . '&amp;action=delete',
-				));
+			if (!$tree)
+			{
+				continue;
 			}
+
+			$this->template->assign_block_vars('bryxfr_sitemenu_zones', array(
+				'NAME'	=> $this->language->lang('ACP_BRYXFR_SITEMENU_ZONE_' . $zone),
+			));
+			$this->list_branch($tree);
 		}
 
 		$this->template->assign_vars(array(
-			'S_BRYXFR_SITEMENU_LIST'	=> true,
 			'S_BRYXFR_SITEMENU_FULL'	=> count($items) >= menu::MAX_ITEMS,
+			'S_BRYXFR_SITEMENU_SAVED'	=> $this->request->variable('saved', false),
 			'BRYXFR_SITEMENU_MAX'		=> menu::MAX_ITEMS,
+			// Not a form token: phpBB refuses those sent back within a second, as when a link moves several places
+			'BRYXFR_SITEMENU_HASH'		=> generate_link_hash(self::FORM_KEY),
+			'U_ACTION'					=> $this->u_action,
 			'U_ADD'						=> $this->u_action . '&amp;action=add',
 		));
+	}
+
+	/**
+	 * Rows of the links of a level, each one followed by its sub-links.
+	 *
+	 * @param array $branch
+	 * @return void
+	 */
+	protected function list_branch(array $branch)
+	{
+		$last = count($branch) - 1;
+
+		foreach ($branch as $position => $item)
+		{
+			$this->template->assign_block_vars('bryxfr_sitemenu_zones.links', array(
+				'ID'			=> $item['id'],
+				'LABEL'			=> $item['label'],
+				'URL'			=> $item['url'],
+				'SVG'			=> $item['svg'],
+				'DEPTH'			=> $item['depth'],
+				'AUDIENCE'		=> $this->language->lang('ACP_BRYXFR_SITEMENU_AUDIENCE_' . $item['audience']),
+				'STYLE'			=> $this->language->lang('ACP_BRYXFR_SITEMENU_STYLE_' . $item['style']),
+				'S_FIRST'		=> $position === 0,
+				'S_LAST'		=> $position === $last,
+				'S_VISIBLE'		=> $item['visible'],
+				'S_NEW_WINDOW'	=> $item['new_window'],
+				'S_CHILDREN'	=> !empty($item['children']),
+				'U_EDIT'		=> $this->u_action . '&amp;action=edit&amp;item_id=' . $item['id'],
+			));
+
+			$this->list_branch($item['children']);
+		}
 	}
 
 	/**
@@ -170,6 +202,7 @@ class main_module
 			'label'			=> '',
 			'url'			=> '',
 			'icon'			=> '',
+			'svg'			=> '',
 			'audience'		=> menu::AUDIENCE_ALL,
 			'visible'		=> true,
 			'new_window'	=> false,
@@ -185,12 +218,13 @@ class main_module
 				trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
-			$icon_sent = trim(htmlspecialchars_decode($this->request->variable('item_icon', ''), ENT_COMPAT));
+			$icon = $this->typed_icon('item_icon');
 			$item = array_merge($item, array(
 				'parent_id'		=> $this->request->variable('parent_id', 0),
 				'label'			=> trim(htmlspecialchars_decode($this->request->variable('item_label', '', true), ENT_COMPAT)),
 				'url'			=> trim(htmlspecialchars_decode($this->request->variable('item_url', '', true), ENT_COMPAT)),
-				'icon'			=> menu::icon($icon_sent),
+				'icon'			=> $icon['name'],
+				'svg'			=> icons::svg($icon['name']),
 				'audience'		=> min(menu::AUDIENCE_FOUNDERS, max(menu::AUDIENCE_ALL, $this->request->variable('item_audience', 0))),
 				'visible'		=> (bool) $this->request->variable('item_visible', 0),
 				'new_window'	=> (bool) $this->request->variable('item_new_window', 0),
@@ -198,7 +232,7 @@ class main_module
 				'style'			=> min(menu::STYLE_ICON, max(menu::STYLE_LINK, $this->request->variable('item_style', 0))),
 			));
 
-			$errors = $this->errors($items, $item, $icon_sent);
+			$errors = $this->errors($items, $item, $icon['typed']);
 
 			if (!$errors)
 			{
@@ -223,40 +257,35 @@ class main_module
 				}
 
 				$this->menu->save($data, $item_id);
-				$this->add_log($item_id ? 'LOG_BRYXFR_SITEMENU_EDITED' : 'LOG_BRYXFR_SITEMENU_ADDED', $item['label']);
-
-				trigger_error($this->language->lang($item_id ? 'ACP_BRYXFR_SITEMENU_EDITED' : 'ACP_BRYXFR_SITEMENU_ADDED') . adm_back_link($this->u_action));
+				$this->saved($item_id ? 'LOG_BRYXFR_SITEMENU_EDITED' : 'LOG_BRYXFR_SITEMENU_ADDED', $item['label']);
 			}
+
+			// What was typed stays in the field, to be corrected
+			$item['icon'] = $icon['typed'];
 		}
 
 		$this->parent_options($items, $item);
+		$this->options('zone', $item, menu::ZONE_RIGHT);
+		$this->options('style', $item, menu::STYLE_ICON);
+		$this->options('audience', $item, menu::AUDIENCE_FOUNDERS);
 
-		foreach (array('AUDIENCE' => range(menu::AUDIENCE_ALL, menu::AUDIENCE_FOUNDERS), 'STYLE' => range(menu::STYLE_LINK, menu::STYLE_ICON), 'ZONE' => array(menu::ZONE_LEFT, menu::ZONE_RIGHT)) as $name => $values)
-		{
-			$current = $item[strtolower($name)];
-			foreach ($values as $value)
-			{
-				$this->template->assign_block_vars('bryxfr_sitemenu_' . strtolower($name), array(
-					'VALUE'		=> $value,
-					'NAME'		=> $this->language->lang('ACP_BRYXFR_SITEMENU_' . $name . '_' . $value),
-					'SELECTED'	=> $value === $current,
-				));
-			}
-		}
-
+		add_form_key(self::FORM_KEY);
+		$this->tpl_name = 'acp_bryxfr_sitemenu_edit';
 		$this->page_title = $item_id ? 'ACP_BRYXFR_SITEMENU_EDIT' : 'ACP_BRYXFR_SITEMENU_ADD';
 		$this->template->assign_vars(array(
-			'S_BRYXFR_SITEMENU_EDIT'		=> true,
 			'BRYXFR_SITEMENU_HEADING'		=> $this->language->lang($this->page_title),
 			'BRYXFR_SITEMENU_ERRORS'		=> implode('<br />', $errors),
 			'BRYXFR_SITEMENU_LABEL'			=> $item['label'],
 			'BRYXFR_SITEMENU_URL'			=> $item['url'],
 			'BRYXFR_SITEMENU_ICON'			=> $item['icon'],
+			'BRYXFR_SITEMENU_SVG'			=> $item['svg'],
+			'BRYXFR_SITEMENU_ICONS'			=> icons::names(),
 			'BRYXFR_SITEMENU_LABEL_MAX'		=> self::LABEL_MAX,
 			'S_BRYXFR_SITEMENU_VISIBLE'		=> $item['visible'],
 			'S_BRYXFR_SITEMENU_NEW_WINDOW'	=> $item['new_window'],
 			'U_ACTION'						=> $this->u_action . '&amp;action=' . ($item_id ? 'edit&amp;item_id=' . $item_id : 'add'),
 			'U_BACK'						=> $this->u_action,
+			'U_ICON'						=> $this->u_action . '&amp;action=icon',
 		));
 	}
 
@@ -265,10 +294,10 @@ class main_module
 	 *
 	 * @param array		$items
 	 * @param array		$item
-	 * @param string	$icon_sent Icon as typed
+	 * @param string	$typed_icon
 	 * @return array
 	 */
-	protected function errors(array $items, array $item, $icon_sent)
+	protected function errors(array $items, array $item, $typed_icon)
 	{
 		$errors = array();
 		$has_children = $item['id'] && menu::height($items, $item['id']) > 0;
@@ -289,7 +318,7 @@ class main_module
 			$errors[] = $this->language->lang('ACP_BRYXFR_SITEMENU_URL_REQUIRED');
 		}
 
-		if ($icon_sent !== '' && $item['icon'] === '')
+		if ($typed_icon !== '' && $item['icon'] === '')
 		{
 			$errors[] = $this->language->lang('ACP_BRYXFR_SITEMENU_ICON_INVALID');
 		}
@@ -318,7 +347,7 @@ class main_module
 	}
 
 	/**
-	 * Links that can hold the link being edited: links of the left zone, except itself and its own sub-links.
+	 * Places for the link being edited: the bar, or a link of the left zone, except itself and its own sub-links.
 	 *
 	 * @param array $items
 	 * @param array $item
@@ -326,47 +355,77 @@ class main_module
 	 */
 	protected function parent_options(array $items, array $item)
 	{
-		foreach ($this->flatten($this->menu->tree($items, menu::ZONE_LEFT)) as $option)
+		$this->template->assign_block_vars('bryxfr_sitemenu_parent', array(
+			'VALUE'		=> 0,
+			'NAME'		=> $this->language->lang('ACP_BRYXFR_SITEMENU_PARENT_NONE'),
+			'SELECTED'	=> !$item['parent_id'],
+		));
+
+		foreach (menu::flatten($this->menu->tree($items, menu::ZONE_LEFT)) as $option)
 		{
 			if ($option['depth'] >= menu::MAX_DEPTH || ($item['id'] && $this->is_within($items, $option['id'], $item['id'])))
 			{
 				continue;
 			}
 
-			$this->template->assign_block_vars('bryxfr_sitemenu_parents', array(
+			$this->template->assign_block_vars('bryxfr_sitemenu_parent', array(
 				'VALUE'		=> $option['id'],
-				'NAME'		=> str_repeat('&nbsp;&nbsp;&nbsp;', $option['depth'] - 1) . $option['label'],
+				'NAME'		=> str_repeat('&nbsp;&nbsp;&nbsp;', $option['depth'] - 1) . utf8_htmlspecialchars($option['label']),
 				'SELECTED'	=> $option['id'] === $item['parent_id'],
 			));
 		}
 	}
 
 	/**
-	 * Moves a link, or shows or hides it, from a link of the list.
+	 * Choices of a list of the form, numbered from 0.
+	 *
+	 * @param string	$name
+	 * @param array		$item
+	 * @param int		$last
+	 * @return void
+	 */
+	protected function options($name, array $item, $last)
+	{
+		foreach (range(0, $last) as $value)
+		{
+			$this->template->assign_block_vars('bryxfr_sitemenu_' . $name, array(
+				'VALUE'		=> $value,
+				'NAME'		=> $this->language->lang('ACP_BRYXFR_SITEMENU_' . strtoupper($name) . '_' . $value),
+				'SELECTED'	=> $value === $item[$name],
+			));
+		}
+	}
+
+	/**
+	 * Moves, shows, hides or deletes a link, from a button of the list. A deletion is confirmed first.
 	 *
 	 * @param array		$items
 	 * @param int		$item_id
 	 * @param string	$action
 	 * @return void
 	 */
-	protected function quick_action(array $items, $item_id, $action)
+	protected function change(array $items, $item_id, $action)
 	{
-		if (!$item_id || !check_link_hash($this->request->variable('hash', ''), self::FORM_KEY))
+		$this->check_exists($items, $item_id);
+
+		if ($action === 'delete')
+		{
+			$this->delete($items, $item_id);
+		}
+		else if (!check_link_hash($this->request->variable('hash', ''), self::FORM_KEY))
 		{
 			trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 		}
-
-		if ($action === 'up' || $action === 'down')
+		else if ($action === 'up' || $action === 'down')
 		{
 			$this->menu->move($item_id, $action === 'up' ? -1 : 1);
 		}
 		else
 		{
 			$this->menu->save(array('item_visible' => (int) ($action === 'show')), $item_id);
-			$this->add_log($action === 'show' ? 'LOG_BRYXFR_SITEMENU_SHOWN' : 'LOG_BRYXFR_SITEMENU_HIDDEN', $items[$item_id]['label']);
 		}
 
-		redirect($this->u_action);
+		$this->saved(self::LIST_ACTIONS[$action], $items[$item_id]['label']);
 	}
 
 	/**
@@ -378,11 +437,6 @@ class main_module
 	 */
 	protected function delete(array $items, $item_id)
 	{
-		if (!$item_id)
-		{
-			trigger_error($this->language->lang('ACP_BRYXFR_SITEMENU_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
-		}
-
 		if (menu::height($items, $item_id) > 0)
 		{
 			trigger_error($this->language->lang('ACP_BRYXFR_SITEMENU_HAS_CHILDREN') . adm_back_link($this->u_action), E_USER_WARNING);
@@ -390,18 +444,42 @@ class main_module
 
 		if (!confirm_box(true))
 		{
-			confirm_box(false, $this->language->lang('ACP_BRYXFR_SITEMENU_DELETE_CONFIRM', $items[$item_id]['label']), build_hidden_fields(array(
-				'action'	=> 'delete',
-				'item_id'	=> $item_id,
+			confirm_box(false, $this->language->lang('ACP_BRYXFR_SITEMENU_DELETE_CONFIRM', utf8_htmlspecialchars($items[$item_id]['label'])), build_hidden_fields(array(
+				'delete'	=> $item_id,
 			)));
 
 			redirect($this->u_action);
 		}
 
 		$this->menu->delete($item_id);
-		$this->add_log('LOG_BRYXFR_SITEMENU_DELETED', $items[$item_id]['label']);
+	}
 
-		trigger_error($this->language->lang('ACP_BRYXFR_SITEMENU_DELETED') . adm_back_link($this->u_action));
+	/**
+	 * Stops when a link does not exist.
+	 *
+	 * @param array	$items
+	 * @param int	$item_id
+	 * @return void
+	 */
+	protected function check_exists(array $items, $item_id)
+	{
+		if (!isset($items[$item_id]))
+		{
+			trigger_error($this->language->lang('ACP_BRYXFR_SITEMENU_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
+		}
+	}
+
+	/**
+	 * Icon sent by a field: what was typed, and the name of the icon it stands for.
+	 *
+	 * @param string $field
+	 * @return array
+	 */
+	protected function typed_icon($field)
+	{
+		$typed = trim(htmlspecialchars_decode($this->request->variable($field, '', true), ENT_COMPAT));
+
+		return array('typed' => $typed, 'name' => icons::name($typed));
 	}
 
 	/**
@@ -426,33 +504,16 @@ class main_module
 	}
 
 	/**
-	 * Tree as a list, each link followed by its sub-links.
-	 *
-	 * @param array $tree
-	 * @return array
-	 */
-	protected function flatten(array $tree)
-	{
-		$list = array();
-
-		foreach ($tree as $item)
-		{
-			$list[] = $item;
-			$list = array_merge($list, $this->flatten($item['children']));
-		}
-
-		return $list;
-	}
-
-	/**
-	 * Adds an entry to the administration log.
+	 * Adds an entry to the administration log, and goes back to the list with a confirmation.
 	 *
 	 * @param string $operation
 	 * @param string $label
 	 * @return void
 	 */
-	protected function add_log($operation, $label)
+	protected function saved($operation, $label)
 	{
-		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $operation, false, array($label));
+		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $operation, false, array(utf8_htmlspecialchars($label)));
+
+		redirect($this->u_action . '&amp;saved=1');
 	}
 }

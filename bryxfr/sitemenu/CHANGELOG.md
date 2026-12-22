@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.0.10
+
+Nouveau fonctionnement du menu, sur le forum et dans l’administration (issue #83). Les liens déjà enregistrés sont conservés, sans migration : il suffit de vider le cache après la mise à jour. Une nouvelle installation reste vide.
+
+- La barre prolonge l’en-tête du forum et prend ses couleurs, celles de l’Éditeur de thèmes comprises.
+- Les sous-menus s’ouvrent au survol, au clavier ou par un bouton ▾, le troisième niveau sur le côté. Un lien qui a un sous-menu garde sa propre adresse, qui n’est plus répétée dans le sous-menu. Un sous-menu qui sortirait de la fenêtre s’ouvre de l’autre côté.
+- Sous 1 000 pixels de large, la zone de gauche se replie dans un bouton « Menu » et ses sous-menus s’ouvrent dans la page. La zone de droite reste visible ; sur téléphone, ses boutons sont réduits à leur icône.
+- Le lien de la page en cours est marqué, ainsi que le lien dont le sous-menu le contient. Sur une page du forum sans lien dans le menu, c’est le lien vers l’accueil du forum qui est marqué.
+- Icônes de Font Awesome 7 (2 161 icônes gratuites, dont celles de Discord, X, Bluesky et TikTok), avec une liste et un aperçu à la saisie. Les noms de Font Awesome 4 déjà enregistrés sont convertis, sauf `tripadvisor` et `meanpath`, qui n’existent plus.
+- Dans un sous-menu, un lien s’affiche toujours avec son libellé. Le titre d’un sous-menu dont tous les liens sont masqués au visiteur ne s’affiche plus.
+- Administration : une seule liste pour les deux zones, avec l’état de chaque lien ; actions par boutons, envoyées en POST ; retour à la liste avec une confirmation après chaque enregistrement ; déplacements inscrits au journal d’administration.
+- Sécurité : le libellé d’un lien est échappé dans le journal, la demande de confirmation et la liste « Placer dans ».
+
 ## 1.0.9
 
 - Le menu et la page d’administration s’appellent « Menu du site » en français, comme dans la permission et le journal d’administration (issue #81).

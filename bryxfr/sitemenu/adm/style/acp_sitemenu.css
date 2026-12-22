@@ -1,0 +1,47 @@
+/* Site Menu: list of the links and preview of an icon */
+.bryxfr-sitemenu-icon {
+	width: 1.25em;
+	height: 1em;
+	overflow: visible;
+	vertical-align: -0.125em;
+}
+
+.bryxfr-page .table1 .bryxfr-sitemenu-depth-2 {
+	padding-inline-start: 30px;
+}
+
+.bryxfr-page .table1 .bryxfr-sitemenu-depth-3 {
+	padding-inline-start: 54px;
+}
+
+.bryxfr-sitemenu-hidden > td:not(.bryxfr-sitemenu-actions) {
+	font-style: italic;
+}
+
+.bryxfr-sitemenu-url {
+	word-break: break-word;
+}
+
+.bryxfr-page .bryxfr-sitemenu-actions {
+	white-space: nowrap;
+}
+
+.bryxfr-page .bryxfr-sitemenu-actions .button2 {
+	padding: 5px 7px;
+}
+
+.bryxfr-page .bryxfr-sitemenu-actions .button2[disabled] {
+	border-color: var(--bryxfr-page-border);
+	background: none;
+	color: #a9b4c0;
+	cursor: default;
+}
+
+.bryxfr-sitemenu-preview {
+	display: inline-block;
+	min-width: 28px;
+	margin-inline-start: 6px;
+	font-size: 1.5em;
+	text-align: center;
+	vertical-align: middle;
+}

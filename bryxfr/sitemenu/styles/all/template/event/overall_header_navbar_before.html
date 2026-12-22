@@ -1,10 +1,13 @@
 {% if S_BRYXFR_SITEMENU %}
 	<nav class="bryxfr-sitemenu" aria-label="{{ lang('BRYXFR_SITEMENU')|e('html_attr') }}">
-		<ul class="bryxfr-sitemenu-zone bryxfr-sitemenu-left">
-			{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': bryxfr_sitemenu_left} %}
-		</ul>
+		{% if bryxfr_sitemenu_left %}
+			<a class="bryxfr-sitemenu-link bryxfr-sitemenu-open-list" href="#bryxfr-sitemenu-list" role="button" aria-controls="bryxfr-sitemenu-list" aria-expanded="false"><i class="icon fa-bars fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_SITEMENU_TOGGLE') }}</span></a>
+			<ul id="bryxfr-sitemenu-list" class="bryxfr-sitemenu-list">
+				{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': bryxfr_sitemenu_left} %}
+			</ul>
+		{% endif %}
 		{% if bryxfr_sitemenu_right %}
-			<ul class="bryxfr-sitemenu-zone bryxfr-sitemenu-right">
+			<ul class="bryxfr-sitemenu-actions">
 				{% include '@bryxfr_sitemenu/sitemenu_items.html' with {'items': bryxfr_sitemenu_right} %}
 			</ul>
 		{% endif %}

@@ -19,5 +19,8 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'BRYXFR_SITEMENU'	=> 'Site menu',
+	'BRYXFR_SITEMENU'			=> 'Site menu',
+	'BRYXFR_SITEMENU_NEW_TAB'	=> '%s (new tab)',
+	'BRYXFR_SITEMENU_SUBMENU'	=> 'Sub-menu of “%s”',
+	'BRYXFR_SITEMENU_TOGGLE'	=> 'Menu',
 ));
