@@ -1,10 +1,10 @@
 {
     "name": "bryxfr/avatarresize",
     "type": "phpbb-extension",
-    "description": "Scales uploaded avatars down to the board maximum instead of refusing them, and removes their metadata.",
+    "description": "Scales uploaded avatars down to the board maximum instead of refusing them, removes their metadata, and shows a small avatar before each username on the member list and the team page.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.1",
-    "time": "2026-12-21",
+    "version": "1.0.2",
+    "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [
         {
@@ -12,8 +12,10 @@
         }
     ],
     "require": {
-        "php": ">=7.2.0",
-        "ext-gd": "*"
+        "php": ">=7.2.0"
+    },
+    "suggest": {
+        "ext-gd": "Needed to resize the avatars that are sent"
     },
     "extra": {
         "display-name": "Avatar Resize",

@@ -70,6 +70,13 @@ class optimize extends \phpbb\console\command\command
 		$folder = $this->root_path . rtrim((string) $this->config['avatar_path'], '/');
 		$prefix = (string) $this->config['avatar_salt'] . '_';
 
+		if (!resizer::is_available())
+		{
+			$io->error($this->user->lang('BRYXFR_AVATARRESIZE_CLI_NO_GD'));
+
+			return 1;
+		}
+
 		if (!is_dir($folder))
 		{
 			$io->error($this->user->lang('BRYXFR_AVATARRESIZE_CLI_NO_FOLDER', $folder));

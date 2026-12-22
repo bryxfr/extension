@@ -1,5 +1,7 @@
 # Member Avatar (bryxfr/memberavatar)
 
+> **Extension reprise par Avatar Resize 1.0.2** (`bryxfr/avatarresize`). Ne pas la désactiver avant la reprise : voir « Passage depuis Member Avatar » dans le `README.md` d’Avatar Resize. Ce dossier sera ensuite supprimé.
+
 Affiche un petit avatar rond devant chaque nom d’utilisateur dans la liste des membres et sur la page de l’équipe.
 
 ## Prérequis

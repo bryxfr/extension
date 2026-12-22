@@ -16,7 +16,8 @@ namespace bryxfr\avatarresize;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.0 or later, PHP 7.2 or later and the GD extension of PHP.
+	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later. The GD extension of PHP is only needed to resize the avatars
+	 * that are sent: without it, this feature stays off and the thumbnails still work.
 	 *
 	 * @return bool
 	 */
@@ -24,7 +25,6 @@ class ext extends \phpbb\extension\base
 	{
 		$config = $this->container->get('config');
 
-		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=')
-			&& extension_loaded('gd');
+		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
 	}
 }

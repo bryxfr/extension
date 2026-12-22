@@ -7,6 +7,16 @@ services:
         tags:
             - { name: event.listener }
 
+    bryxfr.avatarresize.thumbnail_listener:
+        class: bryxfr\avatarresize\event\thumbnail_listener
+        arguments:
+            - '@config'
+            - '@request'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
     bryxfr.avatarresize.console.optimize:
         class: bryxfr\avatarresize\console\optimize
         arguments:

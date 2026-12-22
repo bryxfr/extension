@@ -61,6 +61,16 @@ class resizer
 	}
 
 	/**
+	 * Whether this server can process images: the GD extension of PHP is needed.
+	 *
+	 * @return bool
+	 */
+	public static function is_available()
+	{
+		return extension_loaded('gd');
+	}
+
+	/**
 	 * Processes an image file in place.
 	 *
 	 * An image too large or turned sideways is encoded again by GD, its colour profile put back. Otherwise, with

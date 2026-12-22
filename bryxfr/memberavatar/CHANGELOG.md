@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Dernière version : l’extension est reprise par Avatar Resize 1.0.2 (issue #69). Désactiver puis activer Avatar Resize fait la reprise, sans désactiver celle-ci avant.
+- Après la reprise, l’extension ne peut plus être activée.
+
 ## 1.0.1
 
 - Vignette produite par la fonction d’avatar de phpBB, avec des dimensions réduites à 32 pixels en gardant les proportions : tous les types d’avatars et l’événement `core.get_avatar_after` s’appliquent comme dans le reste du forum, et un Gravatar est demandé à la bonne taille.

@@ -83,14 +83,35 @@ class listener implements EventSubscriberInterface
 
 		$this->language->add_lang('acp_avatarresize', 'bryxfr/avatarresize');
 
-		$display_vars = $event['display_vars'];
-		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], array(
+		// Settings of version 1.0.2, shown once its migration has added them.
+		$has_switches = isset($this->config[self::CONFIG_PREFIX . 'enabled'], $this->config[self::CONFIG_PREFIX . 'thumbnails']);
+
+		$vars = array(
 			'legend_bryxfr_avatarresize'			=> 'ACP_BRYXFR_AVATARRESIZE',
+		);
+
+		if ($has_switches)
+		{
+			$vars[self::CONFIG_PREFIX . 'enabled'] = array('lang' => resizer::is_available() ? 'ACP_BRYXFR_AVATARRESIZE_ENABLED' : 'ACP_BRYXFR_AVATARRESIZE_ENABLED_NO_GD', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true);
+		}
+
+		$vars += array(
 			self::CONFIG_PREFIX . 'strip'			=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_STRIP', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
 			self::CONFIG_PREFIX . 'max_upload'		=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_MAX_UPLOAD', 'validate' => 'int:0:' . self::MAX_UPLOAD_KIB, 'type' => 'number:0:' . self::MAX_UPLOAD_KIB, 'explain' => true, 'append' => ' ' . $this->language->lang('KIB')),
 			self::CONFIG_PREFIX . 'quality'			=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_QUALITY', 'validate' => 'int:' . self::MIN_QUALITY . ':' . self::MAX_QUALITY, 'type' => 'number:' . self::MIN_QUALITY . ':' . self::MAX_QUALITY, 'explain' => true, 'append' => ' &percnt;'),
 			self::CONFIG_PREFIX . 'max_megapixels'	=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_MAX_MEGAPIXELS', 'validate' => 'int:' . self::MIN_MEGAPIXELS . ':' . self::MAX_MEGAPIXELS, 'type' => 'number:' . self::MIN_MEGAPIXELS . ':' . self::MAX_MEGAPIXELS, 'explain' => true),
-		), array('before' => 'legend2'));
+		);
+
+		if ($has_switches)
+		{
+			$vars += array(
+				'legend_bryxfr_avatarresize_thumbnails'	=> 'ACP_BRYXFR_AVATARRESIZE_LISTS',
+				self::CONFIG_PREFIX . 'thumbnails'		=> array('lang' => 'ACP_BRYXFR_AVATARRESIZE_THUMBNAILS', 'validate' => 'bool', 'type' => 'radio:yes_no', 'explain' => true),
+			);
+		}
+
+		$display_vars = $event['display_vars'];
+		$display_vars['vars'] = phpbb_insert_config_array($display_vars['vars'], $vars, array('before' => 'legend2'));
 		$event['display_vars'] = $display_vars;
 	}
 
@@ -104,6 +125,11 @@ class listener implements EventSubscriberInterface
 	 */
 	public function raise_upload_limit()
 	{
+		if (!$this->is_enabled())
+		{
+			return;
+		}
+
 		$limit = 1024 * max(0, min(self::MAX_UPLOAD_KIB, (int) $this->config[self::CONFIG_PREFIX . 'max_upload']));
 		$board_limit = (int) $this->config['avatar_filesize'];
 
@@ -115,6 +141,19 @@ class listener implements EventSubscriberInterface
 
 		$this->board_filesize = $board_limit;
 		$this->config['avatar_filesize'] = $limit;
+	}
+
+	/**
+	 * Avatars are processed unless the administrator turned it off or the server lacks GD. The setting is missing until
+	 * the migration of version 1.0.2 has run: the feature is then on, as in the versions before.
+	 *
+	 * @return bool
+	 */
+	protected function is_enabled()
+	{
+		$setting = self::CONFIG_PREFIX . 'enabled';
+
+		return (!isset($this->config[$setting]) || $this->config[$setting]) && resizer::is_available();
 	}
 
 	/**
@@ -146,6 +185,11 @@ class listener implements EventSubscriberInterface
 	 */
 	public function process_avatar($event)
 	{
+		if (!$this->is_enabled())
+		{
+			return;
+		}
+
 		$file = $event['file'];
 		$path = ($file instanceof \phpbb\files\filespec) ? (string) $file->get('filename') : '';
 

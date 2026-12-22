@@ -16,7 +16,8 @@ namespace bryxfr\memberavatar;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later.
+	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later. Refused once Avatar Resize 1.0.2 or later has taken over the
+	 * thumbnails: its migration adds the setting read here.
 	 *
 	 * @return bool
 	 */
@@ -24,6 +25,6 @@ class ext extends \phpbb\extension\base
 	{
 		$config = $this->container->get('config');
 
-		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
+		return !isset($config['bryxfr_avatarresize_thumbnails']) && phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
 	}
 }
