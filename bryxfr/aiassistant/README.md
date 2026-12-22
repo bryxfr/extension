@@ -9,7 +9,7 @@ Un compte du forum, présenté ouvertement comme une intelligence artificielle, 
 
 ## Prérequis
 
-- phpBB 3.3.0 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extensions PHP cURL et JSON.
+- phpBB 3.3.0 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extensions PHP cURL, JSON et OpenSSL.
 - Une clé d’API Anthropic. Elle est payante et distincte d’un abonnement Claude : chaque demande est facturée par Anthropic.
 - Le serveur doit pouvoir joindre `api.anthropic.com` en HTTPS.
 
@@ -17,18 +17,19 @@ Un compte du forum, présenté ouvertement comme une intelligence artificielle, 
 
 1. Copier l’extension dans `ext/bryxfr/aiassistant/`.
 2. Dans la console d’Anthropic, créer une clé d’API et fixer une limite de dépenses.
-3. Ajouter la clé à la fin du fichier `config.php` du forum :
-
-   ```php
-   $bryxfr_aiassistant_key = 'votre-clé';
-   ```
-
-4. *Personnalisation › Gérer les extensions* : activer **AI Assistant**. L’activation crée le compte de l’assistant.
-5. *Extensions › Bryxfr › Assistant IA* : dans l’onglet **Utilisation**, tester la connexion ; dans l’onglet **Paramètres**, activer l’assistant ; dans l’onglet **Forums**, choisir ses forums.
+3. *Personnalisation › Gérer les extensions* : activer **AI Assistant**. L’activation crée le compte de l’assistant.
+4. *Extensions › Bryxfr › Assistant IA*, onglet **Paramètres** : coller la clé, activer l’assistant et envoyer.
+5. Onglet **Utilisation** : tester la connexion. Onglet **Forums** : choisir les forums de l’assistant.
 6. Pour l’ouvrir aux membres, leur donner la permission « Peut discuter avec l’assistant IA » (onglet Divers des permissions des utilisateurs).
 7. Indiquer dans la politique de confidentialité du forum que les messages adressés à l’assistant sont envoyés à Anthropic, aux États-Unis.
 
-La clé ne doit jamais être écrite ailleurs que dans `config.php` : ni dans un dépôt, ni dans un message.
+La clé ne doit jamais être écrite dans un dépôt, ni dans un message.
+
+Elle peut aussi être placée à la fin du fichier `config.php` du forum, pour ne pas être enregistrée en base. Elle est alors utilisée à la place de celle de l’administration :
+
+```php
+$bryxfr_aiassistant_key = 'votre-clé';
+```
 
 ## Mineurs et accord des membres
 
@@ -60,7 +61,7 @@ Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir su
 
 ## Sécurité et vie privée
 
-- La clé est lue dans `config.php` : elle n’est ni enregistrée en base, ni affichée, ni écrite dans un journal.
+- La clé saisie dans l’administration est chiffrée (AES-256-GCM) avant d’être enregistrée, avec le mot de passe de la base de données, qui n’est que dans `config.php` : une sauvegarde de la base seule ne permet pas de la lire. Si ce mot de passe change, il faut la saisir à nouveau. Elle n’est ni affichée, ni écrite dans un journal.
 - Ne sont jamais envoyés : adresses e-mail (masquées dans les textes), adresses IP, messages privés, pièces jointes, contenus cachés. Les noms d’utilisateur ne sont pas envoyés non plus, sauf si un membre en écrit un lui-même dans son message.
 - Les messages des membres sont transmis comme des données et non comme des consignes. L’assistant ne peut rien faire d’autre qu’écrire un message : il n’a accès ni à l’administration, ni à la modération.
 - Ses messages passent par le BBCode de phpBB, sans HTML. Ses liens ne sont cliquables que s’ils mènent au forum ou, dans une publication, aux sources trouvées.
@@ -82,7 +83,7 @@ Deux événements permettent à une extension de proposer ses propres textes dan
 ## Désactivation et suppression des données
 
 - La désactivation arrête l’assistant et retire la page et les mentions. Ses messages restent.
-- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La ligne de `config.php` est à retirer à la main.
+- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La clé enregistrée part avec les paramètres. Celle de `config.php` est à retirer à la main.
 
 ## Limites
 

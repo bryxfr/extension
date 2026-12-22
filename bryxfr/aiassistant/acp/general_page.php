@@ -23,11 +23,21 @@ class general_page extends settings_page
 	/** Name of the field of the instructions, which phpBB keeps apart from its other settings */
 	const INSTRUCTIONS = 'instructions';
 
+	/** Names of the fields of the API key, which never goes back to the page */
+	const KEY = 'api_key';
+	const DELETE_KEY = 'delete_api_key';
+
 	/** @var settings */
 	protected $store;
 
 	/** @var string Instructions, escaped */
 	protected $instructions;
+
+	/** @var string New API key, empty to keep the current one */
+	protected $new_key = '';
+
+	/** @var bool Whether to delete the saved API key */
+	protected $delete_key = false;
 
 	/**
 	 * {@inheritdoc}
@@ -42,6 +52,12 @@ class general_page extends settings_page
 		$this->instructions = $this->request->is_set_post('submit')
 			? trim($this->request->variable(self::INSTRUCTIONS, '', true))
 			: utf8_htmlspecialchars($this->store->instructions());
+
+		if ($this->store->file_key() === '')
+		{
+			$this->new_key = trim($this->request->variable(self::KEY, '', true));
+			$this->delete_key = $this->new_key === '' && $this->request->variable(self::DELETE_KEY, false);
+		}
 	}
 
 	/**
@@ -128,7 +144,11 @@ class general_page extends settings_page
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_INSTRUCTIONS_TOO_LONG', settings::MAX_INSTRUCTIONS);
 		}
 
-		if ($values[$prefix . 'enabled'] && $this->store->api_key() === '')
+		if ($this->new_key !== '' && !preg_match(settings::KEY_PATTERN, $this->new_key))
+		{
+			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY_INVALID');
+		}
+		else if ($values[$prefix . 'enabled'] && $this->new_key === '' && ($this->delete_key || $this->store->api_key() === ''))
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY_NEEDED');
 		}
@@ -149,6 +169,11 @@ class general_page extends settings_page
 
 		$this->store->set_instructions(html_entity_decode($this->instructions, ENT_QUOTES, 'UTF-8'));
 
+		if ($this->new_key !== '' || $this->delete_key)
+		{
+			$this->store->save_key($this->new_key);
+		}
+
 		if (!$values[settings::PREFIX . 'enabled'])
 		{
 			$phpbb_container->get('bryxfr.aiassistant.jobs')->cancel_waiting();
@@ -165,17 +190,15 @@ class general_page extends settings_page
 		global $phpbb_container;
 
 		$template = $phpbb_container->get('template');
-		$is_set = $this->store->api_key() !== '';
 
 		$template->assign_block_vars('bryxfr_sections', array(
 			'TITLE'	=> $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY'),
 		));
 		$template->assign_block_vars('bryxfr_sections.settings', array(
-			'KEY'		=> 'bryxfr_aiassistant_key',
+			'KEY'		=> self::KEY,
 			'TITLE'		=> $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY'),
-			'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY_EXPLAIN'),
-			'CONTENT'	=> '<strong id="bryxfr_aiassistant_key">' . $this->language->lang($is_set ? 'ACP_BRYXFR_AIASSISTANT_KEY_SET' : 'ACP_BRYXFR_AIASSISTANT_KEY_MISSING') . '</strong>'
-				. ($is_set ? '' : '<pre>$' . settings::KEY_VARIABLE . ' = \'sk-ant-…\';</pre>'),
+			'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY' . ($this->store->file_key() !== '' ? '_FILE' : '') . '_EXPLAIN'),
+			'CONTENT'	=> $this->key_field(),
 		));
 
 		parent::display($settings, $values);
@@ -189,6 +212,31 @@ class general_page extends settings_page
 			'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_AIASSISTANT_INSTRUCTIONS_EXPLAIN'),
 			'CONTENT'	=> '<textarea id="' . self::INSTRUCTIONS . '" name="' . self::INSTRUCTIONS . '" rows="6" cols="60" maxlength="' . settings::MAX_INSTRUCTIONS . '">' . $this->instructions . '</textarea>',
 		));
+	}
+
+	/**
+	 * Field of the API key, always empty: the page only says whether there is a key.
+	 *
+	 * @return string HTML
+	 */
+	protected function key_field()
+	{
+		if ($this->store->file_key() !== '')
+		{
+			return '<strong id="' . self::KEY . '">' . $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY_FILE') . '</strong>';
+		}
+
+		$field = '<input id="' . self::KEY . '" type="password" name="' . self::KEY . '" value="" size="40" maxlength="255" autocomplete="off" />';
+
+		if (!$this->store->has_saved_key())
+		{
+			return $field;
+		}
+
+		$state = $this->store->api_key() !== '' ? 'ACP_BRYXFR_AIASSISTANT_KEY_SAVED' : 'ACP_BRYXFR_AIASSISTANT_KEY_UNREADABLE';
+
+		return '<strong>' . $this->language->lang($state) . '</strong><br />' . $field
+			. '<br /><label><input type="checkbox" class="radio" name="' . self::DELETE_KEY . '" value="1" /> ' . $this->language->lang('ACP_BRYXFR_AIASSISTANT_KEY_DELETE') . '</label>';
 	}
 
 	/**

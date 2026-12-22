@@ -78,9 +78,7 @@ class usage_page extends page
 			$model = $this->settings->model();
 			$this->container->get('bryxfr.aiassistant.client')->check($model['id']);
 
-			$this->settings->set('failures', 0);
-			$this->settings->set('pause_until', 0);
-			$this->settings->wake(time());
+			$this->settings->end_pause();
 			$this->success = $this->language->lang('ACP_BRYXFR_AIASSISTANT_TEST_PASSED', $model['name']);
 		}
 		catch (failure $failure)

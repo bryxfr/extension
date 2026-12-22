@@ -16,7 +16,8 @@ namespace bryxfr\aiassistant;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.0 or later, PHP 7.2 or later and cURL, which sends the requests to the API.
+	 * Requires phpBB 3.3.0 or later, PHP 7.2 or later, cURL, which sends the requests to the API, and
+	 * OpenSSL, which encrypts its key.
 	 *
 	 * @return bool
 	 */
@@ -26,7 +27,8 @@ class ext extends \phpbb\extension\base
 
 		return phpbb_version_compare($config['version'], '3.3.0', '>=')
 			&& phpbb_version_compare(PHP_VERSION, '7.2.0', '>=')
-			&& function_exists('curl_init');
+			&& function_exists('curl_init')
+			&& function_exists('openssl_encrypt');
 	}
 
 	/**

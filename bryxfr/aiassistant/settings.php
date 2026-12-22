@@ -10,18 +10,23 @@
 
 namespace bryxfr\aiassistant;
 
+use bryxfr\aiassistant\api\cipher;
 use bryxfr\aiassistant\api\models;
 
 /**
- * Settings of the extension, and the API key, which only the config.php file of the board holds.
+ * Settings of the extension, and the API key: the one of the config.php file of the board, or else the one saved from the
+ * administration, encrypted with the password of the database, which only config.php holds.
  */
 class settings
 {
 	/** Prefix of the configuration keys */
 	const PREFIX = 'bryxfr_aiassistant_';
 
-	/** Name of the variable of config.php that holds the API key */
+	/** Name of the variable of config.php that may hold the API key */
 	const KEY_VARIABLE = 'bryxfr_aiassistant_key';
+
+	/** Form of an API key. Once encrypted, the longest one still fits in a phpBB setting. */
+	const KEY_PATTERN = '/^sk-ant-[A-Za-z0-9_\-]{10,140}$/D';
 
 	/** Forums kept in one setting, limited by the size of a phpBB setting */
 	const MAX_LIST = 255;
@@ -83,13 +88,57 @@ class settings
 	/**
 	 * API key of the board.
 	 *
-	 * @return string Empty when config.php has none
+	 * @return string Empty when there is none
 	 */
 	public function api_key()
+	{
+		$key = $this->file_key();
+
+		return $key !== '' ? $key : cipher::decrypt($this->get('key'), $this->secret());
+	}
+
+	/**
+	 * API key of config.php, used before the saved one.
+	 *
+	 * @return string Empty when config.php has none
+	 */
+	public function file_key()
 	{
 		$key = $this->config_file->get(self::KEY_VARIABLE);
 
 		return is_string($key) ? trim($key) : '';
+	}
+
+	/**
+	 * Whether the administration saved a key, even one that can no longer be read.
+	 *
+	 * @return bool
+	 */
+	public function has_saved_key()
+	{
+		return $this->get('key') !== '';
+	}
+
+	/**
+	 * Saves the API key, encrypted.
+	 *
+	 * @param string $key Empty to delete the saved one
+	 * @return void
+	 */
+	public function save_key($key)
+	{
+		$this->config->set(self::PREFIX . 'key', $key === '' ? '' : cipher::encrypt($key, $this->secret()));
+		$this->end_pause();
+	}
+
+	/**
+	 * Secret that encrypts the saved key.
+	 *
+	 * @return string
+	 */
+	protected function secret()
+	{
+		return (string) $this->config_file->get('dbpasswd');
 	}
 
 	/**
@@ -229,5 +278,17 @@ class settings
 		$until = (int) $this->get('pause_until');
 
 		return $until > time() ? $until : 0;
+	}
+
+	/**
+	 * Ends the pause: the reason of the failures is gone.
+	 *
+	 * @return void
+	 */
+	public function end_pause()
+	{
+		$this->set('failures', 0);
+		$this->set('pause_until', 0);
+		$this->wake(time());
 	}
 }

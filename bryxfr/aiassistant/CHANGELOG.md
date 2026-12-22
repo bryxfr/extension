@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.1
+
+- La clé d’API se saisit dans l’onglet Paramètres (demande de Bryx, issue #90). Elle est chiffrée avant d’être enregistrée et n’est plus jamais affichée. Celle de `config.php` reste possible et passe avant.
+- L’extension demande OpenSSL, qui chiffre la clé.
+- Migration `v101`. À faire après la mise à jour : vider le cache, et si l’extension était déjà activée, la désactiver puis l’activer.
+
 ## 1.0.0
 
 - Première version (issue #90) : compte du forum présenté comme une intelligence artificielle, qui utilise Claude, d’Anthropic.
