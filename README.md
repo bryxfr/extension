@@ -17,7 +17,6 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
-| `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
 | `bryxfr/seometa/`         | `bryxfr/seometa`         | SEO Meta          |
 | `bryxfr/sitemenu/`        | `bryxfr/sitemenu`        | Site Menu         |

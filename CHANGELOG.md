@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.72] - 2026-12-22
+
+### Supprimé
+Extension `bryxfr/reactions`, reprise par Badges and Levels (badges 1.0.4, issue #71).
+
 ## [0.0.71] - 2026-12-22
 
 ### Modifié
