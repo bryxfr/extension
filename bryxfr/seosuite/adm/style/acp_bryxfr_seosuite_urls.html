@@ -1,7 +1,4 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_HTACCESS') }}</h1>
-<p>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_HTACCESS_EXPLAIN') }}</p>
+{% include '@bryxfr_seosuite/bryxfr_header.html' with {'extension': 'seosuite', 'title': lang('ACP_BRYXFR_SEOSUITE'), 'intro': lang('ACP_BRYXFR_SEOSUITE_URLS_EXPLAIN')} %}
 
 {% if not S_BRYXFR_SEOSUITE_URLS_ON %}
 	<div class="successbox notice"><p>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_SWITCHED_OFF') }}</p></div>
@@ -17,10 +14,8 @@
 <form id="bryxfr_seosuite_urls" method="post" action="{{ U_ACTION }}">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_RULES') }}</legend>
-		<dl>
-			<dt><label for="bryxfr_seosuite_urls_expected">{{ lang('ACP_BRYXFR_SEOSUITE_URLS_EXPECTED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_EXPECTED_EXPLAIN') }}</span></dt>
-			<dd><textarea id="bryxfr_seosuite_urls_expected" rows="28" cols="80" readonly="readonly">{{ BRYXFR_SEOSUITE_URLS_EXPECTED }}</textarea></dd>
-		</dl>
+		<p>{{ lang('ACP_BRYXFR_SEOSUITE_URLS_EXPECTED_EXPLAIN') }}</p>
+		<textarea rows="20" cols="80" readonly="readonly" spellcheck="false" aria-label="{{ lang('ACP_BRYXFR_SEOSUITE_URLS_RULES') }}">{{ BRYXFR_SEOSUITE_URLS_EXPECTED }}</textarea>
 	</fieldset>
 
 	<fieldset class="submit-buttons">
@@ -30,4 +25,4 @@
 	</fieldset>
 </form>
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_seosuite/bryxfr_footer.html' %}

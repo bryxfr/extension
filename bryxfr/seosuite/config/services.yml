@@ -25,16 +25,6 @@ services:
         tags:
             - { name: event.listener }
 
-    bryxfr.seosuite.acp_listener:
-        class: bryxfr\seosuite\event\acp_listener
-        arguments:
-            - '@bryxfr.seosuite.images'
-            - '@config'
-            - '@language'
-            - '@request'
-        tags:
-            - { name: event.listener }
-
     bryxfr.seosuite.favicon_listener:
         class: bryxfr\seosuite\event\favicon_listener
         arguments:
@@ -121,8 +111,6 @@ services:
         arguments:
             - '@config'
             - '@bryxfr.seosuite.sitemap.generator'
-            - '@language'
-            - '@bryxfr.seosuite.robots.generator'
         tags:
             - { name: event.listener }
 

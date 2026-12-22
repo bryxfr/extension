@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_SEOSUITE_ROBOTS_SETTINGS_EXPLAIN'		=> 'Le forum sert son propre fichier robots.txt, construit à partir des réglages ci-dessous, et peut refuser l’accès aux robots indésirables. Les robots eux-mêmes sont listés dans Général › Robots.',
+	'ACP_BRYXFR_SEOSUITE_ROBOTS_EXPLAIN'				=> 'Le forum sert son propre fichier robots.txt, construit à partir des réglages ci-dessous, et peut refuser l’accès aux robots indésirables. Les robots eux-mêmes sont listés dans Général › Robots.',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SAVED'					=> 'Les réglages ont été enregistrés.',
 
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SUBFOLDER'				=> 'Le forum est dans le dossier <strong>%s</strong> de son domaine. Les robots ne lisent que le fichier robots.txt à la racine du domaine : copiez-y le contenu affiché ci-dessous, ou faites-le servir par le forum depuis le serveur web.',
@@ -57,7 +57,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAPS_INVALID'		=> 'Adresses de plans du site invalides : %s.',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAPS_TOO_MANY'		=> 'Il ne doit pas y avoir plus de %d adresses de plans du site.',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT'			=> 'Ajouter le plan du site du forum',
-	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT_EXPLAIN'	=> 'Seulement quand le plan du site est servi (Général › Paramètres du forum › Plan du site).',
+	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT_EXPLAIN'	=> 'Seulement quand le plan du site est servi (onglet « Plan du site »).',
 
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_PREVIEW'				=> 'Aperçu',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_PREVIEW_EXPLAIN'		=> 'Le fichier tel qu’il est enregistré.',

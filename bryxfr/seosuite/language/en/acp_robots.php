@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_SEOSUITE_ROBOTS_SETTINGS_EXPLAIN'		=> 'The board serves its own robots.txt file, built from the settings below, and can deny access to unwanted crawlers. The bots themselves are listed in General › Bots.',
+	'ACP_BRYXFR_SEOSUITE_ROBOTS_EXPLAIN'				=> 'The board serves its own robots.txt file, built from the settings below, and can deny access to unwanted crawlers. The bots themselves are listed in General › Bots.',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SAVED'					=> 'The settings have been saved.',
 
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SUBFOLDER'				=> 'The board is in the folder <strong>%s</strong> of its domain. Crawlers only read the robots.txt file at the root of the domain: copy the content shown below into that file, or have the web server send it from the board.',
@@ -57,7 +57,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAPS_INVALID'		=> 'Invalid sitemap addresses: %s.',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAPS_TOO_MANY'		=> 'There must not be more than %d sitemap addresses.',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT'			=> 'Add the sitemap of the board',
-	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT_EXPLAIN'	=> 'Only when the sitemap is served (General › Board settings › Sitemap).',
+	'ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT_EXPLAIN'	=> 'Only when the sitemap is served (“Sitemap” tab).',
 
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_PREVIEW'				=> 'Preview',
 	'ACP_BRYXFR_SEOSUITE_ROBOTS_PREVIEW_EXPLAIN'		=> 'The file as saved.',

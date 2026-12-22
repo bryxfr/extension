@@ -13,19 +13,14 @@ namespace bryxfr\seosuite\acp;
 use bryxfr\seosuite\urls\htaccess;
 use bryxfr\seosuite\urls\switcher;
 
-if (!defined('IN_PHPBB'))
-{
-	exit;
-}
-
 /**
- * ACP module: readable addresses turned on or off, state of their rules in the .htaccess file, regenerated in one click.
+ * Readable addresses turned on or off, state of their rules in the .htaccess file, regenerated in one click.
  *
  * A host panel (PHP handler, HTTPS redirection, cache) may rewrite the .htaccess file and take out or break the block
  * of the extension: readable addresses then end in a 404 error. Regenerating only replaces the block of the extension;
  * every other line is kept.
  */
-class urls_module
+class urls_page
 {
 	/** Name of the form key. */
 	const FORM_KEY = 'bryxfr_seosuite_urls';
@@ -36,17 +31,12 @@ class urls_module
 	/** @var string */
 	public $tpl_name;
 
-	/** @var string */
-	public $page_title;
-
 	/**
-	 * Module entry.
+	 * Shows the page and handles its form
 	 *
-	 * @param string $id
-	 * @param string $mode	htaccess
 	 * @return void
 	 */
-	public function main($id, $mode)
+	public function main()
 	{
 		global $phpbb_container;
 
@@ -66,7 +56,6 @@ class urls_module
 		$switcher = $phpbb_container->get('bryxfr.seosuite.urls.switcher');
 
 		$this->tpl_name = 'acp_bryxfr_seosuite_urls';
-		$this->page_title = 'ACP_BRYXFR_SEOSUITE_URLS_HTACCESS';
 		add_form_key(self::FORM_KEY);
 
 		$turn_off = $request->is_set_post('turn_off');

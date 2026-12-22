@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Une seule page pour l’extension : ACP › Extensions › Bryxfr › **SEO Suite**, avec les onglets Balises et images, Adresses lisibles, Plan du site et Robots (issue #78). Elle remplace les deux entrées du menu, et les réglages des balises, des images et du plan du site quittent les Paramètres du forum. Les valeurs et les permissions ne changent pas : chaque onglet garde la sienne.
+- L’envoi de l’image de partage et du favicon n’a plus besoin de JavaScript, et le fichier remplacé est effacé aussitôt.
+- Migration `v108_page`. À faire après la mise à jour : désactiver puis activer SEO Suite dans l’ACP.
+
 ## 1.0.7
 
 - Le plan du site et `robots.txt` ne sont plus proposés aux caches partagés (`Cache-Control: private`) : phpBB peut joindre des cookies de session à la réponse, qu’un cache partagé (CDN, proxy) ne doit pas redonner à d’autres visiteurs (issue #77). Les durées ne changent pas.

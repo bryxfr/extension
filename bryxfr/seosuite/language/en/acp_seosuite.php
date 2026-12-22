@@ -19,7 +19,14 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_SEOSUITE'					=> 'SEO meta tags',
+	'ACP_BRYXFR_SEOSUITE_TAGS'				=> 'Tags and images',
+	'ACP_BRYXFR_SEOSUITE_URLS'				=> 'Readable addresses',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP'			=> 'Sitemap',
+	'ACP_BRYXFR_SEOSUITE_ROBOTS'			=> 'Robots',
+	'ACP_BRYXFR_SEOSUITE_SETTINGS'			=> 'Settings',
+	'ACP_BRYXFR_SEOSUITE_IMAGES'			=> 'Images',
+
+	'ACP_BRYXFR_SEOSUITE_TAGS_EXPLAIN'		=> 'What search engines, social networks and messaging apps read about the board, and its icon in the browser.',
 	'ACP_BRYXFR_SEOSUITE_OPENGRAPH'			=> 'Share previews',
 	'ACP_BRYXFR_SEOSUITE_OPENGRAPH_EXPLAIN'	=> 'Open Graph and Twitter card tags, used by social networks and messaging apps to show a preview of a shared link.',
 	'ACP_BRYXFR_SEOSUITE_JSONLD'			=> 'Structured data',
@@ -34,6 +41,13 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SEOSUITE_FILE_DRAWING'		=> 'This SVG file is damaged, gives no size or holds more than a drawing (script, animation, link, content of another file). Export it again as a plain SVG file.',
 	'ACP_BRYXFR_SEOSUITE_FILE_SQUARE'		=> 'The image must be square. The submitted image measures %1$s × %2$s.',
 	'ACP_BRYXFR_SEOSUITE_FILE_FOLDER'		=> 'The folder %s cannot be created or written: check its permissions on the server.',
-	'ACP_BRYXFR_SEOSUITE_FILE_SCRIPT'		=> 'The file was not sent. Turn on JavaScript in your browser, then try again.',
 	'ACP_BRYXFR_SEOSUITE_FILE_POST_SIZE'	=> 'The form is larger than the server accepts (post_max_size): nothing was saved.',
+
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_EXPLAIN'				=> 'List of the forums and topics open to guests, for search engines.',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_ENABLED'				=> 'Serve the sitemap',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_ENABLED_EXPLAIN'		=> 'When off, the addresses of the sitemap answer “page not found” and the sitemap is no longer listed in robots.txt.',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_URLS_PER_FILE'			=> 'URLs per sitemap file',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_URLS_PER_FILE_EXPLAIN'	=> 'The board home, the forums and the topics are split into files of this size (100 to 50,000). The sitemap index is <samp>sitemap.xml</samp> at the root of the board (<samp>app.php/sitemap.xml</samp> without URL rewriting).',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_CACHE_TIME'			=> 'Cache time',
+	'ACP_BRYXFR_SEOSUITE_SITEMAP_CACHE_TIME_EXPLAIN'	=> 'Time before new topics appear in the sitemap. Changes of guest permissions, forums and topic visibility apply at once.',
 ));

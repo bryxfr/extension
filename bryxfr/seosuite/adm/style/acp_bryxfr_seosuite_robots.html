@@ -1,7 +1,5 @@
-{% include 'overall_header.html' %}
-
-<h1>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_SETTINGS') }}</h1>
-<p>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_SETTINGS_EXPLAIN') }}</p>
+{% import '@bryxfr_seosuite/bryxfr_macros.html' as form %}
+{% include '@bryxfr_seosuite/bryxfr_header.html' with {'extension': 'seosuite', 'title': lang('ACP_BRYXFR_SEOSUITE'), 'intro': lang('ACP_BRYXFR_SEOSUITE_ROBOTS_EXPLAIN'), 'error': BRYXFR_SEOSUITE_ROBOTS_ERRORS} %}
 
 {% if S_BRYXFR_SEOSUITE_ROBOTS_SUBFOLDER %}
 	<div class="errorbox"><p>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_SUBFOLDER', BRYXFR_SEOSUITE_ROBOTS_BOARD_PATH) }}</p></div>
@@ -9,20 +7,16 @@
 	<div class="successbox notice"><p>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_NO_REWRITE') }}</p></div>
 {% endif %}
 
-{% if BRYXFR_SEOSUITE_ROBOTS_ERRORS %}
-	<div class="errorbox"><p>{{ BRYXFR_SEOSUITE_ROBOTS_ERRORS }}</p></div>
-{% endif %}
-
 <form id="bryxfr_seosuite_robots" method="post" action="{{ U_ACTION }}">
 	<fieldset>
 		<legend>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_FILE') }}</legend>
 		<dl>
 			<dt><label for="enabled">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_ENABLED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_ENABLED_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="enabled" id="enabled" value="1"{% if S_BRYXFR_SEOSUITE_ROBOTS_ENABLED %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="enabled" value="0"{% if not S_BRYXFR_SEOSUITE_ROBOTS_ENABLED %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('enabled', S_BRYXFR_SEOSUITE_ROBOTS_ENABLED) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="phpbb_rules">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_PHPBB_RULES') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_PHPBB_RULES_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="phpbb_rules" id="phpbb_rules" value="1"{% if S_BRYXFR_SEOSUITE_ROBOTS_PHPBB_RULES %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="phpbb_rules" value="0"{% if not S_BRYXFR_SEOSUITE_ROBOTS_PHPBB_RULES %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('phpbb_rules', S_BRYXFR_SEOSUITE_ROBOTS_PHPBB_RULES) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="custom">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_CUSTOM') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_CUSTOM_EXPLAIN') }}</span></dt>
@@ -34,7 +28,7 @@
 		<legend>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_CRAWLERS') }}</legend>
 		<dl>
 			<dt><label for="ai_disallow">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_AI_DISALLOW') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_AI_DISALLOW_EXPLAIN') }}</span>{% if S_BRYXFR_SEOSUITE_ROBOTS_AI_GROUP %}<br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_AI_COUNT', BRYXFR_SEOSUITE_ROBOTS_AI_COUNT) }}</span>{% else %}<br /><span class="error">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_AI_NO_GROUP') }}</span>{% endif %}</dt>
-			<dd><label><input type="radio" class="radio" name="ai_disallow" id="ai_disallow" value="1"{% if S_BRYXFR_SEOSUITE_ROBOTS_AI_DISALLOW %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="ai_disallow" value="0"{% if not S_BRYXFR_SEOSUITE_ROBOTS_AI_DISALLOW %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('ai_disallow', S_BRYXFR_SEOSUITE_ROBOTS_AI_DISALLOW) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="blocked">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_BLOCKED') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_BLOCKED_EXPLAIN', BRYXFR_SEOSUITE_ROBOTS_MAX_BLOCKED) }}</span></dt>
@@ -42,7 +36,7 @@
 		</dl>
 		<dl>
 			<dt><label for="deny">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_DENY') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_DENY_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="deny" id="deny" value="1"{% if S_BRYXFR_SEOSUITE_ROBOTS_DENY %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="deny" value="0"{% if not S_BRYXFR_SEOSUITE_ROBOTS_DENY %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('deny', S_BRYXFR_SEOSUITE_ROBOTS_DENY) }}</dd>
 		</dl>
 	</fieldset>
 
@@ -54,12 +48,13 @@
 		</dl>
 		<dl>
 			<dt><label for="sitemap_ext">{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT_EXPLAIN') }}</span></dt>
-			<dd><label><input type="radio" class="radio" name="sitemap_ext" id="sitemap_ext" value="1"{% if S_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT %} checked="checked"{% endif %} /> {{ lang('YES') }}</label> <label><input type="radio" class="radio" name="sitemap_ext" value="0"{% if not S_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT %} checked="checked"{% endif %} /> {{ lang('NO') }}</label></dd>
+			<dd>{{ form.yes_no('sitemap_ext', S_BRYXFR_SEOSUITE_ROBOTS_SITEMAP_EXT) }}</dd>
 		</dl>
 	</fieldset>
 
 	<fieldset class="submit-buttons">
 		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 		{{ S_FORM_TOKEN }}
 	</fieldset>
 </form>
@@ -67,7 +62,7 @@
 <fieldset>
 	<legend>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_PREVIEW') }}</legend>
 	<p>{{ lang('ACP_BRYXFR_SEOSUITE_ROBOTS_PREVIEW_EXPLAIN') }}{% if S_BRYXFR_SEOSUITE_ROBOTS_ENABLED %} <a href="{{ U_BRYXFR_SEOSUITE_ROBOTS_FILE }}">{{ U_BRYXFR_SEOSUITE_ROBOTS_FILE }}</a>{% endif %}</p>
-	<pre style="max-height: 400px; overflow: auto; padding: 8px; background: #f8f8f8; border: 1px solid #ccc;">{{ BRYXFR_SEOSUITE_ROBOTS_PREVIEW }}</pre>
+	<pre>{{ BRYXFR_SEOSUITE_ROBOTS_PREVIEW }}</pre>
 </fieldset>
 
-{% include 'overall_footer.html' %}
+{% include '@bryxfr_seosuite/bryxfr_footer.html' %}

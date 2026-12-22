@@ -21,7 +21,7 @@ if (!defined('IN_PHPBB'))
 
 /**
  * Warning on the ACP index when the block of the extension is missing from the .htaccess file or was changed (by the
- * host panel, by hand), with a link to the ACP module that regenerates it.
+ * host panel, by hand), with a link to the ACP page that regenerates it.
  */
 class urls_acp_listener implements EventSubscriberInterface
 {
@@ -94,7 +94,7 @@ class urls_acp_listener implements EventSubscriberInterface
 
 		$this->template->assign_vars(array(
 			'BRYXFR_SEOSUITE_URLS_STATE'	=> 'ACP_BRYXFR_SEOSUITE_URLS_STATE_' . $state,
-			'U_BRYXFR_SEOSUITE_URLS'		=> append_sid($this->admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-seosuite-acp-urls_module&amp;mode=htaccess'),
+			'U_BRYXFR_SEOSUITE_URLS'		=> append_sid($this->admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-seosuite-acp-main_module&amp;mode=manage&amp;tab=urls'),
 		));
 	}
 }

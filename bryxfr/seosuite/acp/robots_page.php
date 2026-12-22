@@ -13,9 +13,9 @@ namespace bryxfr\seosuite\acp;
 use bryxfr\seosuite\robots\generator;
 
 /**
- * ACP module: settings of robots.txt and of refused crawlers, with a preview of the file.
+ * Settings of robots.txt and of refused crawlers, with a preview of the file.
  */
-class robots_module
+class robots_page
 {
 	/** @var string Form key */
 	const FORM_KEY = 'bryxfr_seosuite_robots';
@@ -35,9 +35,6 @@ class robots_module
 		'custom'	=> 'bryxfr_seosuite_robots_custom',
 		'sitemaps'	=> 'bryxfr_seosuite_robots_sitemaps',
 	);
-
-	/** @var string */
-	public $page_title;
 
 	/** @var string */
 	public $tpl_name;
@@ -70,13 +67,11 @@ class robots_module
 	protected $user;
 
 	/**
-	 * Main ACP module
+	 * Shows the page and handles its form
 	 *
-	 * @param int		$id
-	 * @param string	$mode
 	 * @return void
 	 */
-	public function main($id, $mode)
+	public function main()
 	{
 		global $phpbb_container;
 
@@ -91,7 +86,6 @@ class robots_module
 
 		$this->language->add_lang('acp_robots', 'bryxfr/seosuite');
 		$this->tpl_name = 'acp_bryxfr_seosuite_robots';
-		$this->page_title = 'ACP_BRYXFR_SEOSUITE_ROBOTS_SETTINGS';
 		add_form_key(self::FORM_KEY);
 
 		$switches = array();

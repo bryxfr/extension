@@ -19,14 +19,16 @@ Jusqu’à la version 1.0.4, elle s’appelait SEO Meta (`bryxfr/seometa`). Les 
 
 1. Copier l’extension dans `ext/bryxfr/seosuite/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **SEO Suite**.
-3. Les balises sont actives aussitôt. Les trois autres fonctions sont désactivées sur une nouvelle installation, à activer une par une :
+3. ACP › Extensions › Bryxfr › **SEO Suite** : une seule page, avec un onglet par fonction. Les balises sont actives aussitôt ; les trois autres fonctions sont désactivées sur une nouvelle installation, et leur onglet porte alors la mention « Désactivé ».
 
-| Fonction | Où l’activer et la régler |
-|---|---|
-| Balises | ACP › Général › Paramètres du forum, section **Balises de référencement** |
-| Plan du site | ACP › Général › Paramètres du forum, section **Plan du site** |
-| Adresses lisibles | ACP › Extensions › Bryxfr › **SEO Suite : adresses** |
-| `robots.txt` et robots | ACP › Extensions › Bryxfr › **SEO Suite : robots** |
+| Onglet | Contenu | Permission |
+|---|---|---|
+| Balises et images | aperçus de partage, données structurées, image de partage, favicon | `a_board` |
+| Adresses lisibles | activation, état des règles du `.htaccess` | `a_server` |
+| Plan du site | activation et réglages | `a_board` |
+| Robots | `robots.txt`, robots d’IA et robots indésirables | `a_bryxfr_seosuite_robots` |
+
+Un administrateur ne voit que les onglets auxquels ses permissions donnent droit.
 
 Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le serveur web le sert à la place de celui de l’extension.
 
@@ -45,13 +47,13 @@ Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le se
 
 ### Image de partage
 
-- Fichier PNG, JPEG, GIF ou WebP envoyé depuis les Paramètres du forum (2 Mio et 4000 pixels par côté au plus), vérifié par les classes d’envoi de phpBB. L’envoi a besoin de JavaScript dans le navigateur de l’administrateur : le formulaire de phpBB n’envoie pas de fichier de lui-même.
-- Il est enregistré sous un nom aléatoire dans `files/bryxfr_seosuite/`, hors du dossier de l’extension : une mise à jour n’y touche pas. L’image remplacée est effacée à l’affichage suivant de la page des réglages.
+- Fichier PNG, JPEG, GIF ou WebP envoyé depuis l’onglet **Balises et images** (2 Mio et 4000 pixels par côté au plus), vérifié par les classes d’envoi de phpBB.
+- Il est enregistré sous un nom aléatoire dans `files/bryxfr_seosuite/`, hors du dossier de l’extension : une mise à jour n’y touche pas. L’image remplacée est effacée aussitôt.
 - Le dossier `files/` reste fermé : l’image est servie par la route `/seosuite/image/{fichier}`, et gardée un an par les navigateurs.
 
 ### Favicon
 
-- Fichier ICO, PNG, JPEG, GIF, WebP ou SVG envoyé depuis les Paramètres du forum, à côté de l’image de partage et de la même façon : carré, 512 Kio au plus, de 16 à 1024 pixels par côté. Un SVG n’a pas de limite de taille d’affichage.
+- Fichier ICO, PNG, JPEG, GIF, WebP ou SVG envoyé depuis le même onglet, à côté de l’image de partage et de la même façon : carré, 512 Kio au plus, de 16 à 1024 pixels par côté. Un SVG n’a pas de limite de taille d’affichage.
 - **Un PNG de 192 × 192 pixels convient à tous les usages.** [Google](https://developers.google.com/search/docs/appearance/favicon-in-search?hl=fr) demande une image carrée de plus de 48 pixels, sans WebP ni SVG parmi ses formats. Safari n’affiche les SVG que depuis la version 26.
 - Il est déclaré (`<link rel="icon">`) sur les pages du forum, les fenêtres, les pages d’impression et l’ACP. Un PNG l’est aussi en `<link rel="apple-touch-icon">`, pour l’écran d’accueil des appareils Apple, qui remplace la transparence par un fond.
 - `/favicon.ico` renvoie le même fichier, pour les navigateurs et les robots qui le demandent sans lire la page (gardé un jour). Un vrai fichier `favicon.ico` à la racine du forum passe avant : le supprimer. Pour un forum dans un sous-dossier, cette adresse et le favicon de Google dépendent du site à la racine du domaine.
@@ -81,7 +83,7 @@ Le panneau de certains hébergeurs (LWS, o2switch…) écrit ses propres lignes 
 
 - Seul le bloc entre `# BEGIN bryxfr/seosuite` et `# END bryxfr/seosuite` est remplacé ; toutes les autres lignes sont gardées. Une ligne ajoutée par l’hébergeur à l’intérieur du bloc est déplacée juste au-dessus.
 - Le bloc est placé après le `RewriteEngine on` de phpBB, avant la règle qui envoie les requêtes vers `app.php`, même si l’hébergeur ajoute son propre `RewriteEngine On` plus haut.
-- ACP › Extensions › Bryxfr › SEO Suite : adresses : état des règles, bloc attendu et bouton « Régénérer les règles ». Un avertissement apparaît sur l’index de l’ACP quand les règles sont absentes ou modifiées.
+- Onglet **Adresses lisibles** : état des règles, bloc attendu et bouton « Régénérer les règles ». Un avertissement apparaît sur l’index de l’ACP quand les règles sont absentes ou modifiées.
 - Si les règles disparaissent (bloc effacé, fichier supprimé ou illisible), les liens lisibles sont coupés automatiquement : le forum utilise les adresses phpBB au lieu de renvoyer des erreurs 404. Ils reviennent tout seuls dès que les règles sont de retour (bouton « Régénérer les règles » ou lignes collées à la main). Chaque changement est noté dans le journal. Le contrôle ne relit le `.htaccess` que lorsque sa date de modification ou sa taille change.
 - Des règles modifiées ou déplacées laissent les liens actifs : seul l’avertissement de l’ACP le signale.
 
@@ -131,7 +133,7 @@ Les robots de phpBB (ACP › Général › Robots) ne sont jamais modifiés par 
 |---|---|---|
 | `a_bryxfr_seosuite_robots` : peut gérer robots.txt et les robots | administrateur (Divers) | rôles Administrateur standard et complet |
 
-La page des adresses demande la permission `a_server` de phpBB, les Paramètres du forum `a_board`.
+Les autres onglets demandent des permissions de phpBB : `a_server` pour les adresses, `a_board` pour les balises et le plan du site.
 
 ## Événements
 
