@@ -1,0 +1,74 @@
+# Board Reset (bryxfr/boardreset)
+
+Remet un forum phpBB dans l’état d’une nouvelle installation, après une sauvegarde vérifiée de ses tables et de ses fichiers.
+
+**Activer l’extension n’efface rien.** La remise à zéro se lance depuis sa page de l’administration, après la sauvegarde et une confirmation.
+
+## Prérequis
+
+- phpBB 3.3.19 ou 3.3.20, et aucune autre version : les données par défaut de phpBB sont livrées avec l’extension (`data/schema_data.txt`), car le dossier `install/` n’existe plus sur un forum installé. À chaque nouvelle version de phpBB, il faut les vérifier puis ajouter la version à `PHPBB_VERSIONS` (`ext.php`).
+- MySQL ou MariaDB (pilote `mysqli`), PHP 7.2 ou supérieur.
+- Des tables avec un préfixe, et le fichier `store/.htaccess` de phpBB (Apache ou LiteSpeed). Avec un autre serveur web, fermer le dossier `store/` à la main.
+
+## Utilisation
+
+1. ACP › Personnaliser › Gestion des extensions : activer **Board Reset**.
+2. ACP › Extensions › Bryxfr › Remise à zéro du forum. La page est réservée aux fondateurs ; elle montre ce qui sera retiré et ce qui restera.
+3. « Fermer le forum et créer la sauvegarde ».
+4. Taper la phrase demandée et le mot de passe du compte, dans l’heure qui suit. « Annuler et rouvrir le forum » reste possible jusque-là.
+5. Garder la page ouverte jusqu’au message de fin, puis se connecter avec le même nom et le même mot de passe.
+
+## Ce que fait la remise à zéro
+
+1. **Sauvegarde des tables**, par l’extracteur de phpBB, celui de Maintenance › Sauvegarder. Chaque table est rechargée dans une table provisoire et comparée à l’original (`CHECKSUM TABLE`). La sauvegarde est écrite dans `store/`, là où Maintenance › Restaurer la trouve.
+2. **Construction du nouveau forum** dans des tables provisoires, par les tâches de l’installateur de phpBB. L’ancien forum n’est que lu.
+3. **Échange des tables** en une seule requête : la base de données la fait en entier ou pas du tout.
+4. **Déplacement des fichiers ajoutés** dans `store/boardreset_<date>_<code>/files/`, au même emplacement. Ils ne sont pas effacés : le déplacement ne demande pas de place sur le disque, mais n’en libère pas non plus.
+5. **Suppression des anciennes tables**, puis déplacement des extensions bryxfr, celle-ci comprise.
+
+La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum intact.
+
+| Retiré | Gardé |
+|---|---|
+| Toutes les tables qui portent le préfixe du forum | Tables sans ce préfixe, et tables d’un autre forum dont le préfixe commence de la même façon (`phpbb_` et `phpbb_test_`) |
+| Pièces jointes, avatars, galerie, rangs, émoticônes et icônes ajoutés | Images livrées avec phpBB |
+| Extensions, styles et langues ajoutés | `phpbb/viglink`, `prosilver`, anglais |
+| Règles des extensions bryxfr dans le `.htaccess` | Les autres lignes du `.htaccess`, `config.php` |
+| Cache | Sauvegardes de `store/` |
+| Membres, réglages, permissions | Compte du fondateur (nom, mot de passe, adresse), adresse du forum, cookies, envoi des e-mails |
+
+Le nouveau forum est en anglais, comme phpBB à sa sortie : le pack français est à remettre ensuite.
+
+## Restaurer l’ancien forum
+
+Le fichier `README.txt` du dossier `store/boardreset_…/` reprend ces étapes avec les noms exacts.
+
+1. Fichiers : remettre le contenu de `store/boardreset_…/files/` à la racine du forum, en FTP ou avec le gestionnaire de fichiers de l’hébergeur, fichiers cachés compris.
+2. Tables : ACP › Maintenance › Restaurer, choisir la sauvegarde.
+3. Se reconnecter avec les anciens comptes, puis vider le cache.
+
+Le dossier et la sauvegarde contiennent des données personnelles : les effacer en FTP quand ils ne servent plus.
+
+## En cas d’interruption
+
+- Pendant la sauvegarde ou la construction : l’ancien forum est intact mais fermé. Revenir sur la page de l’ACP pour continuer ou annuler.
+- Après l’échange : le nouveau forum fonctionne déjà. Recharger la page de la remise à zéro la termine (pendant 24 heures). Si cette page est perdue, activer de nouveau l’extension et recommencer : les anciennes tables et les fichiers restants sont repris.
+- Désactiver l’extension annule une remise à zéro préparée et rouvre le forum.
+
+## Sécurité
+
+- Fondateurs seulement, avec `a_board` et `a_backup`, jeton de formulaire, phrase et mot de passe.
+- La remise à zéro est faite par `run.php`, hors de phpBB, puisqu’elle en remplace les tables. Cette page n’obéit qu’à une clé aléatoire donnée par l’ACP, valable 10 minutes pour commencer et pour ce seul dossier.
+- Le dossier de la remise à zéro a un nom imprévisible et refuse tout accès HTTP. Il ne contient aucun mot de passe ; la sauvegarde des tables contient, comme toute sauvegarde de phpBB, les mots de passe chiffrés.
+- Les liens symboliques ne sont jamais suivis. Un dossier qui se trouve sur un autre disque reste en place et est signalé.
+
+## Limites
+
+- Les fichiers inconnus à la racine du forum, les dossiers d’envoi personnalisés et les fichiers de phpBB modifiés à la main ne sont pas touchés. La page de l’ACP cite les premiers.
+- Une table est sauvegardée en une fois, comme le fait phpBB : une très grosse table peut atteindre la limite de temps de l’hébergeur. Rien n’est alors effacé.
+- La restauration de phpBB se fait en une seule requête, avec la même limite.
+- Déploiement FTP du dépôt : après une remise à zéro, `ext/bryxfr/` n’existe plus sur le serveur, fichier de suivi compris. Le déploiement suivant envoie de nouveau toutes les extensions, sans les activer.
+
+## Suppression des données
+
+Retire le réglage `bryxfr_boardreset_job` et la page de l’ACP. Les sauvegardes de `store/` ne sont jamais effacées.

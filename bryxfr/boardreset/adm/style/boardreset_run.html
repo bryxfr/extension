@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html dir="{{ lang.BRYXFR_BOARDRESET_DIRECTION }}" lang="{{ lang.BRYXFR_BOARDRESET_LANG }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	{% if next %}<meta http-equiv="refresh" content="{{ delay }};url={{ next }}">{% endif %}
+
+	<title>{{ lang.BRYXFR_BOARDRESET_TITLE }}</title>
+	<style>
+		body { background: #e4edf0; color: #28313f; font: 16px/1.5 Verdana, Helvetica, Arial, sans-serif; margin: 0; padding: 24px; }
+		main { background: #fff; border: 1px solid #a9b8c2; border-radius: 4px; margin: 0 auto; max-width: 720px; padding: 24px; }
+		h1 { color: #115098; font-size: 24px; margin-top: 0; }
+		a { color: #105289; }
+		code { overflow-wrap: anywhere; }
+		.error, .success { border-radius: 4px; color: #fff; padding: 12px; }
+		.error { background: #bc2a4d; }
+		.success { background: #1f6b32; }
+	</style>
+</head>
+<body>
+	<main>
+		<h1>{{ lang.BRYXFR_BOARDRESET_TITLE }}</h1>
+
+		{% if error %}
+			<p class="error">{{ error }}</p>
+			{% if state %}<p>{{ state }}</p>{% endif %}
+			{% if retry %}<p><a href="{{ retry }}">{{ lang.BRYXFR_BOARDRESET_RETRY }}</a></p>{% endif %}
+		{% elseif next %}
+			<p>{{ step }}</p>
+			<p>{{ lang.BRYXFR_BOARDRESET_WAIT }} <a href="{{ next }}">{{ lang.BRYXFR_BOARDRESET_CONTINUE }}</a></p>
+		{% else %}
+			<p class="success">{{ lang.BRYXFR_BOARDRESET_DONE }}</p>
+			<p>{{ lang.BRYXFR_BOARDRESET_DONE_BACKUP }}</p>
+			<ul>
+				{% for path in paths %}<li><code>{{ path }}</code></li>{% endfor %}
+			</ul>
+			{% if kept %}
+				<p>{{ lang.BRYXFR_BOARDRESET_DONE_KEPT }}</p>
+				<ul>
+					{% for item in kept %}<li><code>{{ item }}</code></li>{% endfor %}
+				</ul>
+			{% endif %}
+		{% endif %}
+
+		{% if not next %}<p><a href="{{ board }}">{{ lang.BRYXFR_BOARDRESET_INDEX }}</a></p>{% endif %}
+	</main>
+</body>
+</html>

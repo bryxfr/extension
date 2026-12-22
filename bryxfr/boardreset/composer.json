@@ -1,0 +1,23 @@
+{
+    "name": "bryxfr/boardreset",
+    "type": "phpbb-extension",
+    "description": "Puts a phpBB board back into the state of a new installation, after a verified backup of its tables and files.",
+    "homepage": "https://github.com/bryxfr",
+    "version": "1.0.0",
+    "time": "2026-12-22",
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Bryx"
+        }
+    ],
+    "require": {
+        "php": ">=7.2.0"
+    },
+    "extra": {
+        "display-name": "Board Reset",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.19,<=3.3.20"
+        }
+    }
+}

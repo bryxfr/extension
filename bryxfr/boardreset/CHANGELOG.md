@@ -1,0 +1,11 @@
+# Journal des modifications
+
+## 1.0.0
+
+- Première version (issue #66) : remise du forum dans l’état d’une nouvelle installation de phpBB, depuis une page de l’ACP réservée aux fondateurs. Activer l’extension n’efface rien.
+- Sauvegarde des tables par l’extracteur de phpBB, rechargée et comparée à l’original, visible dans Maintenance › Restaurer.
+- Nouveau forum construit par les tâches de l’installateur de phpBB dans des tables provisoires, puis échange en une seule requête.
+- Fichiers ajoutés déplacés dans un dossier protégé de `store/`, avec une notice de restauration.
+- Compte du fondateur et réglages du serveur gardés, `config.php` intact.
+- Reprise après une interruption, annulation jusqu’à la confirmation.
+- phpBB 3.3.19 et 3.3.20, MySQL ou MariaDB, PHP 7.2 ou supérieur.

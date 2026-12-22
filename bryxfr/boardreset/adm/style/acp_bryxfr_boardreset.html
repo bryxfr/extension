@@ -1,0 +1,130 @@
+{% include 'overall_header.html' %}
+
+<h1>{{ lang('ACP_BRYXFR_BOARDRESET') }}</h1>
+<p>{{ lang('ACP_BRYXFR_BOARDRESET_EXPLAIN') }}</p>
+
+{% if S_BRYXFR_BOARDRESET_SUMMARY %}
+	{% if bryxfr_obstacles %}
+		<div class="errorbox">
+			<h3>{{ lang('ACP_BRYXFR_BOARDRESET_OBSTACLES') }}</h3>
+			{% for obstacle in bryxfr_obstacles %}<p>{{ obstacle.TEXT }}</p>{% endfor %}
+		</div>
+	{% endif %}
+
+	<form id="bryxfr_boardreset" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_BOARDRESET_ERASED') }}</legend>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_CONTENT') ~ lang('COLON') }}</label></dt>
+				<dd>
+					{{ lang('ACP_BRYXFR_BOARDRESET_CONTENT_SIZE', BRYXFR_BOARDRESET_TABLES, BRYXFR_BOARDRESET_SIZE) }}
+					<details>
+						<summary>{{ lang('ACP_BRYXFR_BOARDRESET_SHOW_TABLES') }}</summary>
+						{% for table in bryxfr_tables %}{{ table.NAME }}<br />{% endfor %}
+					</details>
+				</dd>
+			</dl>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_FOLDERS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_FOLDERS_EXPLAIN') }}</span></dt>
+				{% for folder in bryxfr_folders %}
+					<dd><strong>{{ folder.NAME }}</strong> {{ lang('ACP_BRYXFR_BOARDRESET_ITEMS', folder.COUNT) }}</dd>
+				{% endfor %}
+			</dl>
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT') }}</legend>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_ACCOUNT') ~ lang('COLON') }}</label></dt>
+				<dd>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_ACCOUNT_TEXT') }}</dd>
+			</dl>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_SERVER') ~ lang('COLON') }}</label></dt>
+				<dd>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_SERVER_TEXT') }}</dd>
+			</dl>
+			{% if bryxfr_others %}
+				<dl>
+					<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_OTHERS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_OTHERS_EXPLAIN') }}</span></dt>
+					{% for other in bryxfr_others %}<dd>{{ other.NAME }}</dd>{% endfor %}
+				</dl>
+			{% endif %}
+			{% if bryxfr_unknown %}
+				<dl>
+					<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_UNKNOWN') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_UNKNOWN_EXPLAIN') }}</span></dt>
+					{% for item in bryxfr_unknown %}<dd>{{ item.NAME }}</dd>{% endfor %}
+				</dl>
+			{% endif %}
+		</fieldset>
+
+		{% if not bryxfr_obstacles %}
+			<fieldset>
+				<legend>{{ lang('ACP_BRYXFR_BOARDRESET_BACKUP') }}</legend>
+				<p>{{ lang('ACP_BRYXFR_BOARDRESET_BACKUP_EXPLAIN') }}</p>
+				<p class="submit-buttons">
+					<input class="button1" type="submit" id="start" name="start" value="{{ lang('ACP_BRYXFR_BOARDRESET_START') }}" />
+				</p>
+				{{ S_FORM_TOKEN }}
+			</fieldset>
+		{% endif %}
+	</form>
+{% elseif not S_BRYXFR_BOARDRESET_SAVED %}
+	{% if BRYXFR_BOARDRESET_ERROR %}<div class="errorbox"><p>{{ BRYXFR_BOARDRESET_ERROR }}</p></div>{% endif %}
+
+	<div class="successbox">
+		<p>{{ BRYXFR_BOARDRESET_PROGRESS }}</p>
+		<p><a href="{{ U_BRYXFR_BOARDRESET_NEXT }}">{{ lang('ACP_BRYXFR_BOARDRESET_NEXT') }}</a></p>
+	</div>
+
+	<form id="bryxfr_boardreset" method="post" action="{{ U_ACTION }}">
+		<fieldset class="submit-buttons">
+			<input class="button2" type="submit" id="cancel" name="cancel" value="{{ lang('ACP_BRYXFR_BOARDRESET_CANCEL') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% else %}
+	<div class="successbox"><p>{{ lang('ACP_BRYXFR_BOARDRESET_SAVED') }}</p></div>
+
+	<form id="bryxfr_boardreset_cancel" method="post" action="{{ U_ACTION }}">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_BOARDRESET_BACKUP') }}</legend>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_FILE') ~ lang('COLON') }}</label></dt>
+				<dd>{{ BRYXFR_BOARDRESET_BACKUP }}</dd>
+				<dd>{{ BRYXFR_BOARDRESET_CHECKED }}</dd>
+			</dl>
+			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_CREATED') ~ lang('COLON') }}</label></dt>
+				<dd>{{ BRYXFR_BOARDRESET_TIME }}</dd>
+			</dl>
+			<p class="submit-buttons">
+				<input class="button1" type="submit" id="cancel" name="cancel" value="{{ lang('ACP_BRYXFR_BOARDRESET_CANCEL') }}" />
+			</p>
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+
+	{% if S_BRYXFR_BOARDRESET_CURRENT %}
+		<form id="bryxfr_boardreset" method="post" action="{{ U_ACTION }}" autocomplete="off">
+			<fieldset>
+				<legend>{{ lang('ACP_BRYXFR_BOARDRESET_CONFIRM') }}</legend>
+				<p><strong>{{ lang('ACP_BRYXFR_BOARDRESET_CONFIRM_EXPLAIN') }}</strong></p>
+				<dl>
+					<dt><label for="phrase">{{ lang('ACP_BRYXFR_BOARDRESET_PHRASE_LABEL') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_PHRASE') }}</span></dt>
+					<dd><input type="text" class="inputbox autowidth" id="phrase" name="phrase" size="40" maxlength="60" autocomplete="off" /></dd>
+				</dl>
+				<dl>
+					<dt><label for="password">{{ lang('ACP_BRYXFR_BOARDRESET_PASSWORD') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_PASSWORD_EXPLAIN', BRYXFR_BOARDRESET_USERNAME) }}</span></dt>
+					<dd><input type="password" class="inputbox autowidth" id="password" name="password" size="40" autocomplete="current-password" /></dd>
+				</dl>
+				<p class="submit-buttons">
+					<input class="button2" type="submit" id="confirm" name="confirm" value="{{ lang('ACP_BRYXFR_BOARDRESET_SUBMIT') }}" />
+				</p>
+				{{ S_FORM_TOKEN }}
+			</fieldset>
+		</form>
+	{% else %}
+		<div class="errorbox"><p>{{ lang('ACP_BRYXFR_BOARDRESET_EXPIRED') }}</p></div>
+	{% endif %}
+{% endif %}
+
+{% include 'overall_footer.html' %}

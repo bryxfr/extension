@@ -1,0 +1,20 @@
+services:
+    bryxfr.boardreset.job:
+        class: bryxfr\boardreset\job
+        arguments: ['%core.root_path%']
+
+    bryxfr.boardreset.tables:
+        class: bryxfr\boardreset\tables
+        arguments: ['@dbal.conn', '%core.table_prefix%']
+
+    bryxfr.boardreset.files:
+        class: bryxfr\boardreset\files
+        arguments: ['@bryxfr.boardreset.job', '%core.root_path%']
+
+    bryxfr.boardreset.backup:
+        class: bryxfr\boardreset\backup
+        arguments: ['@bryxfr.boardreset.job', '@bryxfr.boardreset.tables', '@dbal.conn', '@dbal.extractor', '%core.table_prefix%', '%core.root_path%', '%core.php_ext%']
+
+    bryxfr.boardreset.manager:
+        class: bryxfr\boardreset\manager
+        arguments: ['@bryxfr.boardreset.job', '@bryxfr.boardreset.backup', '@bryxfr.boardreset.tables', '@config', '%core.root_path%']

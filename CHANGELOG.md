@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.64] - 2026-12-22
+
+### Ajouté
+Extension `bryxfr/boardreset` 1.0.0 (Board Reset) : remise du forum dans l’état d’une nouvelle installation de phpBB, après une sauvegarde vérifiée et une confirmation. L’activer n’efface rien (issue #66).
+
 ## [0.0.63] - 2026-12-22
 
 ### Supprimé
