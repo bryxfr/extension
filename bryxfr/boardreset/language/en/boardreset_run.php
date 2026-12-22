@@ -23,6 +23,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_BOARDRESET_DIRECTION'	=> 'ltr',
 	'BRYXFR_BOARDRESET_TITLE'		=> 'Board reset',
 
+	'BRYXFR_BOARDRESET_STEP_MEMBERS'	=> 'The new board is ready. The accounts of the members are being copied: %1$d of %2$d.',
 	'BRYXFR_BOARDRESET_STEP_SWAP'	=> 'The new board is ready. It now replaces the former one.',
 	'BRYXFR_BOARDRESET_STEP_FILES'	=> 'The new board is in place. The files added to the former one are being moved into the backup.',
 	'BRYXFR_BOARDRESET_STEP_BUSY'	=> 'A step is still running.',

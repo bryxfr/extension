@@ -13,7 +13,7 @@ namespace bryxfr\boardreset;
 use bryxfr\boardreset\exception\step_failed;
 
 /**
- * Steps of the reset made outside of the board, one per request: new tables, swap, files, end.
+ * Steps of the reset made outside of the board, one per request: new tables, members, swap, files, end.
  *
  * Each step can be started again after an interruption. Until the swap, nothing has changed for the board; from there
  * on, the board is a new one that works, and only the former files and tables are left to be put away.
@@ -26,7 +26,7 @@ class runner
 	/** Time during which a reset already started can be resumed, in seconds. */
 	const RESUME_LIFETIME = 86400;
 
-	/** Time given to a request to move files, in seconds. */
+	/** Time given to a request to copy accounts or to move files, in seconds. */
 	const STEP_TIME = 8;
 
 	/** @var string */
@@ -134,7 +134,7 @@ class runner
 	 */
 	protected function is_allowed($token)
 	{
-		$started = in_array($this->job->get('state'), array(job::SWAP, job::FILES, job::FINISH), true);
+		$started = in_array($this->job->get('state'), array(job::MEMBERS, job::SWAP, job::FILES, job::FINISH), true);
 		$lifetime = $started ? self::RESUME_LIFETIME : self::TOKEN_LIFETIME;
 
 		return ($started || $this->job->get('state') === job::BUILD)
@@ -174,7 +174,7 @@ class runner
 			return !$this->is_swapped();
 		}
 
-		return $this->job->get('state') === job::BUILD;
+		return in_array($this->job->get('state'), array(job::BUILD, job::MEMBERS), true);
 	}
 
 	/**
@@ -201,7 +201,12 @@ class runner
 		{
 			case job::BUILD:
 				$this->build();
-				$this->page->show_step('BRYXFR_BOARDRESET_STEP_SWAP', $url);
+				$this->show_new_board($url);
+			break;
+
+			case job::MEMBERS:
+				$this->copy_members();
+				$this->show_new_board($url);
 			break;
 
 			case job::SWAP:
@@ -243,10 +248,77 @@ class runner
 			$this->files->erase(rtrim($cache_dir, '/'));
 		}
 
-		$this->job->save(array(
+		$values = array(
 			'state'	=> job::SWAP,
 			'old'	=> $this->tables->get_old_names($this->job->get('tables')),
-		));
+		);
+
+		if ($this->job->get('members'))
+		{
+			$members = $this->get_members();
+			$values = array_merge($values, array(
+				'state'				=> job::MEMBERS,
+				'members_total'		=> $members->count(),
+				'members_copied'	=> 0,
+				'members_last'		=> 0,
+				'members_offset'	=> $members->prepare(),
+			));
+		}
+		$this->job->save($values);
+	}
+
+	/**
+	 * Copy the accounts of the members into the new tables, during the time given to a request.
+	 *
+	 * @return void
+	 */
+	protected function copy_members()
+	{
+		$end = microtime(true) + self::STEP_TIME;
+		$members = $this->get_members();
+		$offset = $this->job->get('members_offset');
+
+		do
+		{
+			list($last, $copied) = $members->copy($this->job->get('members_last'), $offset);
+
+			if (!$copied)
+			{
+				$members->finish($offset);
+				$this->job->save(array('state' => job::SWAP));
+
+				return;
+			}
+			$this->job->save(array('members_last' => $last, 'members_copied' => $this->job->get('members_copied') + $copied));
+		}
+		while (microtime(true) < $end);
+	}
+
+	/**
+	 * Copy of the accounts.
+	 *
+	 * @return fresh\members
+	 */
+	protected function get_members()
+	{
+		return new fresh\members($this->tables, $this->job->get('founder'));
+	}
+
+	/**
+	 * Show what is left to do before the swap.
+	 *
+	 * @param string $url
+	 * @return void
+	 */
+	protected function show_new_board($url)
+	{
+		if ($this->job->get('state') === job::MEMBERS)
+		{
+			$this->page->show_step('BRYXFR_BOARDRESET_STEP_MEMBERS', $url, 1, array($this->job->get('members_copied'), $this->job->get('members_total')));
+
+			return;
+		}
+		$this->page->show_step('BRYXFR_BOARDRESET_STEP_SWAP', $url);
 	}
 
 	/**

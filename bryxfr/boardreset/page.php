@@ -64,12 +64,13 @@ class page
 	 * @param string $key
 	 * @param string $url
 	 * @param int	 $delay		Seconds
+	 * @param array	 $arguments	Arguments of the language key
 	 * @return void
 	 */
-	public function show_step($key, $url, $delay = 1)
+	public function show_step($key, $url, $delay = 1, array $arguments = array())
 	{
 		$this->show(array(
-			'step'	=> $this->lang($key),
+			'step'	=> $this->lang($key, ...$arguments),
 			'next'	=> $url,
 			'delay'	=> $delay,
 		));

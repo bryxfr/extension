@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.76] - 2026-12-22
+
+### Ajouté
+Board Reset 1.0.3 peut garder les comptes des membres et les dates du forum, avec une case à cocher avant la remise à zéro (issue #76).
+
 ## [0.0.75] - 2026-12-22
 
 ### Modifié

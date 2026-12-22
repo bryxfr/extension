@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Case à cocher avant la remise à zéro pour garder les comptes des membres (nom, mot de passe, adresse e-mail, date d’inscription) et la date de création du forum (décision de Bryx, issue #76). Sans elle, le forum repart avec le seul compte du fondateur.
+- Comptes copiés par étapes avant l’échange des tables, avec reprise après une interruption. Tous deviennent de simples membres ; les comptes inactifs et les bannissements en cours le restent.
+
 ## 1.0.2
 
 - Les fichiers des styles et des langues ajoutés restent aussi en place (décision de Bryx, issue #66). Ils sont à installer de nouveau depuis l’ACP.

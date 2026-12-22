@@ -23,6 +23,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_BOARDRESET_DIRECTION'	=> 'ltr',
 	'BRYXFR_BOARDRESET_TITLE'		=> 'Remise à zéro du forum',
 
+	'BRYXFR_BOARDRESET_STEP_MEMBERS'	=> 'Le nouveau forum est prêt. Les comptes des membres sont copiés : %1$d sur %2$d.',
 	'BRYXFR_BOARDRESET_STEP_SWAP'	=> 'Le nouveau forum est prêt. Il remplace maintenant l’ancien.',
 	'BRYXFR_BOARDRESET_STEP_FILES'	=> 'Le nouveau forum est en place. Les fichiers ajoutés à l’ancien sont déplacés dans la sauvegarde.',
 	'BRYXFR_BOARDRESET_STEP_BUSY'	=> 'Une étape est encore en cours.',

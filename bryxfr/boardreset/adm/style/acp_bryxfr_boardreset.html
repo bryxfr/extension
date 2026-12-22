@@ -39,6 +39,10 @@
 				<dd>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_ACCOUNT_TEXT') }}</dd>
 			</dl>
 			<dl>
+				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_MEMBERS') ~ lang('COLON') }}</label></dt>
+				<dd>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_MEMBERS_TEXT') }}</dd>
+			</dl>
+			<dl>
 				<dt><label>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_SERVER') ~ lang('COLON') }}</label></dt>
 				<dd>{{ lang('ACP_BRYXFR_BOARDRESET_LEFT_SERVER_TEXT') }}</dd>
 			</dl>
@@ -112,6 +116,10 @@
 			<fieldset>
 				<legend>{{ lang('ACP_BRYXFR_BOARDRESET_CONFIRM') }}</legend>
 				<p><strong>{{ lang('ACP_BRYXFR_BOARDRESET_CONFIRM_EXPLAIN') }}</strong></p>
+				<dl>
+					<dt><label for="members">{{ lang('ACP_BRYXFR_BOARDRESET_MEMBERS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_MEMBERS_EXPLAIN') }}</span></dt>
+					<dd><label><input type="checkbox" class="radio" id="members" name="members" value="1" checked="checked" /> {{ lang('ACP_BRYXFR_BOARDRESET_MEMBERS_KEEP', BRYXFR_BOARDRESET_MEMBERS) }}</label></dd>
+				</dl>
 				<dl>
 					<dt><label for="phrase">{{ lang('ACP_BRYXFR_BOARDRESET_PHRASE_LABEL') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_BOARDRESET_PHRASE') }}</span></dt>
 					<dd><input type="text" class="inputbox autowidth" id="phrase" name="phrase" size="40" maxlength="60" autocomplete="off" /></dd>

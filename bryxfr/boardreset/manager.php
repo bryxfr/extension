@@ -75,7 +75,7 @@ class manager
 	 */
 	public function is_saved()
 	{
-		return in_array($this->job->get('state'), array(job::READY, job::BUILD, job::SWAP), true);
+		return in_array($this->job->get('state'), array(job::READY, job::BUILD, job::MEMBERS, job::SWAP), true);
 	}
 
 	/**
@@ -228,14 +228,26 @@ class manager
 	}
 
 	/**
+	 * Number of members whose accounts can be kept.
+	 *
+	 * @param int $user_id	Founder, whose account is always kept
+	 * @return int
+	 */
+	public function count_members($user_id)
+	{
+		return (new fresh\members($this->tables, $user_id))->count();
+	}
+
+	/**
 	 * Allow the reset, for a founder who has confirmed it.
 	 *
 	 * @param int	 $user_id	Founder whose account is kept
 	 * @param string $language	Language of the last pages
+	 * @param bool	 $members	Whether the accounts of the members are kept
 	 * @return string			Address that runs the reset
 	 * @throws step_failed
 	 */
-	public function confirm($user_id, $language)
+	public function confirm($user_id, $language, $members)
 	{
 		if (!$this->job->lock())
 		{
@@ -252,6 +264,7 @@ class manager
 			'state'			=> job::BUILD,
 			'founder'		=> (int) $user_id,
 			'language'		=> $language,
+			'members'		=> (bool) $members,
 			'token'			=> hash('sha256', $token),
 			'token_time'	=> time(),
 		));

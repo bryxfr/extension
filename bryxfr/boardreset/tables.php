@@ -42,6 +42,16 @@ class tables
 	}
 
 	/**
+	 * Prefix of the tables of the board.
+	 *
+	 * @return string
+	 */
+	public function get_prefix()
+	{
+		return $this->prefix;
+	}
+
+	/**
 	 * Tables of the board.
 	 *
 	 * @return array	Name => array(rows => int (estimate), size => int, view => bool)
@@ -186,14 +196,28 @@ class tables
 	 */
 	public function query($sql)
 	{
+		return $this->run('sql_query', array($sql), $sql);
+	}
+
+	/**
+	 * Call a method of the database driver that writes or reads, any error stops the step.
+	 *
+	 * @param string $method
+	 * @param array	 $arguments
+	 * @param string $text			What is shown with the error
+	 * @return mixed
+	 * @throws step_failed
+	 */
+	protected function run($method, array $arguments, $text)
+	{
 		$this->db->sql_return_on_error(true);
-		$result = $this->db->sql_query($sql);
+		$result = $this->db->$method(...$arguments);
 		$error = $this->db->get_sql_error_triggered() ? $this->db->get_sql_error_returned() : array();
 		$this->db->sql_return_on_error(false);
 
-		if ($result === false)
+		if ($result === false || $error)
 		{
-			throw new step_failed('BRYXFR_BOARDRESET_ERROR_SQL', isset($error['message']) ? $error['message'] : '', utf8_substr($sql, 0, 200));
+			throw new step_failed('BRYXFR_BOARDRESET_ERROR_SQL', isset($error['message']) ? $error['message'] : '', utf8_substr($text, 0, 200));
 		}
 
 		return $result;
@@ -212,6 +236,33 @@ class tables
 		$this->db->sql_freeresult($result);
 
 		return $row;
+	}
+
+	/**
+	 * All rows of a query.
+	 *
+	 * @param string $sql
+	 * @return array
+	 */
+	public function fetch_rows($sql)
+	{
+		$result = $this->query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		return $rows ?: array();
+	}
+
+	/**
+	 * Add rows to a table.
+	 *
+	 * @param string $name
+	 * @param array	 $rows		Rows with the same columns
+	 * @return void
+	 */
+	public function insert($name, array $rows)
+	{
+		$this->run('sql_multi_insert', array($this->quote($name), $rows), $name);
 	}
 
 	/**

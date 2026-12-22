@@ -180,7 +180,7 @@ class main_module
 			trigger_error($this->language->lang('ACP_BRYXFR_BOARDRESET_PASSWORD_WRONG') . adm_back_link($this->u_action), E_USER_WARNING);
 		}
 
-		redirect($this->manager->confirm($this->user->data['user_id'], $this->language->lang('USER_LANG')));
+		redirect($this->manager->confirm($this->user->data['user_id'], $this->language->lang('USER_LANG'), $this->request->variable('members', false)));
 	}
 
 	/**
@@ -254,6 +254,7 @@ class main_module
 		$this->template->assign_vars(array(
 			'BRYXFR_BOARDRESET_BACKUP'		=> 'store/' . $this->job->get('backup'),
 			'BRYXFR_BOARDRESET_CHECKED'		=> $this->language->lang('ACP_BRYXFR_BOARDRESET_CHECKED', count($parts), array_sum(array_column($parts, 'rows'))),
+			'BRYXFR_BOARDRESET_MEMBERS'		=> $this->manager->count_members($this->user->data['user_id']),
 			'BRYXFR_BOARDRESET_TIME'		=> $this->user->format_date($this->job->get('backup_time')),
 			'BRYXFR_BOARDRESET_USERNAME'	=> $this->user->data['username'],
 			'S_BRYXFR_BOARDRESET_CURRENT'	=> $this->manager->is_current(),

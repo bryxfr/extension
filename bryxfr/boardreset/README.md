@@ -15,18 +15,19 @@ Remet un forum phpBB dans l’état d’une nouvelle installation, après une sa
 1. ACP › Personnaliser › Gestion des extensions : activer **Board Reset**.
 2. ACP › Extensions › Bryxfr › Remise à zéro du forum. La page est réservée aux fondateurs ; elle montre ce qui sera retiré et ce qui restera.
 3. « Fermer le forum et créer la sauvegarde ».
-4. Taper la phrase demandée et le mot de passe du compte, dans l’heure qui suit. « Annuler et rouvrir le forum » reste possible jusque-là.
+4. Choisir de garder ou non les comptes des membres (case cochée au départ), puis taper la phrase demandée et le mot de passe du compte, dans l’heure qui suit. « Annuler et rouvrir le forum » reste possible jusque-là.
 5. Garder la page ouverte jusqu’au message de fin, puis se connecter avec le même nom et le même mot de passe.
 
 ## Ce que fait la remise à zéro
 
 1. **Sauvegarde des tables**, par l’extracteur de phpBB, celui de Maintenance › Sauvegarder. Chaque table est rechargée dans une table provisoire et comparée à l’original (`CHECKSUM TABLE`). La sauvegarde est écrite dans `store/`, là où Maintenance › Restaurer la trouve.
 2. **Construction du nouveau forum** dans des tables provisoires, par les tâches de l’installateur de phpBB. L’ancien forum n’est que lu.
-3. **Échange des tables** en une seule requête : la base de données la fait en entier ou pas du tout.
-4. **Déplacement des fichiers ajoutés** dans `store/boardreset_<date>_<code>/files/`, au même emplacement. Ils ne sont pas effacés : le déplacement ne demande pas de place sur le disque, mais n’en libère pas non plus.
-5. **Suppression des anciennes tables.** Les extensions, les styles et les langues restent en place : ils sont à activer ou à installer de nouveau.
+3. **Copie des comptes des membres**, si la case est cochée, par étapes de quelques secondes.
+4. **Échange des tables** en une seule requête : la base de données la fait en entier ou pas du tout.
+5. **Déplacement des fichiers ajoutés** dans `store/boardreset_<date>_<code>/files/`, au même emplacement. Ils ne sont pas effacés : le déplacement ne demande pas de place sur le disque, mais n’en libère pas non plus.
+6. **Suppression des anciennes tables.** Les extensions, les styles et les langues restent en place : ils sont à activer ou à installer de nouveau.
 
-La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum intact.
+La moindre erreur avant l’étape 4 arrête tout et laisse l’ancien forum intact.
 
 | Retiré | Gardé |
 |---|---|
@@ -35,9 +36,22 @@ La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum int
 | Données et réglages des extensions, des styles et des langues | Leurs fichiers (`ext/`, `styles/`, `language/`) |
 | Règles des extensions bryxfr dans le `.htaccess` | Les autres lignes du `.htaccess`, `config.php` |
 | Cache | Sauvegardes de `store/` |
-| Membres, réglages, permissions | Compte du fondateur (nom, mot de passe, adresse), adresse du forum, cookies, envoi des e-mails |
+| Réglages, permissions, et comptes des membres sans la case | Compte du fondateur (nom, mot de passe, adresse), adresse du forum, cookies, envoi des e-mails |
 
 Le nouveau forum est en anglais, comme phpBB à sa sortie. Le pack français reste dans `language/` : l’installer depuis ACP › Personnaliser › Packs de langue.
+
+## Comptes des membres
+
+Avec la case « Comptes des membres » :
+
+- **Gardé** : nom, mot de passe, adresse e-mail, date d’inscription, choix de confidentialité (e-mails de masse, messages privés, adresse et présence visibles), date de création du forum et date d’inscription du fondateur.
+- **Remis à neuf** : messages à zéro, avatar, signature, profil, groupes, langue, style et fuseau horaire. Les connexions par un service externe (OAuth) sont à refaire.
+- **Droits** : tous redeviennent de simples membres, anciens administrateurs, modérateurs et autres fondateurs compris. Seul le fondateur qui lance la remise à zéro reste administrateur.
+- **Accès retirés** : un compte inactif le reste, les bannissements en cours (compte, adresse e-mail, adresse IP) sont maintenus. Les nouveaux inscrits et les comptes COPPA gardent leur groupe.
+- **Numéros** : chaque membre change de numéro, pour ne pas prendre celui d’un robot du nouveau phpBB. Les liens d’activation déjà envoyés ne marchent plus, une nouvelle demande suffit.
+- Les robots et l’invité ne sont pas copiés : ce sont ceux du nouveau phpBB.
+
+Sans la case, le forum repart avec le seul compte du fondateur, à la date de la remise à zéro.
 
 ## Restaurer l’ancien forum
 

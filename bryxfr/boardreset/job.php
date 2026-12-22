@@ -22,6 +22,7 @@ class job
 	const BACKUP = 'backup';
 	const READY = 'ready';
 	const BUILD = 'build';
+	const MEMBERS = 'members';
 	const SWAP = 'swap';
 	const FILES = 'files';
 	const FINISH = 'finish';
@@ -216,7 +217,7 @@ class job
 	 */
 	public function delete()
 	{
-		if ($this->name === '' || !in_array($this->get('state'), array(self::BACKUP, self::READY, self::BUILD, self::SWAP), true))
+		if ($this->name === '' || !in_array($this->get('state'), array(self::BACKUP, self::READY, self::BUILD, self::MEMBERS, self::SWAP), true))
 		{
 			return;
 		}
