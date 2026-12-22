@@ -16,8 +16,8 @@ use bryxfr\boardreset\exception\step_failed;
  * Files added to the board since its installation. They are moved into the folder of the reset, never erased: a move
  * needs no disk space, cannot stop halfway through a file and never follows a symbolic link.
  *
- * Only the folders in which phpBB, its administrators or its members add files are cleaned. The extensions stay in
- * place: the new board does not know them until they are enabled again.
+ * Only the folders in which phpBB, its administrators or its members add files are cleaned. The extensions, styles and
+ * languages stay in place: the new board does not know them until they are enabled or installed again.
  */
 class files
 {
@@ -43,8 +43,6 @@ class files
 			'xls.gif', 'zip.gif',
 		),
 		'store'						=> array('.htaccess', 'index.htm'),
-		'language'					=> array('en', 'index.htm'),
-		'styles'					=> array('all', 'index.htm', 'prosilver'),
 	);
 
 	/** Name of a database backup made by phpBB, in the store folder. */

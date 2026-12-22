@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.2
+
+- Les fichiers des styles et des langues ajoutés restent aussi en place (décision de Bryx, issue #66). Ils sont à installer de nouveau depuis l’ACP.
+
 ## 1.0.1
 
 - Les fichiers des extensions restent dans `ext/`, celle-ci comprise (demande de Bryx, issue #66). Leurs données et leurs réglages partent toujours avec les tables : elles sont à activer de nouveau sur le nouveau forum.

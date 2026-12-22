@@ -24,7 +24,7 @@ Remet un forum phpBB dans l’état d’une nouvelle installation, après une sa
 2. **Construction du nouveau forum** dans des tables provisoires, par les tâches de l’installateur de phpBB. L’ancien forum n’est que lu.
 3. **Échange des tables** en une seule requête : la base de données la fait en entier ou pas du tout.
 4. **Déplacement des fichiers ajoutés** dans `store/boardreset_<date>_<code>/files/`, au même emplacement. Ils ne sont pas effacés : le déplacement ne demande pas de place sur le disque, mais n’en libère pas non plus.
-5. **Suppression des anciennes tables.** Les extensions restent dans `ext/`, désactivées : le nouveau forum ne les connaît pas encore.
+5. **Suppression des anciennes tables.** Les extensions, les styles et les langues restent en place : ils sont à activer ou à installer de nouveau.
 
 La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum intact.
 
@@ -32,13 +32,12 @@ La moindre erreur avant l’étape 3 arrête tout et laisse l’ancien forum int
 |---|---|
 | Toutes les tables qui portent le préfixe du forum | Tables sans ce préfixe, et tables d’un autre forum dont le préfixe commence de la même façon (`phpbb_` et `phpbb_test_`) |
 | Pièces jointes, avatars, galerie, rangs, émoticônes et icônes ajoutés | Images livrées avec phpBB |
-| Styles et langues ajoutés | `prosilver`, anglais |
-| Données et réglages des extensions | Fichiers de toutes les extensions (`ext/`) |
+| Données et réglages des extensions, des styles et des langues | Leurs fichiers (`ext/`, `styles/`, `language/`) |
 | Règles des extensions bryxfr dans le `.htaccess` | Les autres lignes du `.htaccess`, `config.php` |
 | Cache | Sauvegardes de `store/` |
 | Membres, réglages, permissions | Compte du fondateur (nom, mot de passe, adresse), adresse du forum, cookies, envoi des e-mails |
 
-Le nouveau forum est en anglais, comme phpBB à sa sortie : le pack français est à remettre ensuite.
+Le nouveau forum est en anglais, comme phpBB à sa sortie. Le pack français reste dans `language/` : l’installer depuis ACP › Personnaliser › Packs de langue.
 
 ## Restaurer l’ancien forum
 

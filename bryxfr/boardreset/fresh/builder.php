@@ -259,7 +259,7 @@ class builder
 	}
 
 	/**
-	 * Languages added to the board leave with its files: only English comes with phpBB.
+	 * Languages added to the board keep their files, to be installed again from the ACP: only English comes with phpBB.
 	 *
 	 * @return void
 	 */

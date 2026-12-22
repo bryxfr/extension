@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.71] - 2026-12-22
+
+### Modifié
+Board Reset 1.0.2 laisse aussi en place les fichiers des styles et des langues ajoutés (issue #66).
+
 ## [0.0.70] - 2026-12-22
 
 ### Modifié
