@@ -25,7 +25,6 @@ class v108_page extends v105_pages
 		return array(
 			array('custom', array(array($this, 'remove_former_pages'))),
 			array('custom', array(array($this, 'add_page'))),
-			array('custom', array(array($this, 'sort_modules'))),
 		);
 	}
 

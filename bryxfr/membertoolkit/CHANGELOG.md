@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Catégorie « Bryxfr » de l’administration rangée dans l’ordre choisi par Bryx, au lieu de l’ordre alphabétique (issue #86) : SEO Suite, Menu du site, Panneau d’accueil, Sondages automatiques, Éditeur de thèmes, Remise à zéro du forum, Post Toolkit, Publicités, Corbeille, puis Member Toolkit et Whois. L’ordre ne dépend ni de la langue, ni de l’ordre d’activation.
+- Migration `v105_menu`. À faire après la mise à jour si les extensions sont déjà activées : désactiver puis activer une seule extension bryxfr, qui range toute la catégorie.
+
 ## 1.0.4
 
 - Couleurs plus lisibles (issue #85) : l’initiale d’un membre sans avatar est blanche ou noire selon la couleur de son groupe, les niveaux « Nouveau venu » et « Expert » sont plus foncés, et les icônes des badges à obtenir sont moins pâles.

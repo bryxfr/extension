@@ -4,6 +4,15 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.88] - 2026-12-22
+
+### Ajouté
+- Fichier commun `acp/menu_order.php` : l’ordre des extensions dans le menu de l’administration, à la place du tri alphabétique recopié dans chaque migration (issue #86). `README.md` explique comment placer une nouvelle extension.
+- Le contrôle `shared` de `tools/check.php` vérifie que la liste est la même dans toutes les extensions.
+
+### Modifié
+Menu *Extensions › Bryxfr* dans l’ordre choisi par Bryx (issue #86) : Advertisements 1.0.12, Automatic Polls 1.0.26, Board Reset 1.0.7, Home Panel 1.0.14, Member Toolkit 1.0.5, Post Toolkit 1.1.16, Recycle Bin 1.0.9, SEO Suite 1.0.12, Site Menu 1.0.12, Theme Editor 1.0.16 et Whois 1.0.6.
+
 ## [0.0.87] - 2026-12-22
 
 ### Corrigé

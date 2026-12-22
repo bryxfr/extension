@@ -20,6 +20,7 @@ class shared_files implements check_interface
 {
 	/** Paths of the files in the extensions; an extension may leave out those it does not use */
 	const FILES = array(
+		'acp/menu_order.php',
 		'acp/settings_page.php',
 		'acp/tabs.php',
 		'adm/style/bryxfr_footer.html',
@@ -27,6 +28,11 @@ class shared_files implements check_interface
 		'adm/style/bryxfr_macros.html',
 		'adm/style/bryxfr_page.css',
 		'adm/style/bryxfr_settings.html',
+	);
+
+	/** Files that name several extensions: only their header and their namespace may differ */
+	const FILES_NAMING_EXTENSIONS = array(
+		'acp/menu_order.php',
 	);
 
 	/**
@@ -82,12 +88,13 @@ class shared_files implements check_interface
 			$folder = substr($path, 0, -strlen("/$file"));
 			$name = basename($folder);
 			$manifest = json_decode(file_get_contents("$folder/composer.json"), true);
+			$display_name = $manifest['extra']['display-name'] ?? '';
 
-			$versions[$name] = sha1(str_replace(
-				array_filter(array($manifest['extra']['display-name'] ?? '', $name, strtoupper($name))),
-				'*',
-				file_get_contents($path)
-			));
+			$own_names = in_array($file, self::FILES_NAMING_EXTENSIONS, true)
+				? array(" * $display_name. An extension for", "namespace bryxfr\\$name\\")
+				: array_filter(array($display_name, $name, strtoupper($name)));
+
+			$versions[$name] = sha1(str_replace($own_names, '*', file_get_contents($path)));
 		}
 
 		return $versions;

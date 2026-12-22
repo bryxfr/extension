@@ -45,6 +45,10 @@ Il faut PHP 8.1 ou plus récent et Composer. Au premier lancement, le script
 installe dans `tools/vendor/` les dépendances figées par
 `tools/composer.lock`, dont EPV. Il ne modifie jamais les extensions.
 
+Code de sortie : `0` si rien n’est à corriger (les lignes `notice` sont
+données pour information), `1` s’il y a des erreurs ou des avertissements, `2`
+si le script n’a pas pu fonctionner.
+
 ### Fichiers communs des pages d’administration
 
 Chaque extension a une seule entrée dans *Extensions › Bryxfr* du panneau
@@ -59,14 +63,28 @@ pour que les extensions restent indépendantes les unes des autres :
 | `adm/style/bryxfr_macros.html`  | choix oui/non et boutons d’envoi                         |
 | `adm/style/bryxfr_settings.html`, `acp/settings_page.php` | page faite seulement de réglages |
 | `acp/tabs.php`                  | module à onglets                                         |
+| `acp/menu_order.php`            | ordre des extensions dans le menu                        |
 
 Une modification de l’un de ces fichiers se copie dans toutes les extensions
 qui l’ont : le contrôle `shared` signale un oubli. Dans les fichiers PHP, seul
 le nom de l’extension change.
 
-Code de sortie : `0` si rien n’est à corriger (les lignes `notice` sont
-données pour information), `1` s’il y a des erreurs ou des avertissements, `2`
-si le script n’a pas pu fonctionner.
+### Ordre du menu
+
+L’ordre des extensions dans *Extensions › Bryxfr* est la liste `EXTENSIONS` de
+`acp/menu_order.php`. phpBB garde l’ordre du menu en base : une migration de
+chaque extension (`v…_menu`, `v1_0_26` pour Automatic Polls) range toute la
+catégorie. L’ordre est donc le même quelles que soient les extensions présentes
+et leur ordre d’activation.
+
+- **Nouvelle extension** : copier `acp/menu_order.php` et ajouter une migration
+  comme `bryxfr/whois/migrations/v106_menu.php`, qui dépend de celle qui ajoute
+  la page. Absente de la liste, l’extension se place à la fin, après celles qui
+  y sont, par ordre alphabétique des noms de dossier.
+- **Changer l’ordre** : modifier la liste dans toutes les extensions, et
+  ajouter à chacune une nouvelle migration du même modèle. Sur un forum où
+  elles sont déjà activées, désactiver puis activer une seule d’entre elles
+  suffit.
 
 ## Icônes de Site Menu
 
