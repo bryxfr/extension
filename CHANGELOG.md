@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.59] - 2026-12-22
+
+### Supprimé
+Extensions `bryxfr/contactadmin` (Contact Admin) et `bryxfr/nightmode` (Night Mode), décision de Bryx. homepage 1.0.7, sitemenu 1.0.5 et theme 1.0.7 ne font plus référence à Night Mode (issue #64).
+
 ## [0.0.58] - 2026-12-22
 
 ### Modifié

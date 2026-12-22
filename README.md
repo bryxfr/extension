@@ -14,13 +14,11 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/avatarresize/`    | `bryxfr/avatarresize`    | Avatar Resize     |
 | `bryxfr/badges/`          | `bryxfr/badges`          | Badges and Levels |
 | `bryxfr/bbcodebox/`       | `bryxfr/bbcodebox`       | BBCode Box        |
-| `bryxfr/contactadmin/`    | `bryxfr/contactadmin`    | Contact Admin     |
 | `bryxfr/edithistory/`     | `bryxfr/edithistory`     | Edit History      |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
 | `bryxfr/imagehost/`       | `bryxfr/imagehost`       | Image Hosting     |
 | `bryxfr/memberavatar/`    | `bryxfr/memberavatar`    | Member Avatar     |
 | `bryxfr/mentions/`        | `bryxfr/mentions`        | Mentions          |
-| `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |
 | `bryxfr/postmodels/`      | `bryxfr/postmodels`      | Post Templates    |
 | `bryxfr/reactions/`       | `bryxfr/reactions`       | Reactions         |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |

@@ -1,3 +1,0 @@
-bryxfr_contactadmin_form:
-    path: /contactadmin
-    defaults: { _controller: bryxfr.contactadmin.controller:form }

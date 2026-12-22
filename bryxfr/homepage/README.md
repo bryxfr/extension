@@ -30,7 +30,7 @@ Chaque bloc a une case « Afficher », un ordre et un titre facultatif (titre pa
 - La bannière de bienvenue et la barre de liens occupent toujours toute la largeur.
 - **Blocs côte à côte** : les autres blocs sont rangés deux par ligne et passent l’un sous l’autre sur les petits écrans.
 - **Pleine largeur** : un bloc sous l’autre.
-- Couleurs de prosilver, ou de Night Mode quand il est activé (ses variables CSS sont reprises si elles existent).
+- Couleurs de prosilver.
 
 ## Performances
 

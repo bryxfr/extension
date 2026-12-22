@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.7
+
+- Mentions de Night Mode retirées, l’extension étant supprimée du dépôt. Aucun changement de fonctionnement (issue #64).
+
 ## 1.0.6
 
 - Onglet Images : le champ « Ou adresse » est retiré, une image se remplace par l’envoi d’un fichier ou avec l’éditeur d’image. Les images déjà réglées par leur adresse `https` restent affichées jusqu’à leur remplacement (issue #63).
