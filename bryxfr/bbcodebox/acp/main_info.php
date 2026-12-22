@@ -26,6 +26,16 @@ class main_info
 					'auth'	=> 'ext_bryxfr/bbcodebox && acl_a_bbcode',
 					'cat'	=> array('ACP_CAT_BRYXFR'),
 				),
+				'images'	=> array(
+					'title'	=> 'ACP_BRYXFR_IMAGEHOST_MANAGE',
+					'auth'	=> 'ext_bryxfr/bbcodebox && acl_a_board',
+					'cat'	=> array('ACP_CAT_BRYXFR'),
+				),
+				'models'	=> array(
+					'title'	=> 'ACP_BRYXFR_POSTMODELS_MANAGE',
+					'auth'	=> 'ext_bryxfr/bbcodebox && acl_a_bryxfr_postmodels',
+					'cat'	=> array('ACP_CAT_BRYXFR'),
+				),
 			),
 		);
 	}

@@ -25,4 +25,16 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_BBCB_MANAGE'	=> 'BBCode Box',
 
 	'LOG_BRYXFR_BBCB_SETTINGS'	=> '<strong>Réglages de BBCode Box modifiés</strong>',
+
+	'ACP_BRYXFR_IMAGEHOST_MANAGE'	=> 'Hébergement d’images',
+
+	'LOG_BRYXFR_IMAGEHOST_SETTINGS'	=> '<strong>Réglages de l’hébergement d’images modifiés</strong>',
+	'LOG_BRYXFR_IMAGEHOST_DELETED'	=> '<strong>Images hébergées supprimées</strong><br />» %d',
+
+	'ACP_BRYXFR_POSTMODELS_MANAGE'	=> 'Modèles de messages',
+
+	'LOG_BRYXFR_POSTMODELS_SETTINGS'	=> '<strong>Réglages des modèles de messages modifiés</strong>',
+	'LOG_BRYXFR_POSTMODELS_ADDED'		=> '<strong>Modèle de message ajouté</strong><br />» %s',
+	'LOG_BRYXFR_POSTMODELS_EDITED'		=> '<strong>Modèle de message modifié</strong><br />» %s',
+	'LOG_BRYXFR_POSTMODELS_DELETED'		=> '<strong>Modèle de message supprimé</strong><br />» %s',
 ));

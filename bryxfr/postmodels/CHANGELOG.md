@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.7
+
+- Extension reprise par BBCode Box 1.1.7, avec ses données et ses réglages : elle ne peut plus être activée une fois la reprise faite. Dernière version avant son retrait du dépôt.
+
 ## 1.0.6
 
 - Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).

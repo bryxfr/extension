@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 /**
  * Live preview of the message being written.
  */
-class main
+class main extends base
 {
 	/** @var int Longest text previewed */
 	const MAX_LENGTH = 60000;
@@ -23,14 +23,8 @@ class main
 	/** @var int Previews allowed per member and per minute */
 	const PER_MINUTE = 60;
 
-	/** @var \phpbb\cache\driver\driver_interface */
-	protected $cache;
-
 	/** @var \phpbb\config\config */
 	protected $config;
-
-	/** @var \phpbb\language\language */
-	protected $language;
 
 	/** @var \phpbb\request\request_interface */
 	protected $request;
@@ -73,7 +67,7 @@ class main
 			return $this->error('FORM_INVALID', 400);
 		}
 
-		if ($this->too_fast((int) $this->user->data['user_id']))
+		if ($this->too_fast('_bryxfr_bbcodebox_previews_', (int) $this->user->data['user_id'], self::PER_MINUTE, 60))
 		{
 			return $this->error('BRYXFR_BBCB_PREVIEW_TOO_FAST', 429);
 		}
@@ -87,45 +81,5 @@ class main
 		return new JsonResponse(array(
 			'html'	=> generate_text_for_display($text, $uid, $bitfield, $flags),
 		));
-	}
-
-	/**
-	 * Counts a preview, and tells whether the member asked for too many in the last minute.
-	 *
-	 * @param int $user_id
-	 * @return bool
-	 */
-	protected function too_fast($user_id)
-	{
-		$now = time();
-		$key = '_bryxfr_bbcodebox_previews_' . $user_id;
-		$times = array_filter((array) $this->cache->get($key), function ($time) use ($now) {
-			return $time > $now - 60;
-		});
-
-		if (count($times) >= self::PER_MINUTE)
-		{
-			return true;
-		}
-
-		$times[] = $now;
-		$this->cache->put($key, array_values($times), 60);
-
-		return false;
-	}
-
-	/**
-	 * Error answer, in the shape phpBB's AJAX scripts read.
-	 *
-	 * @param string	$message	Language key
-	 * @param int		$status		HTTP status
-	 * @return JsonResponse
-	 */
-	protected function error($message, $status)
-	{
-		return new JsonResponse(array(
-			'MESSAGE_TITLE'	=> $this->language->lang('INFORMATION'),
-			'MESSAGE_TEXT'	=> $this->language->lang($message),
-		), $status);
 	}
 }

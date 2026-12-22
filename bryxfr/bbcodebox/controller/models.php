@@ -1,0 +1,107 @@
+<?php
+/**
+ *
+ * BBCode Box. An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) Bryx, https://github.com/bryxfr
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace bryxfr\bbcodebox\controller;
+
+use bryxfr\bbcodebox\models\catalog;
+use bryxfr\bbcodebox\models\variables;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
+/**
+ * Gives the text of a template when it is inserted, after checking the same rights as the editor.
+ */
+class models extends base
+{
+	/** @var catalog */
+	protected $catalog;
+
+	/** @var variables */
+	protected $variables;
+
+	/** @var \phpbb\auth\auth */
+	protected $auth;
+
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var \phpbb\request\request_interface */
+	protected $request;
+
+	/**
+	 * Constructor
+	 *
+	 * @param catalog							$catalog
+	 * @param variables							$variables
+	 * @param \phpbb\auth\auth					$auth
+	 * @param \phpbb\config\config				$config
+	 * @param \phpbb\language\language			$language
+	 * @param \phpbb\request\request_interface	$request
+	 */
+	public function __construct(catalog $catalog, variables $variables, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\language\language $language, \phpbb\request\request_interface $request)
+	{
+		$this->catalog = $catalog;
+		$this->variables = $variables;
+		$this->auth = $auth;
+		$this->config = $config;
+		$this->language = $language;
+		$this->request = $request;
+	}
+
+	/**
+	 * Text of a template, with its variables replaced, once the rights of the member are checked again.
+	 *
+	 * @param int $model_id
+	 * @return JsonResponse
+	 */
+	public function content($model_id)
+	{
+		$this->language->add_lang('models', 'bryxfr/bbcodebox');
+
+		$forum_id = $this->request->variable('f', 0);
+
+		if (!$this->config['bryxfr_postmodels_enabled'] || !self::allowed($this->auth, $forum_id))
+		{
+			return $this->error('NOT_AUTHORISED', 403);
+		}
+
+		$visible = $this->catalog->visible($forum_id);
+		$model = isset($visible[(int) $model_id]) ? $this->catalog->get($model_id) : null;
+
+		if ($model === null)
+		{
+			return $this->error('BRYXFR_POSTMODELS_NOT_FOUND', 404);
+		}
+
+		$values = $this->variables->values($forum_id, $this->request->variable('t', 0), $this->request->variable('p', 0), $this->request->variable('u', 0));
+		$text = strtr($model['model_content'], $values);
+
+		return new JsonResponse(array(
+			'title'		=> htmlspecialchars_decode($model['model_title'], ENT_COMPAT),
+			'content'	=> htmlspecialchars_decode($text, ENT_COMPAT),
+		));
+	}
+
+	/**
+	 * Whether the current user may insert templates in this forum, or in private messages for forum 0.
+	 *
+	 * @param \phpbb\auth\auth	$auth
+	 * @param int				$forum_id
+	 * @return bool
+	 */
+	public static function allowed(\phpbb\auth\auth $auth, $forum_id)
+	{
+		if ($forum_id)
+		{
+			return $auth->acl_get('f_read', (int) $forum_id) && $auth->acl_get('f_bryxfr_postmodels', (int) $forum_id);
+		}
+
+		return $auth->acl_get('u_sendpm') && $auth->acl_get('u_bryxfr_postmodels_pm');
+	}
+}

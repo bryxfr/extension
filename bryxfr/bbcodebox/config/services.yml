@@ -35,3 +35,131 @@ services:
             - '%core.php_ext%'
         tags:
             - { name: event.listener }
+
+    bryxfr.bbcodebox.images.library:
+        class: bryxfr\bbcodebox\images\library
+        arguments:
+            - '@dbal.conn'
+            - '%core.root_path%'
+            - '%core.table_prefix%'
+
+    bryxfr.bbcodebox.images.processor:
+        class: bryxfr\bbcodebox\images\processor
+
+    bryxfr.bbcodebox.images.controller:
+        class: bryxfr\bbcodebox\controller\images
+        arguments:
+            - '@bryxfr.bbcodebox.images.library'
+            - '@bryxfr.bbcodebox.images.processor'
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@pagination'
+            - '@request'
+            - '@template'
+            - '@user'
+
+    bryxfr.bbcodebox.images.listener:
+        class: bryxfr\bbcodebox\event\images_listener
+        arguments:
+            - '@bryxfr.bbcodebox.images.library'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.bbcodebox.mentions.parser:
+        class: bryxfr\bbcodebox\mentions\parser
+        arguments:
+            - '@dbal.conn'
+
+    bryxfr.bbcodebox.mentions.notifier:
+        class: bryxfr\bbcodebox\mentions\notifier
+        arguments:
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@notification_manager'
+            - '@user'
+
+    bryxfr.bbcodebox.mentions.controller:
+        class: bryxfr\bbcodebox\controller\mentions
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@request'
+            - '@user'
+
+    bryxfr.bbcodebox.mentions.listener:
+        class: bryxfr\bbcodebox\event\mentions_listener
+        arguments:
+            - '@bryxfr.bbcodebox.mentions.parser'
+            - '@bryxfr.bbcodebox.mentions.notifier'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@path_helper'
+            - '@template'
+            - '%core.php_ext%'
+        tags:
+            - { name: event.listener }
+
+    bryxfr.bbcodebox.notification.type.mention:
+        class: bryxfr\bbcodebox\notification\type\mention
+        shared: false
+        parent: notification.type.post
+        tags:
+            - { name: notification.type }
+
+    bryxfr.bbcodebox.models.catalog:
+        class: bryxfr\bbcodebox\models\catalog
+        arguments:
+            - '@auth'
+            - '@cache.driver'
+            - '@dbal.conn'
+            - '@user'
+            - '%core.table_prefix%'
+
+    bryxfr.bbcodebox.models.variables:
+        class: bryxfr\bbcodebox\models\variables
+        arguments:
+            - '@auth'
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@user'
+            - '%core.php_ext%'
+
+    bryxfr.bbcodebox.models.controller:
+        class: bryxfr\bbcodebox\controller\models
+        arguments:
+            - '@bryxfr.bbcodebox.models.catalog'
+            - '@bryxfr.bbcodebox.models.variables'
+            - '@auth'
+            - '@config'
+            - '@language'
+            - '@request'
+
+    bryxfr.bbcodebox.models.listener:
+        class: bryxfr\bbcodebox\event\models_listener
+        arguments:
+            - '@bryxfr.bbcodebox.models.catalog'
+            - '@auth'
+            - '@config'
+            - '@controller.helper'
+            - '@dbal.conn'
+            - '@language'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

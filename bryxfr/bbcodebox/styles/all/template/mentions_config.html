@@ -1,0 +1,4 @@
+{% if S_BRYXFR_BBCB_MENTIONS %}
+	{% INCLUDEJS '@bryxfr_bbcodebox/mentions.js' %}
+	<div class="bryxfr-mentions-config" hidden data-url="{{ U_BRYXFR_MENTIONS_SEARCH }}" data-min="{{ BRYXFR_MENTIONS_MIN_CHARS }}" data-label="{{ lang('BRYXFR_MENTIONS_LIST')|e('html_attr') }}" data-none="{{ lang('BRYXFR_MENTIONS_NONE')|e('html_attr') }}"></div>
+{% endif %}

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.4
+
+- Extension reprise par BBCode Box 1.1.7, avec ses données et ses réglages : elle ne peut plus être activée une fois la reprise faite. Dernière version avant son retrait du dépôt.
+
 ## 1.0.3
 
 - Correction : la suppression des données retire aussi les e-mails de notification de mention déjà envoyés, que phpBB garde dans sa table `notification_emails`.

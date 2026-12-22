@@ -11,10 +11,13 @@
 namespace bryxfr\bbcodebox;
 
 /**
- * Extension base.
+ * Extension base: enables, disables and purges the notification type of the mentions with the extension.
  */
 class ext extends \phpbb\extension\base
 {
+	/** @var string Notification type of the mentions */
+	const NOTIFICATION_TYPE = 'bryxfr.bbcodebox.notification.type.mention';
+
 	/**
 	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later.
 	 *
@@ -28,7 +31,8 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
-	 * Enable: names of the ACP pages loaded before the migrations add them.
+	 * Enable: names of the ACP pages loaded before the migrations add them. The notifications come last, once the
+	 * migrations gave them their type.
 	 *
 	 * @param mixed $old_state
 	 * @return mixed
@@ -37,17 +41,49 @@ class ext extends \phpbb\extension\base
 	{
 		$this->load_page_names();
 
-		return parent::enable_step($old_state);
+		$state = parent::enable_step($old_state);
+
+		if ($state === false)
+		{
+			$this->container->get('notification_manager')->enable_notifications(self::NOTIFICATION_TYPE);
+		}
+
+		return $state;
 	}
 
 	/**
-	 * Purges the cache of the board once the data is removed: what the extension kept there goes with the rest.
+	 * Disable: phpBB must not look for a notification type that is no longer there.
+	 *
+	 * @param mixed $old_state
+	 * @return mixed
+	 */
+	public function disable_step($old_state)
+	{
+		if ($old_state === false)
+		{
+			$this->container->get('notification_manager')->disable_notifications(self::NOTIFICATION_TYPE);
+
+			return 'notification';
+		}
+
+		return parent::disable_step($old_state);
+	}
+
+	/**
+	 * Removes the notifications of the mentions, then the data, then what the extension kept in the cache of the board.
 	 *
 	 * @param mixed $old_state
 	 * @return mixed
 	 */
 	public function purge_step($old_state)
 	{
+		if ($old_state === false)
+		{
+			$this->purge_notifications();
+
+			return 'notification';
+		}
+
 		$this->load_page_names();
 
 		$state = parent::purge_step($old_state);
@@ -58,6 +94,38 @@ class ext extends \phpbb\extension\base
 		}
 
 		return $state;
+	}
+
+	/**
+	 * Notifications of the mentions, with the e-mails already sent and the choices of the members, which phpBB keeps.
+	 *
+	 * @return void
+	 */
+	protected function purge_notifications()
+	{
+		$db = $this->container->get('dbal.conn');
+		$table_prefix = $this->container->getParameter('core.table_prefix');
+
+		// Only the ID of the type tells its e-mails apart
+		$sql = 'SELECT notification_type_id
+			FROM ' . $table_prefix . "notification_types
+			WHERE notification_type_name = '" . $db->sql_escape(self::NOTIFICATION_TYPE) . "'";
+		$result = $db->sql_query($sql);
+		$type_id = (int) $db->sql_fetchfield('notification_type_id');
+		$db->sql_freeresult($result);
+
+		if ($type_id)
+		{
+			$sql = 'DELETE FROM ' . $table_prefix . 'notification_emails
+				WHERE notification_type_id = ' . (int) $type_id;
+			$db->sql_query($sql);
+		}
+
+		$this->container->get('notification_manager')->purge_notifications(self::NOTIFICATION_TYPE);
+
+		$sql = 'DELETE FROM ' . $table_prefix . "user_notifications
+			WHERE item_type = '" . $db->sql_escape(self::NOTIFICATION_TYPE) . "'";
+		$db->sql_query($sql);
 	}
 
 	/**

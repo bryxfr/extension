@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.62] - 2026-12-22
+
+### Modifié
+bbcodebox 1.1.7 reprend les fonctions et les données de imagehost 1.0.6, mentions 1.0.4 et postmodels 1.0.7, dont les dossiers seront retirés une fois la reprise faite sur le forum en ligne : désactiver puis activer BBCode Box dans l’ACP (issue #68).
+
 ## [0.0.61] - 2026-12-22
 
 ### Modifié

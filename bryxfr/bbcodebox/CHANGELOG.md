@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.1.7
+
+- BBCode Box reprend les extensions Image Hosting 1.0.6 (images hébergées), Mentions 1.0.4 et Post Templates 1.0.7 (modèles de messages), avec toutes leurs fonctions (issue #68).
+- Données conservées : images et leurs adresses, modèles, réglages, permissions, notifications et préférences des membres. Les anciennes extensions sont retirées de la liste des extensions installées et ne peuvent plus être activées.
+- À faire après la mise à jour : désactiver puis activer BBCode Box dans l’ACP. D’ici là, les anciennes extensions continuent de fonctionner.
+- Pages « Hébergement d’images » et « Modèles de messages » sous « BBCode Box » dans l’ACP.
+- Sans l’extension GD de PHP, l’envoi d’images est coupé et l’ACP le signale ; le reste fonctionne.
+- Code commun aux contrôleurs regroupé : réponses d’erreur et limite de demandes rapprochées.
+- Suppression des données étendue aux données reprises, images comprises.
+- Migrations `v117_images`, `v117_models`, `v117_models_forums`, `v117_mentions` et `v117_merge`.
+
 ## 1.1.6
 
 - Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).

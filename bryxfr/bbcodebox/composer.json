@@ -1,9 +1,9 @@
 {
     "name": "bryxfr/bbcodebox",
     "type": "phpbb-extension",
-    "description": "Adds BBCodes missing from phpBB, safe by design, with per BBCode and per group settings, a richer editor toolbar, a live preview and content hidden from guests and bots.",
+    "description": "Adds BBCodes missing from phpBB, safe by design, with per BBCode and per group settings, a visual editor, a live preview and content hidden from guests and bots. Also hosts the images of members, links @name mentions with a notification and offers ready-made post templates.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.1.6",
+    "version": "1.1.7",
     "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [
@@ -13,6 +13,9 @@
     ],
     "require": {
         "php": ">=7.2.0"
+    },
+    "suggest": {
+        "ext-gd": "Needed to send images from the editor"
     },
     "extra": {
         "display-name": "BBCode Box",
