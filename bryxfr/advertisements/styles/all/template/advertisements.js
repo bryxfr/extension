@@ -5,7 +5,11 @@
  * comes once the visitor agreed to storage on the device (purpose 1) for Google (vendor 755), or when the visitor
  * is not concerned by the GDPR. When the agreement is taken back, no new advertisement is asked for. Each unit has
  * a fixed place, so the page does not move; units below the top of the page are asked for when they come near the
- * screen. When the AdSense script is blocked, the optional notice asks to allow advertisements.
+ * screen.
+ *
+ * When the browser refuses a script of Google or the image of an advertisement, its place is hidden and the event
+ * "bryxfr-support" is sent to the page, for the message of support.js. A slow, cut or failing connection and a missing
+ * file are not refusals: the file is asked for once more before anything is decided.
  *
  * When the board counts them, a view of an image advertisement is sent once half of it was on screen, without
  * cookie: nothing about the visitor is sent.
@@ -22,10 +26,92 @@
 	/** Google, in the list of vendors of the TCF */
 	var GOOGLE = 755;
 
-	/** Days the closed notice stays away */
-	var WEEK = 7 * 24 * 3600 * 1000;
+	/** Milliseconds before a file that failed is asked for once more */
+	var RETRY = 2500;
 
-	var NOTICE_KEY = 'bryxfr_ads_notice';
+	/** Whether the visitor is leaving the page, which cuts its requests */
+	var leaving = false;
+
+	/**
+	 * Tells whether the browser refuses a file that did not load. A refused request fails at once whatever its answer
+	 * would be, while a server error or a missing file is an answer.
+	 *
+	 * @param {string} url
+	 * @param {Function} refused
+	 * @param {Function} answered
+	 * @return {void}
+	 */
+	function askAgain(url, refused, answered) {
+		window.setTimeout(function() {
+			if (!window.fetch || navigator.onLine === false) {
+				return;
+			}
+
+			fetch(url, { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).then(answered, function() {
+				if (!leaving && navigator.onLine !== false) {
+					refused();
+				}
+			});
+		}, RETRY);
+	}
+
+	/**
+	 * Hides the place of a blocked advertisement, without leaving a gap in the page.
+	 *
+	 * @param {Element} block
+	 * @return {void}
+	 */
+	function hide(block) {
+		(block.closest('.bryxfr-ads-row') || block).classList.add('bryxfr-ads-blocked');
+	}
+
+	/**
+	 * Tells the page that advertisements are blocked.
+	 *
+	 * @return {void}
+	 */
+	function tellBlocked() {
+		document.dispatchEvent(new CustomEvent('bryxfr-support'));
+	}
+
+	/**
+	 * Looks for the image advertisements that the browser refuses to load, or hides inside a place that shows.
+	 *
+	 * @return {void}
+	 */
+	function watchImages() {
+		Array.prototype.forEach.call(document.querySelectorAll('.bryxfr-ads-image'), function(image) {
+			var block = image.closest('.bryxfr-ads');
+			var asked = false;
+
+			function blocked() {
+				hide(block);
+				tellBlocked();
+			}
+
+			function failed() {
+				if (!asked) {
+					asked = true;
+					askAgain(image.currentSrc || image.src, blocked, function() {
+						asked = false;
+					});
+				}
+			}
+
+			image.addEventListener('error', failed);
+
+			// It may have failed before this script
+			if (image.complete && !image.naturalWidth) {
+				failed();
+			}
+
+			window.setTimeout(function() {
+				if (block.getClientRects().length && !image.getClientRects().length) {
+					blocked();
+				}
+			}, RETRY);
+		});
+	}
 
 	/**
 	 * Sends the view of each image advertisement once half of it was on screen.
@@ -66,38 +152,6 @@
 	}
 
 	/**
-	 * Shows the notice asking to allow advertisements, unless it was closed in the last week.
-	 *
-	 * @return {void}
-	 */
-	function showNotice() {
-		var notice = document.getElementById('bryxfr-ads-notice');
-
-		if (!notice || config.getAttribute('data-adblock') !== '1') {
-			return;
-		}
-
-		try {
-			if (Date.now() - Number(window.localStorage.getItem(NOTICE_KEY) || 0) < WEEK) {
-				return;
-			}
-		} catch (e) {
-			// No storage: the notice shows
-		}
-
-		notice.hidden = false;
-		notice.querySelector('.bryxfr-ads-close').addEventListener('click', function() {
-			notice.hidden = true;
-
-			try {
-				window.localStorage.setItem(NOTICE_KEY, String(Date.now()));
-			} catch (e) {
-				// No storage: the notice comes back on the next page
-			}
-		});
-	}
-
-	/**
 	 * AdSense units of the page, asked for once the visitor agreed.
 	 *
 	 * @return {void}
@@ -116,32 +170,60 @@
 		}
 
 		var allowed = false;
-		var blocked = false;
+		var stopped = false;
 		var loaded = false;
 		var listening = false;
 
 		window.adsbygoogle = window.adsbygoogle || [];
 		window.adsbygoogle.pauseAdRequests = 1;
 
-		/** Loads the AdSense script, once */
-		function load() {
-			if (loaded) {
-				return;
-			}
+		/** Gives up the units of the page: their places stay empty */
+		function stop() {
+			stopped = true;
+			window.adsbygoogle.pauseAdRequests = 1;
+			render();
+		}
 
-			loaded = true;
-
+		/**
+		 * Adds a script of Google to the page. After a failure it is tried once more, unless the browser refuses it.
+		 *
+		 * @param {string} url
+		 * @param {boolean} anonymous Whether it is asked for without cookies
+		 * @param {boolean} last Whether it already failed once
+		 */
+		function addScript(url, anonymous, last) {
 			var script = document.createElement('script');
 			script.async = true;
-			script.crossOrigin = 'anonymous';
-			script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client);
+			script.src = url;
+
+			if (anonymous) {
+				script.crossOrigin = 'anonymous';
+			}
+
 			script.addEventListener('error', function() {
-				blocked = true;
-				window.adsbygoogle.pauseAdRequests = 1;
-				render();
-				showNotice();
+				if (last) {
+					stop();
+					return;
+				}
+
+				askAgain(url, function() {
+					stop();
+					blocks.forEach(hide);
+					tellBlocked();
+				}, function() {
+					addScript(url, anonymous, true);
+				});
 			});
+
 			document.head.appendChild(script);
+		}
+
+		/** Loads the AdSense script, once */
+		function load() {
+			if (!loaded) {
+				loaded = true;
+				addScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client), true, false);
+			}
 		}
 
 		/** Loads the consent message of Google alone, without any advertising script */
@@ -150,10 +232,7 @@
 				return;
 			}
 
-			var script = document.createElement('script');
-			script.async = true;
-			script.src = 'https://fundingchoicesmessages.google.com/i/' + client.replace(/^ca-/, '') + '?ers=1';
-			document.head.appendChild(script);
+			addScript('https://fundingchoicesmessages.google.com/i/' + client.replace(/^ca-/, '') + '?ers=1', false, false);
 
 			// Hidden frame the consent message of Google looks for
 			var frame = document.createElement('iframe');
@@ -169,7 +248,7 @@
 		function render() {
 			blocks.forEach(function(block) {
 				var unit = block.querySelector('.bryxfr-ads-unit');
-				var shown = allowed && !blocked && unit.getAttribute('data-ad-status') !== 'unfilled';
+				var shown = allowed && !stopped && unit.getAttribute('data-ad-status') !== 'unfilled';
 
 				block.classList.toggle('bryxfr-ads-shown', shown);
 
@@ -208,7 +287,7 @@
 				&& data.tcString && data.purpose && data.purpose.consents && data.purpose.consents[1] === true
 				&& data.vendor && data.vendor.consents && data.vendor.consents[GOOGLE] === true)));
 
-			window.adsbygoogle.pauseAdRequests = (allowed && !blocked) ? 0 : 1;
+			window.adsbygoogle.pauseAdRequests = (allowed && !stopped) ? 0 : 1;
 
 			if (allowed) {
 				load();
@@ -276,6 +355,11 @@
 		window.addEventListener('resize', render);
 	}
 
+	window.addEventListener('pagehide', function() {
+		leaving = true;
+	});
+
 	countViews();
+	watchImages();
 	adsense();
 })();

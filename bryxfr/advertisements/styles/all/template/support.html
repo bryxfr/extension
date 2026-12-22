@@ -1,0 +1,9 @@
+{# Filled by support.js when the advertisements are blocked. Before that, the message is not part of the page: search engines and screen readers do not meet it. #}
+<div id="bryxfr-support" class="bryxfr-support" role="status" tabindex="-1"{% if BRYXFR_SUPPORT.ADSENSE %} data-adsense="1"{% endif %}{% if BRYXFR_SUPPORT.PREVIEW %} data-preview="1"{% endif %}></div>
+<template id="bryxfr-support-message">
+	<div class="bryxfr-support-box">
+		<span class="bryxfr-support-icon" aria-hidden="true"><i class="icon fa-heart fa-fw"></i></span>
+		<p class="bryxfr-support-text"><span class="bryxfr-support-words">{{ BRYXFR_SUPPORT.TEXT }}</span> <a href="{{ U_PRIVACY ~ BRYXFR_SUPPORT.ANCHOR }}">{{ lang('BRYXFR_ADS_WHY') }}</a></p>
+		<button type="button" class="bryxfr-support-close" title="{{ lang('BRYXFR_ADS_CLOSE') }}"><i class="icon fa-times fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BRYXFR_ADS_CLOSE') }}</span></button>
+	</div>
+</template>

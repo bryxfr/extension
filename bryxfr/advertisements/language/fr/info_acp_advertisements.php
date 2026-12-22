@@ -23,6 +23,9 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_ADVERTISEMENTS'				=> 'Publicités',
 	'ACP_BRYXFR_ADVERTISEMENTS_SETTINGS'	=> 'Publicités',
+	'ACP_BRYXFR_ADVERTISEMENTS_DISPLAY'		=> 'Affichage',
+	'ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS'	=> 'Bloqueurs de publicité',
+	'LOG_BRYXFR_ADVERTISEMENTS_BLOCKERS'	=> '<strong>Modification des paramètres des bloqueurs de publicité</strong>',
 	'LOG_BRYXFR_ADVERTISEMENTS_SETTINGS'	=> '<strong>Modification des paramètres des publicités</strong>',
 	'LOG_BRYXFR_ADVERTISEMENTS_STATS_RESET'	=> '<strong>Remise à zéro des compteurs des publicités</strong>',
 ));

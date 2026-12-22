@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.100] - 2026-12-22
+
+### Ajouté
+- Advertisements 1.0.15 : onglet « Bloqueurs de publicité », bandeau aux visiteurs qui bloquent la publicité et partie « Publicité » de la politique de confidentialité (demande de Bryx, issue #95).
+
 ## [0.0.99] - 2026-12-22
 
 ### Modifié

@@ -10,13 +10,15 @@
 
 namespace bryxfr\advertisements\event;
 
+use bryxfr\advertisements\blockers;
 use bryxfr\advertisements\images;
 use bryxfr\advertisements\slots;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
  * Puts the advertisements of the current page in the template, never on login pages, in AJAX answers or in
- * printed topics, and never to the members or groups the administrator keeps them from.
+ * printed topics, and never to the members or groups the administrator keeps them from. The same visitors may see the
+ * message about ad blockers, on every page.
  */
 class listener implements EventSubscriberInterface
 {
@@ -44,6 +46,12 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var blockers|null */
+	protected $blockers;
+
+	/** @var \phpbb\auth\auth|null */
+	protected $auth;
+
 	/** @var bool Whether the page is a login form */
 	protected $login = false;
 
@@ -53,6 +61,9 @@ class listener implements EventSubscriberInterface
 	/**
 	 * Constructor
 	 *
+	 * The last arguments may be missing: between the copy of the files and the purge of the cache, phpBB still
+	 * creates this listener with the arguments of the former version.
+	 *
 	 * @param slots								$slots
 	 * @param \phpbb\config\config				$config
 	 * @param \phpbb\controller\helper			$helper
@@ -61,8 +72,10 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\request\request_interface	$request
 	 * @param \phpbb\template\template			$template
 	 * @param \phpbb\user						$user
+	 * @param blockers|null						$blockers
+	 * @param \phpbb\auth\auth|null				$auth
 	 */
-	public function __construct(slots $slots, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user)
+	public function __construct(slots $slots, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\db\driver\driver_interface $db, \phpbb\language\language $language, \phpbb\request\request_interface $request, \phpbb\template\template $template, \phpbb\user $user, ?blockers $blockers = null, ?\phpbb\auth\auth $auth = null)
 	{
 		$this->slots = $slots;
 		$this->config = $config;
@@ -72,6 +85,8 @@ class listener implements EventSubscriberInterface
 		$this->request = $request;
 		$this->template = $template;
 		$this->user = $user;
+		$this->blockers = $blockers;
+		$this->auth = $auth;
 	}
 
 	/**
@@ -130,19 +145,42 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Advertisements of the page.
+	 * Advertisements of the page, message about ad blockers and part of the privacy policy.
 	 *
 	 * @return void
 	 */
 	public function show_advertisements()
 	{
-		$page = $this->page;
+		$message = $this->blockers && $this->blockers->is_enabled();
 
-		if (!$this->visible($page))
+		if (($this->page !== '' || $message) && $this->visible())
 		{
-			return;
+			if ($this->page !== '')
+			{
+				$this->show_places($this->page);
+			}
+
+			if ($message)
+			{
+				$this->show_message();
+			}
 		}
 
+		if ($this->blockers)
+		{
+			$this->show_preview();
+			$this->show_explanations();
+		}
+	}
+
+	/**
+	 * Advertisements of the places of a page.
+	 *
+	 * @param string $page index, viewforum or viewtopic
+	 * @return void
+	 */
+	protected function show_places($page)
+	{
 		$client = (string) $this->config[slots::CONFIG_PREFIX . 'client'];
 		$stats = !empty($this->config[slots::CONFIG_PREFIX . 'stats']);
 		$ads = array();
@@ -155,12 +193,12 @@ class listener implements EventSubscriberInterface
 				continue;
 			}
 
-			if ($slot['source'] === 'adsense' && slots::valid_client($client) && slots::valid_unit($slot['unit']))
+			if (slots::is_adsense($slot, $client))
 			{
 				$ads[$place] = array('SOURCE' => 'adsense', 'UNIT' => $slot['unit']);
 				$adsense = true;
 			}
-			else if ($slot['source'] === 'image' && $slot['desktop'] !== '')
+			else if (slots::is_image($slot))
 			{
 				// Counted, the click goes through the board, which then goes to the link
 				$ads[$place] = array(
@@ -185,19 +223,66 @@ class listener implements EventSubscriberInterface
 			'BRYXFR_ADS'				=> $ads,
 			'BRYXFR_ADS_CLIENT'			=> $adsense ? $client : '',
 			'BRYXFR_ADS_LIST_EVERY'		=> max(1, (int) $this->config[slots::CONFIG_PREFIX . 'list_every']),
-			'S_BRYXFR_ADS_ADBLOCK'		=> $adsense && !empty($this->config[slots::CONFIG_PREFIX . 'adblock']),
 		));
 	}
 
 	/**
-	 * Whether the current user sees advertisements on the page.
+	 * Message about ad blockers, on every page: never for the bots, nor on a board without advertisements.
 	 *
-	 * @param string $page index, viewforum, viewtopic, or empty for the other pages
+	 * @return void
+	 */
+	protected function show_message()
+	{
+		if (!empty($this->user->data['is_bot']) || !$this->blockers->has_advertisements())
+		{
+			return;
+		}
+
+		if (empty($this->user->data['is_registered']) || $this->blockers->is_for_members())
+		{
+			$this->template->assign_var('BRYXFR_SUPPORT', $this->blockers->message(false));
+		}
+	}
+
+	/**
+	 * Message about ad blockers, opened from the ACP by an administrator who wants to see it.
+	 *
+	 * @return void
+	 */
+	protected function show_preview()
+	{
+		if ($this->auth && $this->request->variable(blockers::PREVIEW, 0) && $this->auth->acl_get('a_board'))
+		{
+			$this->template->assign_var('BRYXFR_SUPPORT', $this->blockers->message(true));
+		}
+	}
+
+	/**
+	 * Part about advertising of the privacy policy of the board.
+	 *
+	 * @return void
+	 */
+	protected function show_explanations()
+	{
+		if (strpos((string) $this->user->page['page_name'], 'ucp.') !== 0 || $this->request->variable('mode', '') !== 'privacy')
+		{
+			return;
+		}
+
+		if ($this->blockers->is_explained() && $this->blockers->has_advertisements())
+		{
+			$this->template->assign_var('BRYXFR_ADS_PRIVACY', $this->blockers->explanations());
+		}
+	}
+
+	/**
+	 * Whether the current user sees advertisements on this kind of page.
+	 *
 	 * @return bool
 	 */
-	protected function visible($page)
+	protected function visible()
 	{
-		if ($page === '' || $this->login || empty($this->config[slots::CONFIG_PREFIX . 'enabled']))
+		if ($this->login || empty($this->config[slots::CONFIG_PREFIX . 'enabled']))
 		{
 			return false;
 		}
@@ -213,9 +298,12 @@ class listener implements EventSubscriberInterface
 		}
 
 		$groups = array_filter(array_map('intval', explode(',', (string) $this->config[slots::CONFIG_PREFIX . 'hide_groups'])));
-		if (!$groups)
+		$hidden = in_array((int) $this->user->data['group_id'], $groups, true);
+
+		// A guest or a bot has only one group, the one of its account
+		if (!$groups || $hidden || empty($this->user->data['is_registered']))
 		{
-			return true;
+			return !$hidden;
 		}
 
 		$sql = 'SELECT group_id

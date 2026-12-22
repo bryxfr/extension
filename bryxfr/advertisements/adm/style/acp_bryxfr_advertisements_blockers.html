@@ -1,0 +1,43 @@
+{% import '@bryxfr_advertisements/bryxfr_macros.html' as form %}
+{% include '@bryxfr_advertisements/bryxfr_header.html' with {'extension': 'advertisements', 'title': lang('ACP_BRYXFR_ADVERTISEMENTS'), 'intro': lang('ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_EXPLAIN'), 'error': BRYXFR_ADS_ERRORS} %}
+
+{% if S_BRYXFR_ADS_NONE %}<div class="errorbox"><p>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_NONE') }}</p></div>{% endif %}
+
+<form id="bryxfr_advertisements_blockers" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_MESSAGE') }}</legend>
+		<dl>
+			<dt><label for="adblock">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK') ~ lang('COLON') }}</label><br /><span id="adblock_explain">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN') }}</span></dt>
+			<dd>{{ form.yes_no('adblock', BRYXFR_ADS_ADBLOCK, 'adblock_explain') }}</dd>
+		</dl>
+		<dl>
+			<dt><label for="adblock_members">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_MEMBERS') ~ lang('COLON') }}</label><br /><span id="adblock_members_explain">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_MEMBERS_EXPLAIN') }}</span></dt>
+			<dd>{{ form.yes_no('adblock_members', BRYXFR_ADS_MEMBERS, 'adblock_members_explain') }}</dd>
+		</dl>
+		<dl>
+			<dt><label for="message">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MESSAGE') ~ lang('COLON') }}</label><br /><span id="message_explain">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_MESSAGE_EXPLAIN', BRYXFR_ADS_MESSAGE_MAX) }}</span></dt>
+			{# phpBB resizes the other text areas when they lose the focus, which moves the button under the first click #}
+			<dd><textarea class="no-auto-resize" name="message" id="message" rows="5" cols="60" maxlength="{{ BRYXFR_ADS_MESSAGE_MAX }}" placeholder="{{ lang('BRYXFR_ADS_ADBLOCK') }}" aria-describedby="message_explain">{{ BRYXFR_ADS_MESSAGE }}</textarea></dd>
+		</dl>
+		<dl>
+			<dt><strong>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PREVIEW') ~ lang('COLON') }}</strong><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PREVIEW_EXPLAIN') }}</span></dt>
+			<dd><a href="{{ U_BRYXFR_ADS_PREVIEW }}" target="_blank" rel="noopener">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PREVIEW_OPEN') }}</a></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PRIVACY') }}</legend>
+		<dl>
+			<dt><label for="privacy">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PRIVACY_SECTION') ~ lang('COLON') }}</label><br /><span id="privacy_explain">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_PRIVACY_SECTION_EXPLAIN') }}</span></dt>
+			<dd>{{ form.yes_no('privacy', BRYXFR_ADS_PRIVACY, 'privacy_explain') }}</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include '@bryxfr_advertisements/bryxfr_footer.html' %}

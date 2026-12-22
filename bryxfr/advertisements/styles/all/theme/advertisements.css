@@ -60,28 +60,14 @@
 	margin: 0;
 }
 
-.bryxfr-ads-notice {
-	position: fixed;
-	z-index: 50;
-	right: 12px;
-	bottom: 12px;
-	max-width: 360px;
-	padding: 10px 14px;
-	border: 1px solid rgba(128, 128, 128, 0.4);
-	border-radius: 6px;
-	background-color: #ffffff;
-	background-color: var(--bryxfr-theme-wrap, Canvas);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-
-.bryxfr-ads-notice p {
-	margin: 0 0 8px;
+/* Place of an advertisement refused by the browser of the visitor */
+.bryxfr-ads-blocked {
+	display: none !important;
 }
 
 @media print {
 	.bryxfr-ads,
-	.bryxfr-ads-row,
-	.bryxfr-ads-notice {
+	.bryxfr-ads-row {
 		display: none !important;
 	}
 }

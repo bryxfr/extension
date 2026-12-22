@@ -1,6 +1,6 @@
 # Advertisements (bryxfr/advertisements)
 
-Affiche des blocs d’annonces Google AdSense ou des publicités image à des emplacements de l’index, des forums et des sujets, avec des options pour les masquer aux membres ou à certains groupes.
+Affiche des blocs d’annonces Google AdSense ou des publicités image à des emplacements de l’index, des forums et des sujets, avec des options pour les masquer aux membres ou à certains groupes, et un message aux visiteurs qui les bloquent.
 
 ## Prérequis
 
@@ -33,7 +33,27 @@ Les publicités ne s’affichent jamais sur les pages de connexion (y compris le
 
 - **Afficher aux membres** : non pour réserver les publicités aux invités.
 - **Masquer pour ces groupes** : les membres d’un groupe choisi ne voient jamais de publicité (le groupe Invités masque aussi les publicités aux invités).
-- **Message aux visiteurs qui bloquent la publicité** (non par défaut) : quand le script AdSense est bloqué, un petit message invite à autoriser la publicité ; fermé, il ne revient pas avant une semaine.
+
+## Bloqueurs de publicité
+
+L’onglet **Bloqueurs de publicité** active un bandeau, désactivé par défaut, en haut de chaque page du forum pour les visiteurs dont le navigateur bloque la publicité. Le forum reste entièrement utilisable.
+
+- **Pour qui** : les invités qui voient les publicités, et les membres si l’option est activée. Jamais les robots, les groupes masqués, les pages de connexion, la version imprimable ni un forum sans publicité.
+- **Message** : texte simple de 500 caractères au maximum, sinon le message par défaut dans la langue du visiteur. Fermé, il ne revient pas avant 7 jours.
+- **Aperçu** : l’accueil du forum avec le message, pour un administrateur seulement (`index.php?bryxfr_support=1`).
+- **Politique de confidentialité** : une partie « Publicité » s’ajoute en bas de la page de phpBB, avec seulement ce que le forum fait (AdSense, images, comptage, bloqueurs). Le lien « Pourquoi de la publicité ? » y mène.
+
+Un bloqueur est reconnu à l’un de ces signes :
+
+| Signe | Pages |
+|---|---|
+| un échantillon qui porte des noms de publicité courants est masqué, alors que le même, avec un nom neutre, ne l’est pas (si le forum utilise AdSense) | toutes |
+| le message de consentement ou le script de Google est refusé | celles qui ont un bloc AdSense |
+| une image publicitaire est refusée ou masquée | celles qui ont une image |
+
+Un fichier qui ne se charge pas est demandé une seconde fois : une connexion lente ou coupée, une erreur du serveur ou un fichier absent ne comptent pas comme un blocage. Le résultat reste dans le navigateur : rien n’est envoyé au forum, et seule l’heure de fermeture du message est conservée, dans le stockage local du navigateur (`bryxfr_ads_notice`).
+
+Les noms de l’échantillon (`support.js`) viennent des listes EasyList et AdGuard. S’ils en disparaissent un jour, les choisir à nouveau dans ces listes.
 
 ## Consentement (RGPD)
 
@@ -56,7 +76,7 @@ Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, e
 
 ## Noms
 
-- Réglages `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every` `bryxfr_advertisements_adblock` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (réglages dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON), pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
+- Réglages `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every`, `bryxfr_advertisements_adblock`, `bryxfr_advertisements_adblock_members`, `bryxfr_advertisements_privacy` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (réglages dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON) et `bryxfr_advertisements_message`, cache `_bryxfr_advertisements`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 
@@ -66,3 +86,5 @@ Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, e
 
 - Les emplacements sont prévus pour prosilver et les styles qui en héritent.
 - Les statistiques des blocs AdSense restent dans le compte AdSense.
+- Un bloqueur qui refuse les adresses sans masquer d’éléments (réglage par défaut d’uBlock Origin Lite, blocage par le réseau) n’est reconnu que sur les pages qui ont un bloc AdSense.
+- Les images hébergées par le forum ne sont presque jamais bloquées : sur un forum sans AdSense, le message est donc rare.

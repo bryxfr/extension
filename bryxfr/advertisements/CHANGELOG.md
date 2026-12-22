@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.15
+
+- Nouvel onglet « Bloqueurs de publicité » (issue #95) : un bandeau en haut de chaque page du forum pour les visiteurs qui bloquent la publicité, à la place du petit message en bas de l’écran. Fermé, il ne revient pas avant 7 jours.
+- Message personnalisable (500 caractères au maximum), affichage aux membres en plus des invités, aperçu sur le forum.
+- Partie « Publicité » ajoutée en bas de la politique de confidentialité selon les paramètres, avec un lien « Pourquoi de la publicité ? » dans le bandeau. Elle se désactive dans l’onglet.
+- Détection plus sûre : un bloqueur qui refuse le message de consentement de Google est maintenant reconnu, alors que rien ne s’affichait. Une connexion lente ou coupée, un fichier absent, un emplacement vide ou un consentement refusé ne déclenchent pas le message.
+- Les emplacements bloqués sont masqués, sans vide dans la page. Une image du forum qui s’affiche malgré un bloqueur reste en place.
+- Le résultat du test reste dans le navigateur. Rien pour les robots, sur les pages de connexion, sur la version imprimable ni sans JavaScript.
+- Emplacements et message gardés dans le cache de phpBB : une requête de moins par page.
+- Après la mise à jour, vider le cache. Migration `v1015`, facultative : le message fonctionne sans elle. Les publicités et les paramètres sont conservés ; un forum qui affichait déjà le message continue de l’afficher aussi aux membres.
+
 ## 1.0.14
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

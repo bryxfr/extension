@@ -1,1 +1,2 @@
+{% if BRYXFR_SUPPORT %}{% include '@bryxfr_advertisements/support.html' %}{% endif %}
 {% if BRYXFR_ADS.top %}{% include '@bryxfr_advertisements/advertisement.html' with {'ad': BRYXFR_ADS.top, 'place': 'top'} %}{% endif %}

@@ -21,5 +21,6 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'BRYXFR_ADS_LABEL'		=> 'Advertisement',
 	'BRYXFR_ADS_ADBLOCK'	=> 'Advertising helps pay for this board. Please consider allowing it here.',
+	'BRYXFR_ADS_WHY'		=> 'Why advertising?',
 	'BRYXFR_ADS_CLOSE'		=> 'Close',
 ));

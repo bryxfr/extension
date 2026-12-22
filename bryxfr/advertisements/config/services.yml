@@ -18,6 +18,14 @@ services:
         class: bryxfr\advertisements\slots
         arguments:
             - '@config_text'
+            - '@cache.driver'
+
+    bryxfr.advertisements.blockers:
+        class: bryxfr\advertisements\blockers
+        arguments:
+            - '@bryxfr.advertisements.slots'
+            - '@config'
+            - '@language'
 
     bryxfr.advertisements.controller:
         class: bryxfr\advertisements\controller\main
@@ -37,5 +45,7 @@ services:
             - '@request'
             - '@template'
             - '@user'
+            - '@bryxfr.advertisements.blockers'
+            - '@auth'
         tags:
             - { name: event.listener }

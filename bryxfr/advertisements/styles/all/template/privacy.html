@@ -1,0 +1,16 @@
+{# Part about advertising of the privacy policy, under the text of phpBB. Neutral id: blockers hide what is named after advertising. #}
+<div class="panel" id="bryxfr-support-why">
+	<div class="inner">
+		<div class="content">
+			<h2>{{ lang('BRYXFR_ADS_PRIVACY') }}</h2>
+			<div class="agreement">
+				{% for title, text in BRYXFR_ADS_PRIVACY %}
+					<strong>{{ title }}</strong><br />
+					{{ text }}
+					{% if not loop.last %}<br /><br />{% endif %}
+
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+</div>

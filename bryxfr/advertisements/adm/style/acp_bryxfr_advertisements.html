@@ -1,5 +1,5 @@
 {% import '@bryxfr_advertisements/bryxfr_macros.html' as form %}
-{% include '@bryxfr_advertisements/bryxfr_header.html' with {'extension': 'advertisements', 'title': lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS'), 'intro': lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'), 'error': BRYXFR_ADS_ERRORS} %}
+{% include '@bryxfr_advertisements/bryxfr_header.html' with {'extension': 'advertisements', 'title': lang('ACP_BRYXFR_ADVERTISEMENTS'), 'intro': lang('ACP_BRYXFR_ADVERTISEMENTS_SETTINGS_EXPLAIN'), 'error': BRYXFR_ADS_ERRORS} %}
 
 <form id="bryxfr_advertisements" method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
 	<fieldset>
@@ -23,10 +23,6 @@
 		<dl>
 			<dt><label for="list_every">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_LIST_EVERY_EXPLAIN') }}</span></dt>
 			<dd><input type="number" name="list_every" id="list_every" min="1" max="50" value="{{ BRYXFR_ADS_LIST_EVERY }}" /></dd>
-		</dl>
-		<dl>
-			<dt><label for="adblock">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN') }}</span></dt>
-			<dd>{{ form.yes_no('adblock', BRYXFR_ADS_ADBLOCK) }}</dd>
 		</dl>
 		<dl>
 			<dt><label for="stats">{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_ADVERTISEMENTS_STATS_EXPLAIN') }}</span></dt>

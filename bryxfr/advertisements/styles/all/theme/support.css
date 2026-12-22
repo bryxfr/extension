@@ -1,0 +1,111 @@
+/* Message shown at the top of the page to the visitors who block the advertisements. Its names are neutral: blockers often
+	hide what is named after advertising. */
+.bryxfr-support:focus {
+	outline: none;
+}
+
+.bryxfr-support-box {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 8px 0;
+	padding: 10px 12px;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-inline-start: 4px solid #105289;
+	border-inline-start-color: var(--bryxfr-theme-link, #105289);
+	border-radius: 6px;
+	background-color: #ffffff;
+	background-color: var(--bryxfr-theme-wrap, #ffffff);
+	color: #536482;
+	color: var(--bryxfr-theme-text, #536482);
+	font-size: 1.1em;
+	line-height: 1.5;
+}
+
+.bryxfr-support-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background-color: #105289;
+	background-color: var(--bryxfr-theme-link, #105289);
+}
+
+.bryxfr-support-icon .icon {
+	margin: 0;
+	padding: 0;
+	color: #ffffff;
+	color: var(--bryxfr-theme-wrap, #ffffff);
+	font-size: 15px;
+}
+
+.bryxfr-support-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 1em;
+	line-height: inherit;
+}
+
+/* The line breaks of the message are kept */
+.bryxfr-support-words {
+	white-space: pre-line;
+}
+
+.bryxfr-support-text a {
+	color: #105289;
+	color: var(--bryxfr-theme-link, #105289);
+	font-weight: bold;
+	text-decoration: underline;
+}
+
+.bryxfr-support-text a:hover {
+	color: #d31141;
+	color: var(--bryxfr-theme-link-hover, #d31141);
+}
+
+.bryxfr-support-close {
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	cursor: pointer;
+}
+
+.bryxfr-support-close:hover {
+	background-color: rgba(128, 128, 128, 0.2);
+}
+
+.bryxfr-support-close:focus-visible {
+	outline: 2px solid #105289;
+	outline-color: var(--bryxfr-theme-link, #105289);
+}
+
+.bryxfr-support-close .icon {
+	margin: 0;
+	padding: 0;
+	color: #536482;
+	color: var(--bryxfr-theme-text, #536482);
+	font-size: 16px;
+}
+
+@media (max-width: 700px) {
+	.bryxfr-support-box {
+		gap: 10px;
+		padding: 8px 10px;
+		font-size: 1em;
+	}
+}
+
+@media print {
+	.bryxfr-support {
+		display: none;
+	}
+}
