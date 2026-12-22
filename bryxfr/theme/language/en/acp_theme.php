@@ -21,7 +21,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	// Themes
 	'ACP_BRYXFR_THEME_THEMES_EXPLAIN'		=> 'A theme customises prosilver and the styles based on it, without changing any of their files. Only one theme is in use at a time. The main theme keeps its name and cannot be deleted. The tabs open the theme in use, and “Edit” opens the theme of its row.',
-	'ACP_BRYXFR_THEME_THEMES_FOUNDERS'		=> 'Only founders can create, rename, duplicate, use or delete themes, as a theme can hold code.',
+	'ACP_BRYXFR_THEME_THEMES_FOUNDERS'		=> 'Only founders can create, import, rename, duplicate, use or delete themes, as a theme can hold code.',
 	'ACP_BRYXFR_THEME_FOUNDERS_ONLY'		=> 'Only founders can do this.',
 	'ACP_BRYXFR_THEME_NOT_FOUND'			=> 'This theme does not exist.',
 	'ACP_BRYXFR_THEME_NAME'					=> 'Name',
@@ -50,6 +50,33 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_DONE_DUPLICATE'		=> 'The theme has been duplicated.',
 	'ACP_BRYXFR_THEME_DONE_USE'				=> 'The theme is now in use.',
 	'ACP_BRYXFR_THEME_DONE_DELETE'			=> 'The theme has been deleted.',
+	'ACP_BRYXFR_THEME_DONE_IMPORT'			=> 'The theme has been imported. Use it to show it on the board.',
+	'ACP_BRYXFR_THEME_DONE_REPLACE'			=> 'The content of the theme has been replaced.',
+
+	// Export and import
+	'ACP_BRYXFR_THEME_EXPORT'				=> 'Export',
+	'ACP_BRYXFR_THEME_EXPORT_TOO_BIG'		=> 'This theme is too heavy to be exported: the file would be over 20 MiB. Make its images lighter, then try again.',
+	'ACP_BRYXFR_THEME_IMPORT'				=> 'Import a theme',
+	'ACP_BRYXFR_THEME_IMPORT_EXPLAIN'		=> 'The “Export” button of a theme saves all its content in a file: colours, font, sizes, images, CSS, JavaScript and templates, with the drafts. Only import files whose origin you know, as their code runs on the board.',
+	'ACP_BRYXFR_THEME_IMPORT_FILE_EXPLAIN'	=> 'A .json file made by “Export”, %s at most.',
+	'ACP_BRYXFR_THEME_IMPORT_TARGET'		=> 'Import into',
+	'ACP_BRYXFR_THEME_IMPORT_TARGET_EXPLAIN'	=> 'A replaced theme keeps its name and loses all its content, after a confirmation.',
+	'ACP_BRYXFR_THEME_IMPORT_NEW'			=> 'A new theme',
+	'ACP_BRYXFR_THEME_IMPORT_REPLACE'		=> 'Replace a theme',
+	'ACP_BRYXFR_THEME_IMPORT_NAME'			=> 'Name of the new theme',
+	'ACP_BRYXFR_THEME_IMPORT_NAME_EXPLAIN'	=> 'If this field is empty, the theme gets the name it had when it was exported.',
+	'ACP_BRYXFR_THEME_IMPORT_SUBMIT'		=> 'Import',
+	'ACP_BRYXFR_THEME_IMPORT_CONFIRM'		=> 'Are you sure you want to replace all the content of the theme “%1$s” with that of the imported theme “%2$s”? The current content, drafts included, will be lost. To keep a copy of it, cancel and export it first.',
+	'ACP_BRYXFR_THEME_IMPORT_CONFIRM_IN_USE'	=> 'Are you sure you want to replace all the content of the theme “%1$s” with that of the imported theme “%2$s”? This theme is in use: the board will change at once. The current content, drafts included, will be lost. To keep a copy of it, cancel and export it first.',
+	'ACP_BRYXFR_THEME_IMPORT_MISSING'		=> 'Choose a file to import.',
+	'ACP_BRYXFR_THEME_IMPORT_TOO_BIG'		=> 'The file is too heavy.',
+	'ACP_BRYXFR_THEME_IMPORT_FAILED'		=> 'The file could not be uploaded or saved.',
+	'ACP_BRYXFR_THEME_IMPORT_EXPIRED'		=> 'The replacement was not confirmed in time. Import the file again.',
+	'ACP_BRYXFR_THEME_IMPORT_INVALID'		=> 'The content of the file is not that of an exported theme, or it is damaged.',
+	'ACP_BRYXFR_THEME_IMPORT_NEWER'			=> 'This file comes from a newer version of the extension. Update the extension, then try again.',
+	'ACP_BRYXFR_THEME_IMPORT_REFUSED'		=> 'The theme has not been imported, because of the element “%1$s”. %2$s',
+	'ACP_BRYXFR_THEME_IMPORT_LEFT_OUT'		=> 'Elements left out, as they do not exist on this board or have no content in the file: %s.',
+	'ACP_BRYXFR_THEME_IMPORT_FAULTY'		=> 'Templates kept as drafts without being published, as they contain an error: %s.',
 
 	// Editor of a theme
 	'ACP_BRYXFR_THEME_EDITING'				=> 'Theme “%s”',

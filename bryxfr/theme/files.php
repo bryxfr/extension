@@ -12,7 +12,8 @@ namespace bryxfr\theme;
 
 /**
  * Files of the extension in files/bryxfr_theme/: images sent by administrators, compiled style
- * sheets and scripts, named after their content, and folders of replaced templates.
+ * sheets and scripts, named after their content, folders of replaced templates, and imported
+ * themes waiting for their confirmation.
  */
 class files
 {
@@ -27,6 +28,12 @@ class files
 
 	/** @var int Largest side of the icon of the browser tab, in pixels */
 	const ICON_MAX_SIDE = 512;
+
+	/** @var int Largest file of an exported theme, in bytes */
+	const THEME_MAX_BYTES = 20971520;
+
+	/** @var int How long an imported theme waits for its confirmation, in seconds */
+	const IMPORT_LIFETIME = 3600;
 
 	/** @var array Accepted image types and the extension they are saved with */
 	const IMAGE_TYPES = array(
@@ -51,6 +58,9 @@ class files
 
 	/** @var string Names of the compiled files */
 	const BUILD_PATTERN = '#^(?:build|look|css|js)-[a-f0-9]+\.(?:css|js)$#';
+
+	/** @var string Names of the imported themes waiting for their confirmation */
+	const IMPORT_PATTERN = '#^import-[a-f0-9]{32}\.json$#';
 
 	/** @var string Names of the folders of templates */
 	const TEMPLATES_PATTERN = '#^(?:templates|tmp)-[a-f0-9]+$#';
@@ -104,6 +114,33 @@ class files
 	}
 
 	/**
+	 * Content of an uploaded file.
+	 *
+	 * @param array		$upload		Entry of $_FILES
+	 * @param int		$max_bytes
+	 * @param string	$message	Start of the language keys of the errors: _TOO_BIG and _FAILED
+	 * @return string
+	 * @throws \InvalidArgumentException
+	 */
+	public function read_upload(array $upload, $max_bytes, $message)
+	{
+		$error = isset($upload['error']) ? (int) $upload['error'] : UPLOAD_ERR_NO_FILE;
+		$size = isset($upload['size']) ? (int) $upload['size'] : 0;
+
+		if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || $size > $max_bytes)
+		{
+			throw new \InvalidArgumentException($message . '_TOO_BIG');
+		}
+
+		if ($error !== UPLOAD_ERR_OK || empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name']))
+		{
+			throw new \InvalidArgumentException($message . '_FAILED');
+		}
+
+		return (string) file_get_contents($upload['tmp_name']);
+	}
+
+	/**
 	 * Saves an uploaded image under a random name.
 	 *
 	 * @param array	$upload		Entry of $_FILES
@@ -113,18 +150,7 @@ class files
 	 */
 	public function store_upload(array $upload, $max_side = self::IMAGE_MAX_SIDE)
 	{
-		$error = isset($upload['error']) ? (int) $upload['error'] : UPLOAD_ERR_NO_FILE;
-		if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE || (int) $upload['size'] > self::IMAGE_MAX_BYTES)
-		{
-			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_TOO_BIG');
-		}
-
-		if ($error !== UPLOAD_ERR_OK || empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name']))
-		{
-			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_FAILED');
-		}
-
-		return $this->store_bytes((string) file_get_contents($upload['tmp_name']), $max_side);
+		return $this->store_bytes($this->read_upload($upload, self::IMAGE_MAX_BYTES, 'ACP_BRYXFR_THEME_IMAGE'), $max_side);
 	}
 
 	/**
@@ -152,14 +178,14 @@ class files
 	}
 
 	/**
-	 * Checks image bytes and saves them as they are.
+	 * Checks the weight, the type and the size of an image.
 	 *
 	 * @param string	$bytes
 	 * @param int		$max_side
-	 * @return array File, width and height
+	 * @return array Width, height and type, as getimagesize() gives them
 	 * @throws \InvalidArgumentException
 	 */
-	protected function store_bytes($bytes, $max_side)
+	public static function check_image($bytes, $max_side = self::IMAGE_MAX_SIDE)
 	{
 		if (strlen($bytes) > self::IMAGE_MAX_BYTES)
 		{
@@ -177,6 +203,20 @@ class files
 			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_SIDE');
 		}
 
+		return $info;
+	}
+
+	/**
+	 * Checks image bytes and saves them as they are, under a random name.
+	 *
+	 * @param string	$bytes
+	 * @param int		$max_side
+	 * @return array File, width and height
+	 * @throws \InvalidArgumentException
+	 */
+	public function store_bytes($bytes, $max_side = self::IMAGE_MAX_SIDE)
+	{
+		$info = self::check_image($bytes, $max_side);
 		$name = 'img-' . bin2hex(random_bytes(10)) . '.' . self::IMAGE_TYPES[$info[2]];
 		if (!$this->write($name, $bytes))
 		{
@@ -184,6 +224,65 @@ class files
 		}
 
 		return array('file' => $name, 'width' => (int) $info[0], 'height' => (int) $info[1]);
+	}
+
+	/**
+	 * Content of a saved image, or null when it is not there.
+	 *
+	 * @param string $name
+	 * @return string|null
+	 */
+	public function read_image($name)
+	{
+		$bytes = preg_match(self::IMAGE_PATTERN, $name) ? @file_get_contents($this->root_path . self::FOLDER . $name) : false;
+
+		return $bytes === false ? null : $bytes;
+	}
+
+	/**
+	 * Keeps an imported theme until the administrator confirms it, and deletes those nobody confirmed.
+	 *
+	 * @param string $content
+	 * @return string Key of the import
+	 * @throws \InvalidArgumentException
+	 */
+	public function keep_import($content)
+	{
+		foreach ($this->names(self::IMPORT_PATTERN) as $name)
+		{
+			if (@filemtime($this->root_path . self::FOLDER . $name) < time() - self::IMPORT_LIFETIME)
+			{
+				@unlink($this->root_path . self::FOLDER . $name);
+			}
+		}
+
+		$key = bin2hex(random_bytes(16));
+		if (!$this->write('import-' . $key . '.json', $content))
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMPORT_FAILED');
+		}
+
+		return $key;
+	}
+
+	/**
+	 * Takes back an imported theme, which is deleted.
+	 *
+	 * @param string $key
+	 * @return string|null
+	 */
+	public function take_import($key)
+	{
+		$name = 'import-' . $key . '.json';
+		if (!preg_match(self::IMPORT_PATTERN, $name))
+		{
+			return null;
+		}
+
+		$content = @file_get_contents($this->root_path . self::FOLDER . $name);
+		@unlink($this->root_path . self::FOLDER . $name);
+
+		return $content === false ? null : $content;
 	}
 
 	/**

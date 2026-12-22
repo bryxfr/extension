@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.93] - 2026-12-22
+
+### Ajouté
+- Theme Editor 1.0.20 : export d’un thème entier dans un fichier, et import dans un nouveau thème ou à la place d’un thème existant (issue #92).
+
 ## [0.0.92] - 2026-12-22
 
 ### Modifié

@@ -12,6 +12,7 @@ namespace bryxfr\theme\admin;
 
 use bryxfr\theme\code;
 use bryxfr\theme\prosilver;
+use bryxfr\theme\store;
 
 /**
  * Templates tab: each template of prosilver can be replaced, with its own draft. A template is
@@ -20,9 +21,6 @@ use bryxfr\theme\prosilver;
  */
 class templates extends base
 {
-	/** @var string Prefix of the resource of a template */
-	const PREFIX = 'template:';
-
 	/**
 	 * {@inheritdoc}
 	 */
@@ -48,7 +46,7 @@ class templates extends base
 
 		if ($name !== '' && $this->request->variable('download', false))
 		{
-			$data = $this->store->get($this->theme['id'], self::PREFIX . $name);
+			$data = $this->store->get($this->theme['id'], store::TEMPLATE . $name);
 			$this->download($name, $this->current($data, $name));
 		}
 
@@ -123,7 +121,7 @@ class templates extends base
 			$this->check_form();
 		}
 
-		$key = self::PREFIX . $name;
+		$key = store::TEMPLATE . $name;
 		$data = $this->store->get($this->theme['id'], $key);
 		if ($data['revision'] !== $revision)
 		{
@@ -219,7 +217,7 @@ class templates extends base
 		foreach ($this->prosilver->templates() as $name => $path)
 		{
 			$counts[prosilver::template_group($name)]++;
-			$data = isset($resources[self::PREFIX . $name]) ? $resources[self::PREFIX . $name] : null;
+			$data = isset($resources[store::TEMPLATE . $name]) ? $resources[store::TEMPLATE . $name] : null;
 
 			if ($data !== null && $data['active'] !== null)
 			{
@@ -249,7 +247,7 @@ class templates extends base
 				continue;
 			}
 
-			$data = isset($resources[self::PREFIX . $name]) ? $resources[self::PREFIX . $name] : null;
+			$data = isset($resources[store::TEMPLATE . $name]) ? $resources[store::TEMPLATE . $name] : null;
 			$url = $this->u_action . '&amp;file=' . rawurlencode($name);
 
 			$this->template->assign_block_vars('bryxfr_templates', array(
@@ -285,7 +283,7 @@ class templates extends base
 	protected function show_file($name, $submitted)
 	{
 		$this->module->tpl_name = 'acp_bryxfr_theme_file';
-		$data = $this->store->get($this->theme['id'], self::PREFIX . $name);
+		$data = $this->store->get($this->theme['id'], store::TEMPLATE . $name);
 		$code = $submitted !== null ? $submitted : $this->current($data, $name);
 		$original = $this->prosilver->original($name);
 

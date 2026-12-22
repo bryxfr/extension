@@ -407,7 +407,7 @@ abstract class base
 			'Cache-Control'				=> 'private, no-store',
 		));
 		$file = basename($name);
-		$fallback = preg_match('#^[\x20-\x7e]+$#', $file) && strpos($file, '%') === false ? $file : 'download.txt';
+		$fallback = preg_match('#^[\x20-\x7e]+$#', $file) && strpos($file, '%') === false ? $file : 'download.' . (pathinfo($file, PATHINFO_EXTENSION) === 'json' ? 'json' : 'txt');
 		$response->headers->set('Content-Disposition', $response->headers->makeDisposition('attachment', $file, $fallback));
 		$response->send();
 

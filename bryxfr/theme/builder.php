@@ -168,9 +168,9 @@ class builder
 		foreach ($resources as $key => $resource)
 		{
 			$code = ($drafts && $resource['draft'] !== null) ? $resource['draft'] : $resource['active'];
-			if (strpos($key, 'template:') === 0 && is_string($code) && $code !== '')
+			if (strpos($key, store::TEMPLATE) === 0 && is_string($code) && $code !== '')
 			{
-				$templates[substr($key, 9)] = $code;
+				$templates[substr($key, strlen(store::TEMPLATE))] = $code;
 			}
 		}
 		$build['templates'] = $this->files->write_templates(array_intersect_key($templates, $this->prosilver->templates()));
@@ -313,6 +313,28 @@ class builder
 		}
 
 		return $css;
+	}
+
+	/**
+	 * Images that a theme can replace: name => path of the original, or an empty path for those that
+	 * prosilver does not have.
+	 *
+	 * @return array
+	 */
+	public function images()
+	{
+		return array(self::BACKGROUND => '', self::ICON => '') + $this->prosilver->images();
+	}
+
+	/**
+	 * Largest side of an image, in pixels.
+	 *
+	 * @param string $name
+	 * @return int
+	 */
+	public static function image_max_side($name)
+	{
+		return $name === self::ICON ? files::ICON_MAX_SIDE : files::IMAGE_MAX_SIDE;
 	}
 
 	/**

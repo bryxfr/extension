@@ -21,7 +21,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	// Themes
 	'ACP_BRYXFR_THEME_THEMES_EXPLAIN'		=> 'Un thème personnalise prosilver et les styles basés sur lui, sans modifier leurs fichiers. Un seul thème est actif à la fois. Le thème principal garde son nom et ne peut pas être supprimé. Les onglets ouvrent le thème actif, et « Modifier » ouvre celui de sa ligne.',
-	'ACP_BRYXFR_THEME_THEMES_FOUNDERS'		=> 'Seuls les fondateurs peuvent créer, renommer, dupliquer, activer ou supprimer des thèmes, car un thème peut contenir du code.',
+	'ACP_BRYXFR_THEME_THEMES_FOUNDERS'		=> 'Seuls les fondateurs peuvent créer, importer, renommer, dupliquer, activer ou supprimer des thèmes, car un thème peut contenir du code.',
 	'ACP_BRYXFR_THEME_FOUNDERS_ONLY'		=> 'Cette action est réservée aux fondateurs.',
 	'ACP_BRYXFR_THEME_NOT_FOUND'			=> 'Ce thème n’existe pas.',
 	'ACP_BRYXFR_THEME_NAME'					=> 'Nom',
@@ -50,6 +50,33 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_DONE_DUPLICATE'		=> 'Le thème a été dupliqué.',
 	'ACP_BRYXFR_THEME_DONE_USE'				=> 'Le thème est maintenant actif.',
 	'ACP_BRYXFR_THEME_DONE_DELETE'			=> 'Le thème a été supprimé.',
+	'ACP_BRYXFR_THEME_DONE_IMPORT'			=> 'Le thème a été importé. Activez-le pour l’afficher sur le forum.',
+	'ACP_BRYXFR_THEME_DONE_REPLACE'			=> 'Le contenu du thème a été remplacé.',
+
+	// Export and import
+	'ACP_BRYXFR_THEME_EXPORT'				=> 'Exporter',
+	'ACP_BRYXFR_THEME_EXPORT_TOO_BIG'		=> 'Ce thème est trop lourd pour être exporté : le fichier dépasserait 20 Mio. Allégez ses images, puis recommencez.',
+	'ACP_BRYXFR_THEME_IMPORT'				=> 'Importer un thème',
+	'ACP_BRYXFR_THEME_IMPORT_EXPLAIN'		=> 'Le bouton « Exporter » d’un thème enregistre tout son contenu dans un fichier : couleurs, police, tailles, images, CSS, JavaScript et templates, brouillons compris. N’importez que des fichiers dont vous connaissez l’origine, car leur code s’exécute sur le forum.',
+	'ACP_BRYXFR_THEME_IMPORT_FILE_EXPLAIN'	=> 'Fichier .json créé par « Exporter », %s au maximum.',
+	'ACP_BRYXFR_THEME_IMPORT_TARGET'		=> 'Importer dans',
+	'ACP_BRYXFR_THEME_IMPORT_TARGET_EXPLAIN'	=> 'Un thème remplacé garde son nom et perd tout son contenu, après une confirmation.',
+	'ACP_BRYXFR_THEME_IMPORT_NEW'			=> 'Un nouveau thème',
+	'ACP_BRYXFR_THEME_IMPORT_REPLACE'		=> 'Remplacer un thème',
+	'ACP_BRYXFR_THEME_IMPORT_NAME'			=> 'Nom du nouveau thème',
+	'ACP_BRYXFR_THEME_IMPORT_NAME_EXPLAIN'	=> 'Si ce champ est vide, le thème reprend le nom qu’il avait à l’export.',
+	'ACP_BRYXFR_THEME_IMPORT_SUBMIT'		=> 'Importer',
+	'ACP_BRYXFR_THEME_IMPORT_CONFIRM'		=> 'Voulez-vous vraiment remplacer tout le contenu du thème « %1$s » par celui du thème importé « %2$s » ? Le contenu actuel, brouillons compris, sera perdu. Pour en garder une copie, annulez et exportez-le d’abord.',
+	'ACP_BRYXFR_THEME_IMPORT_CONFIRM_IN_USE'	=> 'Voulez-vous vraiment remplacer tout le contenu du thème « %1$s » par celui du thème importé « %2$s » ? Ce thème est actif : le forum changera aussitôt. Le contenu actuel, brouillons compris, sera perdu. Pour en garder une copie, annulez et exportez-le d’abord.',
+	'ACP_BRYXFR_THEME_IMPORT_MISSING'		=> 'Choisissez un fichier à importer.',
+	'ACP_BRYXFR_THEME_IMPORT_TOO_BIG'		=> 'Le fichier est trop lourd.',
+	'ACP_BRYXFR_THEME_IMPORT_FAILED'		=> 'Le fichier n’a pas pu être importé ou enregistré.',
+	'ACP_BRYXFR_THEME_IMPORT_EXPIRED'		=> 'Le remplacement n’a pas été confirmé à temps. Importez de nouveau le fichier.',
+	'ACP_BRYXFR_THEME_IMPORT_INVALID'		=> 'Le contenu du fichier n’est pas celui d’un thème exporté, ou il est endommagé.',
+	'ACP_BRYXFR_THEME_IMPORT_NEWER'			=> 'Ce fichier vient d’une version plus récente de l’extension. Mettez l’extension à jour, puis recommencez.',
+	'ACP_BRYXFR_THEME_IMPORT_REFUSED'		=> 'Le thème n’a pas été importé, à cause de l’élément « %1$s ». %2$s',
+	'ACP_BRYXFR_THEME_IMPORT_LEFT_OUT'		=> 'Éléments laissés de côté, car ils n’existent pas sur ce forum ou n’ont pas de contenu dans le fichier : %s.',
+	'ACP_BRYXFR_THEME_IMPORT_FAULTY'		=> 'Templates conservés en brouillon sans être publiés, car ils contiennent une erreur : %s.',
 
 	// Editor of a theme
 	'ACP_BRYXFR_THEME_EDITING'				=> 'Thème « %s »',

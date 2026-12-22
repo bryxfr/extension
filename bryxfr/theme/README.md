@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de couleurs, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de couleurs, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié. Un thème entier s’exporte dans un fichier et s’importe.
 
 ## Prérequis
 
@@ -16,8 +16,18 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Thèmes
 
 - La liste montre chaque thème, celui qui est actif, les brouillons en attente et la date de la dernière publication.
-- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), renommer, dupliquer, activer, supprimer. Le thème principal et le thème actif ne peuvent pas être supprimés ; une suppression demande confirmation.
+- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, supprimer. Le thème principal et le thème actif ne peuvent pas être supprimés ; une suppression demande confirmation.
 - Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), puis les cinq onglets d’un thème, **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
+
+## Export et import
+
+- **Exporter** (chaque ligne de la liste) enregistre tout le thème dans un seul fichier `theme-{nom}-{date}.json` : couleurs, police, tailles, contenu des images, feuilles de style et scripts avec leurs options, templates, versions publiées et brouillons. Il n’y manque que les dates de modification. Le fichier ne contient rien sur le forum lui-même.
+- **Importer un thème**, sous la liste (**fondateurs seulement**) : le fichier devient **un nouveau thème**, avec le nom choisi ou celui qu’il avait à l’export (« (copie) » est ajouté s’il est pris), ou **remplace tout le contenu d’un thème**, y compris le thème principal et le thème actif. Le thème remplacé garde son nom et reste actif ou inactif. Une confirmation est demandée ; si le thème est actif, le forum change aussitôt.
+- Un import n’est pas annulable : pour garder l’ancien contenu, exporter le thème avant de le remplacer.
+- Le fichier est vérifié en entier avant d’écrire quoi que ce soit, avec les mêmes limites que l’éditeur (images, noms, taille et encodage du code, couleurs, options). Au premier contenu incorrect, il est refusé et l’élément est nommé.
+- Un élément inconnu de ce forum (image ou template absent de sa version de prosilver) ou une image sans contenu est laissé de côté et signalé. Un template publié qui contient une erreur est conservé en brouillon.
+- 20 Mio au plus, ou moins si PHP limite davantage les envois (`upload_max_filesize`, `post_max_size`) ; la page indique la limite.
+- N’importer que des fichiers de confiance : le CSS, le JavaScript et les templates s’exécutent sur le forum.
 
 ## Brouillons par ressource
 
@@ -59,6 +69,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs.
+- Un fichier exporté porte un numéro de format (`package::VERSION`), différent de la version de l’extension : l’augmenter seulement si les anciens fichiers ne peuvent plus être lus de la même façon, et continuer à lire les anciens. Pendant la confirmation d’un remplacement, le fichier importé attend dans `files/bryxfr_theme/`, une heure au plus ; il n’est jamais servi aux visiteurs.
 - Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, et le dossier de templates est placé en tête du chemin des templates (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. Les balises `<img>` des templates qui pointent vers une image remplacée sont réécrites à l’affichage. Aucun fichier de phpBB ni du style n’est modifié.
 
 ## Permission
@@ -70,7 +81,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Noms
 
 - Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), réglage `bryxfr_theme_active`, dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
-- Chaque création, renommage, duplication, activation, suppression et publication est inscrite dans le journal d’administration.
+- Chaque création, importation, renommage, duplication, activation, suppression et publication est inscrite dans le journal d’administration.
 
 ## Mise à jour depuis la 1.0.1
 

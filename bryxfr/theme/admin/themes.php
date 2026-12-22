@@ -10,16 +10,33 @@
 
 namespace bryxfr\theme\admin;
 
+use bryxfr\theme\builder;
+use bryxfr\theme\files;
+use bryxfr\theme\package;
 use bryxfr\theme\store;
 
 /**
- * List of the themes. Creating, renaming, duplicating, putting in use and deleting a theme is
- * left to founders, as a theme also holds code. The main theme keeps its name and stays.
+ * List of the themes. Creating, renaming, duplicating, importing, putting in use and deleting a
+ * theme is left to founders, as a theme also holds code. The main theme keeps its name and stays.
  */
 class themes extends base
 {
 	/** @var array Operations on the themes */
-	const OPERATIONS = array('create', 'rename', 'duplicate', 'use', 'delete');
+	const OPERATIONS = array('create', 'rename', 'duplicate', 'import', 'use', 'delete');
+
+	/** @var package|null Export and import; null until the cache is purged after an update from 1.0.19 */
+	protected $package;
+
+	/**
+	 * Sets the export and the import of the themes.
+	 *
+	 * @param package $package
+	 * @return void
+	 */
+	public function set_package(package $package)
+	{
+		$this->package = $package;
+	}
 
 	/**
 	 * {@inheritdoc}
@@ -51,17 +68,27 @@ class themes extends base
 	{
 		$error = '';
 		$action = $this->request->variable('theme_action', '');
+		$export = $this->request->variable('export', 0);
 
-		if ($action !== '')
+		try
 		{
-			try
+			if ($action !== '')
 			{
 				$this->operate($action);
 			}
-			catch (\InvalidArgumentException $e)
+			else if ($export && $this->package)
 			{
-				$error = $this->error_message($e);
+				$this->export($export);
 			}
+			else if ($this->request->server('REQUEST_METHOD') === 'POST' && !$this->request->variable_names(\phpbb\request\request_interface::POST))
+			{
+				// PHP drops the whole form when a file goes over post_max_size
+				throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMPORT_TOO_BIG');
+			}
+		}
+		catch (\InvalidArgumentException $e)
+		{
+			$error = $this->error_message($e);
 		}
 
 		add_form_key(self::FORM_KEY);
@@ -79,6 +106,7 @@ class themes extends base
 				'S_MAIN'	=> $theme['main'],
 				'S_DRAFT'	=> in_array($theme['id'], $drafts, true),
 				'U_EDIT'	=> $this->mode_url('colours', $theme['id']),
+				'U_EXPORT'	=> $this->package ? $this->u_action . '&amp;export=' . $theme['id'] : '',
 			));
 		}
 
@@ -86,9 +114,13 @@ class themes extends base
 		$this->template->assign_vars(array(
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
 			'BRYXFR_THEME_ERROR'		=> $error,
-			'BRYXFR_THEME_SAVED'		=> in_array($saved, self::OPERATIONS, true) ? $this->language->lang('ACP_BRYXFR_THEME_DONE_' . strtoupper($saved)) : '',
+			'BRYXFR_THEME_SAVED'		=> in_array($saved, array_merge(self::OPERATIONS, array('replace')), true) ? $this->language->lang('ACP_BRYXFR_THEME_DONE_' . strtoupper($saved)) : '',
 			'BRYXFR_THEME_NAME_MAX'		=> store::NAME_MAX,
 			'BRYXFR_THEME_NEW_NAME'		=> $this->request->variable('theme_name', '', true),
+			'S_BRYXFR_THEME_IMPORT'		=> $this->package !== null,
+			'BRYXFR_THEME_IMPORT_MAX'	=> $this->package ? get_formatted_filesize($this->package->max_bytes()) : '',
+			'BRYXFR_THEME_IMPORT_NAME'	=> $this->request->variable('import_name', '', true),
+			'BRYXFR_THEME_IMPORT_TARGET'	=> $this->request->variable('import_target', 0),
 			'U_ACTION'					=> $this->u_action,
 		));
 	}
@@ -116,7 +148,7 @@ class themes extends base
 		}
 
 		$themes = $this->store->themes();
-		if ($operation !== 'create' && $operation !== 'rename' && !isset($themes[$theme_id]))
+		if (!in_array($operation, array('create', 'rename', 'import'), true) && !isset($themes[$theme_id]))
 		{
 			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NOT_FOUND');
 		}
@@ -124,6 +156,13 @@ class themes extends base
 		if ($operation === 'delete')
 		{
 			$this->delete($themes[$theme_id], $action);
+
+			return;
+		}
+
+		if ($operation === 'import')
+		{
+			$this->import($themes, $action);
 
 			return;
 		}
@@ -142,7 +181,7 @@ class themes extends base
 					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NOT_FOUND');
 				}
 				$this->check_name($name);
-				$this->store->create($name, $source);
+				$this->store->create($name, $source ? $this->store->get_all($source) : array());
 			break;
 
 			case 'rename':
@@ -167,13 +206,8 @@ class themes extends base
 			break;
 
 			case 'duplicate':
-				$base = utf8_substr($themes[$theme_id]['name'], 0, store::NAME_MAX - 10);
-				$name = $this->language->lang('ACP_BRYXFR_THEME_COPY_OF', $base);
-				for ($i = 2; $this->store->name_exists($name) && $i < 100; $i++)
-				{
-					$name = $this->language->lang('ACP_BRYXFR_THEME_COPY_OF', $base) . ' ' . $i;
-				}
-				$this->store->create($name, $theme_id);
+				$name = $this->copy_name($themes[$theme_id]['name']);
+				$this->store->create($name, $this->store->get_all($theme_id));
 			break;
 
 			case 'use':
@@ -219,14 +253,237 @@ class themes extends base
 	}
 
 	/**
-	 * Name of a theme on one line, without control characters.
+	 * Sends a whole theme as a file. Any administrator of the themes can already read all of it.
+	 *
+	 * @param int $theme_id
+	 * @return void
+	 * @throws \InvalidArgumentException
+	 */
+	protected function export($theme_id)
+	{
+		$theme = $this->store->theme($theme_id);
+		if ($theme === null)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NOT_FOUND');
+		}
+
+		$content = $this->package->export($theme);
+		$name = trim(preg_replace('#[\x00-\x1f\x7f/\\\\:*?"<>|%]+#', '-', html_entity_decode($theme['name'], ENT_QUOTES, 'UTF-8')), ' .-');
+
+		$this->download('theme-' . $name . '-' . $this->user->format_date(time(), 'Y-m-d', true) . '.json', $content);
+	}
+
+	/**
+	 * Imports a file as a new theme, or in place of the content of a theme after confirmation.
+	 *
+	 * @param array		$themes
+	 * @param string	$action
+	 * @return void
+	 * @throws \InvalidArgumentException
+	 */
+	protected function import(array $themes, $action)
+	{
+		if (!$this->package)
+		{
+			throw new \InvalidArgumentException('NO_ACTION');
+		}
+
+		$target = $this->request->variable('import_target', 0);
+		$key = $this->request->variable('import_key', '');
+
+		if ($target && !isset($themes[$target]))
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NOT_FOUND');
+		}
+
+		if ($key === '')
+		{
+			$this->check_form();
+			$content = $this->uploaded_theme();
+		}
+		else
+		{
+			// Answer to the confirmation: the file waits on the board since the form was sent
+			$content = $this->files->take_import($key);
+
+			if ($this->request->is_set_post('cancel'))
+			{
+				redirect($this->u_action);
+			}
+
+			if ($content === null || !$target || !confirm_box(true))
+			{
+				throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMPORT_EXPIRED');
+			}
+		}
+
+		$package = $this->read_theme($content);
+		$notes = $this->import_notes($package);
+
+		if ($target && $key === '')
+		{
+			$in_use = $target === (int) $this->config['bryxfr_theme_active'];
+			$message = $this->language->lang('ACP_BRYXFR_THEME_IMPORT_CONFIRM' . ($in_use ? '_IN_USE' : ''), $themes[$target]['name'], utf8_htmlspecialchars($package['name']));
+
+			confirm_box(false, implode('<br /><br />', array_merge(array($message), $notes)), build_hidden_fields(array(
+				'theme_action'	=> $action,
+				'import_target'	=> $target,
+				'import_key'	=> $this->files->keep_import($content),
+			)));
+
+			redirect($this->u_action);
+		}
+
+		$name = $target ? $themes[$target]['name'] : $this->imported_name($package['name']);
+		$this->package->write($package, $name, $target);
+
+		if ($target && $target === (int) $this->config['bryxfr_theme_active'])
+		{
+			$this->builder->refresh();
+		}
+
+		$operation = $target ? 'replace' : 'import';
+		$this->log_theme($operation, $name);
+
+		if ($notes)
+		{
+			trigger_error(implode('<br /><br />', array_merge(array($this->language->lang('ACP_BRYXFR_THEME_DONE_' . strtoupper($operation))), $notes)) . adm_back_link($this->u_action));
+		}
+
+		redirect($this->u_action . '&amp;saved=' . $operation);
+	}
+
+	/**
+	 * Content of the file of the import form.
+	 *
+	 * @return string
+	 * @throws \InvalidArgumentException
+	 */
+	protected function uploaded_theme()
+	{
+		$upload = $this->request->file('import_file');
+		if (!isset($upload['error']) || (int) $upload['error'] === UPLOAD_ERR_NO_FILE)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMPORT_MISSING');
+		}
+
+		return $this->files->read_upload($upload, files::THEME_MAX_BYTES, 'ACP_BRYXFR_THEME_IMPORT');
+	}
+
+	/**
+	 * Checks an imported file and names the element it is refused for.
+	 *
+	 * @param string $content
+	 * @return array
+	 * @throws \InvalidArgumentException
+	 */
+	protected function read_theme($content)
+	{
+		try
+		{
+			return $this->package->read($content);
+		}
+		catch (\phpbb\exception\runtime_exception $e)
+		{
+			throw new \InvalidArgumentException($this->language->lang('ACP_BRYXFR_THEME_IMPORT_REFUSED', $this->element_name($e->get_parameters()[0]), $this->error_message($e)));
+		}
+	}
+
+	/**
+	 * What an import does not do as the file asks.
+	 *
+	 * @param array $package
+	 * @return array Messages
+	 */
+	protected function import_notes(array $package)
+	{
+		$notes = array();
+
+		foreach (array('left_out' => 'ACP_BRYXFR_THEME_IMPORT_LEFT_OUT', 'faulty' => 'ACP_BRYXFR_THEME_IMPORT_FAULTY') as $list => $message)
+		{
+			if ($package[$list])
+			{
+				$notes[] = $this->language->lang($message, implode(', ', array_map(array($this, 'element_name'), $package[$list])));
+			}
+		}
+
+		return $notes;
+	}
+
+	/**
+	 * Name of an element of an imported file, for a message.
+	 *
+	 * @param string $element
+	 * @return string
+	 */
+	protected function element_name($element)
+	{
+		$names = array(
+			'settings'			=> 'ACP_BRYXFR_THEME_TAB_COLOURS',
+			'images'			=> 'ACP_BRYXFR_THEME_TAB_IMAGES',
+			'stylesheets'		=> 'ACP_BRYXFR_THEME_TAB_STYLESHEETS',
+			'scripts'			=> 'ACP_BRYXFR_THEME_TAB_SCRIPTS',
+			builder::BACKGROUND	=> 'ACP_BRYXFR_THEME_IMAGE_BACKGROUND',
+			builder::ICON		=> 'ACP_BRYXFR_THEME_IMAGE_ICON',
+		);
+
+		return isset($names[$element]) ? $this->language->lang($names[$element]) : utf8_htmlspecialchars($element);
+	}
+
+	/**
+	 * Name of a new theme made from a file: the one typed in the form, or the one of the file, made
+	 * different when a theme already has it.
+	 *
+	 * @param string $name	Name in the file, in plain text
+	 * @return string
+	 * @throws \InvalidArgumentException
+	 */
+	protected function imported_name($name)
+	{
+		$typed = $this->clean_name($this->request->variable('import_name', '', true));
+		if ($typed !== '')
+		{
+			$this->check_name($typed);
+
+			return $typed;
+		}
+
+		$name = $this->clean_name(utf8_htmlspecialchars(utf8_normalize_nfc($name)));
+		$name = $this->store->name_exists($name) ? $this->copy_name($name) : $name;
+		$this->check_name($name);
+
+		return $name;
+	}
+
+	/**
+	 * First free name for the copy of a theme.
+	 *
+	 * @param string $name
+	 * @return string
+	 */
+	protected function copy_name($name)
+	{
+		$base = utf8_substr($name, 0, store::NAME_MAX - 10);
+		$copy = $this->language->lang('ACP_BRYXFR_THEME_COPY_OF', $base);
+
+		for ($i = 2; $this->store->name_exists($copy) && $i < 100; $i++)
+		{
+			$copy = $this->language->lang('ACP_BRYXFR_THEME_COPY_OF', $base) . ' ' . $i;
+		}
+
+		return $copy;
+	}
+
+	/**
+	 * Name of a theme on one line, without control characters. Emoji are kept as HTML entities, as
+	 * phpBB does: its connection to the database does not take them.
 	 *
 	 * @param string $name
 	 * @return string
 	 */
 	protected function clean_name($name)
 	{
-		return trim(preg_replace('#[\x00-\x1f\x7f]+#u', ' ', $name));
+		return utf8_encode_ucr(trim(preg_replace('#[\x00-\x1f\x7f]+#u', ' ', $name)));
 	}
 
 	/**

@@ -24,9 +24,6 @@ class images extends base
 	/** @var string Resource of the tab */
 	const RESOURCE = 'images';
 
-	/** @var array Images added to those of prosilver */
-	const SLOTS = array(builder::BACKGROUND, builder::ICON);
-
 	/**
 	 * {@inheritdoc}
 	 */
@@ -45,7 +42,7 @@ class images extends base
 		$operation = $this->request->variable('operation', '');
 		$error = '';
 
-		if ($name !== '' && !isset($this->catalogue()[$name]))
+		if ($name !== '' && !isset($this->builder->images()[$name]))
 		{
 			trigger_error($this->language->lang('ACP_BRYXFR_THEME_IMAGE_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
 		}
@@ -86,16 +83,6 @@ class images extends base
 		}
 
 		$this->assign_preview();
-	}
-
-	/**
-	 * Images that can be replaced: name => path of the original, or an empty path.
-	 *
-	 * @return array
-	 */
-	protected function catalogue()
-	{
-		return array_fill_keys(self::SLOTS, '') + $this->prosilver->images();
 	}
 
 	/**
@@ -208,7 +195,7 @@ class images extends base
 	 */
 	protected function received($name)
 	{
-		$max_side = $name === builder::ICON ? files::ICON_MAX_SIDE : files::IMAGE_MAX_SIDE;
+		$max_side = builder::image_max_side($name);
 		$edited = $this->request->variable('image_edited', '');
 		$upload = $this->request->file('image_file');
 
@@ -236,7 +223,7 @@ class images extends base
 		$this->module->tpl_name = 'acp_bryxfr_theme_images';
 		$current = $data['draft'] !== null ? $data['draft'] : (array) $data['active'];
 
-		foreach ($this->catalogue() as $name => $path)
+		foreach ($this->builder->images() as $name => $path)
 		{
 			$image = isset($current[$name]) ? $current[$name] : null;
 			$size = $path !== '' ? prosilver::image_size($path) : null;
@@ -276,7 +263,7 @@ class images extends base
 	protected function show_image(array $data, $name)
 	{
 		$this->module->tpl_name = 'acp_bryxfr_theme_image';
-		$path = $this->catalogue()[$name];
+		$path = $this->builder->images()[$name];
 		$current = $data['draft'] !== null ? $data['draft'] : (array) $data['active'];
 		$image = isset($current[$name]) ? $current[$name] : null;
 		$size = $path !== '' ? prosilver::image_size($path) : null;

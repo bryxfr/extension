@@ -30,6 +30,15 @@ services:
             - '@bryxfr.theme.store'
             - '@dispatcher'
 
+    bryxfr.theme.package:
+        class: bryxfr\theme\package
+        arguments:
+            - '@php_ini'
+            - '@bryxfr.theme.builder'
+            - '@bryxfr.theme.files'
+            - '@bryxfr.theme.prosilver'
+            - '@bryxfr.theme.store'
+
     bryxfr.theme.controller:
         class: bryxfr\theme\controller\main
         arguments:
@@ -73,6 +82,8 @@ services:
     bryxfr.theme.admin.themes:
         class: bryxfr\theme\admin\themes
         parent: bryxfr.theme.admin.base
+        calls:
+            - [set_package, ['@bryxfr.theme.package']]
 
     bryxfr.theme.admin.colours:
         class: bryxfr\theme\admin\colours

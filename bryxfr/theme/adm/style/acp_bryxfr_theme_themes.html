@@ -29,8 +29,9 @@
 						{% if theme.S_DRAFT %}<br /><span class="small">{{ lang('ACP_BRYXFR_THEME_DRAFTS_WAITING') }}</span>{% endif %}
 					</td>
 					<td>{{ theme.TIME }}</td>
-					<td class="actions">
+					<td class="actions bryxfr-theme-actions">
 						<a href="{{ theme.U_EDIT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_EDIT') }}</a>
+						{% if theme.U_EXPORT %}<a href="{{ theme.U_EXPORT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_EXPORT') }}</a>{% endif %}
 						{% if S_BRYXFR_THEME_FOUNDER %}
 							{% if not theme.S_ACTIVE %}<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="use:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_USE') }}</button>{% endif %}
 							<button type="submit" class="button2" form="bryxfr_theme_action" name="theme_action" value="duplicate:{{ theme.ID }}">{{ lang('ACP_BRYXFR_THEME_DUPLICATE') }}</button>
@@ -77,6 +78,38 @@
 			</p>
 		</fieldset>
 	</form>
+
+	{% if S_BRYXFR_THEME_IMPORT %}
+		<form id="bryxfr_theme_import" method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
+			<fieldset>
+				<legend>{{ lang('ACP_BRYXFR_THEME_IMPORT') }}</legend>
+				<p>{{ lang('ACP_BRYXFR_THEME_IMPORT_EXPLAIN') }}</p>
+				<dl>
+					<dt><label for="import_file">{{ lang('ACP_BRYXFR_THEME_FILE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_IMPORT_FILE_EXPLAIN', BRYXFR_THEME_IMPORT_MAX) }}</span></dt>
+					<dd><input class="inputbox autowidth" type="file" name="import_file" id="import_file" accept=".json,application/json" required="required" /></dd>
+				</dl>
+				<dl>
+					<dt><label for="import_target">{{ lang('ACP_BRYXFR_THEME_IMPORT_TARGET') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_IMPORT_TARGET_EXPLAIN') }}</span></dt>
+					<dd>
+						<select name="import_target" id="import_target">
+							<option value="0">{{ lang('ACP_BRYXFR_THEME_IMPORT_NEW') }}</option>
+							<optgroup label="{{ lang('ACP_BRYXFR_THEME_IMPORT_REPLACE') }}">
+								{% for theme in bryxfr_themes %}<option value="{{ theme.ID }}"{% if theme.ID == BRYXFR_THEME_IMPORT_TARGET %} selected="selected"{% endif %}>{{ theme.NAME }}{% if theme.S_ACTIVE %} ({{ lang('ACP_BRYXFR_THEME_IN_USE') }}){% endif %}</option>{% endfor %}
+							</optgroup>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt><label for="import_name">{{ lang('ACP_BRYXFR_THEME_IMPORT_NAME') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_IMPORT_NAME_EXPLAIN') }}</span></dt>
+					<dd><input class="inputbox autowidth" type="text" name="import_name" id="import_name" value="{{ BRYXFR_THEME_IMPORT_NAME }}" maxlength="{{ BRYXFR_THEME_NAME_MAX }}" size="30" /></dd>
+				</dl>
+				<p class="submit-buttons">
+					<button type="submit" class="button1" name="theme_action" value="import:0">{{ lang('ACP_BRYXFR_THEME_IMPORT_SUBMIT') }}</button>
+					{{ S_FORM_TOKEN }}
+				</p>
+			</fieldset>
+		</form>
+	{% endif %}
 {% endif %}
 
 {% include '@bryxfr_theme/bryxfr_footer.html' %}

@@ -21,6 +21,9 @@ class store
 	/** @var int Longest theme name */
 	const NAME_MAX = 100;
 
+	/** @var string Prefix of the key of a replaced template */
+	const TEMPLATE = 'template:';
+
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
@@ -105,13 +108,13 @@ class store
 	}
 
 	/**
-	 * Creates a theme: prosilver as it is, or a copy of every resource of another theme.
+	 * Creates a theme: prosilver as it is, or with the given resources.
 	 *
 	 * @param string	$name
-	 * @param int		$from	Theme to copy, 0 for none
+	 * @param array		$resources	Key => resource, as get_all() returns them
 	 * @return int		ID of the new theme
 	 */
-	public function create($name, $from = 0)
+	public function create($name, array $resources = array())
 	{
 		$this->db->sql_transaction('begin');
 
@@ -123,28 +126,46 @@ class store
 		$this->db->sql_query($sql);
 		$theme_id = (int) $this->db->sql_nextid();
 
-		if ($from)
-		{
-			$rows = array();
-			foreach ($this->rows($from) as $key => $row)
-			{
-				$rows[] = array(
-					'theme_id'		=> $theme_id,
-					'data_key'		=> $key,
-					'data_revision'	=> 1,
-					'data_value'	=> $row['data_value'],
-				);
-			}
-
-			if ($rows)
-			{
-				$this->db->sql_multi_insert($this->data_table, $rows);
-			}
-		}
+		$this->insert($theme_id, $resources);
 
 		$this->db->sql_transaction('commit');
 
 		return $theme_id;
+	}
+
+	/**
+	 * Replaces every resource of a theme; its name stays. The revision numbers go on from the former
+	 * ones, so that a form opened before is refused.
+	 *
+	 * @param int	$theme_id
+	 * @param array	$resources	Key => resource, as get_all() returns them
+	 * @return void
+	 */
+	public function replace($theme_id, array $resources)
+	{
+		$revisions = array();
+
+		$this->db->sql_transaction('begin');
+
+		$sql = 'SELECT data_key, data_revision
+			FROM ' . $this->data_table . '
+			WHERE theme_id = ' . (int) $theme_id;
+		$result = $this->db->sql_query($sql);
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$revisions[$row['data_key']] = (int) $row['data_revision'];
+		}
+		$this->db->sql_freeresult($result);
+
+		$sql = 'DELETE FROM ' . $this->data_table . '
+			WHERE theme_id = ' . (int) $theme_id;
+		$this->db->sql_query($sql);
+
+		$this->insert($theme_id, $resources, $revisions);
+		$this->touch($theme_id);
+
+		$this->db->sql_transaction('commit');
 	}
 
 	/**
@@ -277,7 +298,7 @@ class store
 		$theme_id = (int) $theme_id;
 		$revision = (int) $revision;
 		$empty = $data['active'] === null && $data['draft'] === null;
-		$value = json_encode(array_diff_key(array_intersect_key($data, self::blank()), array('revision' => 0)));
+		$value = $this->encode($data);
 		$where = ' WHERE ' . $this->db->sql_build_array('SELECT', array(
 			'theme_id'		=> $theme_id,
 			'data_key'		=> (string) $key,
@@ -408,6 +429,47 @@ class store
 	}
 
 	/**
+	 * Resource with all its parts, from a stored value.
+	 *
+	 * @param mixed $value
+	 * @return array
+	 */
+	public static function complete($value)
+	{
+		$data = array_merge(self::blank(), is_array($value) ? array_intersect_key($value, self::blank()) : array());
+
+		foreach (array('active_options', 'draft_options', 'modified') as $key)
+		{
+			$data[$key] = is_array($data[$key]) ? $data[$key] : array();
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Adds resources to a theme that has none. One query each: together, they could be more than
+	 * the database takes at once.
+	 *
+	 * @param int	$theme_id
+	 * @param array	$resources	Key => resource
+	 * @param array	$revisions	Key => former revision
+	 * @return void
+	 */
+	protected function insert($theme_id, array $resources, array $revisions = array())
+	{
+		foreach ($resources as $key => $data)
+		{
+			$sql = 'INSERT INTO ' . $this->data_table . ' ' . $this->db->sql_build_array('INSERT', array(
+				'theme_id'		=> (int) $theme_id,
+				'data_key'		=> (string) $key,
+				'data_revision'	=> (isset($revisions[$key]) ? $revisions[$key] : 0) + 1,
+				'data_value'	=> $this->encode($data),
+			));
+			$this->db->sql_query($sql);
+		}
+	}
+
+	/**
 	 * Raw rows of a theme, by key.
 	 *
 	 * @param int $theme_id
@@ -438,16 +500,21 @@ class store
 	 */
 	protected function decode(array $row)
 	{
-		$value = json_decode($row['data_value'], true);
-		$data = array_merge(self::blank(), is_array($value) ? array_intersect_key($value, self::blank()) : array());
+		$data = self::complete(json_decode($row['data_value'], true));
 		$data['revision'] = (int) $row['data_revision'];
 
-		foreach (array('active_options', 'draft_options', 'modified') as $key)
-		{
-			$data[$key] = is_array($data[$key]) ? $data[$key] : array();
-		}
-
 		return $data;
+	}
+
+	/**
+	 * Resource as it is stored; its revision has a column of its own.
+	 *
+	 * @param array $data
+	 * @return string
+	 */
+	protected function encode(array $data)
+	{
+		return json_encode(array_diff_key(array_intersect_key($data, self::blank()), array('revision' => 0)));
 	}
 
 	/**

@@ -12,6 +12,17 @@
 	display: none;
 }
 
+/* Buttons of a theme in the list: on several lines when they do not fit */
+@media (max-width: 1200px) {
+	.bryxfr-page .table1 td.actions.bryxfr-theme-actions {
+		white-space: normal;
+	}
+
+	.bryxfr-page td.bryxfr-theme-actions .button2 {
+		margin: 2px 0;
+	}
+}
+
 /* Filters of a list of files: the look of the tabs, smaller and lighter */
 .bryxfr-theme-filter {
 	display: flex;

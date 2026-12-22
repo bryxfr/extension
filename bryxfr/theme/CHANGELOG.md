@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.20
+
+- **Exporter un thème** : un bouton sur chaque ligne de la liste enregistre tout le thème dans un seul fichier `.json` : couleurs, police, tailles, images (fond de la page et icône de l’onglet compris), feuilles de style, scripts et leurs options, templates, versions publiées et brouillons (issue #92).
+- **Importer un thème**, pour les fondateurs : dans un nouveau thème, ou à la place du contenu d’un thème existant, qui garde son nom. Le remplacement demande une confirmation, qui prévient quand le thème est actif.
+- Le fichier est entièrement vérifié avant toute écriture, avec les limites de l’éditeur. Un contenu incorrect fait refuser le fichier en nommant l’élément ; ce que le forum n’a pas est laissé de côté et signalé.
+- Corrigé : un nom de thème avec un emoji provoquait une erreur générale.
+- Sur un écran étroit, les boutons de la liste des thèmes passent à la ligne au lieu d’être coupés.
+- À faire après la mise à jour : vider le cache de phpBB. D’ici là, l’export et l’import n’apparaissent pas ; le reste fonctionne.
+
 ## 1.0.19
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
