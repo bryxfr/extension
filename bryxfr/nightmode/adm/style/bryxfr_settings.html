@@ -1,0 +1,24 @@
+{# ACP page made of settings only (acp/settings_page.php). The same file in the extensions that use it, checked by tools/check.php. #}
+{% include '@bryxfr_' ~ BRYXFR_EXTENSION ~ '/bryxfr_header.html' with {'extension': BRYXFR_EXTENSION, 'title': BRYXFR_TITLE, 'intro': BRYXFR_INTRO, 'error': BRYXFR_ERROR} %}
+
+<form id="bryxfr_settings" method="post" action="{{ U_ACTION }}"{{ S_FORM_ENCTYPE }}>
+	{% for section in bryxfr_sections %}
+		<fieldset>
+			<legend>{{ section.TITLE }}</legend>
+			{% for setting in section.settings %}
+				<dl>
+					<dt><label for="{{ setting.KEY }}">{{ setting.TITLE ~ lang('COLON') }}</label>{% if setting.EXPLAIN %}<br /><span>{{ setting.EXPLAIN }}</span>{% endif %}</dt>
+					<dd>{{ setting.CONTENT }}</dd>
+				</dl>
+			{% endfor %}
+		</fieldset>
+	{% endfor %}
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include '@bryxfr_' ~ BRYXFR_EXTENSION ~ '/bryxfr_footer.html' %}

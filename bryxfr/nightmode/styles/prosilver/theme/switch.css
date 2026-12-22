@@ -1,0 +1,48 @@
+/* Night Mode: switch between day and night, at the end of the breadcrumbs bar */
+.bryxfr-nightmode-switch {
+	min-width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0 4px;
+	border: 0;
+	border-radius: 3px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	vertical-align: top;
+	cursor: pointer;
+}
+
+.bryxfr-nightmode-switch .icon {
+	color: inherit;
+	font-size: 14px;
+}
+
+.bryxfr-nightmode-switch:hover {
+	color: var(--bryxfr-theme-link-hover, #d31141);
+}
+
+.bryxfr-nightmode-switch:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+/* A sun in place of the moon */
+.bryxfr-night .bryxfr-nightmode-switch {
+	color: #e8c547;
+}
+
+.bryxfr-night .bryxfr-nightmode-switch:hover {
+	color: #ffd75e;
+}
+
+.bryxfr-night .bryxfr-nightmode-switch .icon::before {
+	content: "\f185";
+}
+
+/* Of no use without script, nor when a page turns it off */
+html:not(.bryxfr-day):not(.bryxfr-night) .bryxfr-nightmode-item,
+.bryxfr-nightmode-switch:disabled {
+	display: none;
+}

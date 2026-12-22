@@ -39,6 +39,9 @@ class builder
 	/** @var \phpbb\config\config */
 	protected $config;
 
+	/** @var \phpbb\event\dispatcher_interface|null */
+	protected $dispatcher;
+
 	/** @var files */
 	protected $files;
 
@@ -56,14 +59,16 @@ class builder
 	 * @param files									$files
 	 * @param prosilver								$prosilver
 	 * @param store									$store
+	 * @param \phpbb\event\dispatcher_interface		$dispatcher	Null until the cache is purged after an update from 1.0.17
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store, ?\phpbb\event\dispatcher_interface $dispatcher = null)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
 		$this->files = $files;
 		$this->prosilver = $prosilver;
 		$this->store = $store;
+		$this->dispatcher = $dispatcher;
 	}
 
 	/**
@@ -208,8 +213,9 @@ class builder
 	}
 
 	/**
-	 * Rules of the colours, the font and the sizes. Colours are also custom properties
-	 * --bryxfr-theme-{name}, for the style sheets of the theme.
+	 * Rules of the colours, the font and the sizes. The colours are custom properties
+	 * --bryxfr-theme-{name}, read by the rules, by the style sheets of the theme and by the other
+	 * extensions: giving them another value is enough to change a colour everywhere.
 	 *
 	 * @param array $settings
 	 * @return string
@@ -226,8 +232,9 @@ class builder
 				continue;
 			}
 
-			$variables[] = '--bryxfr-theme-' . str_replace('_', '-', $key) . ': ' . $settings[$key] . ';';
-			$rules[] = $field[2] . ' { ' . $field[3] . ': ' . $settings[$key] . ';' . (isset($field[4]) ? ' background-image: none;' : '') . ' }' . (isset($added[$key]) ? "\n" . $added[$key] : '');
+			$variable = '--bryxfr-theme-' . str_replace('_', '-', $key);
+			$variables[] = $variable . ': ' . $settings[$key] . ';';
+			$rules[] = $field[2] . ' { ' . $field[3] . ': var(' . $variable . ');' . (isset($field[4]) ? ' background-image: none;' : '') . ' }' . (isset($added[$key]) ? "\n" . $added[$key] : '');
 		}
 
 		if (isset($settings['font']))
@@ -244,8 +251,25 @@ class builder
 		}
 
 		$css = $variables ? ":root {\n\t" . implode("\n\t", $variables) . "\n}\n" : '';
+		$css .= $rules ? implode("\n", $rules) . "\n" : '';
 
-		return $css . ($rules ? implode("\n", $rules) . "\n" : '');
+		if (!$this->dispatcher)
+		{
+			return $css;
+		}
+
+		/**
+		 * Event to add rules to the colours, the font and the sizes of a theme, before the style sheet is written
+		 *
+		 * @event bryxfr.theme.settings_css
+		 * @var	array	settings	Colours (#rrggbb), font and sizes set by the theme, by key of the catalogue
+		 * @var	string	css			Rules of the theme
+		 * @since 1.0.18
+		 */
+		$vars = array('settings', 'css');
+		extract($this->dispatcher->trigger_event('bryxfr.theme.settings_css', compact($vars)));
+
+		return $css;
 	}
 
 	/**

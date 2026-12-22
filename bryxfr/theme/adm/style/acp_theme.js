@@ -234,8 +234,9 @@
 				if (!valid(hex)) {
 					return;
 				}
-				variables += '--bryxfr-theme-' + field.getAttribute('data-key').replace(/_/g, '-') + ': ' + hex + ';';
-				css += field.getAttribute('data-selector') + ' { ' + field.getAttribute('data-property') + ': ' + hex + ';' + (field.getAttribute('data-flat') ? ' background-image: none;' : '') + ' }\n' + (field.getAttribute('data-rules') || '') + '\n';
+				var variable = '--bryxfr-theme-' + field.getAttribute('data-key').replace(/_/g, '-');
+				variables += variable + ': ' + hex + ';';
+				css += field.getAttribute('data-selector') + ' { ' + field.getAttribute('data-property') + ': var(' + variable + ');' + (field.getAttribute('data-flat') ? ' background-image: none;' : '') + ' }\n' + (field.getAttribute('data-rules') || '') + '\n';
 			});
 
 			var font = form.querySelector('.bryxfr-theme-font');
@@ -283,6 +284,9 @@
 
 		// The saved colours of the page are replaced by the colours of the form
 		live.hide('#bryxfr-theme-colours');
+
+		// The night colours come with the saved style sheet: no switch of Night Mode next to unsaved ones
+		live.hide('.bryxfr-nightmode-switch');
 
 		fields.forEach(function (field) {
 			var picker = form.querySelector('[data-for="' + field.id + '"]');

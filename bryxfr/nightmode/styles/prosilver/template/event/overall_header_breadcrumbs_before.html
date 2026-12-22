@@ -1,0 +1,7 @@
+{% if BRYXFR_NIGHTMODE and not S_IS_BOT %}
+	<li class="rightside bryxfr-nightmode-item" data-skip-responsive="true">
+		<button type="button" class="bryxfr-nightmode-switch" role="menuitem" title="{{ lang('BRYXFR_NIGHTMODE_TO_DARK')|e('html_attr') }}" data-dark="{{ lang('BRYXFR_NIGHTMODE_TO_DARK')|e('html_attr') }}" data-light="{{ lang('BRYXFR_NIGHTMODE_TO_LIGHT')|e('html_attr') }}">
+			<i class="icon fa-moon-o fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BRYXFR_NIGHTMODE_TO_DARK') }}</span>
+		</button>
+	</li>
+{% endif %}

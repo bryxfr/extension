@@ -28,6 +28,7 @@ services:
             - '@bryxfr.theme.files'
             - '@bryxfr.theme.prosilver'
             - '@bryxfr.theme.store'
+            - '@dispatcher'
 
     bryxfr.theme.controller:
         class: bryxfr\theme\controller\main

@@ -1,0 +1,28 @@
+services:
+    bryxfr.nightmode.preference:
+        class: bryxfr\nightmode\preference
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@request'
+            - '@user'
+
+    bryxfr.nightmode.controller:
+        class: bryxfr\nightmode\controller\save
+        arguments:
+            - '@bryxfr.nightmode.preference'
+            - '@request'
+
+    bryxfr.nightmode.listener:
+        class: bryxfr\nightmode\event\listener
+        arguments:
+            - '@bryxfr.nightmode.preference'
+            - '@config'
+            - '@controller.helper'
+            - '@language'
+            - '@path_helper'
+            - '@request'
+            - '@template'
+            - '@user'
+        tags:
+            - { name: event.listener }

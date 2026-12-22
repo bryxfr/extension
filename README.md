@@ -13,6 +13,7 @@ Les extensions sont dans `bryxfr/` :
 | `bryxfr/boardreset/`      | `bryxfr/boardreset`      | Board Reset       |
 | `bryxfr/homepage/`        | `bryxfr/homepage`        | Home Panel        |
 | `bryxfr/membertoolkit/`   | `bryxfr/membertoolkit`   | Member Toolkit    |
+| `bryxfr/nightmode/`       | `bryxfr/nightmode`       | Night Mode        |
 | `bryxfr/posttoolkit/`     | `bryxfr/posttoolkit`     | Post Toolkit      |
 | `bryxfr/recyclebin/`      | `bryxfr/recyclebin`      | Recycle Bin       |
 | `bryxfr/seosuite/`        | `bryxfr/seosuite`        | SEO Suite         |
@@ -96,6 +97,27 @@ npm pack @fortawesome/fontawesome-free
 tar xzf fortawesome-fontawesome-free-*.tgz
 php tools/fontawesome.php package
 ```
+
+## Feuilles sombres de Night Mode
+
+Le script `tools/nightmode.php` écrit à nouveau les deux feuilles sombres de
+`bryxfr/nightmode/` à partir des feuilles de style d’un phpBB décompressé et de
+celles des pages d’administration des extensions :
+
+```sh
+php tools/nightmode.php chemin/vers/phpBB3
+```
+
+À relancer pour une nouvelle version de phpBB, ou après un changement :
+
+- d’une couleur dans une feuille `adm/style/*.css` d’une extension ;
+- des couleurs par défaut de `bryxfr/theme/catalogue.php` ;
+- de la règle de calcul, `bryxfr/nightmode/palette.php` ;
+- des retouches écrites à la main, `tools/nightmode/board.css` (forum) et
+  `tools/nightmode/acp.css` (administration).
+
+Sur le forum, une couleur écrite avec `var(--bryxfr-theme-…, couleur)` suit le
+mode nuit sans rien faire. Une nouvelle couleur se vérifie de jour et de nuit.
 
 ## Déploiement FTP
 

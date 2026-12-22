@@ -633,6 +633,26 @@
 	}
 
 	/**
+	 * Gives the editor and its content the colours of the page.
+	 *
+	 * @param {Object}		editor
+	 * @param {HTMLElement}	container	Frame of the editor
+	 * @param {HTMLElement}	textarea
+	 */
+	function colour(editor, container, textarea) {
+		var body = editor.getBody();
+		var page = window.getComputedStyle(textarea);
+
+		container.style.setProperty('--ptk-ed-bg', page.backgroundColor);
+		container.style.setProperty('--ptk-ed-fg', page.color);
+		container.style.setProperty('--ptk-ed-border', page.borderTopColor);
+
+		body.ownerDocument.documentElement.style.colorScheme = window.getComputedStyle(document.documentElement).colorScheme || 'normal';
+		body.style.color = page.color;
+		body.style.backgroundColor = page.backgroundColor;
+	}
+
+	/**
 	 * Styles the content of the editor like the posts, in the colours of the page.
 	 *
 	 * @param {Object}		editor
@@ -660,15 +680,14 @@
 			doc.head.insertBefore(link, doc.head.querySelector('link'));
 		});
 
-		container.style.setProperty('--ptk-ed-bg', page.backgroundColor);
-		container.style.setProperty('--ptk-ed-fg', page.color);
-		container.style.setProperty('--ptk-ed-border', page.borderTopColor);
-
-		doc.documentElement.style.colorScheme = window.getComputedStyle(document.documentElement).colorScheme || 'normal';
-		body.style.color = page.color;
-		body.style.backgroundColor = page.backgroundColor;
 		body.style.fontFamily = page.fontFamily;
 		body.style.fontSize = page.fontSize;
+		colour(editor, container, textarea);
+
+		// Night Mode, or a style with a dark mode of its own, changes the colours of an open page by a class
+		new MutationObserver(function () {
+			colour(editor, container, textarea);
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 	}
 
 	/**

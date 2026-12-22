@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.1.18
+
+- L’éditeur de messages prend les couleurs de la page quand elles changent pendant la rédaction, par exemple avec le bouton de Night Mode (issue #87).
+- Correction : le texte de `[fx=outline]` était invisible, son contour étant transparent comme lui.
+
 ## 1.1.17
 
 - Le menu et la page d’administration s’appellent « Outils des posts » en français, au lieu de « Post Toolkit », comme dans le journal d’administration. Rien ne change en anglais (issue #88).

@@ -1,0 +1,4 @@
+bryxfr_nightmode_save:
+    path: /nightmode/save
+    defaults: { _controller: bryxfr.nightmode.controller:handle }
+    methods: [POST]

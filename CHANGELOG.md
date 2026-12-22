@@ -4,6 +4,17 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.90] - 2026-12-22
+
+### Ajouté
+- Retour de `bryxfr/nightmode`, en version 1.0.9 : mode nuit plus complet, du forum, de l’administration et des thèmes (issue #87).
+- Outil `tools/nightmode.php` : écrit les deux feuilles sombres de Night Mode à partir de celles de phpBB. `README.md` explique comment s’en servir.
+
+### Modifié
+- Theme Editor 1.0.18 : les thèmes ont leur version de nuit quand Night Mode est activé.
+- Post Toolkit 1.1.18 : l’éditeur de messages suit le changement d’apparence ; le texte de `[fx=outline]` n’est plus invisible.
+- `CLAUDE.md` : Night Mode s’appelle « Mode nuit » dans l’administration en français.
+
 ## [0.0.89] - 2026-12-22
 
 ### Modifié

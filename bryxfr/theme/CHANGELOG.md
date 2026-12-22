@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.18
+
+- Les couleurs d’un thème suivent Night Mode (1.0.9 ou plus récent) : les règles du thème lisent ses propriétés CSS `--bryxfr-theme-*`, et Night Mode leur donne une valeur de nuit. En mode jour, rien ne change (issue #87).
+- Nouvel événement PHP `bryxfr.theme.settings_css`, pour ajouter des règles aux couleurs d’un thème avant l’écriture de sa feuille de style.
+
 ## 1.0.17
 
 - Le menu, la page d’administration et la permission s’appellent « Éditeur de thèmes du forum » en français, au lieu de « Éditeur de thèmes ». Rien ne change en anglais (issue #88).

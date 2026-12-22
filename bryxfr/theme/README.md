@@ -32,6 +32,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 - **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles. Comme pour les modèles, l’en-tête et les catégories sont assombris si aucun texte n’est lisible sur la couleur choisie.
 - **25 couleurs** modifiables une à une, rangées en cinq rubriques (page, en-tête, listes, messages, panneaux et formulaires), avec la valeur de prosilver et un bouton pour y revenir. Les textes dont le contraste avec leur fond est inférieur à 4,5 (WCAG) sont signalés pendant la saisie.
 - **Police** et **tailles** : texte des listes et panneaux (10 à 24 px), texte des messages (10 à 32 px), titre du forum (16 à 48 px). Un champ vide garde la valeur de prosilver.
+- **Mode nuit** : avec l’extension Night Mode (1.0.9 ou plus récent), chaque thème a sa version de nuit, calculée à partir de ses couleurs à la publication. Il n’y a rien à régler.
 
 ## Images
 
@@ -85,7 +86,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - Les règles visent le balisage de prosilver ; un style enfant qui le change beaucoup peut demander du CSS supplémentaire.
 - Un template remplacé est une copie figée : après une mise à jour de phpBB qui change le template de prosilver, le comparer au nouveau et le reprendre si besoin. Un template peut être valide et échouer à l’affichage (par exemple un `include` d’un fichier absent) : le vérifier dans l’aperçu avant de publier.
-- Le stockage partagé entre plusieurs forums, les variantes AVIF/WebP du logo, le bac à sable Twig et les couleurs d’un mode nuit ne font pas partie de l’extension.
+- Le stockage partagé entre plusieurs forums, les variantes AVIF/WebP du logo et le bac à sable Twig ne font pas partie de l’extension.
 
 ## Licences
 

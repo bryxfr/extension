@@ -63,7 +63,7 @@
 
 .ptk-fx-glow { text-shadow: 0 0 6px #ffd700, 0 0 10px #ffd700; }
 .ptk-fx-shadow { text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5); }
-.ptk-fx-outline { -webkit-text-stroke: 1px currentColor; color: transparent; }
+.ptk-fx-outline { -webkit-text-stroke: 1px currentColor; -webkit-text-fill-color: transparent; }
 
 .ptk-fx-blur {
 	filter: blur(4px);

@@ -1,0 +1,60 @@
+html:where(.bryxfr-night) {
+	color-scheme: dark;
+}
+
+/* Images of the posts: a little less bright */
+:where(.bryxfr-night) .postbody .content img:not(.smilies),
+:where(.bryxfr-night) .postimage {
+	filter: brightness(0.92);
+}
+
+/* "Online" ribbon, a text drawn in the language of the board */
+:where(.bryxfr-night:lang(en)) .online {
+	background-image: url("images/icon_user_online_en.png");
+}
+
+:where(.bryxfr-night:lang(fr)) .online {
+	background-image: url("images/icon_user_online_fr.png");
+}
+
+/* Print pages, seen on a screen: print.css writes the author of a quote in black */
+:where(.bryxfr-night) .quote-by,
+:where(.bryxfr-night) blockquote cite {
+	color: #cfcfcf;
+}
+
+/* The body of a print page has none of the classes of the other pages; print.css writes its links in black */
+:where(.bryxfr-night body:not(.nojs, .hasjs)) a:link,
+:where(.bryxfr-night body:not(.nojs, .hasjs)) a:visited,
+:where(.bryxfr-night body:not(.nojs, .hasjs)) a:active {
+	color: var(--bryxfr-theme-link);
+}
+
+/* Cookie notice: the script of phpBB writes its colours in the page */
+:where(.bryxfr-night) .cc-window .cc-btn {
+	border-color: #4d6475 !important;
+	background-color: #2b3a47 !important;
+	color: #e6edf3 !important;
+}
+
+:where(.bryxfr-night) .cc-window .cc-btn:hover,
+:where(.bryxfr-night) .cc-window .cc-btn:focus {
+	background-color: #364958 !important;
+}
+
+/* Side menu of the User and Moderator Control Panels: darker under the mouse, for the text on it */
+:where(.bryxfr-night) .navigation li:not(.active-subsection) a:hover {
+	background-color: #3a444c;
+}
+
+@media (max-width: 900px) {
+	:where(.bryxfr-night) #navigation .active-subsection a {
+		background-color: #3a444c;
+	}
+}
+
+/* Highlighted text of Post Toolkit: still black on yellow, its links too */
+.bryxfr-night .ptk-mark a {
+	border-color: currentColor;
+	color: #0b3a66;
+}

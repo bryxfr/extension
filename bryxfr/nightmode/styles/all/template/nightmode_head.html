@@ -1,0 +1,9 @@
+{# Night style sheet, and class of the page set before it is drawn #}
+{% if BRYXFR_NIGHTMODE %}
+	<link href="{{ U_BRYXFR_NIGHTMODE_CSS }}" rel="stylesheet" media="{{ BRYXFR_NIGHTMODE_MEDIA }}" id="bryxfr-nightmode-css">
+	<script>
+		window.bryxfrNightmode = {{ BRYXFR_NIGHTMODE }};
+		document.documentElement.classList.add(window.bryxfrNightmode.mode === 'dark' || (window.bryxfrNightmode.mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'bryxfr-night' : 'bryxfr-day');
+	</script>
+	<script src="{{ U_BRYXFR_NIGHTMODE_JS }}" defer></script>
+{% endif %}

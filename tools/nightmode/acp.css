@@ -1,0 +1,88 @@
+/* The page stays darker than its frame, as in day mode */
+html:where(.bryxfr-night),
+:where(.bryxfr-night) body {
+	background: #1c1d1f;
+	color-scheme: dark;
+}
+
+/* Fields: a neutral grey, clearer than the rows of the tables, and a focus that shows */
+:where(.bryxfr-night) input:where(:not([type="submit"], [type="button"], [type="reset"], [type="radio"], [type="checkbox"], [type="image"], [type="file"], [type="color"], [type="range"])),
+:where(.bryxfr-night) textarea {
+	border-color: #7a7a7a;
+	background-color: #353535;
+}
+
+:where(.bryxfr-night) input:where(:not([type="submit"], [type="button"], [type="reset"], [type="radio"], [type="checkbox"], [type="image"], [type="file"], [type="color"], [type="range"])):hover,
+:where(.bryxfr-night) textarea:hover {
+	border-color: #8a8a8a;
+	background-color: #3a3a3a;
+}
+
+:where(.bryxfr-night) input:where(:not([type="submit"], [type="button"], [type="reset"], [type="radio"], [type="checkbox"], [type="image"], [type="file"], [type="color"], [type="range"])):focus,
+:where(.bryxfr-night) textarea:focus {
+	border-color: #9ec7fc;
+	background-color: #3a3a3a;
+	outline: 2px solid #9ec7fc;
+	outline-offset: 1px;
+}
+
+/* Colours written in the pages of phpBB: state of the version */
+:where(.bryxfr-night) a[style*="#228822"] {
+	color: #73d36e !important;
+}
+
+:where(.bryxfr-night) a[style*="#BC2A4D"] {
+	color: #fd9aa6 !important;
+}
+
+/* Trace of a permission: white background written in the page */
+:where(.bryxfr-night) .permissions[style*="background-color: #fff"] {
+	background-color: #242424 !important;
+}
+
+/* Buttons without a style of their own: the grey of the browser is much lighter than the other buttons */
+@layer bryxfr-nightmode {
+	.bryxfr-night button {
+		border: 1px solid #5a5a5a;
+		border-radius: 3px;
+		background-color: #2f2f2f;
+		color: #eeeeee;
+	}
+
+	.bryxfr-night button:hover:not(:disabled) {
+		border-color: #9a233f;
+	}
+}
+
+/* Pages of the bryxfr extensions */
+.bryxfr-night .bryxfr-page {
+	--bryxfr-page-accent: #9ec7fc;
+	--bryxfr-page-accent-dark: #c4dcfd;
+	--bryxfr-page-border: #4e4e4e;
+	--bryxfr-page-line: #3d3d3d;
+	--bryxfr-page-soft: #333333;
+	--bryxfr-page-muted: #abbee0;
+	--bryxfr-page-text: #dddddd;
+	--bryxfr-page-error: #fd9aa6;
+	--bryxfr-page-success: #73d36e;
+}
+
+/* The accent is a text above, and here a surface under a white text */
+.bryxfr-night .bryxfr-page .button1,
+.bryxfr-night .bryxfr-page .bryxfr-page-tabs a[aria-current],
+.bryxfr-night .bryxfr-page dd label:has(input[type="radio"]:checked) {
+	--bryxfr-page-accent: #1f5c9e;
+	--bryxfr-page-accent-dark: #2a6db5;
+}
+
+.bryxfr-night .bryxfr-page .bryxfr-page-tabs a[aria-current] .bryxfr-page-off {
+	color: #c4dcfd;
+}
+
+/* Theme Editor: design in use */
+.bryxfr-night .bryxfr-theme-preset:hover,
+.bryxfr-night .bryxfr-theme-preset:focus,
+.bryxfr-night .bryxfr-theme-preset[aria-pressed="true"] {
+	border-color: #9ec7fc;
+	box-shadow: 0 0 0 1px #9ec7fc;
+}

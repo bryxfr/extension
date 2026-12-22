@@ -1,0 +1,38 @@
+{#
+ # Start of an ACP page of the extension. The same file in every bryxfr extension, checked by tools/check.php.
+ #
+ # extension	Short name of the extension, for the address of the style sheet
+ # title		Name of the page
+ # intro		What the page is for
+ # back			Address of the page to go back to
+ # error		Error message
+ # success		Confirmation message
+ #
+ # The tabs come from the block bryxfr_tabs, when the extension has several pages.
+ #}
+{% INCLUDECSS '@bryxfr_' ~ extension ~ '/bryxfr_page.css' %}
+{% include 'overall_header.html' %}
+
+<a id="maincontent"></a>
+
+<div class="bryxfr-page">
+	{% if back %}<a class="bryxfr-page-back" href="{{ back }}">&laquo; {{ lang('BACK') }}</a>{% endif %}
+
+	<h1>{{ title }}</h1>
+
+	{% if bryxfr_tabs %}
+		<nav aria-label="{{ title }}">
+			<ul class="bryxfr-page-tabs">
+				{% for tab in bryxfr_tabs %}
+					<li>
+						<a href="{{ tab.U_TAB }}"{% if tab.S_ACTIVE %} aria-current="page"{% endif %}><i class="icon fa {{ tab.ICON }} fa-fw" aria-hidden="true"></i> <span>{{ tab.LABEL }}</span>{% if tab.S_OFF %} <span class="bryxfr-page-off">{{ lang('DISABLED') }}</span>{% endif %}</a>
+					</li>
+				{% endfor %}
+			</ul>
+		</nav>
+	{% endif %}
+
+	{% if intro %}<p class="bryxfr-page-intro">{{ intro }}</p>{% endif %}
+
+	{% if error %}<div class="errorbox" role="alert"><p>{{ error }}</p></div>{% endif %}
+	{% if success %}<div class="successbox" role="status"><p>{{ success }}</p></div>{% endif %}
