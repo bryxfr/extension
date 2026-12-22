@@ -17,6 +17,8 @@ Quatre fonctions pour les membres, chacune avec son interrupteur :
 1. Copier l’extension dans `ext/bryxfr/membertoolkit/`.
 2. ACP › Personnaliser › Gestion des extensions : activer **Member Toolkit**.
 
+3. ACP › Extensions › Bryxfr › **Member Toolkit** : tous les réglages, dans trois onglets.
+
 Les quatre fonctions sont activées au départ.
 
 Après l’installation, la tâche planifiée compte les sujets de tous les membres (500 membres par passage). Tant que ce premier comptage n’est pas fini, personne n’est notifié d’un changement de niveau, pour ne pas notifier tout le forum à l’installation.
@@ -27,12 +29,16 @@ Member Toolkit remplace Avatar Resize (`bryxfr/avatarresize`, avec l’ancienne 
 
 ## Réglages
 
-| Fonction | Page de l’ACP (Général › Configuration du forum) | Interrupteur |
+ACP › Extensions › Bryxfr › **Member Toolkit** (permission `a_board`). Un onglet dont toutes les fonctions sont arrêtées porte la mention « Désactivé ».
+
+| Fonction | Onglet | Interrupteur |
 |---|---|---|
-| Redimensionnement des avatars | Paramètres des avatars | **Redimensionner les avatars envoyés** |
-| Avatars devant les noms | Paramètres des avatars | **Afficher les avatars devant les noms** |
-| Niveaux et badges | Fonctionnalités du forum | **Niveaux et badges** |
-| Réactions | Fonctionnalités du forum | **Réactions aux messages** |
+| Redimensionnement des avatars | Avatars | **Redimensionner les avatars envoyés** |
+| Avatars devant les noms | Avatars | **Afficher les avatars devant les noms** |
+| Niveaux et badges | Niveaux et badges | **Niveaux et badges** |
+| Réactions | Réactions | **Réactions aux messages** |
+
+Les dimensions maximales des avatars restent un réglage de phpBB (ACP › Général › Paramètres des avatars).
 
 - **Niveaux et badges** sur Non : les niveaux, les badges, leur page et leurs notifications disparaissent. Les points restent comptés, pour être justes si la fonction est remise en marche ; les niveaux passés entre-temps ne sont pas notifiés.
 - **Réactions aux messages** sur Non : la barre, la liste, l’encadré des messages les plus appréciés et les nouvelles notifications disparaissent. Les réactions déjà données sont gardées et comptent toujours dans les points.

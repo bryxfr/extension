@@ -2,7 +2,7 @@
 {% INCLUDECSS '@bryxfr_membertoolkit/reactions.css' %}
 
 <h2>{{ BRYXFR_MTK_REACTIONS_TITLE }}</h2>
-<p><a href="{{ U_BRYXFR_MTK_REACTIONS_POST }}" class="arrow-{S_CONTENT_FLOW_BEGIN}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span>{{ BRYXFR_MTK_REACTIONS_SUBJECT }}</span></a></p>
+<p><a href="{{ U_BRYXFR_MTK_REACTIONS_POST }}" class="arrow-{{ S_CONTENT_FLOW_BEGIN }}"><i class="icon fa-angle-left fa-fw" aria-hidden="true"></i><span>{{ BRYXFR_MTK_REACTIONS_SUBJECT }}</span></a></p>
 
 <ul class="bryxfr-mtk-reactions-tabs">
 	{% for tab in bryxfr_mtk_reactions_tabs %}
@@ -19,7 +19,7 @@
 
 <div class="forumbg forumbg-table">
 	<div class="inner">
-		<table class="table1">
+		<table class="table1 bryxfr-mtk-reactions-table">
 			<thead>
 				<tr>
 					<th class="name">{{ lang('USERNAME') }}</th>

@@ -1,8 +1,6 @@
 services:
     bryxfr.membertoolkit.common_listener:
         class: bryxfr\membertoolkit\event\common_listener
-        arguments:
-            - '@language'
         tags:
             - { name: event.listener }
 

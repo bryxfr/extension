@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.0.1
+
+- Une page pour l’extension : ACP › Extensions › Bryxfr › **Member Toolkit**, avec les onglets Avatars, Niveaux et badges, Réactions (issue #78). Les réglages quittent les Paramètres des avatars et les Fonctionnalités du forum ; leurs valeurs ne changent pas.
+- Page des niveaux et badges : les niveaux deviennent des cartes, comme les badges ; ce qui est obtenu est mis en évidence, et le reste se lit mieux (plus de texte estompé).
+- Liste « Qui a réagi ? » : filtres plus lisibles et colonnes alignées. Les fenêtres des réactions prennent la couleur de fond de Theme Editor.
+- Migration `v101_page`. À faire après la mise à jour : désactiver puis activer Member Toolkit dans l’ACP.
+
 ## 1.0.0
 
 - Première version (issue #73) : réunit Avatar Resize 1.0.2 et Badges and Levels 1.0.4 en une seule extension, avec toutes leurs fonctions : redimensionnement des avatars, avatars devant les noms, niveaux et badges, réactions.

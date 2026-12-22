@@ -19,9 +19,13 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_BRYXFR_MTK_SETTINGS'	=> 'Settings',
+
+	'ACP_BRYXFR_MTK_AVATARS'						=> 'Avatars',
+	'ACP_BRYXFR_MTK_AVATARS_EXPLAIN'				=> 'Avatars sent by the members brought to the right size, and shown in the lists of members.',
 	'ACP_BRYXFR_MTK_RESIZE'							=> 'Avatar resizing',
 	'ACP_BRYXFR_MTK_RESIZE_ENABLED'					=> 'Resize the avatars that are sent',
-	'ACP_BRYXFR_MTK_RESIZE_ENABLED_EXPLAIN'			=> 'Scale an avatar that is too large down to the maximum dimensions above instead of refusing it, and turn it upright. When disabled, phpBB checks the avatars as usual and the settings below have no effect.',
+	'ACP_BRYXFR_MTK_RESIZE_ENABLED_EXPLAIN'			=> 'Scale an avatar that is too large down to the maximum dimensions of the board (General › Avatar settings) instead of refusing it, and turn it upright. When disabled, phpBB checks the avatars as usual and the settings below have no effect.',
 	'ACP_BRYXFR_MTK_RESIZE_ENABLED_NO_GD'			=> 'Resize the avatars that are sent',
 	'ACP_BRYXFR_MTK_RESIZE_ENABLED_NO_GD_EXPLAIN'	=> 'The GD extension of PHP is missing on this server: the avatars that are sent are not resized, whatever this setting.',
 	'ACP_BRYXFR_MTK_RESIZE_STRIP'					=> 'Remove photo information',
@@ -37,7 +41,8 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_MTK_THUMBNAILS_ENABLED'			=> 'Show avatars before usernames',
 	'ACP_BRYXFR_MTK_THUMBNAILS_ENABLED_EXPLAIN'	=> 'Show a small round avatar before each username on the member list and the team page. Members without an avatar get the first letter of their name. The board setting “Enable avatars” and the preference of each member still apply.',
 
-	'ACP_BRYXFR_MTK_BADGES'							=> 'Badges and levels',
+	'ACP_BRYXFR_MTK_BADGES'							=> 'Levels and badges',
+	'ACP_BRYXFR_MTK_BADGES_EXPLAIN'					=> 'Members earn points with their posts, their topics and the reactions they receive. Points give levels, and badges reward regular members.',
 	'ACP_BRYXFR_MTK_BADGES_ENABLED'					=> 'Levels and badges',
 	'ACP_BRYXFR_MTK_BADGES_ENABLED_EXPLAIN'			=> 'No hides the levels, the badges and their page, and stops their notifications. Points are still counted.',
 	'ACP_BRYXFR_MTK_BADGES_POST_LEVEL'				=> 'Show the level under the posts',
@@ -48,6 +53,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_MTK_BADGES_REACTION_POINTS_EXPLAIN'	=> 'Reactions already received still count when reactions are switched off.',
 
 	'ACP_BRYXFR_MTK_REACTIONS'						=> 'Reactions',
+	'ACP_BRYXFR_MTK_REACTIONS_EXPLAIN'				=> 'Members react to the posts of the others in one click.',
 	'ACP_BRYXFR_MTK_REACTIONS_ENABLED'				=> 'Reactions to posts',
 	'ACP_BRYXFR_MTK_REACTIONS_ENABLED_EXPLAIN'		=> 'No hides the reactions and stops their notifications. Those already given are kept and show again when you switch back to Yes.',
 	'ACP_BRYXFR_MTK_REACTIONS_TOP_POSTS'			=> 'Most appreciated posts from',

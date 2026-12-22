@@ -37,52 +37,66 @@ a.bryxfr-mtk-badges-level:focus {
 	white-space: nowrap;
 }
 
-.bryxfr-mtk-badges-rules,
-.bryxfr-mtk-badges-levels {
-	margin: 0.5em 0 0 1.5em;
+.bryxfr-mtk-badges-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 14px;
+	margin: 0.5em 0;
+	font-size: 1.2em;
 }
 
-.bryxfr-mtk-badges-levels li {
-	margin-bottom: 4px;
+.bryxfr-mtk-badges-rules {
+	margin: 0.5em 0 0.5em 1.5em;
+	line-height: 1.6;
 }
 
-.bryxfr-mtk-badges-list {
+/* Cards of the levels and of the badges */
+.bryxfr-mtk-badges-cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
 	gap: 10px;
-	margin: 0.5em 0 0;
+	margin: 0.7em 0;
 	list-style: none;
 }
 
-.bryxfr-mtk-badges-item {
+.bryxfr-mtk-badges-levels {
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.bryxfr-mtk-badges-card {
 	display: flex;
 	flex-direction: column;
-	gap: 3px;
-	padding: 8px;
+	align-items: flex-start;
+	gap: 5px;
+	padding: 12px;
 	border: 1px solid rgba(128, 128, 128, 0.3);
-	border-radius: 6px;
-	opacity: 0.75;
+	border-radius: 7px;
 }
 
 .bryxfr-mtk-badges-earned {
-	border-color: currentColor;
-	opacity: 1;
+	border-color: #3d7a3d;
+	background-color: rgba(61, 122, 61, 0.1);
 }
 
 .bryxfr-mtk-badges-icon {
-	font-size: 1.6em;
+	font-size: 1.8em;
+	opacity: 0.5;
 }
 
-.bryxfr-mtk-badges-explain,
+.bryxfr-mtk-badges-earned .bryxfr-mtk-badges-icon {
+	opacity: 1;
+}
+
 .bryxfr-mtk-badges-state {
-	font-size: 0.95em;
+	margin-top: auto;
 }
 
 .bryxfr-mtk-badges-bar {
 	display: block;
 	overflow: hidden;
+	width: 100%;
 	height: 6px;
-	margin-top: 4px;
 	border-radius: 3px;
 	background-color: rgba(128, 128, 128, 0.25);
 }
@@ -91,4 +105,10 @@ a.bryxfr-mtk-badges-level:focus {
 	display: block;
 	height: 100%;
 	background-color: #3d7a3d;
+}
+
+.bryxfr-mtk-badges-status .bryxfr-mtk-badges-bar {
+	height: 10px;
+	margin: 0.8em 0 0.5em;
+	border-radius: 5px;
 }

@@ -19,9 +19,13 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
+	'ACP_BRYXFR_MTK_SETTINGS'	=> 'Réglages',
+
+	'ACP_BRYXFR_MTK_AVATARS'						=> 'Avatars',
+	'ACP_BRYXFR_MTK_AVATARS_EXPLAIN'				=> 'Les avatars envoyés par les membres sont ramenés à la bonne taille et affichés dans les listes de membres.',
 	'ACP_BRYXFR_MTK_RESIZE'							=> 'Redimensionnement des avatars',
 	'ACP_BRYXFR_MTK_RESIZE_ENABLED'					=> 'Redimensionner les avatars envoyés',
-	'ACP_BRYXFR_MTK_RESIZE_ENABLED_EXPLAIN'			=> 'Réduire un avatar trop grand aux dimensions maximales ci-dessus au lieu de le refuser, et le redresser. Désactivé, phpBB contrôle les avatars comme d’habitude et les réglages suivants sont sans effet.',
+	'ACP_BRYXFR_MTK_RESIZE_ENABLED_EXPLAIN'			=> 'Réduire un avatar trop grand aux dimensions maximales du forum (Général › Paramètres des avatars) au lieu de le refuser, et le redresser. Désactivé, phpBB contrôle les avatars comme d’habitude et les réglages suivants sont sans effet.',
 	'ACP_BRYXFR_MTK_RESIZE_ENABLED_NO_GD'			=> 'Redimensionner les avatars envoyés',
 	'ACP_BRYXFR_MTK_RESIZE_ENABLED_NO_GD_EXPLAIN'	=> 'L’extension GD de PHP manque sur ce serveur : les avatars envoyés ne sont pas redimensionnés, quel que soit ce réglage.',
 	'ACP_BRYXFR_MTK_RESIZE_STRIP'					=> 'Retirer les informations des photos',
@@ -37,7 +41,8 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_MTK_THUMBNAILS_ENABLED'			=> 'Afficher les avatars devant les noms',
 	'ACP_BRYXFR_MTK_THUMBNAILS_ENABLED_EXPLAIN'	=> 'Afficher un petit avatar rond devant chaque nom d’utilisateur dans la liste des membres et sur la page de l’équipe. Un membre sans avatar reçoit la première lettre de son nom. Le réglage « Activer les avatars » du forum et la préférence de chaque membre s’appliquent toujours.',
 
-	'ACP_BRYXFR_MTK_BADGES'							=> 'Badges et niveaux',
+	'ACP_BRYXFR_MTK_BADGES'							=> 'Niveaux et badges',
+	'ACP_BRYXFR_MTK_BADGES_EXPLAIN'					=> 'Les membres gagnent des points avec leurs messages, leurs sujets et les réactions reçues. Les points donnent des niveaux, et des badges récompensent les membres réguliers.',
 	'ACP_BRYXFR_MTK_BADGES_ENABLED'					=> 'Niveaux et badges',
 	'ACP_BRYXFR_MTK_BADGES_ENABLED_EXPLAIN'			=> 'Non masque les niveaux, les badges et leur page, et arrête leurs notifications. Les points restent comptés.',
 	'ACP_BRYXFR_MTK_BADGES_POST_LEVEL'				=> 'Afficher le niveau sous les messages',
@@ -48,6 +53,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_MTK_BADGES_REACTION_POINTS_EXPLAIN'	=> 'Les réactions déjà reçues comptent toujours quand les réactions sont désactivées.',
 
 	'ACP_BRYXFR_MTK_REACTIONS'						=> 'Réactions',
+	'ACP_BRYXFR_MTK_REACTIONS_EXPLAIN'				=> 'Les membres réagissent en un clic aux messages des autres.',
 	'ACP_BRYXFR_MTK_REACTIONS_ENABLED'				=> 'Réactions aux messages',
 	'ACP_BRYXFR_MTK_REACTIONS_ENABLED_EXPLAIN'		=> 'Non masque les réactions et arrête leurs notifications. Celles déjà données sont gardées et réapparaissent en remettant Oui.',
 	'ACP_BRYXFR_MTK_REACTIONS_TOP_POSTS'			=> 'Messages les plus appréciés à partir de',
