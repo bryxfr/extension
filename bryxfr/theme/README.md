@@ -85,7 +85,8 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - Les règles visent le balisage de prosilver ; un style enfant qui le change beaucoup peut demander du CSS supplémentaire.
 - Un template remplacé est une copie figée : après une mise à jour de phpBB qui change le template de prosilver, le comparer au nouveau et le reprendre si besoin. Un template peut être valide et échouer à l’affichage (par exemple un `include` d’un fichier absent) : le vérifier dans l’aperçu avant de publier.
-- Le stockage partagé entre plusieurs forums, les variantes AVIF/WebP du logo, le bac à sable Twig et les couleurs du mode nuit ne font pas partie de l’extension.
+- Le stockage partagé entre plusieurs forums, les variantes AVIF/WebP du logo et le bac à sable Twig ne font pas partie de l’extension.
+- En mode nuit (extension Night Mode), les couleurs de Night Mode remplacent celles du thème, qui ne sert que pour l’apparence claire. La police, les tailles, les images et les feuilles de style écrites par l’administrateur restent appliquées dans les deux apparences.
 
 ## Licences
 

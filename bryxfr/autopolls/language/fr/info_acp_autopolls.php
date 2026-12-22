@@ -27,6 +27,10 @@ $lang = array_merge($lang, array(
 	'LOG_BRYXFR_AUTOPOLLS_REFUSED'	=> '<strong>Sondage automatique refusé par phpBB, sujet non publié</strong><br />» Forum : %1$s<br />» %2$s',
 	'LOG_BRYXFR_AUTOPOLLS_SAVED'	=> '<strong>Modification des sondages automatiques</strong>',
 
+	// Names of the pages before 1.0.10, still added then renamed by the migrations of a new installation
+	'ACP_AUTOPOLLS_TITLE'	=> 'Sondages automatiques',
+	'ACP_AUTOPOLLS_MANAGE'	=> 'Sondages automatiques',
+
 	// Admin log entries written before 1.0.10
 	'LOG_HS_AUTOPOLLS'				=> '<strong>Modification des sondages automatiques</strong>',
 ));

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.6
+
+- Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).
+
 ## 1.0.5
 
 - Mode nuit : bordures, barre de liens, dates et survol prennent les couleurs de Night Mode (1.0.7 ou supérieur). Les dates étaient presque illisibles (issue #61).

@@ -28,6 +28,19 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
+	 * Enable: names of the ACP pages loaded before the migrations add them.
+	 *
+	 * @param mixed $old_state
+	 * @return mixed
+	 */
+	public function enable_step($old_state)
+	{
+		$this->load_page_names();
+
+		return parent::enable_step($old_state);
+	}
+
+	/**
 	 * Purges the cache of the board once the data is removed: what the extension kept there goes with the rest.
 	 *
 	 * @param mixed $old_state
@@ -35,6 +48,8 @@ class ext extends \phpbb\extension\base
 	 */
 	public function purge_step($old_state)
 	{
+		$this->load_page_names();
+
 		$state = parent::purge_step($old_state);
 
 		if ($state === false)
@@ -43,5 +58,20 @@ class ext extends \phpbb\extension\base
 		}
 
 		return $state;
+	}
+
+	/**
+	 * Names of the ACP pages, so that the admin log shows them instead of their language keys.
+	 *
+	 * @return void
+	 */
+	protected function load_page_names()
+	{
+		$language = $this->container->get('language');
+
+		if (!$language->is_set('ACP_BRYXFR_HOMEPAGE'))
+		{
+			$language->add_lang('info_acp_homepage', $this->extension_name);
+		}
 	}
 }

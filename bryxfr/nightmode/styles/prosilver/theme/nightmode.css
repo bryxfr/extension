@@ -992,6 +992,27 @@ li.notification-disapproved strong {
 	color: #EBEBEB;
 }
 
+/* Elements that a child style or Theme Editor colours with a rule of their own */
+a.forumtitle,
+a.topictitle {
+	color: #9DC8EC;
+}
+
+a.forumtitle:hover,
+a.topictitle:hover {
+	color: #E97390;
+}
+
+.site-description h1,
+.site-description p {
+	color: #EBEBEB;
+}
+
+ul.topics {
+	background-color: transparent;
+	background-image: none;
+}
+
 /* Form fields and other elements coloured by the browser */
 input,
 select,

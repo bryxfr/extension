@@ -69,7 +69,6 @@ class colours extends base
 			'BRYXFR_THEME_REVISION'		=> $data['revision'],
 			'S_BRYXFR_THEME_DRAFT'		=> $data['draft'] !== null,
 			'S_BRYXFR_THEME_PUBLISHED'	=> $data['active'] !== null,
-			'BRYXFR_THEME_IMAGES_CSS'	=> utf8_htmlspecialchars($this->builder->images_css($this->current_images())),
 		));
 	}
 
@@ -131,18 +130,6 @@ class colours extends base
 		$this->store->save($this->theme['id'], self::RESOURCE, $data, $revision);
 		$this->changed($operation, '');
 		$this->done($operation);
-	}
-
-	/**
-	 * Images of the theme as the preview shows them: the draft, or the published version.
-	 *
-	 * @return array
-	 */
-	protected function current_images()
-	{
-		$images = $this->store->get($this->theme['id'], 'images');
-
-		return $images['draft'] !== null ? $images['draft'] : (array) $images['active'];
 	}
 
 	/**

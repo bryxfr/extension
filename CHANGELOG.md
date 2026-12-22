@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.57] - 2026-12-22
+
+### Corrigé
+Theme Editor laisse Night Mode choisir les couleurs en mode nuit, et le journal de l’ACP inscrit le nom des pages à l’activation des extensions : advertisements 1.0.4, autopolls 1.0.22, bbcodebox 1.1.6, contactadmin 1.0.4, homepage 1.0.6, imagehost 1.0.5, postmodels 1.0.6, recyclebin 1.0.5, robots 1.0.3, seourls 1.0.8, sitemenu 1.0.4, theme 1.0.5, et nightmode 1.0.8 (issue #62).
+
 ## [0.0.56] - 2026-12-21
 
 ### Corrigé

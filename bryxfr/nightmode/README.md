@@ -45,4 +45,5 @@ Apparence sombre du forum (prosilver) et de l’ACP, au choix de chaque utilisat
 
 - Sans JavaScript, les couleurs écrites dans les pages ne sont pas éclaircies.
 - Les styles qui n’héritent pas de prosilver ne sont pas touchés. Un style enfant de prosilver qui change beaucoup ses couleurs peut demander des retouches.
+- Un style qui a son propre bouton clair / sombre (par exemple ForgeBoard) garde ses propres règles de couleur, prioritaires sur celles de Night Mode : une page peut mélanger les deux. Avec un tel style, utiliser son mode sombre et laisser l’apparence de Night Mode sur **Claire**.
 - Les autres images du style (logo, icônes de prosilver hors forums et sujets) gardent leurs couleurs.

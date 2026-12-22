@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Titres des forums et des sujets, nom et description du forum et listes de sujets : couleurs sombres gardées aussi quand un style enfant ou Theme Editor leur donne une couleur (issue #62).
+- README : cas des styles qui ont leur propre mode sombre.
+
 ## 1.0.7
 
 - Nouvelles variables CSS pour les autres extensions : `--bryxfr-nightmode-hover`, `--bryxfr-nightmode-muted`, `--bryxfr-nightmode-border` et `--bryxfr-nightmode-bar`, reprises par Home Panel et Site Menu (issue #61).

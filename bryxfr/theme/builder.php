@@ -75,7 +75,7 @@ class builder
 	{
 		$build = $this->cache->get(self::CACHE);
 
-		if (!is_array($build) || !isset($build['look'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']) || !$this->exists($build))
+		if (!is_array($build) || !isset($build['colours'], $build['backgrounds'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']) || !$this->exists($build))
 		{
 			$build = $this->refresh();
 		}
@@ -94,7 +94,7 @@ class builder
 		$build = $this->build((int) $this->config['bryxfr_theme_active'], false);
 		$this->cache->put(self::CACHE, $build);
 
-		$keep = array_merge(array($build['look']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
+		$keep = array_merge(array($build['colours'], $build['backgrounds']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
 		$this->files->clean_builds($keep);
 		$this->files->clean_templates(array($build['templates']));
 
@@ -124,19 +124,14 @@ class builder
 		$settings = catalogue::clean_settings((array) $pick('settings'));
 		$images = (array) $pick('images');
 		$build = array(
-			'look'			=> '',
+			'colours'		=> $this->look_file($this->settings_css($settings)),
+			'backgrounds'	=> $this->look_file($this->images_css($images)),
 			'stylesheets'	=> array(),
 			'scripts'		=> array(),
 			'icon'			=> isset($images[self::ICON]) ? $this->image_url($images[self::ICON]) : '',
 			'images'		=> array(),
 			'templates'		=> '',
 		);
-
-		$css = $this->settings_css($settings) . $this->images_css($images);
-		if ($css !== '')
-		{
-			$build['look'] = $this->files->write_build('look', $css, 'css');
-		}
 
 		foreach ($images as $name => $image)
 		{
@@ -349,6 +344,17 @@ class builder
 	}
 
 	/**
+	 * Compiled style sheet of a part of the appearance.
+	 *
+	 * @param string $css
+	 * @return string Name of the file, or an empty string without rules
+	 */
+	protected function look_file($css)
+	{
+		return $css !== '' ? $this->files->write_build('look', $css, 'css') : '';
+	}
+
+	/**
 	 * Whether the compiled files of a cached build are still there.
 	 *
 	 * @param array $build
@@ -356,7 +362,7 @@ class builder
 	 */
 	protected function exists(array $build)
 	{
-		$files = array_merge(array($build['look']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
+		$files = array_merge(array($build['colours'], $build['backgrounds']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
 
 		foreach (array_filter($files) as $file)
 		{

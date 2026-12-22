@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).
+
 ## 1.0.4
 
 - Images WebP fixes acceptées aussi sous PHP 7.2 : elles étaient refusées comme illisibles, car GD ne les reconnaît par leur contenu qu’à partir de PHP 7.3 (issue #61).

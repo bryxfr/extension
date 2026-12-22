@@ -38,13 +38,15 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
-	 * Enable: rules of the readable addresses written in the .htaccess file.
+	 * Enable: names of the ACP pages loaded, rules of the readable addresses written in the .htaccess file.
 	 *
 	 * @param mixed $old_state
 	 * @return mixed
 	 */
 	public function enable_step($old_state)
 	{
+		$this->load_page_names();
+
 		if ($old_state === false)
 		{
 			$this->htaccess(true);
@@ -77,6 +79,8 @@ class ext extends \phpbb\extension\base
 	 */
 	public function purge_step($old_state)
 	{
+		$this->load_page_names();
+
 		if ($old_state === false)
 		{
 			$this->htaccess(false);
@@ -107,6 +111,21 @@ class ext extends \phpbb\extension\base
 			$user = $this->container->get('user');
 			$this->container->get('log')->add('critical', (int) ($user->data['user_id'] ?? ANONYMOUS), (string) ($user->ip ?? ''),
 				$add ? 'LOG_BRYXFR_SEOURLS_HTACCESS_ADD_FAILED' : 'LOG_BRYXFR_SEOURLS_HTACCESS_KEEP_FAILED');
+		}
+	}
+
+	/**
+	 * Names of the ACP pages, so that the admin log shows them instead of their language keys.
+	 *
+	 * @return void
+	 */
+	protected function load_page_names()
+	{
+		$language = $this->container->get('language');
+
+		if (!$language->is_set('ACP_BRYXFR_SEOURLS'))
+		{
+			$language->add_lang('info_acp_seourls', $this->extension_name);
 		}
 	}
 }

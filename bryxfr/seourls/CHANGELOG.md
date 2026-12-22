@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).
+
 ## 1.0.7
 
 - L’adresse `adm/index.php` de l’ACP n’est plus redirigée vers `adm/` (issue #59) : elle était prise pour l’index du forum. Les autres redirections ne changent pas.

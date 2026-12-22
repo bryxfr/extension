@@ -197,7 +197,6 @@
 
 		var fields = Array.prototype.slice.call(form.querySelectorAll('.bryxfr-theme-colour'));
 		var pending = document.getElementById('bryxfr-theme-pending');
-		var imagesCss = document.getElementById('bryxfr-theme-images-css');
 		var initial = new FormData(form);
 
 		function valid(value) {
@@ -241,7 +240,7 @@
 				}
 			});
 
-			return (variables ? ':root { ' + variables + ' }\n' : '') + css + (imagesCss ? imagesCss.value : '');
+			return (variables ? ':root { ' + variables + ' }\n' : '') + css;
 		}
 
 		function contrasts() {
@@ -273,8 +272,8 @@
 			live.css('colours', settingsCss());
 		}
 
-		// The published look of the page is replaced by the colours of the form
-		live.hide('#bryxfr-theme-look');
+		// The saved colours of the page are replaced by the colours of the form
+		live.hide('#bryxfr-theme-colours');
 
 		fields.forEach(function (field) {
 			var picker = form.querySelector('[data-for="' + field.id + '"]');

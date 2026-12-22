@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.5
+
+- Mode nuit : les couleurs du thème sont chargées avant la feuille de Night Mode, qui choisit donc les couleurs de l’apparence sombre. Une couleur de lien foncée rendait les liens illisibles la nuit. Les images remplacées gardent la priorité, et l’aperçu en direct suit le même ordre (issue #62).
+- Le journal d’administration inscrit le nom des pages de l’extension à l’activation et à la suppression des données, au lieu de leur clé de langue (`ACP_BRYXFR_…`). Les entrées déjà écrites ne changent pas (issue #62).
+
 ## 1.0.4
 
 - Catégorie « Bryxfr » de l’ACP rangée par ordre alphabétique des noms affichés, dans la langue par défaut du forum (sans tenir compte des majuscules ni des accents). Les pages d’une même extension restent ensemble. Toute la catégorie est triée à chaque installation d’une extension bryxfr : l’ordre ne dépend plus de l’ordre d’installation.
