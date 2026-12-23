@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Four features for the members, each with its own switch: uploaded avatars scaled down and cleaned, small avatars before the usernames, levels and badges, reactions to the posts.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.8",
-    "time": "2026-12-22",
+    "version": "1.0.9",
+    "time": "2026-12-23",
     "license": "GPL-2.0-only",
     "authors": [
         {

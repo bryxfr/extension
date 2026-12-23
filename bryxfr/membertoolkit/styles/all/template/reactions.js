@@ -98,7 +98,13 @@
 		var bar = form.closest('.bryxfr-mtk-reactions');
 		var submitter = event.submitter || document.activeElement;
 
-		if (!submitter || submitter.name !== 'type' || bar.classList.contains('bryxfr-mtk-reactions-busy')) {
+		if (bar.classList.contains('bryxfr-mtk-reactions-busy')) {
+			// Second press before the answer: neither sent again nor sent as an ordinary page.
+			event.preventDefault();
+			return;
+		}
+
+		if (!submitter || submitter.name !== 'type') {
 			return;
 		}
 

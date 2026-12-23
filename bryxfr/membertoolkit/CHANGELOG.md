@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.0.9
+
+Corrections (issue #99).
+
+- **Messages les plus appréciés** : un message modifié, masqué ou supprimé change aussitôt dans l’encadré, au lieu de cinq minutes au plus. Le contenu des spoilers n’y figure plus, et un membre n’y voit plus les messages de ceux qu’il ignore.
+- **Compteurs** : les sujets lancés et les réactions reçues sont justes aussitôt quand un sujet entier est masqué, approuvé ou restauré, quand son premier message est supprimé, quand un forum ou un membre est supprimé, et après une restauration par Recycle Bin.
+- **Notifications** : un auteur averti par e-mail l’est de nouveau pour les réactions suivantes, une fois la première notification lue ; un membre qui retire et remet sa réaction n’envoie pas plus d’un e-mail par jour pour un même message. La notification disparaît avec la dernière réaction, même quand son auteur est supprimé.
+- **Réactions** : après la fin de la session et sans JavaScript, la connexion ramène au message au lieu d’une page d’erreur. Appuyer deux fois sur Entrée ne fait plus perdre la réponse rapide en cours. Les réactions d’un forum supprimé sont effacées avec lui.
+- Un avatar GIF transparent garde son fond quand il est réduit.
+- Une page de sujet demande une requête de moins par message qui a des réactions, et le recalcul de la nuit ne relit plus tous les sujets pour chaque membre.
+- Le journal d’administration affiche le nom de la page à l’activation de l’extension, au lieu de sa clé.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.8
 
 - Corrigé : dans la fenêtre « Trouver un membre », les miniatures d’avatar s’affichaient sans leur mise en forme (issue #98).

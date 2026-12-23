@@ -520,6 +520,7 @@ class resizer
 			break;
 
 			case IMAGETYPE_GIF:
+				$image = $this->gif($image);
 				$written = imagegif($image);
 			break;
 
@@ -540,6 +541,46 @@ class resizer
 		$check = ($written && $bytes !== null && $bytes !== '') ? @getimagesizefromstring($bytes) : false;
 
 		return ($check !== false && $check[2] === $type && (int) $check[0] === $width && (int) $check[1] === $height) ? $bytes : null;
+	}
+
+	/**
+	 * True colour image prepared for a GIF, which has no partial transparency: GD writes a black background unless one
+	 * colour is declared transparent. That colour replaces the pixels that are at least half transparent.
+	 *
+	 * @param resource|\GdImage $image
+	 * @return resource|\GdImage The prepared image, or the same image
+	 */
+	protected function gif($image)
+	{
+		$width = imagesx($image);
+		$height = imagesy($image);
+		$flat = imageistruecolor($image) ? imagecreatetruecolor($width, $height) : false;
+
+		if ($flat === false)
+		{
+			return $image;
+		}
+
+		$transparent = imagecolorallocate($flat, 255, 0, 255);
+		imagefill($flat, 0, 0, $transparent);
+		imagecolortransparent($flat, $transparent);
+
+		for ($y = 0; $y < $height; $y++)
+		{
+			for ($x = 0; $x < $width; $x++)
+			{
+				$color = imagecolorat($image, $x, $y);
+
+				if (($color >> 24) < 64)
+				{
+					$color &= 0xFFFFFF;
+					imagesetpixel($flat, $x, $y, ($color === $transparent) ? $color - 1 : $color);
+				}
+			}
+		}
+		imagedestroy($image);
+
+		return $flat;
 	}
 
 	/**

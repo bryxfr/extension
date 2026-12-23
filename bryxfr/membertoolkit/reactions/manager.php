@@ -27,6 +27,12 @@ class manager
 	/** @var int Lifetime of the most appreciated posts of a topic in the cache */
 	public const TOP_TTL = 300;
 
+	/** @var int Time during which a member who reacts again to a post does not make phpBB send another e-mail */
+	public const TOLD_TTL = 86400;
+
+	/** @var int Posts remembered for that, per member */
+	public const TOLD_MAX = 500;
+
 	/** @var int Reactions a post needs to be listed among the most appreciated posts */
 	public const TOP_MIN_REACTIONS = 2;
 
@@ -92,6 +98,16 @@ class manager
 		$this->notifications = $notifications;
 		$this->user = $user;
 		$this->table = $table_prefix . 'bryxfr_mtk_reactions';
+	}
+
+	/**
+	 * Name of the table of the reactions.
+	 *
+	 * @return string
+	 */
+	public function table()
+	{
+		return $this->table;
 	}
 
 	/**
@@ -181,6 +197,16 @@ class manager
 
 		$key = self::CACHE_PREFIX . 'rate_' . (int) $this->user->data['user_id'];
 		$now = time();
+
+		// Requests sent at the same moment are counted one after the other. The lock has a file of its own, as the cache
+		// already locks the one of its entry to write it
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . $key . '_count');
+
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
 		$window = $this->cache->get($key);
 
 		if (!is_array($window) || $window['start'] <= $now - 60)
@@ -188,15 +214,17 @@ class manager
 			$window = array('start' => $now, 'count' => 0);
 		}
 
-		if ($window['count'] >= $limit)
+		$limited = $window['count'] >= $limit;
+
+		if (!$limited)
 		{
-			return true;
+			$window['count']++;
+			$this->cache->put($key, $window, 60);
 		}
 
-		$window['count']++;
-		$this->cache->put($key, $window, 60);
+		$lock->release();
 
-		return false;
+		return $limited;
 	}
 
 	/**
@@ -276,7 +304,7 @@ class manager
 			return self::UNCHANGED;
 		}
 
-		$this->cache->destroy(self::CACHE_PREFIX . 'top_' . (int) $post['topic_id']);
+		$this->cache->destroy(self::CACHE_PREFIX . 'totals_' . (int) $post['topic_id']);
 		$this->notify($post, $status);
 
 		$poster_id = (int) $post['poster_id'];
@@ -357,6 +385,66 @@ class manager
 	}
 
 	/**
+	 * Members of a list who are on the ignore list of the current user.
+	 *
+	 * @param array $user_ids
+	 * @return array
+	 */
+	public function foes(array $user_ids)
+	{
+		$user_ids = array_values(array_unique(array_map('intval', $user_ids)));
+		if (!$user_ids || empty($this->user->data['is_registered']))
+		{
+			return array();
+		}
+
+		$sql = 'SELECT zebra_id
+			FROM ' . ZEBRA_TABLE . '
+			WHERE user_id = ' . (int) $this->user->data['user_id'] . '
+				AND foe = 1
+				AND ' . $this->db->sql_in_set('zebra_id', $user_ids);
+		$result = $this->db->sql_query($sql);
+		$foes = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'zebra_id'));
+		$this->db->sql_freeresult($result);
+
+		return $foes;
+	}
+
+	/**
+	 * Latest members who reacted to each of some posts, read with one query.
+	 *
+	 * @param array	$post_ids
+	 * @param int	$limit	Members kept for each post
+	 * @return array [post_id => rows of latest()]
+	 */
+	public function latest_by_post(array $post_ids, $limit)
+	{
+		$latest = array();
+		if (!$post_ids)
+		{
+			return $latest;
+		}
+
+		$sql = 'SELECT r.post_id, r.user_id, r.reaction_type, u.username, u.user_colour
+			FROM ' . $this->table . ' r, ' . USERS_TABLE . ' u
+			WHERE ' . $this->db->sql_in_set('r.post_id', array_map('intval', $post_ids)) . '
+				AND u.user_id = r.user_id
+			ORDER BY r.reaction_time DESC, r.user_id DESC';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$post_id = (int) $row['post_id'];
+			if (!isset($latest[$post_id]) || count($latest[$post_id]) < $limit)
+			{
+				$latest[$post_id][] = $row;
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		return $latest;
+	}
+
+	/**
 	 * Latest members who reacted to a post.
 	 *
 	 * @param int	$post_id
@@ -402,8 +490,8 @@ class manager
 	}
 
 	/**
-	 * Most appreciated approved posts of a topic (at least self::TOP_MIN_REACTIONS reactions), kept a few minutes
-	 * in the cache.
+	 * Most appreciated approved posts of a topic (at least self::TOP_MIN_REACTIONS reactions). Only their numbers of
+	 * reactions are kept a few minutes in the cache: a post edited, deleted or moved since is never shown as it was.
 	 *
 	 * @param int $topic_id
 	 * @return array Rows with post_id, total, poster_id, post_username, post_time, post_subject, post_text,
@@ -417,11 +505,52 @@ class manager
 			return array();
 		}
 
-		$key = self::CACHE_PREFIX . 'top_' . (int) $topic_id;
-		$top = $this->cache->get($key);
-		if ($top !== false)
+		$totals = $this->totals((int) $topic_id, $limit);
+		if (!$totals)
 		{
-			return $top;
+			return array();
+		}
+
+		$sql = 'SELECT p.post_id, p.poster_id, p.post_username, p.post_time, p.post_subject, p.post_text, p.bbcode_uid, u.username, u.user_colour
+			FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
+			WHERE ' . $this->db->sql_in_set('p.post_id', array_keys($totals)) . '
+				AND p.topic_id = ' . (int) $topic_id . '
+				AND p.post_visibility = ' . ITEM_APPROVED . '
+				AND u.user_id = p.poster_id';
+		$result = $this->db->sql_query($sql);
+		$posts = array();
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$posts[(int) $row['post_id']] = $row;
+		}
+		$this->db->sql_freeresult($result);
+
+		$top = array();
+		foreach ($totals as $post_id => $total)
+		{
+			if (isset($posts[$post_id]))
+			{
+				$top[] = array_merge($posts[$post_id], array('total' => $total));
+			}
+		}
+
+		return $top;
+	}
+
+	/**
+	 * Number of reactions of the most appreciated posts of a topic, from the cache when it has them.
+	 *
+	 * @param int $topic_id
+	 * @param int $limit	Posts read at most
+	 * @return array post_id => number of reactions, most appreciated first
+	 */
+	protected function totals($topic_id, $limit)
+	{
+		$key = self::CACHE_PREFIX . 'totals_' . (int) $topic_id;
+		$totals = $this->cache->get($key);
+		if ($totals !== false)
+		{
+			return $totals;
 		}
 
 		$sql = 'SELECT r.post_id, COUNT(r.user_id) AS total
@@ -432,7 +561,7 @@ class manager
 			GROUP BY r.post_id
 			HAVING COUNT(r.user_id) >= ' . self::TOP_MIN_REACTIONS . '
 			ORDER BY total DESC, r.post_id ASC';
-		$result = $this->db->sql_query_limit($sql, $limit);
+		$result = $this->db->sql_query_limit($sql, (int) $limit);
 		$totals = array();
 		while ($row = $this->db->sql_fetchrow($result))
 		{
@@ -440,33 +569,9 @@ class manager
 		}
 		$this->db->sql_freeresult($result);
 
-		$top = array();
-		if ($totals)
-		{
-			$sql = 'SELECT p.post_id, p.poster_id, p.post_username, p.post_time, p.post_subject, p.post_text, p.bbcode_uid, u.username, u.user_colour
-				FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
-				WHERE ' . $this->db->sql_in_set('p.post_id', array_keys($totals)) . '
-					AND u.user_id = p.poster_id';
-			$result = $this->db->sql_query($sql);
-			$posts = array();
-			while ($row = $this->db->sql_fetchrow($result))
-			{
-				$posts[(int) $row['post_id']] = $row;
-			}
-			$this->db->sql_freeresult($result);
+		$this->cache->put($key, $totals, self::TOP_TTL);
 
-			foreach ($totals as $post_id => $total)
-			{
-				if (isset($posts[$post_id]))
-				{
-					$top[] = array_merge($posts[$post_id], array('total' => $total));
-				}
-			}
-		}
-
-		$this->cache->put($key, $top, self::TOP_TTL);
-
-		return $top;
+		return $totals;
 	}
 
 	/**
@@ -489,7 +594,7 @@ class manager
 		$this->db->sql_query($sql);
 
 		// Notifications of the authors about these posts go too
-		$this->notifications->delete_notifications(ext::REACTION_NOTIFICATION, $post_ids);
+		$this->withdraw($post_ids);
 	}
 
 	/**
@@ -516,7 +621,29 @@ class manager
 	}
 
 	/**
-	 * Forgets the reactions of deleted members.
+	 * Forgets the reactions to the posts of a deleted forum.
+	 *
+	 * @param int $forum_id
+	 * @return void
+	 */
+	public function delete_forum($forum_id)
+	{
+		$sql = 'SELECT DISTINCT r.post_id
+			FROM ' . $this->table . ' r, ' . POSTS_TABLE . ' p
+			WHERE p.forum_id = ' . (int) $forum_id . '
+				AND r.post_id = p.post_id';
+		$result = $this->db->sql_query($sql);
+		$post_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
+		$this->db->sql_freeresult($result);
+
+		foreach (array_chunk($post_ids, 500) as $chunk)
+		{
+			$this->delete_posts($chunk);
+		}
+	}
+
+	/**
+	 * Forgets the reactions of deleted members, and brings the notifications about them up to date.
 	 *
 	 * @param array $user_ids
 	 * @return void
@@ -528,9 +655,35 @@ class manager
 			return;
 		}
 
-		$sql = 'DELETE FROM ' . $this->table . '
-			WHERE ' . $this->db->sql_in_set('user_id', array_map('intval', $user_ids));
-		$this->db->sql_query($sql);
+		$in = $this->db->sql_in_set('user_id', array_map('intval', $user_ids));
+
+		$sql = 'SELECT DISTINCT post_id
+			FROM ' . $this->table . '
+			WHERE ' . $in;
+		$result = $this->db->sql_query($sql);
+		$post_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
+		$this->db->sql_freeresult($result);
+
+		$this->db->sql_query('DELETE FROM ' . $this->table . ' WHERE ' . $in);
+
+		foreach (array_chunk($post_ids, 500) as $chunk)
+		{
+			$alone = array_diff($chunk, array_keys($this->counts($chunk)));
+			if ($alone)
+			{
+				$this->withdraw(array_values($alone));
+			}
+
+			// The unread notifications about the other posts no longer name the deleted members
+			foreach ($this->unread(array_diff($chunk, $alone)) as $post_id)
+			{
+				$post = $this->post($post_id);
+				if ($post !== null)
+				{
+					$this->notify($post, self::REMOVED);
+				}
+			}
+		}
 	}
 
 	/**
@@ -556,12 +709,18 @@ class manager
 		$counts = $this->counts(array($post_id));
 		if (empty($counts[$post_id]))
 		{
-			$this->notifications->delete_notifications($type, $post_id);
+			$this->withdraw($post_id);
 
 			return;
 		}
 
 		$latest = $this->latest($post_id, 3);
+		if (!$latest)
+		{
+			// Last reaction withdrawn by another request since the count
+			return;
+		}
+
 		$data = array(
 			'post_id'		=> $post_id,
 			'topic_id'		=> (int) $post['topic_id'],
@@ -574,7 +733,7 @@ class manager
 			'total'			=> array_sum($counts[$post_id]),
 		);
 
-		if ($this->unread($post_id, $poster_id))
+		if ($this->unread(array($post_id), $poster_id))
 		{
 			$this->notifications->update_notifications($type, $data, array(
 				'item_id'	=> $post_id,
@@ -588,31 +747,72 @@ class manager
 		if ($status === self::ADDED)
 		{
 			// phpBB sends nothing to a member already notified for the item: the read notification is replaced
-			$this->notifications->delete_notifications($type, $post_id, false, $poster_id);
-			$this->notifications->add_notifications($type, $data);
+			$this->withdraw($post_id);
+			$this->tell($type, $data);
 		}
 	}
 
 	/**
-	 * Whether the author has an unread notification for the post.
+	 * Sends the notification of a new reaction. A member who takes a reaction back and adds it again does not make phpBB
+	 * send an e-mail each time: the author is then told on the board only.
 	 *
-	 * @param int $post_id
-	 * @param int $poster_id
-	 * @return bool
+	 * @param string	$type
+	 * @param array		$data
+	 * @return void
 	 */
-	protected function unread($post_id, $poster_id)
+	protected function tell($type, array $data)
 	{
-		$sql = 'SELECT notification_id
+		$key = self::CACHE_PREFIX . 'told_' . $data['user_id'];
+		$told = $this->cache->get($key) ?: array();
+		$data['board_only'] = isset($told[$data['post_id']]);
+
+		$notified = $this->notifications->add_notifications($type, $data);
+
+		if (!empty($notified[$data['poster_id']]) && array_diff($notified[$data['poster_id']], array(ext::BOARD_METHOD)))
+		{
+			$told[$data['post_id']] = true;
+			$this->cache->put($key, array_slice($told, -self::TOLD_MAX, null, true), self::TOLD_TTL);
+		}
+	}
+
+	/**
+	 * Removes the notifications about some posts. The e-mail method of phpBB only forgets those it has sent once they are
+	 * marked as read; until then, the author would never be told again about the post.
+	 *
+	 * @param int|array $post_ids
+	 * @return void
+	 */
+	protected function withdraw($post_ids)
+	{
+		$this->notifications->mark_notifications(ext::REACTION_NOTIFICATION, $post_ids, false);
+		$this->notifications->delete_notifications(ext::REACTION_NOTIFICATION, $post_ids);
+	}
+
+	/**
+	 * Posts whose author has an unread notification about them.
+	 *
+	 * @param array	$post_ids
+	 * @param int	$poster_id	Only the notifications of this member, 0 for any member
+	 * @return array
+	 */
+	protected function unread(array $post_ids, $poster_id = 0)
+	{
+		if (!$post_ids)
+		{
+			return array();
+		}
+
+		$sql = 'SELECT DISTINCT item_id
 			FROM ' . NOTIFICATIONS_TABLE . '
 			WHERE notification_type_id = ' . (int) $this->notifications->get_notification_type_id(ext::REACTION_NOTIFICATION) . '
-				AND item_id = ' . (int) $post_id . '
-				AND user_id = ' . (int) $poster_id . '
+				AND ' . $this->db->sql_in_set('item_id', array_map('intval', $post_ids)) .
+				($poster_id ? ' AND user_id = ' . (int) $poster_id : '') . '
 				AND notification_read = 0';
-		$result = $this->db->sql_query_limit($sql, 1);
-		$found = (bool) $this->db->sql_fetchrow($result);
+		$result = $this->db->sql_query($sql);
+		$unread = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'item_id'));
 		$this->db->sql_freeresult($result);
 
-		return $found;
+		return $unread;
 	}
 
 	/**

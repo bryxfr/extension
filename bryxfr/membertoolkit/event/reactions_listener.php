@@ -81,8 +81,11 @@ class reactions_listener implements EventSubscriberInterface
 			'core.viewtopic_assign_template_vars_before'	=> 'show_top_posts',
 			'core.viewtopic_modify_post_data'				=> 'load_page',
 			'core.viewtopic_modify_post_row'				=> 'add_bar',
+			'core.delete_posts_in_transaction_before'		=> 'add_table',
+			'bryxfr.recyclebin.post_tables'					=> 'add_table',
 			'core.delete_posts_after'						=> 'forget_posts',
 			'core.delete_topics_before_query'				=> 'forget_topics',
+			'core.delete_forum_content_before_query'		=> 'forget_forum',
 			'core.delete_user_after'						=> 'forget_users',
 		);
 	}
@@ -111,8 +114,17 @@ class reactions_listener implements EventSubscriberInterface
 			return;
 		}
 
-		foreach ($this->manager->top((int) $event['topic_id']) as $row)
+		$rows = $this->manager->top((int) $event['topic_id']);
+		$foes = $this->manager->foes(array_column($rows, 'poster_id'));
+
+		foreach ($rows as $row)
 		{
+			// phpBB folds the posts of the members on the ignore list
+			if (in_array((int) $row['poster_id'], $foes, true))
+			{
+				continue;
+			}
+
 			$post_id = (int) $row['post_id'];
 
 			$excerpt = $this->bar->excerpt((string) $row['post_text'], (string) $row['bbcode_uid']);
@@ -181,6 +193,20 @@ class reactions_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Reactions to deleted posts: phpBB erases them with the posts, so that an extension that keeps a copy of what is
+	 * deleted, such as Recycle Bin, keeps them too.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function add_table($event)
+	{
+		$tables = $event['table_ary'];
+		$tables[] = $this->manager->table();
+		$event['table_ary'] = $tables;
+	}
+
+	/**
 	 * Forgets the reactions to deleted posts.
 	 *
 	 * @param \phpbb\event\data $event
@@ -200,6 +226,17 @@ class reactions_listener implements EventSubscriberInterface
 	public function forget_topics($event)
 	{
 		$this->manager->delete_topics((array) $event['topic_ids']);
+	}
+
+	/**
+	 * Forgets the reactions to the posts of a deleted forum, before the posts are gone.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function forget_forum($event)
+	{
+		$this->manager->delete_forum((int) $event['forum_id']);
 	}
 
 	/**

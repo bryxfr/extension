@@ -65,13 +65,7 @@ class bar
 		$counts = $this->manager->counts($post_ids);
 		$own = $this->manager->own(array_keys($counts), (int) $this->user->data['user_id']);
 
-		$latest = array();
-		foreach (array_keys($counts) as $post_id)
-		{
-			$latest[$post_id] = $this->manager->latest($post_id, self::NAMES);
-		}
-
-		return array($counts, $own, $latest);
+		return array($counts, $own, $this->manager->latest_by_post(array_keys($counts), self::NAMES));
 	}
 
 	/**
@@ -173,12 +167,21 @@ class bar
 	 */
 	public function excerpt($text, $uid)
 	{
-		// Quotes, and hidden content of BBCodes that other extensions may add: the box is also shown to guests
-		foreach (array('quote', 'hidden') as $bbcode)
+		if (preg_match('#^<[rt][ >]#', $text))
 		{
-			$text = $this->utils->remove_bbcode($text, $bbcode);
+			// Quotes, file names and addresses of images, and content that the BBCodes of other extensions hide: the box is
+			// also shown to guests
+			foreach (array('quote', 'hidden', 'spoiler', 'attachment', 'img') as $bbcode)
+			{
+				$text = $this->utils->remove_bbcode($text, $bbcode);
+			}
+			$text = utf8_htmlspecialchars($this->utils->clean_formatting($text));
 		}
-		strip_bbcode($text, $uid);
+		else
+		{
+			// Post of a board older than phpBB 3.2, not converted yet: its text is not XML
+			strip_bbcode($text, $uid);
+		}
 		$text = trim(preg_replace('/\s+/u', ' ', censor_text($text)));
 
 		return truncate_string($text, self::EXCERPT_LENGTH, 255, false, $this->language->lang('ELLIPSIS'));

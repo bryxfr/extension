@@ -115,7 +115,7 @@ Les badges obtenus s’affichent dans le profil. La page `/badges` (`app.php/bad
 
 - Les compteurs sont gardés dans la table des utilisateurs : rien n’est recompté à l’affichage.
 - Une réaction est comptée dès qu’elle est ajoutée ou retirée, via l’événement `bryxfr.membertoolkit.reaction_after`.
-- Les sujets lancés et les réactions reçues des membres concernés sont recomptés exactement à chaque changement : nouveau sujet ; messages ou sujets supprimés, approuvés, désapprouvés, supprimés de façon réversible ou restaurés ; changement d’auteur par un modérateur ; messages déplacés, scindés ou fusionnés. Les niveaux sont vérifiés au passage, ce qui notifie aussi un membre dont le message vient d’être approuvé.
+- Les sujets lancés et les réactions reçues des membres concernés sont recomptés exactement à chaque changement : nouveau sujet ; messages ou sujets supprimés, approuvés, désapprouvés, supprimés de façon réversible ou restaurés ; changement d’auteur par un modérateur ; messages déplacés, scindés ou fusionnés ; forum ou membre supprimé ; contenu remis par l’extension Recycle Bin. Les niveaux sont vérifiés au passage, ce qui notifie aussi un membre dont le message vient d’être approuvé.
 - Chaque nuit, la tâche planifiée recompte tous les membres (500 par passage) puis met les niveaux à jour.
 
 ## Réactions
@@ -124,8 +124,8 @@ Les badges obtenus s’affichent dans le profil. La page `/badges` (`app.php/bad
 - Sous chaque message, une barre montre le nombre de chaque réaction ; au survol, les noms des derniers membres qui l’ont choisie. Le bouton **Réagir** ouvre le choix des émojis.
 - Les réactions s’enregistrent sans recharger la page, par un formulaire (POST) : le focus reste sur le bouton utilisé et le résultat est annoncé aux lecteurs d’écran. Sans JavaScript, le formulaire fonctionne aussi et ramène au message. Un double clic ne change la réaction qu’une fois.
 - **Qui a réagi ?** ouvre sous le message un panneau avec les derniers membres de chaque réaction, chargé à la première ouverture. Son lien mène à la liste complète, du plus récent au plus ancien, filtrable par réaction et paginée (50 par page). Adresse `/reactions/{id}` (`app.php/reactions/{id}` sans réécriture des adresses). Un seul panneau reste ouvert ; un clic ailleurs ou Échap le ferme.
-- Sur la première page d’un sujet d’au moins 20 messages (réglable), un encadré **Messages les plus appréciés** liste, avec un extrait, les trois messages qui ont reçu le plus de réactions (réglable, au moins deux réactions par message). Les citations et le contenu masqué ne figurent pas dans l’extrait. La liste est gardée cinq minutes en cache et renouvelée à chaque réaction dans le sujet.
-- L’auteur du message reçoit une notification « Quelqu’un a réagi à l’un de vos messages » (désactivable dans son panneau de l’utilisateur). Une seule notification par message : tant qu’elle n’est pas lue, elle est mise à jour avec les derniers membres et remonte en tête de liste ; une fois lue, seule une nouvelle réaction la renouvelle. Elle disparaît si toutes les réactions sont retirées, ou avec le message. L’auteur peut aussi la recevoir par courriel en l’activant dans ses préférences de notification.
+- Sur la première page d’un sujet d’au moins 20 messages (réglable), un encadré **Messages les plus appréciés** liste, avec un extrait, les trois messages qui ont reçu le plus de réactions (réglable, au moins deux réactions par message). Les citations, le contenu masqué, les spoilers, les images et les pièces jointes ne figurent pas dans l’extrait. Un membre n’y voit pas les messages de ceux qu’il ignore. Le classement est gardé cinq minutes en cache et renouvelé à chaque réaction dans le sujet ; le texte des messages est relu à chaque affichage : un message modifié, masqué ou supprimé change aussitôt.
+- L’auteur du message reçoit une notification « Quelqu’un a réagi à l’un de vos messages » (désactivable dans son panneau de l’utilisateur). Une seule notification par message : tant qu’elle n’est pas lue, elle est mise à jour avec les derniers membres et remonte en tête de liste ; une fois lue, seule une nouvelle réaction la renouvelle. Elle disparaît si toutes les réactions sont retirées, ou avec le message. L’auteur peut aussi la recevoir par e-mail en l’activant dans ses préférences de notification ; un membre qui retire et remet sa réaction ne lui envoie pas plus d’un e-mail par jour pour un même message.
 
 ### Règles
 
@@ -134,7 +134,7 @@ Les badges obtenus s’affichent dans le profil. La page `/badges` (`app.php/bad
 - Seulement sur les messages approuvés des forums lisibles. Dans un sujet ou un forum verrouillé, seuls les modérateurs du forum peuvent encore réagir.
 - Limite de 30 réactions ajoutées, changées ou retirées par minute et par membre (réglable, 0 sans limite).
 - Les compteurs et la liste restent visibles par tous ceux qui peuvent lire le message.
-- Les réactions d’un message supprimé définitivement, des messages d’un sujet supprimé et d’un membre supprimé sont effacées avec eux.
+- Les réactions d’un message supprimé définitivement, des messages d’un sujet ou d’un forum supprimé et d’un membre supprimé sont effacées avec eux. L’extension Recycle Bin garde celles des messages et les remet avec eux.
 
 ### Permission
 

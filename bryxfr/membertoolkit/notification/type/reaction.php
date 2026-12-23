@@ -101,7 +101,17 @@ class reaction extends \phpbb\notification\type\base
 			return array();
 		}
 
-		return $this->get_authorised_recipients(array($poster_id), (int) $data['forum_id'], $options);
+		$recipients = $this->get_authorised_recipients(array($poster_id), (int) $data['forum_id'], $options);
+
+		if (!empty($data['board_only']))
+		{
+			foreach ($recipients as $user_id => $methods)
+			{
+				$recipients[$user_id] = array_intersect($methods, array(ext::BOARD_METHOD));
+			}
+		}
+
+		return array_filter($recipients);
 	}
 
 	/**

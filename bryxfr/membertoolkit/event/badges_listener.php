@@ -44,6 +44,12 @@ class badges_listener implements EventSubscriberInterface
 	/** @var array Authors of the topics about to be deleted */
 	protected $deleting = array();
 
+	/** @var array Members to recount once phpBB has deleted accounts or forums */
+	protected $pending = array();
+
+	/** @var array Author of a topic whose first post is about to be hidden or shown */
+	protected $starter = array();
+
 	/** @var array Topics and authors touched by posts moved before the topics are synchronised */
 	protected $moved = array('topics' => array(), 'posters' => array());
 
@@ -78,8 +84,14 @@ class badges_listener implements EventSubscriberInterface
 			'core.submit_post_end'					=> 'count_post',
 			'bryxfr.membertoolkit.reaction_after'			=> 'count_reaction',
 			'core.delete_posts_after'				=> 'posts_deleted',
+			'core.delete_post_after'				=> 'post_deleted',
 			'core.delete_topics_before_query'		=> 'topics_deleting',
 			'core.delete_topics_after_query'		=> 'topics_deleted',
+			'core.delete_forum_content_before_query'	=> 'forum_deleting',
+			'core.adm_page_footer'					=> 'content_deleted',
+			'core.delete_user_before'				=> 'users_deleting',
+			'core.delete_user_after'				=> array('content_deleted', -10),
+			'core.set_post_visibility_before_sql'	=> 'post_visibility_changing',
 			'core.set_post_visibility_after'		=> 'post_visibility_changed',
 			'core.set_topic_visibility_after'		=> 'topic_visibility_changed',
 			'core.mcp_change_poster_after'			=> 'poster_changed',
@@ -87,6 +99,7 @@ class badges_listener implements EventSubscriberInterface
 			'core.move_posts_sync_after'			=> 'posts_synced',
 			'core.mcp_topics_merge_posts_after'		=> 'posts_synced',
 			'core.mcp_forum_merge_topics_after'		=> 'posts_synced',
+			'bryxfr.recyclebin.restored'			=> 'posts_restored',
 			'core.viewtopic_cache_user_data'		=> 'cache_level',
 			'core.viewtopic_modify_post_row'		=> 'show_post_level',
 			'core.memberlist_view_profile'			=> 'show_profile',
@@ -130,6 +143,20 @@ class badges_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Post deleted from its topic: when it was the first one, phpBB has just given the topic to the author of the next.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function post_deleted($event)
+	{
+		if ($event['post_mode'] === 'delete_first_post')
+		{
+			$this->counter->refresh($this->counter->topic_posters(array((int) $event['topic_id'])), true, false);
+		}
+	}
+
+	/**
 	 * Topics about to be deleted: their authors are noted, to recount them once the topics are gone.
 	 *
 	 * @param \phpbb\event\data $event
@@ -154,6 +181,64 @@ class badges_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Forum about to be deleted with its content: the authors of its topics and posts are noted.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function forum_deleting($event)
+	{
+		$this->pending = array_merge($this->pending, $this->counter->forum_members((int) $event['forum_id']));
+	}
+
+	/**
+	 * Members about to be deleted: the authors of the posts they reacted to are noted.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function users_deleting($event)
+	{
+		$this->pending = array_merge($this->pending, $this->counter->reacted_by((array) $event['user_ids']));
+	}
+
+	/**
+	 * Forums deleted (phpBB then shows its message), or members deleted with their reactions: noted members recounted.
+	 *
+	 * @return void
+	 */
+	public function content_deleted()
+	{
+		$posters = $this->pending;
+		$this->pending = array();
+
+		$this->counter->refresh($posters);
+	}
+
+	/**
+	 * Posts put back by Recycle Bin: all the authors of their topics recounted, as a first post changes the author of the
+	 * topic.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function posts_restored($event)
+	{
+		$this->counter->refresh($this->counter->topic_members((array) $event['topic_ids']));
+	}
+
+	/**
+	 * First post of a topic about to be hidden or shown: phpBB gives the topic to another author, the current one is noted.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function post_visibility_changing($event)
+	{
+		$this->starter = !empty($event['is_starter']) ? $this->counter->topic_posters(array((int) $event['topic_id'])) : array();
+	}
+
+	/**
 	 * Posts approved, disapproved, soft deleted or restored: reactions received by their authors recounted, and
 	 * topics started when the first post changed. The level is checked, since phpBB also changed the post count.
 	 *
@@ -163,23 +248,28 @@ class badges_listener implements EventSubscriberInterface
 	public function post_visibility_changed($event)
 	{
 		$posters = $this->counter->post_posters((array) $event['post_id']);
-		$this->counter->refresh($posters, false, true);
+		$is_starter = !empty($event['is_starter']);
 
-		if (!empty($event['is_starter']))
+		if ($is_starter)
 		{
-			$this->counter->refresh($this->counter->topic_posters(array((int) $event['topic_id'])), true, false);
+			// The former and the new author of the topic too
+			$posters = array_merge($posters, $this->starter, $this->counter->topic_posters(array((int) $event['topic_id'])));
 		}
+
+		$this->counter->refresh($posters, $is_starter, true);
 	}
 
 	/**
-	 * Topic approved, disapproved, soft deleted or restored: topics started by its author recounted.
+	 * Topic approved, disapproved, soft deleted or restored: topics started by its author and reactions received by the
+	 * authors of its posts recounted.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
 	 */
 	public function topic_visibility_changed($event)
 	{
-		$this->counter->refresh($this->counter->topic_posters(array((int) $event['topic_id'])));
+		$this->counter->refresh($this->counter->topic_posters(array((int) $event['topic_id'])), true, false);
+		$this->counter->refresh($this->counter->topic_members(array((int) $event['topic_id'])), false, true);
 	}
 
 	/**

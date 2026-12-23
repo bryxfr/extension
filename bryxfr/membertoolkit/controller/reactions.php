@@ -102,7 +102,8 @@ class reactions
 		{
 			if (!$this->request->is_ajax())
 			{
-				login_box('', $this->language->lang('BRYXFR_MTK_REACTIONS_LOGIN'));
+				// Back to the post after the login: this address only answers to a form
+				login_box($this->post_url($post_id), $this->language->lang('BRYXFR_MTK_REACTIONS_LOGIN'));
 			}
 
 			return $this->error('BRYXFR_MTK_REACTIONS_NOT_ALLOWED', 403);

@@ -27,8 +27,11 @@ class counter
 	/** @var string Rank of the last known level, -1 when not known yet */
 	public const LEVEL = 'user_bryxfr_mtk_level';
 
-	/** @var int Members recounted per cron run */
+	/** @var int Members recounted at once, and per cron run */
 	public const BATCH = 500;
+
+	/** @var int Members above which each counter is read with one query for all of them */
+	public const GROUPED = 20;
 
 	/** @var rules */
 	protected $rules;
@@ -78,11 +81,31 @@ class counter
 			return $user_id > 0 && $user_id !== ANONYMOUS;
 		})));
 
-		if (!$user_ids)
+		foreach (array_chunk($user_ids, self::BATCH) as $chunk)
 		{
-			return;
-		}
+			if (count($chunk) > self::GROUPED)
+			{
+				$this->recount($chunk);
+			}
+			else
+			{
+				$this->update($chunk, $topics, $reactions);
+			}
 
+			$this->check($chunk);
+		}
+	}
+
+	/**
+	 * Recounts the topics started and the reactions received by a few members, in the query that writes them.
+	 *
+	 * @param array	$user_ids
+	 * @param bool	$topics		Whether to recount the topics started
+	 * @param bool	$reactions	Whether to recount the reactions received
+	 * @return void
+	 */
+	protected function update(array $user_ids, $topics, $reactions)
+	{
 		$sets = array();
 
 		if ($topics)
@@ -102,8 +125,6 @@ class counter
 				WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
 			$this->db->sql_query($sql);
 		}
-
-		$this->check($user_ids);
 	}
 
 	/**
@@ -157,6 +178,55 @@ class counter
 	public function post_posters(array $post_ids)
 	{
 		return $this->posters(POSTS_TABLE, 'poster_id', 'post_id', $post_ids);
+	}
+
+	/**
+	 * Authors of the posts of some topics.
+	 *
+	 * @param array $topic_ids
+	 * @return array
+	 */
+	public function topic_members(array $topic_ids)
+	{
+		return $this->posters(POSTS_TABLE, 'poster_id', 'topic_id', $topic_ids);
+	}
+
+	/**
+	 * Authors of the topics and posts of a forum.
+	 *
+	 * @param int $forum_id
+	 * @return array
+	 */
+	public function forum_members($forum_id)
+	{
+		return array_merge(
+			$this->posters(TOPICS_TABLE, 'topic_poster', 'forum_id', array($forum_id)),
+			$this->posters(POSTS_TABLE, 'poster_id', 'forum_id', array($forum_id))
+		);
+	}
+
+	/**
+	 * Authors of the posts that some members reacted to.
+	 *
+	 * @param array $user_ids
+	 * @return array
+	 */
+	public function reacted_by(array $user_ids)
+	{
+		if (!$user_ids)
+		{
+			return array();
+		}
+
+		$sql = 'SELECT DISTINCT p.poster_id
+			FROM ' . $this->reactions_table . ' r, ' . POSTS_TABLE . ' p
+			WHERE ' . $this->db->sql_in_set('r.user_id', array_map('intval', $user_ids)) . '
+				AND p.post_id = r.post_id';
+		$result = $this->db->sql_query($sql);
+		$posters = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'poster_id'));
+		$this->db->sql_freeresult($result);
+
+		return $posters;
 	}
 
 	/**
@@ -258,6 +328,67 @@ class counter
 	}
 
 	/**
+	 * Recounts the topics started and the reactions received by many members with one query for each counter: update()
+	 * would read the whole table of the topics again for every member. Only the wrong counters are written, unless a
+	 * reaction received meanwhile has just changed them.
+	 *
+	 * @param array $user_ids
+	 * @return void
+	 */
+	protected function recount(array $user_ids)
+	{
+		$sql = 'SELECT user_id, ' . self::TOPICS . ', ' . self::REACTIONS . '
+			FROM ' . USERS_TABLE . '
+			WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		$counters = array(
+			self::TOPICS	=> 'SELECT t.topic_poster AS user_id, COUNT(t.topic_id) AS total
+				FROM ' . TOPICS_TABLE . ' t, ' . POSTS_TABLE . ' fp
+				WHERE ' . $this->db->sql_in_set('t.topic_poster', $user_ids) . '
+					AND fp.post_id = t.topic_first_post_id
+					AND t.topic_visibility = ' . ITEM_APPROVED . '
+					AND t.topic_status <> ' . ITEM_MOVED . '
+					AND fp.post_postcount = 1
+				GROUP BY t.topic_poster',
+			self::REACTIONS	=> 'SELECT p.poster_id AS user_id, COUNT(r.post_id) AS total
+				FROM ' . $this->reactions_table . ' r, ' . POSTS_TABLE . ' p
+				WHERE ' . $this->db->sql_in_set('p.poster_id', $user_ids) . '
+					AND r.post_id = p.post_id
+					AND r.user_id <> p.poster_id
+					AND p.post_visibility = ' . ITEM_APPROVED . '
+				GROUP BY p.poster_id',
+		);
+		$real = array_fill_keys($user_ids, array(self::TOPICS => 0, self::REACTIONS => 0));
+
+		foreach ($counters as $column => $sql)
+		{
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$real[(int) $row['user_id']][$column] = (int) $row['total'];
+			}
+			$this->db->sql_freeresult($result);
+		}
+
+		foreach ($rows as $row)
+		{
+			$user_id = (int) $row['user_id'];
+			$known = array(self::TOPICS => (int) $row[self::TOPICS], self::REACTIONS => (int) $row[self::REACTIONS]);
+
+			if ($real[$user_id] !== $known)
+			{
+				$sql = 'UPDATE ' . USERS_TABLE . '
+					SET ' . $this->db->sql_build_array('UPDATE', $real[$user_id]) . '
+					WHERE ' . $this->db->sql_build_array('SELECT', array_merge(array('user_id' => $user_id), $known));
+				$this->db->sql_query($sql);
+			}
+		}
+	}
+
+	/**
 	 * Recounts the topics started and the reactions received by the next members, then checks their level.
 	 *
 	 * @param int $from Last member recounted by the previous run
@@ -279,7 +410,8 @@ class counter
 			return 0;
 		}
 
-		$this->refresh($user_ids);
+		$this->recount($user_ids);
+		$this->check($user_ids);
 
 		return (count($user_ids) < self::BATCH) ? 0 : end($user_ids);
 	}

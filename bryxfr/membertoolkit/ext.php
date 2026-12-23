@@ -21,6 +21,9 @@ class ext extends \phpbb\extension\base
 	/** @var string Notification type of the reactions */
 	public const REACTION_NOTIFICATION = 'bryxfr.membertoolkit.notification.type.reaction';
 
+	/** @var string Method of phpBB that tells the members on the board, without any message sent */
+	public const BOARD_METHOD = 'notification.method.board';
+
 	/** @var array Every notification type */
 	public const NOTIFICATION_TYPES = array(
 		self::LEVEL_NOTIFICATION,
@@ -48,6 +51,7 @@ class ext extends \phpbb\extension\base
 	 */
 	public function enable_step($old_state)
 	{
+		$this->load_page_names();
 		$state = parent::enable_step($old_state);
 
 		if ($state === false)
@@ -101,6 +105,7 @@ class ext extends \phpbb\extension\base
 			return 'notification';
 		}
 
+		$this->load_page_names();
 		$state = parent::purge_step($old_state);
 
 		if ($state === false)
@@ -142,5 +147,20 @@ class ext extends \phpbb\extension\base
 		$sql = 'DELETE FROM ' . $table_prefix . "user_notifications
 			WHERE item_type = '" . $db->sql_escape($type) . "'";
 		$db->sql_query($sql);
+	}
+
+	/**
+	 * Names of the ACP pages, so that the admin log shows them instead of their language keys.
+	 *
+	 * @return void
+	 */
+	protected function load_page_names()
+	{
+		$language = $this->container->get('language');
+
+		if (!$language->is_set('ACP_BRYXFR_MEMBERTOOLKIT'))
+		{
+			$language->add_lang('info_acp_membertoolkit', $this->extension_name);
+		}
 	}
 }
