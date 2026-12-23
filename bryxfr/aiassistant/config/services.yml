@@ -33,6 +33,28 @@ services:
             - '%core.root_path%'
             - '%core.php_ext%'
 
+    bryxfr.aiassistant.pictures:
+        class: bryxfr\aiassistant\pictures
+        arguments:
+            - '@config'
+            - '@files.factory'
+            - '@language'
+            - '@request'
+            - '%core.root_path%'
+
+    bryxfr.aiassistant.profile:
+        class: bryxfr\aiassistant\profile
+        arguments:
+            - '@bryxfr.aiassistant.account'
+            - '@bryxfr.aiassistant.pictures'
+            - '@avatar.manager'
+            - '@cache.driver'
+            - '@config'
+            - '@dbal.conn'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+
     bryxfr.aiassistant.members:
         class: bryxfr\aiassistant\members
         arguments:

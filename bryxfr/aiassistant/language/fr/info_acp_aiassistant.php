@@ -24,6 +24,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_AIASSISTANT'	=> 'Assistant IA',
 
 	'LOG_BRYXFR_AIASSISTANT_SETTINGS'				=> '<strong>Modification des paramètres de l’assistant IA</strong>',
+	'LOG_BRYXFR_AIASSISTANT_PROFILE'				=> '<strong>Modification du profil de l’assistant IA</strong><br />» %s',
 	'LOG_BRYXFR_AIASSISTANT_TEXT'					=> '<strong>Modification d’un texte du forum avec l’assistant IA</strong><br />» %s',
 	'LOG_BRYXFR_AIASSISTANT_PUBLICATION'			=> '<strong>Modification d’une publication de l’assistant IA</strong><br />» %s',
 	'LOG_BRYXFR_AIASSISTANT_PUBLICATION_DELETED'	=> '<strong>Suppression d’une publication de l’assistant IA</strong><br />» %s',

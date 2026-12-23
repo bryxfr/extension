@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.109] - 2026-12-23
+
+### Ajouté
+- AI Assistant 1.0.3 : onglet « Profil » pour le nom, l’avatar, la couleur, le rang, la signature et les champs de profil de l’assistant (issue #90).
+
 ## [0.0.108] - 2026-12-23
 
 ### Modifié

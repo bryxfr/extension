@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.3
+
+- Nouvel onglet Profil (demande de Bryx, issue #90) : nom de l’assistant, avatar, couleur du nom, titre et image du rang, signature, et les champs de profil du forum (localisation, site web, etc.), avec un aperçu.
+- Le nom suit les règles du forum pour les noms d’utilisateur. Un nouveau nom s’applique aussi aux anciens messages et à l’appel par `@nom`.
+- L’avatar et l’image du rang s’importent depuis l’administration. Une image trop grande est réduite.
+- Les nouveaux messages de l’assistant portent sa signature. La mention « IA » reste toujours affichée.
+- La suppression des données retire aussi l’avatar et l’image du rang.
+- Pas de migration. À faire après la mise à jour : vider le cache.
+
 ## 1.0.2
 
 - L’onglet Forums permet de choisir quand l’assistant répond, pour tous les forums à la fois puis forum par forum (demande de Bryx, issue #90) : jamais, quand on l’appelle, aux sujets sans réponse, aux nouveaux sujets qui posent une question, à tous les nouveaux sujets ou à tous les messages.

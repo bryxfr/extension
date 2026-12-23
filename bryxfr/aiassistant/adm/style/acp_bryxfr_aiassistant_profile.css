@@ -1,0 +1,19 @@
+/* AI Assistant: preview of the profile of the assistant */
+.bryxfr-aiassistant-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+
+.bryxfr-aiassistant-card p {
+	margin: 0;
+}
+
+.bryxfr-aiassistant-card p:last-child {
+	margin-left: auto;
+}
+
+.bryxfr-aiassistant-card strong {
+	font-size: 1.2em;
+}

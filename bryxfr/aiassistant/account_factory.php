@@ -116,9 +116,34 @@ class account_factory
 				WHERE user_rank = ' . (int) $rank_id;
 			$this->db->sql_query($sql);
 
+			$this->delete_rank_image($rank_id);
+
 			$sql = 'DELETE FROM ' . RANKS_TABLE . '
 				WHERE rank_id = ' . (int) $rank_id;
 			$this->db->sql_query($sql);
+		}
+	}
+
+	/**
+	 * Deletes the image sent for the rank, if there is one.
+	 *
+	 * @param int $rank_id
+	 * @return void
+	 */
+	protected function delete_rank_image($rank_id)
+	{
+		$sql = 'SELECT rank_image
+			FROM ' . RANKS_TABLE . '
+			WHERE rank_id = ' . (int) $rank_id;
+		$result = $this->db->sql_query($sql);
+		$image = (string) $this->db->sql_fetchfield('rank_image');
+		$this->db->sql_freeresult($result);
+
+		$path = $this->root_path . trim($this->config['ranks_path'], '/') . '/' . $image;
+
+		if (preg_match(pictures::RANK_PATTERN, $image) && is_file($path))
+		{
+			@unlink($path);
 		}
 	}
 

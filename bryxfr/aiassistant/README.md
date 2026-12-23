@@ -19,7 +19,7 @@ Un compte du forum, présenté ouvertement comme une intelligence artificielle, 
 2. Dans la console d’Anthropic, créer une clé d’API et fixer une limite de dépenses.
 3. *Personnalisation › Gérer les extensions* : activer **AI Assistant**. L’activation crée le compte de l’assistant.
 4. *Extensions › Bryxfr › Assistant IA*, onglet **Paramètres** : coller la clé, activer l’assistant et envoyer.
-5. Onglet **Utilisation** : tester la connexion. Onglet **Forums** : choisir où et quand l’assistant répond. À l’installation, il ne répond nulle part.
+5. Onglet **Utilisation** : tester la connexion. Onglet **Forums** : choisir où et quand l’assistant répond. À l’installation, il ne répond nulle part. Onglet **Profil** : lui donner un nom et un avatar, si besoin.
 6. Pour l’ouvrir aux membres, leur donner la permission « Peut discuter avec l’assistant IA » (onglet Divers des permissions des utilisateurs).
 7. Indiquer dans la politique de confidentialité du forum que les messages adressés à l’assistant sont envoyés à Anthropic, aux États-Unis.
 
@@ -41,6 +41,18 @@ phpBB ne vérifie pas l’âge des membres, et l’extension non plus. Elle appl
 - L’accord se retire à tout moment sur la même page.
 
 Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir sur son âge.
+
+## Profil de l’assistant
+
+L’onglet **Profil** règle ce que les membres voient de l’assistant :
+
+- **Nom** : celui de son compte, avec les règles du forum pour les noms d’utilisateur. C’est aussi le nom à écrire après un @ pour l’appeler. Un nouveau nom s’applique à ses anciens messages.
+- **Avatar** et **image du rang** : fichiers PNG, JPEG ou GIF de 10 Mio au maximum. Une image trop grande est réduite, aux dimensions maximales des avatars du forum ou à 200 × 100 pixels pour le rang. Cela demande l’extension PHP GD ; sans elle, l’image doit déjà avoir la bonne taille.
+- **Couleur du nom** et **titre du rang**.
+- **Signature** : mêmes règles que celles des membres. Elle apparaît sous les messages écrits à partir de la version 1.0.3.
+- **Informations du profil** : les champs de profil actifs du forum, comme la localisation ou le site web.
+
+Quel que soit ce profil, ses messages gardent la mention « IA », comme le demandent les règles d’Anthropic.
 
 ## Où et quand l’assistant répond
 
@@ -101,7 +113,7 @@ Deux événements permettent à une extension de proposer ses propres textes dan
 ## Désactivation et suppression des données
 
 - La désactivation arrête l’assistant et retire la page et les mentions. Ses messages restent.
-- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La clé enregistrée part avec les paramètres. Celle de `config.php` est à retirer à la main.
+- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte, son avatar et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La clé enregistrée part avec les paramètres. Celle de `config.php` est à retirer à la main.
 
 ## Limites
 

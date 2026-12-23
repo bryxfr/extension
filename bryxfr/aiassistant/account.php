@@ -193,7 +193,7 @@ class account
 				'enable_bbcode'			=> true,
 				'enable_smilies'		=> false,
 				'enable_urls'			=> false,
-				'enable_sig'			=> false,
+				'enable_sig'			=> (bool) $this->config['allow_sig'],
 				'message'				=> $message->message,
 				'message_md5'			=> md5($message->message),
 				'bbcode_bitfield'		=> $message->bbcode_bitfield,

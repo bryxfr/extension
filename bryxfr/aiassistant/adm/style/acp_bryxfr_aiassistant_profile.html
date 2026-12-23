@@ -1,0 +1,85 @@
+{% INCLUDECSS '@bryxfr_aiassistant/acp_bryxfr_aiassistant_profile.css' %}
+{% include '@bryxfr_aiassistant/bryxfr_header.html' with {'extension': 'aiassistant', 'title': lang('ACP_BRYXFR_AIASSISTANT'), 'intro': lang('ACP_BRYXFR_AIASSISTANT_PROFILE_EXPLAIN'), 'error': BRYXFR_ERROR, 'success': BRYXFR_SUCCESS} %}
+
+{% if S_BRYXFR_AIASSISTANT_PROFILE %}
+	<form id="bryxfr_aiassistant_profile" method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_PREVIEW') }}</legend>
+			<div class="bryxfr-aiassistant-card">
+				{{ BRYXFR_AIASSISTANT_CURRENT_AVATAR }}
+				<p>
+					<strong{% if BRYXFR_AIASSISTANT_CURRENT_COLOUR %} style="color: #{{ BRYXFR_AIASSISTANT_CURRENT_COLOUR }}"{% endif %}>{{ BRYXFR_AIASSISTANT_CURRENT_NAME }}</strong>
+					{% if BRYXFR_AIASSISTANT_CURRENT_RANK %}<br />{{ BRYXFR_AIASSISTANT_CURRENT_RANK }}{% endif %}
+					{% if U_BRYXFR_AIASSISTANT_RANK_IMAGE %}<br /><img src="{{ U_BRYXFR_AIASSISTANT_RANK_IMAGE }}" alt="" />{% endif %}
+				</p>
+				<p>
+					<a class="button2" href="{{ U_BRYXFR_AIASSISTANT_PROFILE }}">{{ lang('ACP_BRYXFR_AIASSISTANT_SHOW_PROFILE') }}</a>
+					<a class="button2" href="{{ U_BRYXFR_AIASSISTANT_ACCOUNT }}">{{ lang('ACP_BRYXFR_AIASSISTANT_SHOW_ACCOUNT') }}</a>
+				</p>
+			</div>
+		</fieldset>
+
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_IDENTITY') }}</legend>
+			<dl>
+				<dt><label for="assistant_name">{{ lang('ACP_BRYXFR_AIASSISTANT_NAME') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_NAME_EXPLAIN') }}</span></dt>
+				<dd><input type="text" name="assistant_name" id="assistant_name" size="40" maxlength="{{ BRYXFR_AIASSISTANT_MAX_NAME }}" value="{{ BRYXFR_AIASSISTANT_NAME }}" autocomplete="off" /></dd>
+			</dl>
+			<dl>
+				<dt><label for="avatar">{{ lang('ACP_BRYXFR_AIASSISTANT_AVATAR') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_PICTURE_EXPLAIN') }}{% if not S_BRYXFR_AIASSISTANT_AVATARS %} {{ lang('ACP_BRYXFR_AIASSISTANT_AVATARS_OFF') }}{% endif %}</span></dt>
+				<dd>
+					<input type="file" name="avatar" id="avatar" accept="{{ BRYXFR_AIASSISTANT_EXTENSIONS }}" />
+					{% if BRYXFR_AIASSISTANT_CURRENT_AVATAR %}<br /><label><input type="checkbox" class="radio" name="delete_avatar" value="1" /> {{ lang('ACP_BRYXFR_AIASSISTANT_AVATAR_DELETE') }}</label>{% endif %}
+				</dd>
+			</dl>
+			<dl>
+				<dt><label for="name_colour">{{ lang('ACP_BRYXFR_AIASSISTANT_COLOUR') ~ lang('COLON') }}</label></dt>
+				<dd>
+					<label><input type="checkbox" class="radio" name="group_colour" id="group_colour" value="1"{% if S_BRYXFR_AIASSISTANT_GROUP_COLOUR %} checked="checked"{% endif %} /> {{ lang('ACP_BRYXFR_AIASSISTANT_GROUP_COLOUR') }}</label><br />
+					<input type="color" name="name_colour" id="name_colour" value="#{{ BRYXFR_AIASSISTANT_COLOUR }}" oninput="document.getElementById('group_colour').checked = false;" />
+				</dd>
+			</dl>
+			<dl>
+				<dt><label for="rank_title">{{ lang('ACP_BRYXFR_AIASSISTANT_RANK') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_RANK_EXPLAIN') }}</span></dt>
+				<dd><input type="text" name="rank_title" id="rank_title" size="40" maxlength="{{ BRYXFR_AIASSISTANT_MAX_RANK }}" value="{{ BRYXFR_AIASSISTANT_RANK }}" /></dd>
+			</dl>
+			<dl>
+				<dt><label for="rank_image">{{ lang('ACP_BRYXFR_AIASSISTANT_RANK_IMAGE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_PICTURE_EXPLAIN') }}</span></dt>
+				<dd>
+					<input type="file" name="rank_image" id="rank_image" accept="{{ BRYXFR_AIASSISTANT_EXTENSIONS }}" />
+					{% if U_BRYXFR_AIASSISTANT_RANK_IMAGE %}<br /><label><input type="checkbox" class="radio" name="delete_rank_image" value="1" /> {{ lang('ACP_BRYXFR_AIASSISTANT_RANK_IMAGE_DELETE') }}</label>{% endif %}
+				</dd>
+			</dl>
+		</fieldset>
+
+		{% if S_BRYXFR_AIASSISTANT_SIGNATURES %}
+			<fieldset>
+				<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_SIGNATURE') }}</legend>
+				<dl>
+					<dt><label for="signature">{{ lang('ACP_BRYXFR_AIASSISTANT_SIGNATURE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_AIASSISTANT_SIGNATURE_EXPLAIN') }}</span></dt>
+					<dd><textarea name="signature" id="signature" rows="4" cols="60"{% if BRYXFR_AIASSISTANT_MAX_SIGNATURE %} maxlength="{{ BRYXFR_AIASSISTANT_MAX_SIGNATURE }}"{% endif %}>{{ BRYXFR_AIASSISTANT_SIGNATURE }}</textarea></dd>
+				</dl>
+			</fieldset>
+		{% endif %}
+
+		{% if profile_fields %}
+			<fieldset>
+				<legend>{{ lang('ACP_BRYXFR_AIASSISTANT_PROFILE_FIELDS') }}</legend>
+				{% for field in profile_fields %}
+					<dl>
+						<dt><label{% if field.FIELD_ID %} for="{{ field.FIELD_ID }}"{% endif %}>{{ field.LANG_NAME ~ lang('COLON') }}</label>{% if field.LANG_EXPLAIN %}<br /><span>{{ field.LANG_EXPLAIN }}</span>{% endif %}</dt>
+						<dd>{{ field.FIELD }}</dd>
+					</dl>
+				{% endfor %}
+			</fieldset>
+		{% endif %}
+
+		<fieldset class="submit-buttons">
+			<input class="button1" type="submit" name="save" value="{{ lang('SUBMIT') }}" />
+			<input class="button2" type="reset" name="reset" value="{{ lang('RESET') }}" />
+			{{ S_FORM_TOKEN }}
+		</fieldset>
+	</form>
+{% endif %}
+
+{% include '@bryxfr_aiassistant/bryxfr_footer.html' %}

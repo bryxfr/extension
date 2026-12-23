@@ -25,6 +25,12 @@ class main_module extends tabs
 			'icon'		=> 'fa-cog',
 			'switches'	=> array(settings::PREFIX . 'enabled'),
 		),
+		'profile'		=> array(
+			'page'		=> profile_page::class,
+			'auth'		=> 'a_bryxfr_aiassistant',
+			'label'		=> 'ACP_BRYXFR_AIASSISTANT_PROFILE',
+			'icon'		=> 'fa-user-circle-o',
+		),
 		'forums'		=> array(
 			'page'		=> forums_page::class,
 			'auth'		=> 'a_bryxfr_aiassistant',
