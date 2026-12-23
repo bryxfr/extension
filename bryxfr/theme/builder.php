@@ -250,14 +250,15 @@ class builder
 				continue;
 			}
 
-			$variable = '--bryxfr-theme-' . str_replace('_', '-', $key);
+			$variable = catalogue::variable($key);
 			$variables[] = $variable . ': ' . $settings[$key] . ';';
-			$rules[] = $field[2] . ' { ' . $field[3] . ': var(' . $variable . ');' . (isset($field[4]) ? ' background-image: none;' : '') . ' }' . (isset($added[$key]) ? "\n" . $added[$key] : '');
+			$rules[] = $field[2] . ' { ' . $field[3] . ': var(' . $variable . ');' . (isset($field[4]) ? ' background-image: none;' : '') . ' }';
+			$rules = array_merge($rules, isset($added[$key]) ? $added[$key] : array());
 		}
 
 		if (isset($settings['font']))
 		{
-			$rules[] = 'body, h1, h2, h3, h4, .content, .postbody, input, select, textarea, button { font-family: ' . catalogue::fonts()[$settings['font']] . '; }';
+			$rules[] = catalogue::font_selectors() . ' { font-family: ' . catalogue::fonts()[$settings['font']] . '; }';
 		}
 
 		foreach (catalogue::sizes() as $key => $field)
@@ -269,7 +270,7 @@ class builder
 		}
 
 		$css = $variables ? ":root {\n\t" . implode("\n\t", $variables) . "\n}\n" : '';
-		$css .= $rules ? implode("\n", $rules) . "\n" : '';
+		$css .= $rules ? implode("\n", array_unique($rules)) . "\n" : '';
 
 		if (!$this->dispatcher)
 		{

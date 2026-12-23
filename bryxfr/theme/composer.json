@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Customises prosilver from the ACP without editing any file: several themes, 24 design presets, palette from two colours with a contrast check, fonts, text sizes, every prosilver image with an image editor, style sheets, scripts and templates, each with its own draft and a live preview, the export and import of a whole theme, and themes shown between two dates.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.21",
+    "version": "1.0.22",
     "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [

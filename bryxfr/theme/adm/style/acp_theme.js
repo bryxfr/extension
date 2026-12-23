@@ -241,7 +241,7 @@
 
 			var font = form.querySelector('.bryxfr-theme-font');
 			if (font && font.value) {
-				css += 'body, h1, h2, h3, h4, .content, .postbody, input, select, textarea, button { font-family: ' + font.options[font.selectedIndex].getAttribute('data-stack') + '; }\n';
+				css += font.getAttribute('data-selector') + ' { font-family: ' + font.options[font.selectedIndex].getAttribute('data-stack') + '; }\n';
 			}
 
 			Array.prototype.forEach.call(form.querySelectorAll('.bryxfr-theme-size'), function (size) {

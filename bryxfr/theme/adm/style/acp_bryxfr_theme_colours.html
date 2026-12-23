@@ -61,7 +61,7 @@
 		<dl>
 			<dt><label for="font">{{ lang('ACP_BRYXFR_THEME_FONT') ~ lang('COLON') }}</label></dt>
 			<dd>
-				<select name="settings[font]" id="font" class="bryxfr-theme-font">
+				<select name="settings[font]" id="font" class="bryxfr-theme-font" data-selector="{{ BRYXFR_THEME_FONT_SELECTOR }}">
 					<option value="">{{ lang('ACP_BRYXFR_THEME_FONT_ORIGINAL') }}</option>
 					{% for font in bryxfr_fonts %}<option value="{{ font.KEY }}" data-stack="{{ font.STACK }}" style="font-family: {{ font.STACK }};"{% if font.SELECTED %} selected="selected"{% endif %}>{{ font.LABEL }}</option>{% endfor %}
 				</select>

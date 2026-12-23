@@ -1,16 +1,1 @@
-{# Before the style sheets of the extensions, so that they keep their own colours #}
-{% if U_BRYXFR_THEME_COLOURS %}
-	<link href="{{ U_BRYXFR_THEME_COLOURS }}" rel="stylesheet" media="screen" id="bryxfr-theme-colours" />
-{% endif %}
-{% if S_BRYXFR_THEME_PREVIEW %}
-	{# Filled by the editor with the colours being chosen #}
-	<style id="bryxfr-theme-live-colours"></style>
-{% endif %}
-{% if U_BRYXFR_THEME_ICON %}
-	<link rel="icon" href="{{ U_BRYXFR_THEME_ICON }}" />
-{% endif %}
-{% if S_BRYXFR_THEME_PREVIEW %}
-	<meta name="bryxfr-theme-preview" content="{{ BRYXFR_THEME_PREVIEW_ID }}" />
-	{% INCLUDECSS '@bryxfr_theme/theme.css' %}
-	{% INCLUDEJS '@bryxfr_theme/preview.js' %}
-{% endif %}
+{% include '@bryxfr_theme/theme_head.html' %}

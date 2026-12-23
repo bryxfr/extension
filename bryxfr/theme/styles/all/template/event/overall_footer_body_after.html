@@ -1,3 +1,1 @@
-{% for script in bryxfr_theme_scripts %}
-	<script src="{{ script.URL }}" data-bryxfr-theme-file="{{ script.NAME }}"></script>
-{% endfor %}
+{% include '@bryxfr_theme/theme_scripts.html' %}

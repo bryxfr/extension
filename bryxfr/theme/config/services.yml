@@ -68,6 +68,14 @@ services:
         tags:
             - { name: event.listener }
 
+    bryxfr.theme.file_listener:
+        class: bryxfr\theme\event\file_listener
+        arguments:
+            - '@bryxfr.theme.controller'
+            - '@symfony_request'
+        tags:
+            - { name: event.listener }
+
     bryxfr.theme.admin.base:
         abstract: true
         arguments:

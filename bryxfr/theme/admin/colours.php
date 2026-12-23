@@ -173,13 +173,15 @@ class colours extends base
 				'SELECTOR'		=> $field[2],
 				'PROPERTY'		=> $field[3],
 				'S_FLAT'		=> isset($field[4]),
-				'RULES'			=> isset($rules[$key]) ? $rules[$key] : '',
+				'RULES'			=> isset($rules[$key]) ? utf8_htmlspecialchars(implode("\n", $rules[$key])) : '',
 				'CONTRAST_WITH'	=> isset($contrasts[$key]) ? $contrasts[$key] : '',
 				'S_LOW'			=> isset($low[$key]),
 			));
 
 			$section = $field[0];
 		}
+
+		$this->template->assign_var('BRYXFR_THEME_FONT_SELECTOR', catalogue::font_selectors());
 
 		foreach (catalogue::fonts() as $key => $stack)
 		{

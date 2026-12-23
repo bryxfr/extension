@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.102] - 2026-12-23
+
+### Corrigé
+- Theme Editor 1.0.22 : le thème s’applique à toutes les pages du forum, fenêtres simples et pages de refus comprises (demande de Bryx, issue #98).
+- Member Toolkit 1.0.8 : miniatures d’avatar dans la fenêtre « Trouver un membre » (issue #98).
+
 ## [0.0.101] - 2026-12-23
 
 ### Modifié

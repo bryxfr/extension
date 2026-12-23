@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.8
+
+- Corrigé : dans la fenêtre « Trouver un membre », les miniatures d’avatar s’affichaient sans leur mise en forme (issue #98).
+- À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.7
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

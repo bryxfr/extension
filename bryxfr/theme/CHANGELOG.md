@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.22
+
+- **Le thème s’applique à toutes les pages** du forum (issue #98) :
+  - fenêtres simples, où il manquait : tous les smileys, « Trouver un membre », whois d’un visiteur ;
+  - pages affichées quand phpBB refuse un visiteur : forum désactivé ou surchargé, bannissement, mot de passe à changer. Les fichiers d’un thème sont maintenant envoyés avant l’ouverture de la session ;
+  - éléments qui gardaient les couleurs de prosilver : panneaux de l’utilisateur et de modération, messages privés, tableaux, formulaires et boutons, pagination, menus déroulants, sondages, pièces jointes, fenêtres d’alerte ;
+  - la police choisie s’applique aussi aux titres des forums et des sujets, aux listes, aux boutons et à la FAQ.
+- L’aperçu de l’onglet « Couleurs » montre les mêmes règles que le forum, police comprise.
+- Les pages « Imprimer » gardent leur feuille de style, faite pour le papier.
+- À faire après la mise à jour : vider le cache de phpBB. Il n’est pas nécessaire de publier de nouveau le thème.
+
 ## 1.0.21
 
 - **Activation et désactivation automatiques** : nouvel onglet « Programmation », où un fondateur choisit un thème, une date et une heure de début et de fin, et une répétition chaque année si besoin. Le thème habituel revient ensuite tout seul (issue #93).

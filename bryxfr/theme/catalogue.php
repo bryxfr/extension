@@ -61,24 +61,163 @@ class catalogue
 	}
 
 	/**
-	 * Rules added when a colour is set, for the parts where prosilver has a blue of its own: headings,
-	 * lines and tabs. They use the custom properties of the theme, or prosilver when it does not set them.
+	 * Rules added when a colour is set, for the parts of prosilver that have a colour of their own: control
+	 * panels, tables, forms, menus, pagination, headings and lines. A colour of the theme is written as %key%,
+	 * or as %key:#rrggbb% where prosilver shows another colour than the default one of the key.
 	 *
-	 * @return array Key of the colour => CSS
+	 * The texts keep the pairs of contrasts(), and the lines are a neutral shade, right on any background.
+	 *
+	 * @return array Key of the colour => list of CSS rules
 	 */
 	public static function rules()
 	{
+		$defaults = array_column(self::colours(), 1);
+		$defaults = array_combine(array_keys(self::colours()), $defaults);
+
+		return array_map(function ($rules) use ($defaults)
+		{
+			return preg_replace_callback('/%([a-z_]+)(?::(#[0-9a-f]{6}))?%/', function ($match) use ($defaults)
+			{
+				return 'var(' . self::variable($match[1]) . ', ' . (isset($match[2]) ? $match[2] : $defaults[$match[1]]) . ')';
+			}, $rules);
+		}, self::rule_templates());
+	}
+
+	/**
+	 * Custom property of a colour.
+	 *
+	 * @param string $key
+	 * @return string
+	 */
+	public static function variable($key)
+	{
+		return '--bryxfr-theme-' . str_replace('_', '-', $key);
+	}
+
+	/**
+	 * Rules of rules(), before their colours are written.
+	 *
+	 * @return array
+	 */
+	protected static function rule_templates()
+	{
+		// Texts to which prosilver gives a dark grey or black of their own, whatever they are on
+		$inherit = 'label, dd label, fieldset dl:hover dt label, dl.mini dt, dl.details dt, dl.details dd, dl.faq dt, .copyright,'
+			. ' li.row strong, .postprofile strong, fieldset.polls dl, fieldset.polls dl.voted, .attachbox p, .attachbox p.stats, dl.file dd, dl.thumbnail dd,'
+			. ' .notification_list p.notification-time, .pagination li.ellipsis span, .icon.icon-black, a:hover .icon.icon-black { color: inherit; }';
+
 		return array(
-			'text'			=> 'ul.topiclist li { color: var(--bryxfr-theme-text); }',
-			'link'			=> 'h3, .content h2, .panel h2 { color: var(--bryxfr-theme-link); }'
-				. ' .postlink { border-bottom-color: currentColor; }'
-				. ' .inputbox:hover, .inputbox:focus { border-color: var(--bryxfr-theme-link); }',
-			'link_hover'	=> '.postlink:hover { background-color: transparent; }',
-			'header'		=> '.search-header { box-shadow: 0 0 10px rgba(0, 0, 0, 0.25); }',
-			'navbar'		=> '.tabs .tab > a, .minitabs .tab > a, #navigation a { background: var(--bryxfr-theme-navbar); color: var(--bryxfr-theme-link, #333333); }'
-				. ' .tabs .tab > a:hover, .minitabs .tab > a:hover, #navigation a:hover { background: var(--bryxfr-theme-row, #eef5f9); color: var(--bryxfr-theme-link-hover, #d31141); }'
-				. ' .tabs .activetab > a, .tabs .activetab > a:hover, .minitabs .activetab > a, .minitabs .activetab > a:hover, #navigation .active-subsection a { border-color: var(--bryxfr-theme-navbar); background: var(--bryxfr-theme-panel, #f9f9f9); box-shadow: none; color: var(--bryxfr-theme-panel-text, #333333); }',
-			'category'		=> 'li.row { border-bottom-color: var(--bryxfr-theme-category); }',
+			'wrap'			=> array(
+				'.dropdown .dropdown-contents, .dropdown-extended a.mark_read, .phpbb_alert, .alert_close .icon:before { background-color: %wrap%; }',
+				'.dropdown .pointer-inner { border-color: %wrap% transparent; }',
+				'ul.navlinks { border-top-color: %wrap%; }',
+				'.postprofile, .pm .postprofile { border-color: %wrap%; }',
+				'.wrap { border-color: rgba(127, 127, 127, 0.2); }',
+				'hr { border-color: transparent; border-top-color: rgba(127, 127, 127, 0.4); }',
+				'h3, .content h2, .panel h2, .panel-container h3, .panel-container hr, .cp-menu hr, .panel-container .panel li.row, .signature, .notice,'
+					. ' .codebox, .codebox p, .attachbox, .attachbox dd, .phpbb_alert, .caret, .contact-icons a, .cp-main .pm-message, ul.cplist, table.table1 tbody tr, fieldset.polls dl,'
+					. ' .dropdown .dropdown-contents, .dropdown li, .dropdown li li, .dropdown li.separator, .jumpbox .dropdown li,'
+					. ' .dropdown-extended ul li, .dropdown-extended .header, .dropdown-extended .footer { border-color: rgba(127, 127, 127, 0.4); }',
+			),
+			'text'			=> array(
+				$inherit,
+				'h2, ul.topiclist li, table.table1 td, .dropdown-extended .header, .dropdown-extended .footer, .icon.icon-bluegray, a:hover .icon.icon-bluegray { color: %text%; }',
+			),
+			'link'			=> array(
+				'h3, .content h2, .panel h2, .sep, .icon.icon-blue, a:hover .icon.icon-blue, .post h3 a.first-unread, .post:target h3 a { color: %link%; }',
+				'.postlink { border-bottom-color: currentColor; }',
+				'.inputbox:hover, .inputbox:focus, .button:hover, .button:focus, a.button1:hover, input.button1:hover, input.button1:focus, a.button2:hover, input.button2:hover, input.button2:focus,'
+					. ' input.button3:hover, input.button3:focus, .responsive-tab .responsive-tab-link:before { border-color: %link%; }',
+				'.pagination li a:hover, .pagination li a:hover .icon, .pagination .dropdown-visible a.dropdown-trigger, .nojs .pagination .dropdown-container:hover a.dropdown-trigger'
+					. ' { border-color: %link%; background: %link%; color: %wrap%; }',
+			),
+			'link_hover'	=> array(
+				'.postlink:hover { background-color: transparent; }',
+				'.arrow-left:hover, .arrow-right:hover { color: %link_hover%; }',
+				'.responsive-tab .responsive-tab-link:hover:before { border-color: %link_hover%; }',
+			),
+			'header'		=> array(
+				'.search-header { box-shadow: 0 0 10px rgba(0, 0, 0, 0.25); }',
+			),
+			'header_text'	=> array(
+				'.skiplink a { color: %header_text%; }',
+			),
+			'navbar'		=> array(
+				'.tabs .tab > a, .minitabs .tab > a, #navigation a { background: %navbar%; color: %link:#333333%; }',
+				'.tabs .tab > a:hover, .minitabs .tab > a:hover, #navigation a:hover { background: %row%; color: %link_hover%; }',
+				'.tabs .activetab > a, .tabs .activetab > a:hover, .minitabs .activetab > a, .minitabs .activetab > a:hover, #navigation .active-subsection a'
+					. ' { border-color: %navbar%; background: %panel:#f9f9f9%; box-shadow: none; color: %panel_text:#333333%; }',
+				'.bg3, .dropdown-extended .header { background-color: %navbar%; background-image: none; text-shadow: none; }',
+				'.dropdown-extended .pointer-inner { border-color: %navbar% transparent; }',
+			),
+			'category'		=> array(
+				'li.row { border-bottom-color: %category%; }',
+				'.jumpbox-cat-link, .jumpbox-cat-link:hover, .pagination li.active span, .pollbar1, .pollbar2, .pollbar3, .pollbar4, .pollbar5 { border-color: %category%; background: %category%; color: %category_text%; }',
+				'fieldset.polls dd div { color: %category_text%; }',
+			),
+			'category_text'	=> array(
+				'table.table1 thead th, th a, th a:hover, .forabg .header a:hover, .forumbg .header a:hover { color: %category_text%; }',
+			),
+			'row'			=> array(
+				'.cp-mini, .jumpbox-forum-link, .jumpbox-sub-link { background-color: %row%; }',
+				'.jumpbox .dropdown .pointer-inner { border-color: %row% transparent; }',
+				'.reported { background-color: rgba(188, 42, 77, 0.1); }',
+				'li.reported:hover { background-color: rgba(188, 42, 77, 0.2) !important; }',
+			),
+			'row_hover'		=> array(
+				'table.table1 tbody tr:hover, table.table1 tbody tr.hover, .search-results li:hover, .search-results li.active, .dropdown-extended ul li:hover { background-color: %row_hover%; color: %text%; }',
+				'.jumpbox-forum-link:hover, .jumpbox-sub-link:hover, .contact-icons a:hover, .gallery label:hover { background-color: %row_hover%; }',
+			),
+			'row_border'	=> array(
+				'ul.topiclist dd { border-left-color: %row_border%; }',
+				'.rtl ul.topiclist dd { border-right-color: %row_border%; }',
+				'table.table1 tbody td, .panel-container .panel li.row { border-top-color: %row_border%; }',
+			),
+			'post_one'		=> array(
+				'table.zebra-list tr:nth-child(odd) td, ul.zebra-list li:nth-child(odd), .cp-main .pm, .cp-main .pm-message { background-color: %post_one%; }',
+			),
+			'post_two'		=> array(
+				'table.zebra-list tr:nth-child(even) td, ul.zebra-list li:nth-child(even) { background-color: %post_two%; }',
+			),
+			'post_text'		=> array(
+				$inherit,
+				'.postbody, .postprofile, .post:target .content { color: %post_text%; }',
+				'p.post-notice { background-color: rgba(188, 42, 77, 0.15); }',
+			),
+			'quote'			=> array(
+				'blockquote blockquote, blockquote blockquote blockquote { background-color: %quote%; }',
+			),
+			'code'			=> array(
+				'.attachbox, .pm-message .attachbox, dl.thumbnail img { background-color: %code%; }',
+				'dl.thumbnail dt a:hover { background-color: transparent; }',
+			),
+			'panel'			=> array(
+				'.panel-container .panel { background-color: %panel%; }',
+				'.gallery label { border-color: rgba(127, 127, 127, 0.4); background: transparent; }',
+			),
+			'panel_text'	=> array(
+				$inherit,
+				'.panel-container .panel li.header dt, .panel-container .panel li.header dd, .panel-container .panel li.header a, .panel-container .panel li.header a:hover,'
+					. ' .panel-container table.table1 thead th, .panel-container table.table1 thead th a { color: %panel_text%; }',
+				'.panel-container table.table1 thead th { border-bottom-color: currentColor; }',
+			),
+			'input'			=> array(
+				'fieldset.quick-login input.inputbox, input[type=number] { background-color: %input%; }',
+				'.inputbox, .search-box .inputbox, input[type=number], select { border-color: rgba(127, 127, 127, 0.6); }',
+			),
+			'input_text'	=> array(
+				'input[type=number], .inputbox::placeholder { color: %input_text%; }',
+			),
+			'button'		=> array(
+				'a.button1, input.button1, a.button2, input.button2, input.button3, .pagination li a { border-color: rgba(127, 127, 127, 0.6); background: %button%; }',
+				'.button { border-color: rgba(127, 127, 127, 0.6); box-shadow: none; }',
+				'.button:hover, .button:focus, a.button1:hover, input.button1:hover, a.button2:hover, input.button2:hover, input.button3:hover { background: %button%; text-shadow: none; }',
+			),
+			'button_text'	=> array(
+				'.button .icon, .button-secondary, .button:hover .icon, .button:focus .icon, .button-secondary:hover, .button-secondary:focus, .pagination li a,'
+					. ' a.button1, input.button1, a.button2, input.button2, input.button3, a.button1:hover, input.button1:hover, a.button2:hover, input.button2:hover, input.button3:hover,'
+					. ' input.button1:focus, input.button2:focus, input.button3:focus { color: %button_text%; }',
+			),
 		);
 	}
 
@@ -127,6 +266,19 @@ class catalogue
 			'georgia'	=> 'Georgia, "Times New Roman", serif',
 			'palatino'	=> '"Palatino Linotype", Palatino, Georgia, serif',
 		);
+	}
+
+	/**
+	 * Every text to which prosilver gives a font, except the code and the icons.
+	 *
+	 * @return string
+	 */
+	public static function font_selectors()
+	{
+		return 'body, h1, h2, h3, h4, button, fieldset, input, select, select optgroup option, textarea, .message-box textarea,'
+			. ' .content, .content p, .postbody, .postbody h3, p.author, .notice, dl.faq, dl.file, dl.file dt, dl.thumbnail dd, .attachbox dt, fieldset.polls, fieldset.polls dd div,'
+			. ' a.forumtitle, a.topictitle, ul.topiclist dt, ul.topiclist dd, li.header dt, li.header dd, .dropdown-extended .header, .notification_list p.notifications_title,'
+			. ' .button, .pagination li.active span, a.button1, input.button1, a.button2, input.button2, input.button3';
 	}
 
 	/**
