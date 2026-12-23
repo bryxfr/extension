@@ -15,6 +15,7 @@ use bryxfr\theme\files;
 use bryxfr\theme\prosilver;
 use bryxfr\theme\schedule as periods;
 use bryxfr\theme\store;
+use bryxfr\theme\versions;
 
 /**
  * What the pages of the editor share: the edited theme, the tabs, the form key, the checks of a
@@ -80,6 +81,9 @@ abstract class base
 	/** @var periods|null Periods of the themes; null until the cache is purged after an update from 1.0.20 */
 	protected $schedule;
 
+	/** @var versions|null Published versions of the themes; null until the cache is purged after an update from 1.0.24 */
+	protected $versions;
+
 	/** @var string Address of the page, with the edited theme */
 	protected $u_action;
 
@@ -137,6 +141,17 @@ abstract class base
 	}
 
 	/**
+	 * Sets the published versions of the themes.
+	 *
+	 * @param versions $versions
+	 * @return void
+	 */
+	public function set_versions(versions $versions)
+	{
+		$this->versions = $versions;
+	}
+
+	/**
 	 * Shows a page about all the themes, or handles its form.
 	 *
 	 * @param object	$module
@@ -150,6 +165,7 @@ abstract class base
 		$module->tpl_name = $template;
 		$module->page_title = 'ACP_BRYXFR_THEME_THEMES';
 
+		$this->settle();
 		$this->assign_tabs($this->builder->in_use()['theme']);
 		$this->handle();
 	}
@@ -164,6 +180,7 @@ abstract class base
 	{
 		$this->module = $module;
 		$this->language->add_lang('acp_theme', 'bryxfr/theme');
+		$this->settle();
 
 		$theme_id = $this->request->variable('theme_id', $this->builder->in_use()['theme']);
 		$this->theme = $this->store->theme($theme_id);
@@ -177,6 +194,16 @@ abstract class base
 		$this->assign_tabs($this->theme['id']);
 		$this->assign_theme();
 		$this->handle();
+	}
+
+	/**
+	 * Makes the publications whose date has come, before the pages show or change the themes.
+	 *
+	 * @return void
+	 */
+	protected function settle()
+	{
+		$this->builder->published();
 	}
 
 	/**
@@ -314,8 +341,8 @@ abstract class base
 	}
 
 	/**
-	 * After a change: the build of the theme in use when it is this theme, the time of its last
-	 * publication, the images nobody uses any more, and the log entry.
+	 * After a change: the new version of the theme, the build of the theme in use when it is this theme, the
+	 * time of its last publication, the images nobody uses any more, and the log entry.
 	 *
 	 * @param string	$operation
 	 * @param string	$subject	What was changed
@@ -323,8 +350,9 @@ abstract class base
 	 */
 	protected function changed($operation, $subject)
 	{
-		if (in_array($operation, array('publish', 'restore', 'unpublish', 'delete'), true))
+		if (in_array($operation, array('publish', 'restore', 'unpublish', 'delete', 'revert'), true))
 		{
+			$this->record($this->theme['id']);
 			$this->store->touch($this->theme['id']);
 
 			if ($this->theme['id'] === $this->builder->in_use()['theme'])
@@ -333,13 +361,58 @@ abstract class base
 			}
 		}
 
-		$this->files->clean_images($this->store->used_image_files());
+		$this->files->clean_images($this->used_images());
 
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_BRYXFR_THEME_CHANGED', false, array(
 			$this->theme['name'],
 			$this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($this->tab())) . ($subject !== '' ? ' / ' . $subject : ''),
 			$this->language->lang('ACP_BRYXFR_THEME_OPERATION_' . strtoupper($operation)),
 		));
+	}
+
+	/**
+	 * Whether the versions can be used: not until the extension is enabled again after an update from 1.0.24.
+	 *
+	 * @return bool
+	 */
+	protected function has_versions()
+	{
+		return $this->versions && $this->versions->available();
+	}
+
+	/**
+	 * Keeps what a theme shows now among its versions.
+	 *
+	 * @param int $theme_id
+	 * @return void
+	 */
+	protected function record($theme_id)
+	{
+		if ($this->versions)
+		{
+			$this->versions->record($theme_id, $this->user->data['user_id']);
+		}
+	}
+
+	/**
+	 * Image files that must stay.
+	 *
+	 * @return array
+	 */
+	protected function used_images()
+	{
+		return $this->versions ? $this->versions->used_image_files() : $this->store->used_image_files();
+	}
+
+	/**
+	 * Date in the time of the board and the format of the user.
+	 *
+	 * @param int $timestamp
+	 * @return string
+	 */
+	protected function date($timestamp)
+	{
+		return $this->user->create_datetime('@' . $timestamp)->setTimezone($this->schedule->timezone())->format('', true);
 	}
 
 	/**

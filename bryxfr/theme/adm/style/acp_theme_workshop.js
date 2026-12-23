@@ -28,6 +28,9 @@
 	/** Address and size of each image known, by the name of its file, and the image of the theme each address is for. */
 	var pictures = copy(work.pictures);
 	var owners = {};
+
+	/** Settings of the former version shown by the preview, or null for those of the screen. */
+	var viewed = null;
 	var backup = 'bryxfr-theme-' + root.getAttribute('data-theme');
 
 	function copy(data) {
@@ -218,8 +221,9 @@
 	/** Shows the images in the img tags of the preview, whose addresses are those of the last saved draft. */
 	function replaceImages() {
 		var doc = live.document();
+		var look = viewed || settings;
 
-		[work.settings, work.published, settings].forEach(function (chosen) {
+		[work.settings, work.published, settings, look].forEach(function (chosen) {
 			images(chosen).forEach(function (name) {
 				owners[new URL(pictureUrl(name, chosen), window.location.href).pathname] = name;
 			});
@@ -232,7 +236,7 @@
 			})[0];
 
 			if (name) {
-				var url = new URL(pictureUrl(name, settings), window.location.href).href;
+				var url = new URL(pictureUrl(name, look), window.location.href).href;
 				if (img.src !== url) {
 					img.src = url;
 				}
@@ -309,6 +313,9 @@
 		saving.done = false;
 		window.clearTimeout(saving.timer);
 		saving.timer = window.setTimeout(save, SAVE_DELAY);
+		if (viewed) {
+			versions.choose(0);
+		}
 		draw();
 	}
 
@@ -437,14 +444,28 @@
 		}
 	}
 
+	/** Shows the settings, or a former version, in the preview. */
+	function drawPreview() {
+		live.css('colours', rules(complete(viewed || settings)));
+		live.css('images', imageRules(viewed || settings));
+		replaceImages();
+	}
+
+	/** Shows the settings of a former version in the preview, without any change to those of the screen. */
+	function view(version) {
+		if (viewed !== version) {
+			viewed = version;
+			drawPreview();
+			tell('');
+		}
+	}
+
 	/** Shows the settings in the controls, in the preview and in the list of the changes. */
 	function draw() {
 		var full = complete(settings);
 		var hard = unreadable(full);
 
-		live.css('colours', rules(full));
-		live.css('images', imageRules(settings));
-		replaceImages();
+		drawPreview();
 
 		each('[data-colour]', function (row) {
 			var key = row.getAttribute('data-colour');
@@ -569,7 +590,7 @@
 	function status() {
 		var count = changedKeys().length + publishable().length;
 		var button = one('[data-publish]');
-		var state = count ? 'draft' : (saving.done ? 'done' : 'published');
+		var state = work.planned ? 'planned' : (count ? 'draft' : (saving.done ? 'done' : 'published'));
 
 		if (saving.failed) {
 			state = 'unsaved';
@@ -577,10 +598,11 @@
 			state = 'saving';
 		}
 
-		one('[data-status]').textContent = phrases[state];
+		one('[data-status]').textContent = state === 'planned' ? phrase(state, work.planned.date) : phrases[state];
+		one('[data-status]').title = one('[data-status]').textContent;
 		one('[data-status]').setAttribute('data-state', state);
 		button.textContent = count ? phrase('publish_count', count) : phrases.publish;
-		button.disabled = !count;
+		button.disabled = !count && !work.planned;
 	}
 
 	/** List of the changes, each with its former and new value and a button to cancel it. */
@@ -600,9 +622,11 @@
 			list.appendChild(elementChange(element));
 		});
 
-		one('[data-count]').textContent = phrase(count > 1 ? 'changes_many' : 'changes_one', count);
-		one('[data-publish-now]').disabled = !count;
+		one('[data-count]').textContent = count ? phrase(count > 1 ? 'changes_many' : 'changes_one', count) : phrases.changes_none;
+		one('[data-publish-note]').hidden = !count;
+		one('[data-publish-now]').hidden = !count;
 		one('[data-discard]').hidden = !count;
+		versions.drawPlan(count);
 
 		var warning = one('[data-unreadable]');
 		warning.hidden = !hard.length;
@@ -704,7 +728,7 @@
 
 	/** After a cancellation, the list stays open as long as there is something in it. */
 	function afterCancel() {
-		if (!changedKeys().length && !work.waiting.length) {
+		if (!changedKeys().length && !work.waiting.length && !work.planned) {
 			one('[data-dialog]').close();
 		} else {
 			one('[data-dialog-close]').focus();
@@ -728,9 +752,12 @@
 		});
 	}
 
-	/** Saves what waits, then does an operation on the whole theme. Resolved with true when it is done. */
-	function act(operation, fields) {
-		var refused = one('[data-refused]');
+	/**
+	 * Saves what waits, then does an operation on the whole theme. Resolved with true when it is done; a refusal is
+	 * told in the given place, or in the list of the changes.
+	 */
+	function act(operation, fields, place) {
+		var refused = one('[data-refused]', place || one('[data-dialog]'));
 
 		refused.hidden = true;
 
@@ -741,6 +768,7 @@
 			}
 
 			fields.stamp = work.stamp;
+			fields.planned = work.planned ? work.planned.id : 0;
 			return send(operation, fields).then(function () {
 				draw();
 				return true;
@@ -778,13 +806,18 @@
 	function discard() {
 		act('discard', {}).then(function (done) {
 			if (done) {
-				change('', function () {
-					settings = copy(work.settings);
-				});
+				renew();
 				one('[data-dialog]').close();
-				reload();
 			}
 		});
+	}
+
+	/** Takes the settings that the server gave after a change of the whole theme. */
+	function renew() {
+		change('', function () {
+			settings = copy(work.settings);
+		});
+		reload();
 	}
 
 	/** Sends new images, then puts them all in the draft as a single change. */
@@ -955,12 +988,45 @@
 		tell('');
 	}
 
+	/** Versions of the theme and publication at a date. */
+	var versions = window.bryxfrThemeHistory({
+		one: one,
+		make: make,
+		phrase: phrase,
+		phrases: phrases,
+		send: send,
+		act: act,
+		view: view,
+		renew: renew,
+		confirmed: confirmed,
+		afterCancel: afterCancel,
+		work: function () {
+			return work;
+		},
+		learn: function (found) {
+			Object.assign(pictures, found);
+		},
+		label: function (change) {
+			var field = catalogue.sources[change.name] || catalogue.colours[change.name] || catalogue.measures[change.name] || catalogue.images[change.name];
+			return change.kind || !field ? (change.name === 'font' ? phrases.font : change.name) : field.label;
+		},
+		swatches: function (chosen) {
+			var full = complete(chosen);
+			var box = make('span', 'bryxfr-workshop-swatch');
+
+			['main', 'accent'].forEach(function (key) {
+				box.appendChild(make('span', '')).style.backgroundColor = shown(key, full);
+			});
+			return box;
+		}
+	});
+
 	/** Shows a message for a few seconds in the place of the usual one. */
 	function tell(text) {
 		var box = one('[data-hint]');
 
 		window.clearTimeout(hint);
-		box.textContent = text || phrases[picking ? 'hint_pick' : 'hint_browse'];
+		box.textContent = text || phrases[viewed ? 'hint_version' : (picking ? 'hint_pick' : 'hint_browse')];
 		if (text) {
 			hint = window.setTimeout(tell, 5000, '');
 		}
@@ -1046,6 +1112,11 @@
 			row.classList.remove('is-picked');
 		});
 		one('[data-around]').hidden = true;
+		if (zone === 'history') {
+			versions.load();
+		} else if (viewed) {
+			versions.choose(0);
+		}
 
 		each('[data-zone]', function (section) {
 			section.hidden = section.getAttribute('data-zone') !== zone;

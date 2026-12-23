@@ -161,7 +161,18 @@ class drafts
 	 */
 	public static function is_code($key)
 	{
-		return isset(code::KINDS[$key]) || strpos($key, store::TEMPLATE) === 0;
+		return isset(code::KINDS[$key]) || self::is_template($key);
+	}
+
+	/**
+	 * Whether a resource is a template.
+	 *
+	 * @param string $key
+	 * @return bool
+	 */
+	public static function is_template($key)
+	{
+		return strpos($key, store::TEMPLATE) === 0;
 	}
 
 	/**
@@ -204,36 +215,116 @@ class drafts
 	}
 
 	/**
-	 * Publishes every draft the user may publish, or none when one of them has an error.
+	 * What the publication of the drafts would change, checked: nothing is published when a template has an error.
 	 *
 	 * @param int		$theme_id
 	 * @param string	$stamp		State of the theme that was shown
 	 * @param bool		$with_code	Whether the user may publish code
-	 * @return void
+	 * @return array Key => changes, as delta() gives them
 	 * @throws \InvalidArgumentException	When there is no draft
 	 * @throws \RuntimeException			When the theme changed meanwhile
 	 * @throws \phpbb\exception\runtime_exception	When a template has an error
 	 */
-	public function publish($theme_id, $stamp, $with_code)
+	public function pending($theme_id, $stamp, $with_code)
 	{
-		$this->change($theme_id, $stamp, $with_code, function ($key, array $resource)
+		$resources = $this->resources($theme_id);
+		self::check($stamp, self::stamp($resources));
+		$changes = array();
+
+		foreach ($resources as $key => $resource)
 		{
-			if (isset(code::KINDS[$key]))
+			if ($resource['draft'] === null || (!$with_code && self::is_code($key)))
 			{
-				return self::publish_files($resource);
+				continue;
 			}
 
-			if (self::is_code($key))
+			$changes[$key] = self::delta($key, $resource);
+			if (self::is_template($key))
 			{
-				$this->check_template(substr($key, strlen(store::TEMPLATE)), $resource['draft']);
-				$resource['modified'] = array('time' => time());
+				$this->check_template($key, $resource['draft']);
+			}
+		}
+
+		if (!$changes)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NO_DRAFT');
+		}
+
+		return $changes;
+	}
+
+	/**
+	 * Publishes changes, on top of what is published now. A template with an error, for example because phpBB was
+	 * updated since the changes were planned, waits in its draft instead.
+	 *
+	 * @param int	$theme_id
+	 * @param array	$changes	Key => changes, as pending() gives them
+	 * @return void
+	 * @throws \RuntimeException When someone saves the theme at the same time
+	 */
+	public function publish($theme_id, array $changes)
+	{
+		$resources = $this->resources($theme_id);
+		$published = array();
+
+		foreach ($changes as $key => $change)
+		{
+			$resource = isset($resources[$key]) ? $resources[$key] : store::blank();
+
+			if (self::is_template($key) && $this->template_error($key, $change['active']) !== null)
+			{
+				$published[$key] = array('draft' => $resource['draft'] !== null ? $resource['draft'] : $change['active']) + $resource;
+				continue;
 			}
 
-			$resource['active'] = $resource['draft'] ?: null;
-			$resource['draft'] = null;
+			$published[$key] = self::moved($key, $resource, self::merged($key, $resource, $change));
+		}
 
-			return $resource;
-		});
+		$this->store->save_many($theme_id, $published);
+	}
+
+	/**
+	 * Publishes a former version of the theme in place of the present one. The drafts stay, with their own changes.
+	 *
+	 * @param int		$theme_id
+	 * @param string	$stamp		State of the theme that was shown
+	 * @param bool		$with_code	Whether the user may change code
+	 * @param array		$version	Key => resource, as versions::content() gives them
+	 * @return void
+	 * @throws \InvalidArgumentException	When nothing would change
+	 * @throws \RuntimeException			When the theme changed meanwhile
+	 * @throws \phpbb\exception\runtime_exception	When a template has an error
+	 */
+	public function restore($theme_id, $stamp, $with_code, array $version)
+	{
+		$resources = $this->resources($theme_id);
+		self::check($stamp, self::stamp($resources));
+		$restored = array();
+
+		foreach ($resources + $version as $key => $resource)
+		{
+			$resource = isset($resources[$key]) ? $resources[$key] : store::blank();
+			$published = array_intersect_key(isset($version[$key]) ? $version[$key] : store::blank(), array('active' => 0, 'active_options' => 0));
+
+			if ((!$with_code && self::is_code($key)) || !versions::changes(array($key => $resource), array($key => $published + store::blank())))
+			{
+				continue;
+			}
+
+			if (self::is_template($key) && $published['active'] !== null)
+			{
+				$this->check_template($key, $published['active']);
+			}
+
+			$restored[$key] = self::moved($key, $resource, $published);
+		}
+
+		if (!$restored)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_VERSION_SAME');
+		}
+
+		$this->store->save_many($theme_id, $restored);
 	}
 
 	/**
@@ -250,22 +341,18 @@ class drafts
 	 */
 	public function discard($theme_id, $stamp, $with_code, $only = '', $name = '')
 	{
-		$this->change($theme_id, $stamp, $with_code, function ($key, array $resource) use ($only, $name)
+		$resources = $this->resources($theme_id);
+		self::check($stamp, self::stamp($resources));
+		$changed = array();
+
+		foreach ($resources as $key => $resource)
 		{
-			if ($only === '')
+			if ($resource['draft'] === null || (!$with_code && self::is_code($key)) || ($only !== '' && $key !== $only))
 			{
-				$resource['draft'] = null;
-				$resource['draft_options'] = array();
-
-				return $resource;
+				continue;
 			}
 
-			if ($key !== $only)
-			{
-				return null;
-			}
-
-			if (isset(code::KINDS[$key]))
+			if ($only !== '' && isset(code::KINDS[$key]))
 			{
 				unset($resource['draft'][$name], $resource['draft_options'][$name]);
 				if (!isset($resource['active'][$name]))
@@ -273,46 +360,162 @@ class drafts
 					unset($resource['modified'][$name]);
 				}
 
-				return array('draft' => $resource['draft'] ?: null) + $resource;
-			}
-
-			return array('draft' => null) + $resource;
-		});
-	}
-
-	/**
-	 * Changes the resources that have a draft, all together.
-	 *
-	 * @param int		$theme_id
-	 * @param string	$stamp
-	 * @param bool		$with_code
-	 * @param callable	$change		Takes the key and the resource, returns the new resource or null to leave it
-	 * @return void
-	 * @throws \InvalidArgumentException|\RuntimeException
-	 */
-	protected function change($theme_id, $stamp, $with_code, callable $change)
-	{
-		$resources = $this->resources($theme_id);
-		self::check($stamp, self::stamp($resources));
-		$changed = array();
-
-		foreach ($resources as $key => $resource)
-		{
-			if ($resource['draft'] === null || (!$with_code && self::is_code($key)))
-			{
+				$changed[$key] = array('draft' => $resource['draft'] ?: null) + $resource;
 				continue;
 			}
 
-			$changed[$key] = $change($key, $resource);
+			$changed[$key] = array('draft' => null, 'draft_options' => array()) + $resource;
 		}
 
-		$changed = array_filter($changed);
 		if (!$changed)
 		{
 			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NO_DRAFT');
 		}
 
 		$this->store->save_many($theme_id, $changed);
+	}
+
+	/**
+	 * What the draft of a resource changes in its published version.
+	 *
+	 * @param string	$key
+	 * @param array		$resource
+	 * @return array active: code of a template, or name => new value, null for what goes; active_options: of the files
+	 */
+	protected static function delta($key, array $resource)
+	{
+		$changes = array('active' => $resource['draft'], 'active_options' => array());
+
+		if (isset(code::KINDS[$key]))
+		{
+			foreach (array_keys($resource['draft']) as $name)
+			{
+				$changes['active_options'][$name] = isset($resource['draft_options'][$name]) ? $resource['draft_options'][$name] : code::defaults($name);
+			}
+		}
+		else if (!self::is_code($key))
+		{
+			$draft = self::look($key, $resource, 'draft');
+			$active = self::look($key, $resource, 'active');
+
+			$changes['active'] = array_filter($draft, function ($value, $name) use ($active)
+			{
+				return !isset($active[$name]) || $active[$name] != $value;
+			}, ARRAY_FILTER_USE_BOTH) + array_fill_keys(array_keys(array_diff_key($active, $draft)), null);
+		}
+
+		return $changes;
+	}
+
+	/**
+	 * Published version of a resource with changes made to it.
+	 *
+	 * @param string	$key
+	 * @param array		$resource
+	 * @param array		$changes	As delta() gives them
+	 * @return array active and active_options
+	 */
+	protected static function merged($key, array $resource, array $changes)
+	{
+		if (self::is_template($key))
+		{
+			return array('active' => $changes['active'] ?: null, 'active_options' => array());
+		}
+
+		$active = self::is_code($key) ? (array) $resource['active'] : self::look($key, $resource, 'active');
+
+		return array(
+			'active'			=> array_filter($changes['active'] + $active, function ($value)
+			{
+				return $value !== null;
+			}) ?: null,
+			'active_options'	=> $changes['active_options'] + $resource['active_options'],
+		);
+	}
+
+	/**
+	 * Resource with another published version. Its draft keeps its own changes, and goes when none is left.
+	 *
+	 * @param string	$key
+	 * @param array		$resource
+	 * @param array		$published	active and active_options
+	 * @return array
+	 */
+	protected static function moved($key, array $resource, array $published)
+	{
+		$moved = $published + $resource;
+
+		if (self::is_template($key))
+		{
+			$moved['modified'] = array('time' => time());
+			$moved['draft'] = ($resource['draft'] ?: null) === $published['active'] ? null : $resource['draft'];
+
+			return $moved;
+		}
+
+		if (isset(code::KINDS[$key]))
+		{
+			return self::moved_files($resource, $moved);
+		}
+
+		if ($resource['draft'] !== null)
+		{
+			$draft = (array) self::merged($key, $published + store::blank(), self::delta($key, $resource))['active'];
+			$moved['draft'] = $draft == self::look($key, $moved, 'active') ? null : $draft;
+		}
+
+		return $moved;
+	}
+
+	/**
+	 * Style sheets or scripts with another published version: time of the files that change, and drafts that still
+	 * differ from their file.
+	 *
+	 * @param array $resource
+	 * @param array $moved
+	 * @return array
+	 */
+	protected static function moved_files(array $resource, array $moved)
+	{
+		$kept = array();
+
+		foreach ((array) $resource['draft'] as $name => $code)
+		{
+			$options = array($resource['draft_options'], $moved['active_options']);
+			foreach ($options as $i => $list)
+			{
+				$options[$i] = code::stored_options(isset($list[$name]) ? $list[$name] : null, $name);
+			}
+
+			if (!isset($moved['active'][$name]) || $moved['active'][$name] !== $code || $options[0] != $options[1])
+			{
+				$kept[$name] = $code;
+			}
+		}
+
+		$moved['draft'] = $kept ?: null;
+		$moved['draft_options'] = array_intersect_key($resource['draft_options'], $kept);
+
+		$changed = versions::changes(array('files' => $resource), array('files' => $moved));
+		$moved['modified'] = array_intersect_key(
+			array_fill_keys($changed ? $changed['files'] : array(), time()) + $resource['modified'],
+			(array) $moved['active'] + $kept
+		);
+
+		return $moved;
+	}
+
+	/**
+	 * Settings or images of a resource.
+	 *
+	 * @param string	$key
+	 * @param array		$resource
+	 * @param string	$state
+	 * @return array
+	 */
+	protected static function look($key, array $resource, $state)
+	{
+		return $key === self::SETTINGS ? self::settings($resource, $state) : self::images($resource, $state);
 	}
 
 	/**
@@ -334,39 +537,30 @@ class drafts
 	/**
 	 * Analyses a template before its publication.
 	 *
-	 * @param string $name
+	 * @param string $key
 	 * @param string $code
 	 * @return void
 	 * @throws \phpbb\exception\runtime_exception
 	 */
-	protected function check_template($name, $code)
+	protected function check_template($key, $code)
 	{
-		$error = $this->prosilver->check($name, $code);
+		$error = $this->template_error($key, $code);
 
 		if ($error !== null)
 		{
-			throw new \phpbb\exception\runtime_exception('ACP_BRYXFR_THEME_WORKSHOP_TEMPLATE', array($name, $error[0], $error[1]));
+			throw new \phpbb\exception\runtime_exception('ACP_BRYXFR_THEME_WORKSHOP_TEMPLATE', array(substr($key, strlen(store::TEMPLATE)), $error[0], $error[1]));
 		}
 	}
 
 	/**
-	 * Style sheets or scripts with their drafts published.
+	 * Error of a template.
 	 *
-	 * @param array $resource
-	 * @return array
+	 * @param string $key
+	 * @param string $code
+	 * @return array|null Message and line, or null
 	 */
-	protected static function publish_files(array $resource)
+	protected function template_error($key, $code)
 	{
-		foreach ($resource['draft'] as $name => $code)
-		{
-			$resource['active'][$name] = $code;
-			$resource['active_options'][$name] = isset($resource['draft_options'][$name]) ? $resource['draft_options'][$name] : code::defaults($name);
-			$resource['modified'][$name] = time();
-		}
-
-		$resource['draft'] = null;
-		$resource['draft_options'] = array();
-
-		return $resource;
+		return $this->prosilver->check(substr($key, strlen(store::TEMPLATE)), $code);
 	}
 }

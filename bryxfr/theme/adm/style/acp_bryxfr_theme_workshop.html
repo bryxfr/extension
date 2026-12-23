@@ -57,6 +57,7 @@
 			<button type="button" data-undo title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_UNDO') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_UNDO') }}"><i class="icon fa fa-undo fa-fw" aria-hidden="true"></i></button>
 			<button type="button" data-redo title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_REDO') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_REDO') }}"><i class="icon fa fa-repeat fa-fw" aria-hidden="true"></i></button>
 		</div>
+		{% if S_BRYXFR_THEME_VERSIONS %}<button type="button" class="bryxfr-workshop-past" data-open="history" title="{{ lang('ACP_BRYXFR_THEME_VERSIONS') }}"><i class="icon fa fa-clock-o fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_VERSIONS_SHORT') }}</span></button>{% endif %}
 
 		<button type="button" class="bryxfr-workshop-main" data-publish>{{ lang('ACP_BRYXFR_THEME_PUBLISH') }}</button>
 	</header>
@@ -149,6 +150,18 @@
 					{% endif %}
 				</section>
 			{% endfor %}
+
+			{% if S_BRYXFR_THEME_VERSIONS %}
+				<section data-zone="history" data-history aria-labelledby="bryxfr-zone-history" hidden>
+					<div class="bryxfr-workshop-title">
+						<button type="button" data-close title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BACK') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BACK') }}"><i class="icon fa fa-chevron-left fa-fw" aria-hidden="true"></i></button>
+						<h2 id="bryxfr-zone-history">{{ lang('ACP_BRYXFR_THEME_VERSIONS') }}</h2>
+					</div>
+					<p>{{ lang('ACP_BRYXFR_THEME_VERSIONS_EXPLAIN') }}</p>
+					<p class="bryxfr-workshop-warning" role="alert" data-refused hidden></p>
+					<ol class="bryxfr-workshop-versions" data-versions></ol>
+				</section>
+			{% endif %}
 		</aside>
 	</div>
 
@@ -157,11 +170,28 @@
 			<h2 id="bryxfr-workshop-count" data-count></h2>
 			<button type="button" data-dialog-close title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_CLOSE') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_CLOSE') }}"><i class="icon fa fa-times fa-fw" aria-hidden="true"></i></button>
 		</div>
+		{% if S_BRYXFR_THEME_VERSIONS %}
+			<div class="bryxfr-workshop-planned" data-planned hidden>
+				<strong></strong>
+				<p data-planned-changes></p>
+				<p data-planned-note></p>
+				<button type="button" class="bryxfr-workshop-link" data-unplan>{{ lang('ACP_BRYXFR_THEME_UNPLAN') }}</button>
+			</div>
+		{% endif %}
 		<ul class="bryxfr-workshop-changes" data-changes></ul>
 		<p class="bryxfr-workshop-warning" data-unreadable hidden></p>
 		<p class="bryxfr-workshop-warning" role="alert" data-refused hidden></p>
-		<p>{% if S_BRYXFR_THEME_IN_USE %}{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_IN_USE') }}{% else %}{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_NOT_IN_USE') }}{% endif %}</p>
+		<p data-publish-note>{% if S_BRYXFR_THEME_IN_USE %}{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_IN_USE') }}{% else %}{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_NOT_IN_USE') }}{% endif %}</p>
 		<button type="button" class="bryxfr-workshop-main" data-publish-now>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_NOW') }}</button>
+		{% if S_BRYXFR_THEME_VERSIONS %}
+			<button type="button" data-plan-open aria-expanded="false" aria-controls="bryxfr-workshop-plan">{{ lang('ACP_BRYXFR_THEME_PLAN') }}</button>
+			<div class="bryxfr-workshop-plan" id="bryxfr-workshop-plan" data-plan hidden>
+				<label for="bryxfr-workshop-date">{{ lang('ACP_BRYXFR_THEME_PLAN_DATE') }}</label>
+				<input type="datetime-local" id="bryxfr-workshop-date" data-plan-date aria-describedby="bryxfr-workshop-date-explain" />
+				<p id="bryxfr-workshop-date-explain">{{ lang('ACP_BRYXFR_THEME_PLAN_EXPLAIN', BRYXFR_THEME_TIMEZONE) }}</p>
+				<button type="button" class="bryxfr-workshop-main" data-plan-now>{{ lang('ACP_BRYXFR_THEME_PLAN_NOW') }}</button>
+			</div>
+		{% endif %}
 		<button type="button" class="bryxfr-workshop-link" data-discard data-confirm="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_DISCARD_CONFIRM') }}">{{ lang('ACP_BRYXFR_THEME_WORKSHOP_DISCARD') }}</button>
 	</dialog>
 
@@ -171,5 +201,6 @@
 {% INCLUDEJS '@bryxfr_theme/acp_theme.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_images.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_pick.js' %}
+{% INCLUDEJS '@bryxfr_theme/acp_theme_history.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_workshop.js' %}
 {% include 'simple_footer.html' %}

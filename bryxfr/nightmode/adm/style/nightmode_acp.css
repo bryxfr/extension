@@ -1365,7 +1365,8 @@ html:where(.bryxfr-night) {
 	color: #abbee0;
 }
 
-.bryxfr-night .bryxfr-workshop-status[data-state="draft"]::before {
+.bryxfr-night .bryxfr-workshop-status[data-state="draft"]::before,
+.bryxfr-night .bryxfr-workshop-status[data-state="planned"]::before {
 	color: #f89b4b;
 }
 
@@ -1522,6 +1523,16 @@ html:where(.bryxfr-night) {
 
 .bryxfr-night .bryxfr-workshop-dot {
 	border-color: rgba(110, 119, 132, 0.35);
+}
+
+.bryxfr-night .bryxfr-workshop-planned {
+	background-color: var(--bryxfr-page-soft);
+}
+
+.bryxfr-night .bryxfr-workshop input[type="datetime-local"] {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+	color: var(--bryxfr-page-text);
 }
 
 @media (max-width: 800px) {

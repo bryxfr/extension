@@ -41,6 +41,7 @@ $lang = array_merge($lang, array(
 	'LOG_BRYXFR_THEME_USE'			=> '<strong>Activation d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_SCHEDULE_SAVE'	=> '<strong>Programmation d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_SCHEDULE_DELETE'	=> '<strong>Suppression d’une période d’un thème</strong><br />» %s',
+	'LOG_BRYXFR_THEME_PLANNED'		=> '<strong>Publication programmée d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_DELETE'		=> '<strong>Suppression d’un thème</strong><br />» %s',
 	'LOG_BRYXFR_THEME_CHANGED'		=> '<strong>Modification d’un thème</strong><br />» %1$s » %2$s : %3$s',
 

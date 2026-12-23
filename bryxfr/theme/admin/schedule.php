@@ -225,15 +225,4 @@ class schedule extends base
 	{
 		return isset($themes[$theme]) ? $themes[$theme]['name'] : $this->language->lang('ACP_BRYXFR_THEME_NOT_FOUND');
 	}
-
-	/**
-	 * Date in the time of the board and the format of the user.
-	 *
-	 * @param int $timestamp
-	 * @return string
-	 */
-	protected function date($timestamp)
-	{
-		return $this->user->create_datetime('@' . $timestamp)->setTimezone($this->schedule->timezone())->format('', true);
-	}
 }

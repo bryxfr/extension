@@ -255,6 +255,23 @@ class schedule
 	}
 
 	/**
+	 * Timestamp of a date typed in a date field, in the time of the board.
+	 *
+	 * @param string $date
+	 * @return int
+	 * @throws \InvalidArgumentException
+	 */
+	public function parse($date)
+	{
+		if (!$this->is_date($date))
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_SCHEDULE_DATE_INVALID');
+		}
+
+		return $this->timestamp($date);
+	}
+
+	/**
 	 * A period without end that has started makes its theme the usual one, and is done with.
 	 *
 	 * @param int $now

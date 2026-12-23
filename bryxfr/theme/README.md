@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Une publication peut attendre une date, et l’on revient d’un clic à une version antérieure. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
 
 ## Prérequis
 
@@ -35,7 +35,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - **Exporter** (chaque ligne de la liste) enregistre tout le thème dans un seul fichier `theme-{nom}-{date}.json` : couleurs, police, tailles, contenu des images, feuilles de style et scripts avec leurs options, templates, versions publiées et brouillons. Il n’y manque que les dates de modification. Le fichier ne contient rien sur le forum lui-même.
 - **Importer un thème**, sous la liste (**fondateurs seulement**) : le fichier devient **un nouveau thème**, avec le nom choisi ou celui qu’il avait à l’export (« (copie) » est ajouté s’il est pris), ou **remplace tout le contenu d’un thème**, y compris le thème principal et le thème actif. Le thème remplacé garde son nom et reste actif ou inactif. Une confirmation est demandée ; si le thème est actif, le forum change aussitôt.
-- Un import n’est pas annulable : pour garder l’ancien contenu, exporter le thème avant de le remplacer.
+- Ce que le thème remplacé avait de publié reste dans ses versions, où l’on peut y revenir. Ses brouillons sont perdus : pour les garder, exporter le thème avant de le remplacer.
 - Le fichier est vérifié en entier avant d’écrire quoi que ce soit, avec les mêmes limites que l’éditeur (images, noms, taille et encodage du code, couleurs, options). Au premier contenu incorrect, il est refusé et l’élément est nommé.
 - Un élément inconnu de ce forum (image ou template absent de sa version de prosilver) ou une image sans contenu est laissé de côté et signalé. Un template publié qui contient une erreur est conservé en brouillon.
 - 20 Mio au plus, ou moins si PHP limite davantage les envois (`upload_max_filesize`, `post_max_size`) ; la page indique la limite.
@@ -55,6 +55,22 @@ Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit 
 - Si un autre administrateur a modifié le thème entre-temps, rien n’est écrasé : l’enregistrement ou la publication est refusé avec un message et un bouton pour rouvrir la page.
 - **Connexion coupée** : les changements restent dans l’atelier et sont envoyés dès que possible. **Session terminée** : ils sont repris à la prochaine ouverture de l’atelier, dans le même onglet du navigateur.
 - Avec un téléphone, l’aperçu est en haut et les paramètres en dessous. Avec un clavier, tout est accessible.
+
+### Publier à une date
+
+- **Choisir une date…**, dans la liste des modifications : la publication se fera toute seule, à l’heure du forum. Seules les modifications de la liste au moment du choix sont retenues ; l’atelier peut continuer à servir entre-temps, et ce qui est publié d’ici là reste.
+- Une seule publication programmée par thème. L’atelier l’indique en haut de la page, et la liste des modifications permet de l’annuler ; publier maintenant ou choisir une autre date la remplace.
+- Une publication programmée qui contient du code ne peut être changée ou annulée que par un fondateur.
+- Elle se fait à la première page affichée après l’heure prévue, sans tâche planifiée. Si un template contient une erreur ce jour-là, par exemple après une mise à jour de phpBB, il reste en brouillon et le reste est publié.
+- Elle publie les modifications du thème, qu’il soit actif ou non. Pour qu’un thème prenne la place d’un autre à une date, voir **Programmation**.
+
+### Versions publiées
+
+- Le bouton **Versions** donne les 20 dernières versions publiées du thème : la date, la personne, les deux couleurs et ce qui a changé. Chaque publication en garde une, d’où qu’elle vienne : atelier, onglets du code, importation, publication programmée.
+- **Choisir une version** la montre dans l’aperçu, sans rien changer pour les visiteurs ni pour le brouillon. L’aperçu ne montre pas le code ; il est alors nommé.
+- **Revenir à cette version** la publie, après une confirmation. Ce retour est lui-même une version : on peut donc l’annuler de la même façon. Le brouillon garde ses propres modifications.
+- Les administrateurs qui ne sont pas fondateurs reviennent aux couleurs, tailles, formes et images d’une version ; le code reste comme il est.
+- Les versions ne font partie ni d’une copie, ni d’un fichier exporté. Elles sont supprimées avec le thème. Une image utilisée par une version reste sur le serveur.
 
 ### Couleurs
 
@@ -114,12 +130,14 @@ Le bouton « D’origine » rend la valeur de prosilver.
 
 ## Fonctionnement
 
-- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période : le thème à afficher est alors calculé à nouveau.
+- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période, ou de la prochaine publication programmée : le thème à afficher est alors calculé à nouveau.
 - `catalogue::recipes()` dit comment chaque couleur se calcule à partir de la couleur principale et de la couleur d’accent ; seules les couleurs choisies sont enregistrées, `catalogue::complete()` ajoute les autres. `adm/style/acp_theme_workshop.js` applique les mêmes recettes dans l’aperçu : une nouvelle façon de calculer se change aux deux endroits. `catalogue::linked()` lit les thèmes faits avant la version 1.0.23, sans en changer une couleur.
 - `catalogue::measures()` décrit les tailles et les formes : rubrique, limites, valeur de prosilver, unité et règle CSS.
 - `catalogue::parts()` relie chaque partie du forum aux paramètres qu’un clic ouvre dans l’atelier, de la plus précise à la plus large ; les icônes des forums et des sujets s’y ajoutent toutes seules, d’après les feuilles de prosilver.
-- Les images envoyées sont vérifiées par le serveur puis enregistrées dans `files/bryxfr_theme/`, avant d’entrer dans le brouillon. Celles que plus aucun thème n’utilise sont gardées un jour, pour que « Annuler » puisse les rendre, puis supprimées à la modification suivante.
+- Les images envoyées sont vérifiées par le serveur puis enregistrées dans `files/bryxfr_theme/`, avant d’entrer dans le brouillon. Celles que plus aucun thème, ni aucune de leurs versions, n’utilise sont gardées un jour, pour que « Annuler » puisse les rendre, puis supprimées à la modification suivante.
 - `drafts.php` réunit les brouillons d’un thème pour l’atelier. Chaque enregistrement porte la version qu’il remplace et chaque publication l’état du thème entier : si l’un des deux a changé, rien n’est écrit. La publication se fait en une seule transaction.
+- `versions.php` garde les versions publiées et les publications programmées dans les mêmes tables. Une version contient tout ce qui était publié ; une publication programmée ne contient que ses modifications (`drafts::pending()`), appliquées à ce qui est publié le jour venu. `planner.php` publie ce qui est arrivé à sa date : une seule fois, même si plusieurs pages s’affichent en même temps.
+- `drafts::publish()` et `drafts::restore()` passent par la même fonction : quand la version publiée change, un brouillon garde ses propres modifications, et elles seulement.
 - `catalogue::colours()` relie chaque couleur à ses sélecteurs principaux, et `catalogue::rules()` au reste de prosilver qui a une couleur à lui. Une couleur s’y écrit `%clé%`. Les textes suivent les paires de `catalogue::contrasts()` et les traits sont d’un gris translucide, valable sur tous les fonds.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs. Ils sont envoyés dès l’événement `core.common`, avant l’ouverture de la session : une page affichée à un visiteur refusé (forum désactivé, bannissement, mot de passe à changer) garde ainsi son thème.
 - Un fichier exporté porte un numéro de format (`package::VERSION`), différent de la version de l’extension : l’augmenter seulement si les anciens fichiers ne peuvent plus être lus de la même façon, et continuer à lire les anciens. Pendant la confirmation d’un remplacement, le fichier importé attend dans `files/bryxfr_theme/`, une heure au plus ; il n’est jamais servi aux visiteurs.
@@ -133,7 +151,7 @@ Le bouton « D’origine » rend la valeur de prosilver.
 
 ## Noms
 
-- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), réglage `bryxfr_theme_active` (thème habituel), entrée `bryxfr_theme_schedule` de la table `phpbb_config_text` (périodes), dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
+- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), `phpbb_bryxfr_theme_version` et `phpbb_bryxfr_theme_version_data` (versions publiées et publications programmées), réglages `bryxfr_theme_active` (thème habituel) et `bryxfr_theme_versions` (nombre de versions gardées par thème), entrée `bryxfr_theme_schedule` de la table `phpbb_config_text` (périodes), dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 - Chaque création, importation, renommage, duplication, activation, programmation, suppression et publication est inscrite dans le journal d’administration.
 
 ## Mise à jour depuis la 1.0.1
@@ -144,7 +162,7 @@ Le bouton « D’origine » rend la valeur de prosilver.
 ## Désactivation et suppression des données
 
 - La désactivation retire le thème des pages, la route et le module ACP ; les données et fichiers restent.
-- La suppression des données retire les deux tables, les réglages, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
+- La suppression des données retire les quatre tables, les réglages, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
 
 ## Limites
 

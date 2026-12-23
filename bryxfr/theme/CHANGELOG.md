@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.0.25
+
+Troisième étape de la nouvelle interface (issue #97), première partie : revenir en arrière, et publier à une date.
+
+- **Versions publiées** : le nouveau bouton « Versions » de l’atelier donne les 20 dernières versions du thème, avec leur date, la personne, leurs couleurs et ce qui a changé. En choisir une la montre dans l’aperçu ; « Revenir à cette version » la publie, après une confirmation. Ce retour s’annule de la même façon, et le brouillon garde ses modifications.
+- **Publier à une date** : la liste des modifications propose « Publier maintenant » ou « Choisir une date… ». Les modifications retenues sont celles de ce moment ; on peut continuer à travailler ensuite. L’atelier indique la publication programmée et permet de l’annuler.
+- Remplacer un thème par une importation garde aussi son ancienne version.
+- Le code reste réservé aux fondateurs : les autres administrateurs reviennent aux couleurs, formes et images d’une version, et ne peuvent pas changer une publication programmée qui contient du code.
+- Le message affiché quand un thème a changé entre-temps parle aussi des publications programmées.
+- Deux nouvelles tables, créées par la migration `v1025`. Ce que chaque thème montre aujourd’hui devient sa première version. Les thèmes, leurs brouillons et leurs périodes ne changent pas.
+- À faire après la mise à jour : vider le cache de phpBB, puis désactiver et réactiver l’extension, ce qui ne perd rien. Avant de vider le cache, l’atelier ne fonctionne pas ; avant de réactiver l’extension, il fonctionne sans ces deux nouveautés. Le forum n’est touché à aucun moment, sauf qu’il s’affiche sans thème entre la désactivation et l’activation.
+
 ## 1.0.24
 
 Deuxième étape de la nouvelle interface (issue #97) : les paramètres s’ouvrent d’un clic sur le forum, et les images ont leur place dans l’atelier.

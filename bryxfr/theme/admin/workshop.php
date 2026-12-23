@@ -86,6 +86,8 @@ class workshop extends base
 			'BRYXFR_THEME_WORK'			=> self::json($this->work()),
 			'BRYXFR_THEME_PHRASES'		=> self::json($this->language->lang_raw('ACP_BRYXFR_THEME_WORKSHOP_PHRASES')),
 			'BRYXFR_THEME_HASH'			=> generate_link_hash(self::FORM_KEY),
+			'S_BRYXFR_THEME_VERSIONS'	=> $this->has_versions(),
+			'BRYXFR_THEME_TIMEZONE'		=> $this->has_versions() ? $this->schedule->timezone()->getName() : '',
 			'U_BRYXFR_THEME_LIST'		=> $this->mode_url('themes'),
 		));
 	}
@@ -108,7 +110,7 @@ class workshop extends base
 				throw new \InvalidArgumentException('FORM_INVALID');
 			}
 
-			$response->send($operation === 'upload' ? array('pictures' => $this->received()) : $this->operate($operation));
+			$response->send($this->operate($operation));
 		}
 		catch (\phpbb\exception\runtime_exception $e)
 		{
@@ -126,26 +128,65 @@ class workshop extends base
 	}
 
 	/**
-	 * Saves the settings and the images in the draft, publishes or gives up what waits.
+	 * Saves the settings and the images in the draft, publishes what waits, now or at a date, or gives it up, and
+	 * brings a former version back.
 	 *
 	 * @param string $operation
-	 * @return array New state of the theme
+	 * @return array New state of the theme, or what was asked
 	 * @throws \InvalidArgumentException|\RuntimeException
 	 */
 	protected function operate($operation)
 	{
 		$stamp = $this->request->variable('stamp', '');
-		$used = $this->store->used_image_files();
+		$used = $this->used_images();
+
+		if (in_array($operation, array('versions', 'revert', 'plan', 'unplan'), true) && !$this->has_versions())
+		{
+			throw new \InvalidArgumentException('NO_ACTION');
+		}
 
 		switch ($operation)
 		{
+			case 'upload':
+				return array('pictures' => $this->received());
+
+			case 'versions':
+				return $this->history();
+
 			case 'save':
 				$this->drafts->save_look($this->theme['id'], $this->request->variable('settings', array('' => ''), true), $this->chosen_images(), $this->request->variable('version', ''));
 			break;
 
 			case 'publish':
-				$this->drafts->publish($this->theme['id'], $stamp, $this->is_founder());
+				$plan = $this->seen_plan();
+				$this->drafts->publish($this->theme['id'], $this->drafts->pending($this->theme['id'], $stamp, $this->is_founder()));
+
+				if ($plan && !$plan['locked'])
+				{
+					$this->versions->cancel($this->theme['id']);
+				}
 				$this->changed('publish', '');
+			break;
+
+			case 'plan':
+				$this->plan($stamp);
+			break;
+
+			case 'unplan':
+				$this->check_plan($this->seen_plan());
+				$this->versions->cancel($this->theme['id']);
+				$this->changed('unplan', '');
+			break;
+
+			case 'revert':
+				$version = $this->versions->content($this->theme['id'], $this->request->variable('id', 0));
+				if ($version === null)
+				{
+					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_VERSION_GONE');
+				}
+
+				$this->drafts->restore($this->theme['id'], $stamp, $this->is_founder(), $version);
+				$this->changed('revert', '');
 			break;
 
 			case 'discard':
@@ -160,9 +201,121 @@ class workshop extends base
 				throw new \InvalidArgumentException('NO_ACTION');
 		}
 
-		$this->files->release_images(array_diff($used, $this->store->used_image_files()));
+		$this->files->release_images(array_diff($used, $this->used_images()));
 
 		return array('work' => $this->work());
+	}
+
+	/**
+	 * Plans the publication of everything that waits, in place of the one planned before.
+	 *
+	 * @param string $stamp State of the theme that was shown
+	 * @return void
+	 * @throws \InvalidArgumentException|\RuntimeException
+	 */
+	protected function plan($stamp)
+	{
+		$this->check_plan($this->seen_plan());
+		$time = $this->schedule->parse($this->request->variable('date', ''));
+
+		if ($time <= time())
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_PLAN_PAST');
+		}
+
+		$changes = $this->drafts->pending($this->theme['id'], $stamp, $this->is_founder());
+		$this->versions->plan($this->theme['id'], $this->user->data['user_id'], $time, $changes);
+
+		// The board has to know the new date
+		$this->builder->refresh();
+		$this->changed('plan', $this->date($time));
+	}
+
+	/**
+	 * Planned publication of the theme, which must be the one that the page showed.
+	 *
+	 * @return array|null
+	 * @throws \RuntimeException When someone else changed it meanwhile
+	 */
+	protected function seen_plan()
+	{
+		$plan = $this->planned();
+
+		if ($this->request->variable('planned', 0) !== ($plan ? $plan['id'] : 0))
+		{
+			throw new \RuntimeException('ACP_BRYXFR_THEME_CHANGED');
+		}
+
+		return $plan;
+	}
+
+	/**
+	 * Refuses that an administrator changes the planned publication of a founder, when it holds code.
+	 *
+	 * @param array|null $plan
+	 * @return void
+	 * @throws \InvalidArgumentException
+	 */
+	protected function check_plan($plan)
+	{
+		if ($plan && $plan['locked'])
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_PLAN_LOCKED');
+		}
+	}
+
+	/**
+	 * Planned publication of the theme, for the script of the page.
+	 *
+	 * @return array|null
+	 */
+	protected function planned()
+	{
+		$planned = $this->has_versions() ? $this->versions->planned() : array();
+		if (!isset($planned[$this->theme['id']]))
+		{
+			return null;
+		}
+
+		$plan = $planned[$this->theme['id']];
+
+		return array(
+			'id'		=> $plan['id'],
+			'date'		=> self::text($this->date($plan['time'])),
+			'value'		=> $this->schedule->local($plan['time']),
+			'user'		=> self::text($plan['user']),
+			'changes'	=> $this->elements($plan['changes']),
+			'locked'	=> !$this->is_founder() && (bool) array_filter(array_keys($plan['changes']), array('bryxfr\theme\drafts', 'is_code')),
+		);
+	}
+
+	/**
+	 * Published versions of the theme, with what the preview needs to show them.
+	 *
+	 * @return array
+	 */
+	protected function history()
+	{
+		$versions = $pictures = array();
+
+		foreach ($this->versions->all($this->theme['id']) as $version_id => $version)
+		{
+			$images = drafts::images($version[drafts::IMAGES], 'active');
+			$pictures += $this->pictures($images);
+
+			$versions[] = array(
+				'id'		=> $version_id,
+				'date'		=> self::text($this->user->format_date($version['time'])),
+				'user'		=> self::text($version['user']),
+				'changes'	=> $this->elements($version['changes']),
+				'settings'	=> self::look($version[drafts::SETTINGS], $images, 'active'),
+			);
+		}
+
+		return array(
+			'versions'	=> $versions,
+			'pictures'	=> (object) $pictures,
+		);
 	}
 
 	/**
@@ -267,12 +420,8 @@ class workshop extends base
 		foreach (array('active', 'draft') as $state)
 		{
 			$images = drafts::images($resources[drafts::IMAGES], $state);
-			$look[$state] = (object) (drafts::settings($resources[drafts::SETTINGS], $state) + array_map('bryxfr\theme\drafts::reference', $images));
-
-			foreach ($images as $image)
-			{
-				$pictures[drafts::reference($image)] = $this->picture($image);
-			}
+			$look[$state] = self::look($resources[drafts::SETTINGS], $images, $state);
+			$pictures += $this->pictures($images);
 		}
 
 		return array(
@@ -282,11 +431,76 @@ class workshop extends base
 			'published'	=> $look['active'],
 			'pictures'	=> (object) $pictures,
 			'waiting'	=> array_map(array($this, 'describe'), $this->drafts->waiting($resources)),
+			'planned'	=> $this->planned(),
 		);
 	}
 
 	/**
-	 * Style sheet, script or template that waits to be published, as the list of the changes shows it.
+	 * Settings and images together, as the script of the page has them.
+	 *
+	 * @param array		$settings	Resource of the settings
+	 * @param array		$images		Name => image
+	 * @param string	$state
+	 * @return object
+	 */
+	protected static function look(array $settings, array $images, $state)
+	{
+		return (object) (drafts::settings($settings, $state) + array_map(array('bryxfr\theme\drafts', 'reference'), $images));
+	}
+
+	/**
+	 * Images for the script of the page, by the name of their file.
+	 *
+	 * @param array $images
+	 * @return array
+	 */
+	protected function pictures(array $images)
+	{
+		$pictures = array();
+
+		foreach ($images as $image)
+		{
+			$pictures[drafts::reference($image)] = $this->picture($image);
+		}
+
+		return $pictures;
+	}
+
+	/**
+	 * Changes of a version or of a planned publication, as a list.
+	 *
+	 * @param array $changes Key => names
+	 * @return array
+	 */
+	protected function elements(array $changes)
+	{
+		$elements = array();
+
+		foreach ($changes as $key => $names)
+		{
+			foreach ($names as $name)
+			{
+				$element = array('resource' => $key, 'name' => $name);
+				$elements[] = drafts::is_code($key) ? $this->describe($element) : $element;
+			}
+		}
+
+		return $elements;
+	}
+
+	/**
+	 * Text that the script of the page writes as it is: phpBB gives it with HTML entities.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	protected static function text($text)
+	{
+		return html_entity_decode($text, ENT_QUOTES, 'UTF-8');
+	}
+
+	/**
+	 * Style sheet, script or template, as the lists of the changes show it.
 	 *
 	 * @param array $element	Resource and name
 	 * @return array

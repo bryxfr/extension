@@ -45,6 +45,9 @@ class package
 	/** @var store */
 	protected $store;
 
+	/** @var versions|null */
+	protected $versions;
+
 	/** @var string Element being checked, named when it is refused */
 	protected $element = '';
 
@@ -56,14 +59,16 @@ class package
 	 * @param files									$files
 	 * @param prosilver								$prosilver
 	 * @param store									$store
+	 * @param versions								$versions	Null until the cache is purged after an update from 1.0.24
 	 */
-	public function __construct(\bantu\IniGetWrapper\IniGetWrapper $php_ini, builder $builder, files $files, prosilver $prosilver, store $store)
+	public function __construct(\bantu\IniGetWrapper\IniGetWrapper $php_ini, builder $builder, files $files, prosilver $prosilver, store $store, ?versions $versions = null)
 	{
 		$this->php_ini = $php_ini;
 		$this->builder = $builder;
 		$this->files = $files;
 		$this->prosilver = $prosilver;
 		$this->store = $store;
+		$this->versions = $versions;
 	}
 
 	/**
@@ -227,7 +232,7 @@ class package
 	 * @param array		$package	As read() returns it
 	 * @param string	$name		Name of the new theme, as it is stored
 	 * @param int		$theme_id	Theme to replace, 0 for a new one
-	 * @return void
+	 * @return int ID of the theme
 	 * @throws \InvalidArgumentException	When an image cannot be saved
 	 */
 	public function write(array $package, $name, $theme_id = 0)
@@ -255,13 +260,15 @@ class package
 			}
 			else
 			{
-				$this->store->create($name, $resources);
+				$theme_id = $this->store->create($name, $resources);
 			}
+
+			return $theme_id;
 		}
 		finally
 		{
 			// The images of the replaced content, or those of an import that failed
-			$this->files->clean_images($this->store->used_image_files());
+			$this->files->clean_images($this->versions ? $this->versions->used_image_files() : $this->store->used_image_files());
 		}
 	}
 

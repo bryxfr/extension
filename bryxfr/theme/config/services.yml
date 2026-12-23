@@ -20,6 +20,16 @@ services:
             - '%core.table_prefix%bryxfr_theme'
             - '%core.table_prefix%bryxfr_theme_data'
 
+    bryxfr.theme.versions:
+        class: bryxfr\theme\versions
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@bryxfr.theme.store'
+            - '%core.table_prefix%bryxfr_theme_version'
+            - '%core.table_prefix%bryxfr_theme_version_data'
+            - '%tables.users%'
+
     bryxfr.theme.builder:
         class: bryxfr\theme\builder
         arguments:
@@ -30,12 +40,21 @@ services:
             - '@bryxfr.theme.store'
             - '@dispatcher'
             - '@bryxfr.theme.schedule'
+            - '@bryxfr.theme.planner'
 
     bryxfr.theme.schedule:
         class: bryxfr\theme\schedule
         arguments:
             - '@config'
             - '@config_text'
+
+    bryxfr.theme.planner:
+        class: bryxfr\theme\planner
+        arguments:
+            - '@log'
+            - '@bryxfr.theme.drafts'
+            - '@bryxfr.theme.store'
+            - '@bryxfr.theme.versions'
 
     bryxfr.theme.package:
         class: bryxfr\theme\package
@@ -45,6 +64,7 @@ services:
             - '@bryxfr.theme.files'
             - '@bryxfr.theme.prosilver'
             - '@bryxfr.theme.store'
+            - '@bryxfr.theme.versions'
 
     bryxfr.theme.drafts:
         class: bryxfr\theme\drafts
@@ -101,6 +121,7 @@ services:
             - '%core.php_ext%'
         calls:
             - [set_schedule, ['@bryxfr.theme.schedule']]
+            - [set_versions, ['@bryxfr.theme.versions']]
 
     bryxfr.theme.admin.schedule:
         class: bryxfr\theme\admin\schedule

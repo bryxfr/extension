@@ -48,6 +48,9 @@ class builder
 	/** @var files */
 	protected $files;
 
+	/** @var planner|null */
+	protected $planner;
+
 	/** @var prosilver */
 	protected $prosilver;
 
@@ -67,8 +70,9 @@ class builder
 	 * @param store									$store
 	 * @param \phpbb\event\dispatcher_interface		$dispatcher	Null until the cache is purged after an update from 1.0.17
 	 * @param schedule								$schedule	Null until the cache is purged after an update from 1.0.20
+	 * @param planner								$planner	Null until the cache is purged after an update from 1.0.24
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store, ?\phpbb\event\dispatcher_interface $dispatcher = null, ?schedule $schedule = null)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, files $files, prosilver $prosilver, store $store, ?\phpbb\event\dispatcher_interface $dispatcher = null, ?schedule $schedule = null, ?planner $planner = null)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
@@ -77,6 +81,7 @@ class builder
 		$this->store = $store;
 		$this->dispatcher = $dispatcher;
 		$this->schedule = $schedule;
+		$this->planner = $planner;
 	}
 
 	/**
@@ -90,7 +95,7 @@ class builder
 	}
 
 	/**
-	 * Build of the theme in use, from the cache until a period starts or ends.
+	 * Build of the theme in use, from the cache until a period starts or ends, or a planned publication is due.
 	 *
 	 * @return array
 	 */
@@ -108,16 +113,19 @@ class builder
 
 	/**
 	 * Builds the theme in use again, caches it and deletes the compiled files of older versions.
-	 * Called after each publication, each change of the theme in use or of its periods, when a period
-	 * starts or ends, and on a cold cache.
+	 * Called after each publication, each change of the theme in use, of its periods or of a planned publication,
+	 * when one of their dates comes, and on a cold cache.
 	 *
 	 * @return array
 	 */
 	public function refresh()
 	{
+		$planned = $this->planner ? $this->planner->settle() : 0;
 		$in_use = $this->in_use();
+		$dates = array_filter(array($in_use['next'], $planned));
+
 		$build = $this->build($in_use['theme'], false);
-		$build['next'] = $in_use['next'];
+		$build['next'] = $dates ? min($dates) : 0;
 		$this->cache->put(self::CACHE, $build);
 
 		$keep = array_merge(array($build['colours'], $build['backgrounds']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
@@ -189,7 +197,7 @@ class builder
 		foreach ($resources as $key => $resource)
 		{
 			$code = ($drafts && $resource['draft'] !== null) ? $resource['draft'] : $resource['active'];
-			if (strpos($key, store::TEMPLATE) === 0 && is_string($code) && $code !== '')
+			if (drafts::is_template($key) && is_string($code) && $code !== '')
 			{
 				$templates[substr($key, strlen(store::TEMPLATE))] = $code;
 			}

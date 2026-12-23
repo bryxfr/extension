@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.105] - 2026-12-23
+
+### Ajouté
+- Theme Editor 1.0.25 : versions publiées d’un thème, avec retour en arrière, et publication à une date (troisième étape de l’issue #97, première partie).
+
+### Modifié
+- Night Mode 1.0.13 : couleurs de nuit de ces nouveautés (issue #97).
+
 ## [0.0.104] - 2026-12-23
 
 ### Ajouté

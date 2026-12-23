@@ -238,7 +238,7 @@ class themes extends base
 					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NOT_FOUND');
 				}
 				$this->check_name($name);
-				$this->store->create($name, $source ? $this->store->get_all($source) : array());
+				$this->record($this->store->create($name, $source ? $this->store->get_all($source) : array()));
 			break;
 
 			case 'rename':
@@ -264,7 +264,7 @@ class themes extends base
 
 			case 'duplicate':
 				$name = $this->copy_name($themes[$theme_id]['name']);
-				$this->store->create($name, $this->store->get_all($theme_id));
+				$this->record($this->store->create($name, $this->store->get_all($theme_id)));
 			break;
 
 			case 'use':
@@ -304,12 +304,16 @@ class themes extends base
 		}
 
 		$this->store->delete($theme['id']);
+		if ($this->versions)
+		{
+			$this->versions->delete_theme($theme['id']);
+		}
 		if ($this->schedule)
 		{
 			$this->schedule->delete_theme($theme['id']);
 			$this->builder->refresh();
 		}
-		$this->files->clean_images($this->store->used_image_files());
+		$this->files->clean_images($this->used_images());
 		$this->log_theme('delete', $theme['name']);
 
 		redirect($this->u_action . '&amp;saved=delete');
@@ -388,6 +392,8 @@ class themes extends base
 			$in_use = $target === $this->builder->in_use()['theme'];
 			$message = $this->language->lang('ACP_BRYXFR_THEME_IMPORT_CONFIRM' . ($in_use ? '_IN_USE' : ''), $themes[$target]['name'], utf8_htmlspecialchars($package['name']));
 
+			$message .= ' ' . $this->language->lang('ACP_BRYXFR_THEME_IMPORT_' . ($this->has_versions() ? 'KEPT' : 'LOST'));
+
 			confirm_box(false, implode('<br /><br />', array_merge(array($message), $notes)), build_hidden_fields(array(
 				'theme_action'	=> $action,
 				'import_target'	=> $target,
@@ -398,7 +404,7 @@ class themes extends base
 		}
 
 		$name = $target ? $themes[$target]['name'] : $this->imported_name($package['name']);
-		$this->package->write($package, $name, $target);
+		$this->record($this->package->write($package, $name, $target));
 
 		if ($target && $target === $this->builder->in_use()['theme'])
 		{
