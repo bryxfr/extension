@@ -11,6 +11,7 @@
 namespace bryxfr\aiassistant\event;
 
 use bryxfr\aiassistant\account;
+use bryxfr\aiassistant\answers;
 use bryxfr\aiassistant\controller\run;
 use bryxfr\aiassistant\intake;
 use bryxfr\aiassistant\jobs;
@@ -122,7 +123,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function receive_post($event)
 	{
-		if (strpos($event['mode'], 'edit') !== 0 && (int) $event['post_visibility'] === ITEM_APPROVED && $this->intake->is_active_in((int) $event['data']['forum_id']))
+		if (strpos($event['mode'], 'edit') !== 0 && (int) $event['post_visibility'] === ITEM_APPROVED && $this->intake->mode((int) $event['data']['forum_id']) !== answers::NEVER)
 		{
 			$this->intake->receive((int) $event['data']['post_id']);
 		}
@@ -197,14 +198,7 @@ class listener implements EventSubscriberInterface
 	{
 		$topic_id = (int) $event['topic_id'];
 
-		if (!$this->intake->is_active_in((int) $event['forum_id']))
-		{
-			return;
-		}
-
-		$this->show_notice((int) $event['forum_id']);
-
-		if (!members::is_member($this->user))
+		if (!$this->show_notice((int) $event['forum_id']) || !members::is_member($this->user))
 		{
 			return;
 		}
@@ -220,7 +214,7 @@ class listener implements EventSubscriberInterface
 		{
 			$this->template->assign_vars(array(
 				'BRYXFR_AIASSISTANT_STATE'		=> $this->language->lang('BRYXFR_AIASSISTANT_OBJECTION_' . $state['objection'], (int) $this->settings->get('daily_limit')),
-				'U_BRYXFR_AIASSISTANT_ACCEPT'	=> $state['objection'] === intake::CONDITIONS ? $this->helper->route('bryxfr_aiassistant_about', array('t' => $topic_id)) : '',
+				'U_BRYXFR_AIASSISTANT_ACCEPT'	=> in_array($state['objection'], array(intake::CONDITIONS, intake::OFFER), true) ? $this->helper->route('bryxfr_aiassistant_about', array('t' => $topic_id)) : '',
 			));
 
 			return;
@@ -228,9 +222,10 @@ class listener implements EventSubscriberInterface
 
 		$job = $state['job'];
 		$is_failed = (int) $job['job_status'] === jobs::FAILED;
+		$progress = $job['job_key'] === '' ? 'BRYXFR_AIASSISTANT_WRITING' : 'BRYXFR_AIASSISTANT_READING';
 
 		$this->template->assign_vars(array(
-			'BRYXFR_AIASSISTANT_STATE'		=> $this->language->lang($is_failed ? 'BRYXFR_AIASSISTANT_FAILED' : 'BRYXFR_AIASSISTANT_WRITING'),
+			'BRYXFR_AIASSISTANT_STATE'		=> $this->language->lang($is_failed ? 'BRYXFR_AIASSISTANT_FAILED' : $progress),
 			'U_BRYXFR_AIASSISTANT_RUN'		=> $is_failed ? '' : $this->helper->route('bryxfr_aiassistant_run', array('job_id' => (int) $job['job_id'])),
 			'BRYXFR_AIASSISTANT_RUN_HASH'	=> generate_link_hash(run::TOKEN),
 		));
@@ -278,18 +273,20 @@ class listener implements EventSubscriberInterface
 	 * Notice of a forum where the assistant writes.
 	 *
 	 * @param int $forum_id
-	 * @return void
+	 * @return bool False when it does not write there
 	 */
 	protected function show_notice($forum_id)
 	{
-		if (!$this->intake->is_active_in($forum_id))
+		$mode = $this->intake->mode($forum_id);
+
+		if ($mode === answers::NEVER)
 		{
-			return;
+			return false;
 		}
 
 		$this->language->add_lang('common', 'bryxfr/aiassistant');
 		$name = $this->account->name();
-		$notice = $forum_id === $this->settings->talk_forum()
+		$notice = $mode === answers::MESSAGES
 			? $this->language->lang('BRYXFR_AIASSISTANT_NOTICE_TALK')
 			: $this->language->lang('BRYXFR_AIASSISTANT_NOTICE_ANSWERS', strpos($name, ' ') === false ? '@' . $name : '@&quot;' . $name . '&quot;');
 
@@ -297,5 +294,7 @@ class listener implements EventSubscriberInterface
 			'BRYXFR_AIASSISTANT_NOTICE'		=> $notice,
 			'U_BRYXFR_AIASSISTANT_ABOUT'	=> $this->helper->route('bryxfr_aiassistant_about'),
 		));
+
+		return true;
 	}
 }

@@ -4,6 +4,11 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.108] - 2026-12-23
+
+### Modifié
+- AI Assistant 1.0.2 : choix des réponses de l’assistant pour tous les forums ou forum par forum, et des types de sujets auxquels il répond (issue #90).
+
 ## [0.0.107] - 2026-12-23
 
 ### Modifié

@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Adds an account of the board that is openly an AI, using Claude by Anthropic: it talks with members in a forum of its own, answers questions, writes topics on a schedule and suggests better texts for the board, within a monthly spending limit.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [

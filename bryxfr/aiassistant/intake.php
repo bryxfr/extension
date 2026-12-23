@@ -23,6 +23,9 @@ class intake
 	const CONDITIONS = 'CONDITIONS';
 	const LIMIT = 'LIMIT';
 
+	/** A member who did not call the assistant and may accept its conditions */
+	const OFFER = 'OFFER';
+
 	/** Seconds left to the browser of the member before the scheduled task runs the job */
 	const HEAD_START = 60;
 
@@ -34,6 +37,9 @@ class intake
 
 	/** @var account */
 	protected $account;
+
+	/** @var answers */
+	protected $answers;
 
 	/** @var jobs */
 	protected $jobs;
@@ -73,18 +79,18 @@ class intake
 		$this->settings = $settings;
 		$this->db = $db;
 		$this->text_utils = $text_utils;
+		$this->answers = new answers($settings, $reader);
 	}
 
 	/**
-	 * Whether the assistant writes in a forum.
+	 * When the assistant answers in a forum.
 	 *
 	 * @param int $forum_id
-	 * @return bool
+	 * @return int One of the choices of the answers class
 	 */
-	public function is_active_in($forum_id)
+	public function mode($forum_id)
 	{
-		return $this->settings->ready() && $this->account->id()
-			&& ((int) $forum_id === $this->settings->talk_forum() || in_array((int) $forum_id, $this->settings->answer_forums(), true));
+		return $this->settings->ready() && $this->account->id() ? $this->answers->mode((int) $forum_id) : answers::NEVER;
 	}
 
 	/**
@@ -97,15 +103,16 @@ class intake
 	public function receive($post_id, $author_id = 0)
 	{
 		$post = $this->post($post_id);
-		$type = $post && (!$author_id || (int) $post['poster_id'] === $author_id) ? $this->type($post) : '';
+		$request = $post && (!$author_id || (int) $post['poster_id'] === $author_id) ? $this->request($post) : null;
 
-		if ($type !== '' && $this->objection((int) $post['poster_id']) === '')
+		if ($request && $this->objection((int) $post['poster_id']) === '')
 		{
-			$this->jobs->add($type, array(
+			$this->jobs->add($request['type'], array(
 				'forum_id'	=> (int) $post['forum_id'],
 				'topic_id'	=> (int) $post['topic_id'],
 				'post_id'	=> (int) $post['post_id'],
 				'user_id'	=> (int) $post['poster_id'],
+				'job_key'	=> $request['key'],
 			));
 			$this->settings->wake(time() + self::HEAD_START);
 		}
@@ -119,7 +126,7 @@ class intake
 	public function receive_unanswered()
 	{
 		$delay = (int) $this->settings->get('answer_delay') * 3600;
-		$forum_ids = array_intersect($this->settings->answer_forums(), $this->reader->public_forums());
+		$forum_ids = $this->answers->forums(answers::UNANSWERED);
 
 		if (!$delay || !$forum_ids)
 		{
@@ -216,17 +223,25 @@ class intake
 
 		if ($job && (int) $job['post_id'] === (int) $topic['topic_last_post_id'])
 		{
-			return (int) $job['job_status'] === jobs::FAILED ? array('job' => $job, 'objection' => '') : null;
+			return (int) $job['job_status'] === jobs::FAILED && $job['job_key'] === '' ? array('job' => $job, 'objection' => '') : null;
 		}
 
 		$post = $this->post((int) $topic['topic_last_post_id']);
 
-		if (!$post || $this->type($post) === '')
+		$request = $post ? $this->request($post) : null;
+
+		if (!$request)
 		{
 			return null;
 		}
 
 		$objection = $this->objection($user_id);
+
+		// A member who did not call the assistant only hears about its conditions.
+		if ($request['key'] !== '')
+		{
+			$objection = $objection === self::CONDITIONS ? self::OFFER : '';
+		}
 
 		return $objection === '' ? null : array('job' => null, 'objection' => $objection);
 	}
@@ -248,23 +263,39 @@ class intake
 	 * Kind of answer a message asks for.
 	 *
 	 * @param array $post
-	 * @return string Type of job, empty when the assistant has nothing to answer
+	 * @return array|null type and key of the job, null when the assistant has nothing to answer
 	 */
-	protected function type(array $post)
+	protected function request(array $post)
 	{
-		$forum_id = (int) $post['forum_id'];
-
-		if ((int) $post['poster_id'] === $this->account->id() || (int) $post['topic_status'] !== ITEM_UNLOCKED || !$this->is_active_in($forum_id))
+		if ((int) $post['poster_id'] === $this->account->id() || (int) $post['topic_status'] !== ITEM_UNLOCKED)
 		{
-			return '';
+			return null;
 		}
 
-		if ($forum_id === $this->settings->talk_forum())
+		$mode = $this->mode((int) $post['forum_id']);
+
+		if ($mode === answers::NEVER)
 		{
-			return jobs::DISCUSSION;
+			return null;
 		}
 
-		return $this->calls($post['post_text']) && in_array($forum_id, $this->reader->public_forums(), true) ? jobs::QUESTION : '';
+		if ($mode === answers::MESSAGES)
+		{
+			return array('type' => jobs::DISCUSSION, 'key' => '');
+		}
+
+		if ($this->calls($post['post_text']))
+		{
+			return array('type' => jobs::QUESTION, 'key' => '');
+		}
+
+		$keys = array(
+			answers::QUESTIONS	=> task\question::NEW_QUESTION,
+			answers::TOPICS		=> task\question::NEW_TOPIC,
+		);
+		$is_new_topic = (int) $post['post_id'] === (int) $post['topic_first_post_id'] && (int) $post['topic_type'] === POST_NORMAL;
+
+		return $is_new_topic && isset($keys[$mode]) ? array('type' => jobs::QUESTION, 'key' => $keys[$mode]) : null;
 	}
 
 	/**
@@ -297,7 +328,7 @@ class intake
 	 */
 	protected function post($post_id)
 	{
-		$sql = 'SELECT p.post_id, p.topic_id, p.forum_id, p.poster_id, p.post_text, t.topic_status
+		$sql = 'SELECT p.post_id, p.topic_id, p.forum_id, p.poster_id, p.post_text, t.topic_status, t.topic_type, t.topic_first_post_id
 			FROM ' . POSTS_TABLE . ' p, ' . TOPICS_TABLE . ' t
 			WHERE p.post_id = ' . (int) $post_id . '
 				AND p.post_visibility = ' . ITEM_APPROVED . '

@@ -122,14 +122,23 @@ class run
 	{
 		$this->language->add_lang('common', 'bryxfr/aiassistant');
 
-		switch ((int) $job['job_status'])
+		$status = (int) $job['job_status'];
+		$is_late = $status === jobs::WAITING && ($job['job_error'] !== '' || $this->settings->paused_until());
+
+		// Nobody called the assistant: nothing to say when it does not answer.
+		if ($job['topic_id'] && $job['job_key'] !== '' && ($status === jobs::FAILED || $is_late))
+		{
+			return array('state' => 'done', 'url' => '');
+		}
+
+		switch ($status)
 		{
 			case jobs::RUNNING:
 				return array('state' => 'running');
 
 			case jobs::WAITING:
 				// After a failure or during a pause, the scheduled task of the board tries again.
-				return $job['job_error'] !== '' || $this->settings->paused_until()
+				return $is_late
 					? array('state' => 'later', 'message' => $this->language->lang('BRYXFR_AIASSISTANT_LATER'))
 					: array('state' => 'running');
 
