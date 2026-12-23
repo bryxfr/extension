@@ -457,6 +457,26 @@ class catalogue
 	}
 
 	/**
+	 * Every colour, size and shape as the board shows it: those of the theme, then those of prosilver.
+	 *
+	 * @param array $settings
+	 * @return array
+	 */
+	public static function shown(array $settings)
+	{
+		$default = function ($field)
+		{
+			return $field[1];
+		};
+		$measure = function ($field)
+		{
+			return $field[3];
+		};
+
+		return self::complete($settings) + array_map($default, self::colours()) + array_map($measure, self::measures());
+	}
+
+	/**
 	 * The same look with automatic colours, for a theme that has a complete set of colours: its preset is
 	 * recognised, or its header and its links lead the others. The colours that differ are chosen by hand.
 	 *

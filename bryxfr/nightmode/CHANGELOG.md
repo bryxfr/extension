@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.14
+
+- Feuille sombre de l’administration recalculée pour la page « Mes thèmes » de Theme Editor 1.0.26 (issue #97). Les vignettes gardent les couleurs de leur thème.
+
 ## 1.0.13
 
 - Feuille sombre de l’administration recalculée pour les versions et la publication à une date de Theme Editor 1.0.25 (issue #97).

@@ -416,28 +416,42 @@ class store
 	}
 
 	/**
-	 * Themes with at least one draft waiting.
+	 * Some resources of every theme, and whether a draft waits in any of its resources.
 	 *
-	 * @return array Theme IDs
+	 * @param array $themes	IDs of the themes
+	 * @param array $keys	Resources to return
+	 * @return array Theme ID => draft and resources, by key
 	 */
-	public function themes_with_drafts()
+	public function overview(array $themes, array $keys)
 	{
-		$themes = array();
-		$sql = 'SELECT theme_id, data_revision, data_value
+		$overview = array_fill_keys($themes, array(
+			'draft'		=> false,
+			'resources'	=> array_fill_keys($keys, self::blank()),
+		));
+
+		$sql = 'SELECT theme_id, data_key, data_revision, data_value
 			FROM ' . $this->data_table;
 		$result = $this->db->sql_query($sql);
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$data = $this->decode($row);
-			if ($data['draft'] !== null)
+			$theme_id = (int) $row['theme_id'];
+			if (!isset($overview[$theme_id]))
 			{
-				$themes[(int) $row['theme_id']] = true;
+				continue;
+			}
+
+			$data = $this->decode($row);
+			$overview[$theme_id]['draft'] = $overview[$theme_id]['draft'] || $data['draft'] !== null;
+
+			if (isset($overview[$theme_id]['resources'][$row['data_key']]))
+			{
+				$overview[$theme_id]['resources'][$row['data_key']] = $data;
 			}
 		}
 		$this->db->sql_freeresult($result);
 
-		return array_keys($themes);
+		return $overview;
 	}
 
 	/**

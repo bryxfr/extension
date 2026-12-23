@@ -13,15 +13,17 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 2. ACP › Personnalisation › Gérer les extensions : activer **Theme Editor**. Le thème principal « prosilver » est créé et actif ; il ne change rien tant qu’il n’est pas modifié.
 3. ACP › Extensions › Bryxfr › Éditeur de thèmes du forum.
 
-## Thèmes
+## Mes thèmes
 
-- La liste montre chaque thème, celui qui est actif, les brouillons en attente et la date de la dernière publication.
-- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, supprimer. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
-- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), **Programmation**, puis les quatre onglets d’un thème, **Atelier**, **CSS**, **JavaScript** et **Templates**. L’atelier s’ouvre en pleine fenêtre ; « Mes thèmes » ramène à la liste.
+- **Une carte par thème** : une vignette, son état (actif, brouillons en attente, période ou publication programmée) et la date de sa dernière publication. La vignette est dessinée avec les couleurs, les formes, la police, le logo et l’image de fond publiés ; le CSS, le JavaScript et les templates n’y apparaissent pas.
+- **Modifier** ouvre le thème dans l’atelier, **Activer** en fait le thème habituel. Le bouton **…** donne les autres actions : versions publiées, exporter, programmer, dupliquer, supprimer, renommer.
+- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, programmer, supprimer. Le thème principal garde son nom. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
+- Toutes les pages ont la même barre d’onglets : **Mes thèmes**, puis les quatre onglets d’un thème, **Atelier**, **CSS**, **JavaScript** et **Templates**. L’atelier s’ouvre en pleine fenêtre ; « Mes thèmes » ramène à cette page.
 
-## Programmation
+## Calendrier
 
-- Le **thème habituel** est celui activé à la main dans la liste. Entre deux dates, un **thème programmé** prend sa place ; ensuite, le thème habituel revient tout seul.
+- Sous les cartes, une ligne montre les thèmes qui s’afficheront pendant les 12 prochains mois, et un drapeau chaque publication programmée. En dessous, les périodes et les publications programmées sont dans l’ordre des dates.
+- Le **thème habituel** est celui activé à la main. Entre deux dates, un **thème programmé** prend sa place ; ensuite, le thème habituel revient tout seul.
 - **Fondateurs seulement** : ajouter, modifier et supprimer une période, 50 au plus. Les autres administrateurs les voient.
 - **Début vide** : la période commence tout de suite. **Fin vide** : à la date de début, le thème devient le thème habituel et la période disparaît de la liste.
 - **Chaque année** : la période revient aux mêmes dates, à partir de l’année de début. Elle peut passer d’une année à l’autre et dure un an au plus. Le 29 février devient le 1er mars les autres années.
@@ -33,8 +35,8 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 ## Export et import
 
-- **Exporter** (chaque ligne de la liste) enregistre tout le thème dans un seul fichier `theme-{nom}-{date}.json` : couleurs, police, tailles, contenu des images, feuilles de style et scripts avec leurs options, templates, versions publiées et brouillons. Il n’y manque que les dates de modification. Le fichier ne contient rien sur le forum lui-même.
-- **Importer un thème**, sous la liste (**fondateurs seulement**) : le fichier devient **un nouveau thème**, avec le nom choisi ou celui qu’il avait à l’export (« (copie) » est ajouté s’il est pris), ou **remplace tout le contenu d’un thème**, y compris le thème principal et le thème actif. Le thème remplacé garde son nom et reste actif ou inactif. Une confirmation est demandée ; si le thème est actif, le forum change aussitôt.
+- **Exporter** (bouton « … » de chaque thème) enregistre tout le thème dans un seul fichier `theme-{nom}-{date}.json` : couleurs, police, tailles, contenu des images, feuilles de style et scripts avec leurs options, templates, versions publiées et brouillons. Il n’y manque que les dates de modification. Le fichier ne contient rien sur le forum lui-même.
+- **Importer un thème**, sous les cartes (**fondateurs seulement**) : le fichier devient **un nouveau thème**, avec le nom choisi ou celui qu’il avait à l’export (« (copie) » est ajouté s’il est pris), ou **remplace tout le contenu d’un thème**, y compris le thème principal et le thème actif. Le thème remplacé garde son nom et reste actif ou inactif. Une confirmation est demandée ; si le thème est actif, le forum change aussitôt.
 - Ce que le thème remplacé avait de publié reste dans ses versions, où l’on peut y revenir. Ses brouillons sont perdus : pour les garder, exporter le thème avant de le remplacer.
 - Le fichier est vérifié en entier avant d’écrire quoi que ce soit, avec les mêmes limites que l’éditeur (images, noms, taille et encodage du code, couleurs, options). Au premier contenu incorrect, il est refusé et l’élément est nommé.
 - Un élément inconnu de ce forum (image ou template absent de sa version de prosilver) ou une image sans contenu est laissé de côté et signalé. Un template publié qui contient une erreur est conservé en brouillon.
@@ -62,7 +64,7 @@ Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit 
 - Une seule publication programmée par thème. L’atelier l’indique en haut de la page, et la liste des modifications permet de l’annuler ; publier maintenant ou choisir une autre date la remplace.
 - Une publication programmée qui contient du code ne peut être changée ou annulée que par un fondateur.
 - Elle se fait à la première page affichée après l’heure prévue, sans tâche planifiée. Si un template contient une erreur ce jour-là, par exemple après une mise à jour de phpBB, il reste en brouillon et le reste est publié.
-- Elle publie les modifications du thème, qu’il soit actif ou non. Pour qu’un thème prenne la place d’un autre à une date, voir **Programmation**.
+- Elle publie les modifications du thème, qu’il soit actif ou non. Pour qu’un thème prenne la place d’un autre à une date, voir **Calendrier**.
 
 ### Versions publiées
 

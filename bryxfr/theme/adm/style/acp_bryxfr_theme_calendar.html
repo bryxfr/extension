@@ -1,0 +1,82 @@
+{# Calendar of the page of the themes: the next months, the periods and the planned publications, then the form of a period #}
+{% import '@bryxfr_theme/bryxfr_macros.html' as form %}
+<section class="bryxfr-theme-calendar" id="bryxfr_theme_calendar">
+	<h2>{{ lang('ACP_BRYXFR_THEME_CALENDAR') }}</h2>
+	<p>{{ lang('ACP_BRYXFR_THEME_SCHEDULE_EXPLAIN', BRYXFR_THEME_USUAL) }}</p>
+	{% if not S_BRYXFR_THEME_FOUNDER %}<p><strong>{{ lang('ACP_BRYXFR_THEME_SCHEDULE_FOUNDERS') }}</strong></p>{% endif %}
+
+	{% if bryxfr_entries %}
+		<div class="bryxfr-theme-year">
+			<ol aria-label="{{ lang('ACP_BRYXFR_THEME_CALENDAR_YEAR') }}">
+				{% for part in bryxfr_parts %}
+					<li style="flex-basis: {{ part.WIDTH }}; background-color: {{ part.COLOUR }}; color: {{ part.TEXT }};" title="{{ part.THEME }}{% if part.DATES %} ({{ part.DATES }}){% endif %}"><span{% if part.S_SHORT %} class="bryxfr-theme-unseen"{% endif %}>{{ part.THEME }}</span>{% if part.DATES %} <span class="bryxfr-theme-unseen">({{ part.DATES }})</span>{% endif %}</li>
+				{% endfor %}
+			</ol>
+			{% for publication in bryxfr_publications %}<i class="icon fa fa-flag bryxfr-theme-year-publication" style="inset-inline-start: {{ publication.POSITION }};" title="{{ publication.TITLE }}" aria-hidden="true"></i>{% endfor %}
+			<div class="bryxfr-theme-year-months" aria-hidden="true">
+				{% for month in bryxfr_months %}<span style="inset-inline-start: {{ month.POSITION }};">{{ month.LABEL }}</span>{% endfor %}
+			</div>
+		</div>
+
+		<ul class="bryxfr-theme-entries">
+			{% for entry in bryxfr_entries %}
+				<li>
+					<span class="bryxfr-theme-entry-colour" style="background-color: {{ entry.COLOUR }};" aria-hidden="true"></span>
+					<div>
+						<strong>{{ entry.THEME }}</strong>
+						<span class="bryxfr-theme-badge{% if entry.S_RUNNING %} bryxfr-theme-badge-on{% endif %}">{{ entry.STATE }}</span>
+						<br />{{ entry.DATES }}{% if entry.S_YEARLY %} {{ lang('ACP_BRYXFR_THEME_SCHEDULE_EVERY_YEAR') }}{% endif %}
+					</div>
+					{% if entry.S_PUBLICATION %}
+						<a href="{{ entry.U_EDIT }}" class="button2">{{ lang('ACP_BRYXFR_THEME_VIEW') }}</a>
+					{% elseif S_BRYXFR_THEME_FOUNDER %}
+						<form method="post" action="{{ U_ACTION }}">
+							<a href="{{ entry.U_EDIT }}#schedule_start" class="button2">{{ lang('ACP_BRYXFR_THEME_EDIT') }}</a>
+							<button type="submit" class="button2" name="operation" value="delete">{{ lang('DELETE') }}</button>
+							<input type="hidden" name="period" value="{{ entry.ID }}" />
+						</form>
+					{% endif %}
+				</li>
+			{% endfor %}
+		</ul>
+	{% else %}
+		<p>{{ lang('ACP_BRYXFR_THEME_SCHEDULE_NONE') }}</p>
+	{% endif %}
+
+	{% if S_BRYXFR_THEME_FOUNDER %}
+		<details class="bryxfr-page-fold" id="bryxfr_theme_schedule"{% if S_BRYXFR_THEME_PERIOD_OPEN %} open="open"{% endif %}>
+			<summary>{{ BRYXFR_THEME_PERIOD ? lang('ACP_BRYXFR_THEME_SCHEDULE_CHANGE') : lang('ACP_BRYXFR_THEME_SCHEDULE_ADD') }}</summary>
+			<form method="post" action="{{ U_ACTION }}">
+				<fieldset>
+					<p>{{ lang('ACP_BRYXFR_THEME_SCHEDULE_TIME', BRYXFR_THEME_NOW, BRYXFR_THEME_TIMEZONE) }}</p>
+					<dl>
+						<dt><label for="schedule_theme">{{ lang('ACP_BRYXFR_THEME_SCHEDULE_THEME') ~ lang('COLON') }}</label></dt>
+						<dd>
+							<select name="schedule_theme" id="schedule_theme">
+								{% for theme in bryxfr_themes %}<option value="{{ theme.ID }}"{% if theme.ID == BRYXFR_THEME_PERIOD_THEME %} selected="selected"{% endif %}>{{ theme.NAME }}</option>{% endfor %}
+							</select>
+						</dd>
+					</dl>
+					<dl>
+						<dt><label for="schedule_start">{{ lang('ACP_BRYXFR_THEME_SCHEDULE_START') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_SCHEDULE_START_EXPLAIN') }}</span></dt>
+						<dd><input class="inputbox autowidth" type="datetime-local" name="schedule_start" id="schedule_start" value="{{ BRYXFR_THEME_PERIOD_START }}" min="2000-01-01T00:00" max="2100-12-31T23:59" /></dd>
+					</dl>
+					<dl>
+						<dt><label for="schedule_end">{{ lang('ACP_BRYXFR_THEME_SCHEDULE_END') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_SCHEDULE_END_EXPLAIN') }}</span></dt>
+						<dd><input class="inputbox autowidth" type="datetime-local" name="schedule_end" id="schedule_end" value="{{ BRYXFR_THEME_PERIOD_END }}" min="2000-01-01T00:00" max="2100-12-31T23:59" /></dd>
+					</dl>
+					<dl>
+						<dt><label for="schedule_yearly">{{ lang('ACP_BRYXFR_THEME_SCHEDULE_YEARLY') ~ lang('COLON') }}</label><br /><span id="schedule_yearly_explain">{{ lang('ACP_BRYXFR_THEME_SCHEDULE_YEARLY_EXPLAIN') }}</span></dt>
+						<dd>{{ form.yes_no('schedule_yearly', S_BRYXFR_THEME_PERIOD_YEARLY, 'schedule_yearly_explain') }}</dd>
+					</dl>
+					<p class="submit-buttons">
+						<button type="submit" class="button1" name="operation" value="save">{{ BRYXFR_THEME_PERIOD ? lang('ACP_BRYXFR_THEME_SCHEDULE_SAVE') : lang('ACP_BRYXFR_THEME_SCHEDULE_ADD') }}</button>
+						{% if BRYXFR_THEME_PERIOD %}<a href="{{ U_ACTION }}" class="button2">{{ lang('CANCEL') }}</a>{% endif %}
+						<input type="hidden" name="period" value="{{ BRYXFR_THEME_PERIOD }}" />
+						{{ S_FORM_TOKEN }}
+					</p>
+				</fieldset>
+			</form>
+		</details>
+	{% endif %}
+</section>

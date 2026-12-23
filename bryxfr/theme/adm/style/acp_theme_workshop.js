@@ -1310,6 +1310,16 @@
 		draw();
 		watch();
 		restore();
+		follow();
+	}
+
+	/** The page of the themes has links to the versions of a theme and to its planned publication. */
+	function follow() {
+		var button = {'#history': one('[data-open="history"]'), '#publish': one('[data-publish]')}[window.location.hash];
+
+		if (button) {
+			button.click();
+		}
 	}
 
 	if (document.readyState === 'loading') {

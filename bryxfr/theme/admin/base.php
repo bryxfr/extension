@@ -13,7 +13,7 @@ namespace bryxfr\theme\admin;
 use bryxfr\theme\builder;
 use bryxfr\theme\files;
 use bryxfr\theme\prosilver;
-use bryxfr\theme\schedule as periods;
+use bryxfr\theme\schedule;
 use bryxfr\theme\store;
 use bryxfr\theme\versions;
 
@@ -26,10 +26,9 @@ abstract class base
 	/** @var string Key of the forms of the editor */
 	const FORM_KEY = 'bryxfr_theme';
 
-	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes and their periods, then the pages of a theme, "colours" being the workshop with the images */
+	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes, then the pages of a theme, "colours" being the workshop with the images */
 	const TABS = array(
-		'themes'		=> 'fa-list-ul',
-		'schedule'		=> 'fa-calendar',
+		'themes'		=> 'fa-th-large',
 		'colours'		=> 'fa-paint-brush',
 		'stylesheets'	=> 'fa-css3',
 		'scripts'		=> 'fa-code',
@@ -78,7 +77,7 @@ abstract class base
 	/** @var string */
 	protected $php_ext;
 
-	/** @var periods|null Periods of the themes; null until the cache is purged after an update from 1.0.20 */
+	/** @var schedule|null Periods of the themes; null until the cache is purged after an update from 1.0.20 */
 	protected $schedule;
 
 	/** @var versions|null Published versions of the themes; null until the cache is purged after an update from 1.0.24 */
@@ -132,10 +131,10 @@ abstract class base
 	/**
 	 * Sets the periods of the themes.
 	 *
-	 * @param periods $schedule
+	 * @param schedule $schedule
 	 * @return void
 	 */
-	public function set_schedule(periods $schedule)
+	public function set_schedule(schedule $schedule)
 	{
 		$this->schedule = $schedule;
 	}
@@ -241,7 +240,7 @@ abstract class base
 	{
 		global $phpbb_admin_path;
 
-		return append_sid($phpbb_admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=' . ($mode === 'schedule' ? 'themes&amp;tab=schedule' : $mode) . ($theme_id ? '&amp;theme_id=' . (int) $theme_id : ''));
+		return append_sid($phpbb_admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=' . $mode . ($theme_id ? '&amp;theme_id=' . (int) $theme_id : ''));
 	}
 
 	/**
@@ -254,15 +253,10 @@ abstract class base
 	{
 		foreach (self::TABS as $tab => $icon)
 		{
-			if ($tab === 'schedule' && !$this->schedule)
-			{
-				continue;
-			}
-
 			$this->template->assign_block_vars('bryxfr_tabs', array(
 				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($tab)),
 				'ICON'		=> $icon,
-				'U_TAB'		=> $this->mode_url($tab, in_array($tab, array('themes', 'schedule'), true) ? 0 : $theme_id),
+				'U_TAB'		=> $this->mode_url($tab, $tab === 'themes' ? 0 : $theme_id),
 				'S_ACTIVE'	=> $tab === $this->tab(),
 			));
 		}

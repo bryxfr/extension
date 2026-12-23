@@ -11,21 +11,60 @@
 namespace bryxfr\theme\admin;
 
 use bryxfr\theme\builder;
+use bryxfr\theme\catalogue;
+use bryxfr\theme\drafts;
 use bryxfr\theme\files;
 use bryxfr\theme\package;
+use bryxfr\theme\prosilver;
 use bryxfr\theme\store;
 
 /**
- * List of the themes. Creating, renaming, duplicating, importing, putting in use and deleting a
- * theme is left to founders, as a theme also holds code. The main theme keeps its name and stays.
+ * Page of the themes: a card for each one, with a drawing of its look, then the calendar. Creating, renaming,
+ * duplicating, importing, putting in use and deleting a theme is left to founders, as a theme also holds code.
+ * The main theme keeps its name and stays.
  */
 class themes extends base
 {
 	/** @var array Operations on the themes */
 	const OPERATIONS = array('create', 'rename', 'duplicate', 'import', 'use', 'delete');
 
+	/** @var array Colours, sizes and shapes that the drawing of a theme uses, with the unit of each one */
+	const LOOK = array(
+		'page'			=> '',
+		'wrap'			=> '',
+		'text'			=> '',
+		'link'			=> '',
+		'header'		=> '',
+		'header_text'	=> '',
+		'navbar'		=> '',
+		'category'		=> '',
+		'category_text'	=> '',
+		'row'			=> '',
+		'row_border'	=> '',
+		'post_one'		=> '',
+		'post_text'		=> '',
+		'button'		=> '',
+		'button_text'	=> '',
+		'radius'		=> 'px',
+		'button_radius'	=> 'px',
+	);
+
+	/** @var calendar|null Calendar; null until the cache is purged after an update from 1.0.25 */
+	protected $calendar;
+
 	/** @var package|null Export and import; null until the cache is purged after an update from 1.0.19 */
 	protected $package;
+
+	/**
+	 * Sets the calendar.
+	 *
+	 * @param calendar $calendar
+	 * @return void
+	 */
+	public function set_calendar(calendar $calendar)
+	{
+		$this->calendar = $calendar;
+	}
 
 	/**
 	 * Sets the export and the import of the themes.
@@ -60,7 +99,7 @@ class themes extends base
 	 */
 	protected function handle()
 	{
-		$error = '';
+		$error = $failed = '';
 		$action = $this->request->variable('theme_action', '');
 		$export = $this->request->variable('export', 0);
 
@@ -77,57 +116,33 @@ class themes extends base
 			else if ($this->request->server('REQUEST_METHOD') === 'POST' && !$this->request->variable_names(\phpbb\request\request_interface::POST))
 			{
 				// PHP drops the whole form when a file goes over post_max_size
+				$action = 'import:0';
 				throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMPORT_TOO_BIG');
 			}
 		}
 		catch (\InvalidArgumentException $e)
 		{
 			$error = $this->error_message($e);
+			$failed = strtok($action, ':');
 		}
 
 		add_form_key(self::FORM_KEY);
 		$themes = $this->store->themes();
-		$drafts = $this->store->themes_with_drafts();
-		$in_use = $this->builder->in_use();
-		$usual = (int) $this->config['bryxfr_theme_active'];
-		$starts = $this->next_starts();
+		$looks = $this->store->overview(array_keys($themes), array(drafts::SETTINGS, drafts::IMAGES));
+		$colours = $this->assign_themes($themes, $looks, $failed === 'rename');
 
-		foreach ($themes as $theme)
+		if ($this->calendar)
 		{
-			$active = $theme['id'] === $in_use['theme'];
-			$note = '';
-
-			if ($active && $in_use['entry'])
-			{
-				$note = $this->language->lang('ACP_BRYXFR_THEME_SCHEDULED_UNTIL', $this->user->format_date($in_use['end']));
-			}
-			else if (!$active && $theme['id'] === $usual)
-			{
-				$note = $this->language->lang('ACP_BRYXFR_THEME_USUAL_EXPLAIN');
-			}
-			else if (isset($starts[$theme['id']]))
-			{
-				$note = $this->language->lang('ACP_BRYXFR_THEME_SCHEDULED_FROM', $this->user->format_date($starts[$theme['id']]));
-			}
-
-			$this->template->assign_block_vars('bryxfr_themes', array(
-				'ID'		=> $theme['id'],
-				'NAME'		=> $theme['name'],
-				'TIME'		=> $this->user->format_date($theme['time']),
-				'NOTE'		=> $note,
-				'S_ACTIVE'	=> $active,
-				'S_USUAL'	=> $theme['id'] === $usual,
-				'S_MAIN'	=> $theme['main'],
-				'S_DRAFT'	=> in_array($theme['id'], $drafts, true),
-				'U_EDIT'	=> $this->mode_url('colours', $theme['id']),
-				'U_EXPORT'	=> $this->package ? $this->u_action . '&amp;export=' . $theme['id'] : '',
-			));
+			$this->calendar->show($this->module, $themes, $colours);
+			$error = $error !== '' ? $error : $this->calendar->error();
 		}
 
 		$this->template->assign_vars(array(
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
 			'BRYXFR_THEME_ERROR'		=> $error,
+			'BRYXFR_THEME_FAILED'		=> $failed,
 			'BRYXFR_THEME_SAVED'		=> $this->saved_message($this->request->variable('saved', '')),
+			'BRYXFR_THEME_SITE'			=> $this->config['sitename'],
 			'BRYXFR_THEME_NAME_MAX'		=> store::NAME_MAX,
 			'BRYXFR_THEME_NEW_NAME'		=> $this->request->variable('theme_name', '', true),
 			'S_BRYXFR_THEME_IMPORT'		=> $this->package !== null,
@@ -139,6 +154,88 @@ class themes extends base
 	}
 
 	/**
+	 * Cards of the themes.
+	 *
+	 * @param array	$themes
+	 * @param array	$looks		Published settings and images of each theme, and whether a draft waits
+	 * @param bool	$renaming	Whether a name was just refused
+	 * @return array Main colour shown by each theme, by its ID
+	 */
+	protected function assign_themes(array $themes, array $looks, $renaming)
+	{
+		$in_use = $this->builder->in_use();
+		$usual = (int) $this->config['bryxfr_theme_active'];
+		$starts = $this->next_starts();
+		$plans = $this->has_versions() ? $this->versions->planned() : array();
+		$names = $renaming ? $this->request->variable('theme_names', array(0 => ''), true) : array();
+		$logo = $this->root_path . prosilver::THEME . builder::LOGO;
+		$colours = array();
+
+		foreach ($themes as $id => $theme)
+		{
+			$active = $id === $in_use['theme'];
+			$settings = catalogue::shown(drafts::settings($looks[$id]['resources'][drafts::SETTINGS], 'active'));
+			$images = drafts::images($looks[$id]['resources'][drafts::IMAGES], 'active');
+			$colours[$id] = $settings['header'];
+			$note = '';
+
+			if ($active && $in_use['entry'])
+			{
+				$note = $this->language->lang('ACP_BRYXFR_THEME_SCHEDULED_UNTIL', $this->date($in_use['end']));
+			}
+			else if (!$active && $id === $usual)
+			{
+				$note = $this->language->lang('ACP_BRYXFR_THEME_USUAL_EXPLAIN');
+			}
+			else if (isset($starts[$id]))
+			{
+				$note = $this->language->lang('ACP_BRYXFR_THEME_SCHEDULED_FROM', $this->date($starts[$id]));
+			}
+
+			$this->template->assign_block_vars('bryxfr_themes', array(
+				'ID'			=> $id,
+				'NAME'			=> $theme['name'],
+				'TIME'			=> $this->user->format_date($theme['time']),
+				'NOTE'			=> $note,
+				'PLANNED'		=> isset($plans[$id]) ? $this->date($plans[$id]['time']) : '',
+				'LOOK'			=> self::look($settings),
+				'LOGO'			=> isset($images[builder::LOGO]) ? utf8_htmlspecialchars($this->builder->image_url($images[builder::LOGO])) : $logo,
+				'BACKGROUND'	=> isset($images[builder::BACKGROUND]) ? utf8_htmlspecialchars($this->builder->image_url($images[builder::BACKGROUND])) : '',
+				'NEW_NAME'		=> isset($names[$id]) ? $names[$id] : $theme['name'],
+				'S_ACTIVE'		=> $active,
+				'S_USUAL'		=> $id === $usual,
+				'S_MAIN'		=> $theme['main'],
+				'S_DRAFT'		=> $looks[$id]['draft'],
+				'S_RENAMING'	=> isset($names[$id]),
+				'U_EDIT'		=> $this->mode_url('colours', $id),
+				'U_VERSIONS'	=> $this->has_versions() ? $this->mode_url('colours', $id) . '#history' : '',
+				'U_EXPORT'		=> $this->package ? $this->u_action . '&amp;export=' . $id : '',
+				'U_SCHEDULE'	=> $this->calendar ? $this->u_action . '&amp;schedule_theme=' . $id . '#schedule_start' : '',
+			));
+		}
+
+		return $colours;
+	}
+
+	/**
+	 * Look of a theme for its drawing, as custom properties of CSS. Each value was checked when the theme was read.
+	 *
+	 * @param array $settings
+	 * @return string
+	 */
+	protected static function look(array $settings)
+	{
+		$properties = '';
+
+		foreach (self::LOOK as $key => $unit)
+		{
+			$properties .= '--bryxfr-look-' . str_replace('_', '-', $key) . ':' . $settings[$key] . $unit . ';';
+		}
+
+		return $properties . (isset($settings['font']) ? 'font-family:' . utf8_htmlspecialchars(catalogue::fonts()[$settings['font']]) : '');
+	}
+
+	/**
 	 * Message shown after an operation. A theme put in use during a period waits for its end.
 	 *
 	 * @param string $operation
@@ -146,6 +243,12 @@ class themes extends base
 	 */
 	protected function saved_message($operation)
 	{
+		$period = $this->calendar ? $this->calendar->done_message($operation) : '';
+		if ($period !== '')
+		{
+			return $period;
+		}
+
 		if (!in_array($operation, array_merge(self::OPERATIONS, array('replace')), true))
 		{
 			return '';
@@ -154,7 +257,7 @@ class themes extends base
 		$in_use = $this->builder->in_use();
 		if ($operation === 'use' && $in_use['entry'])
 		{
-			return $this->language->lang('ACP_BRYXFR_THEME_DONE_USE_LATER', $this->user->format_date($in_use['end']));
+			return $this->language->lang('ACP_BRYXFR_THEME_DONE_USE_LATER', $this->date($in_use['end']));
 		}
 
 		return $this->language->lang('ACP_BRYXFR_THEME_DONE_' . strtoupper($operation));

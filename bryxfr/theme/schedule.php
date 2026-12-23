@@ -79,14 +79,67 @@ class schedule
 		$now = $now === null ? time() : $now;
 		$this->settle($now);
 
+		return $this->at($now);
+	}
+
+	/**
+	 * Themes that the board will show, one after the other, if nothing changes until then.
+	 *
+	 * @param int $from
+	 * @param int $to
+	 * @return array List of theme, start and end
+	 */
+	public function forecast($from, $to)
+	{
+		$parts = array();
+
+		while ($from < $to)
+		{
+			$status = $this->at($from);
+			$end = $status['next'] ? min($status['next'], $to) : $to;
+			$last = count($parts) - 1;
+
+			if ($last >= 0 && $parts[$last]['theme'] === $status['theme'])
+			{
+				$parts[$last]['end'] = $end;
+			}
+			else
+			{
+				$parts[] = array('theme' => $status['theme'], 'start' => $from, 'end' => $end);
+			}
+			$from = $end;
+		}
+
+		return $parts;
+	}
+
+	/**
+	 * Theme shown at a time, as status() gives it. Nothing is saved: a period without end that would have started
+	 * by then counts as the usual theme.
+	 *
+	 * @param int $now
+	 * @return array
+	 */
+	protected function at($now)
+	{
 		$status = array('theme' => (int) $this->config['bryxfr_theme_active'], 'entry' => 0, 'end' => 0, 'next' => 0);
-		$started = 0;
+		$started = $settled = 0;
 
 		foreach ($this->entries() as $id => $entry)
 		{
 			$dates = $this->dates($entry, $now);
 			if ($dates === null)
 			{
+				continue;
+			}
+
+			if (!$dates[1] && $dates[0] <= $now)
+			{
+				if (!$status['entry'] && $dates[0] >= $settled)
+				{
+					$status['theme'] = (int) $entry['theme'];
+				}
+				$settled = max($settled, $dates[0]);
 				continue;
 			}
 

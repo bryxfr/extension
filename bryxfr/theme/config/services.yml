@@ -123,8 +123,8 @@ services:
             - [set_schedule, ['@bryxfr.theme.schedule']]
             - [set_versions, ['@bryxfr.theme.versions']]
 
-    bryxfr.theme.admin.schedule:
-        class: bryxfr\theme\admin\schedule
+    bryxfr.theme.admin.calendar:
+        class: bryxfr\theme\admin\calendar
         parent: bryxfr.theme.admin.base
 
     bryxfr.theme.admin.themes:
@@ -132,6 +132,7 @@ services:
         parent: bryxfr.theme.admin.base
         calls:
             - [set_package, ['@bryxfr.theme.package']]
+            - [set_calendar, ['@bryxfr.theme.admin.calendar']]
 
     bryxfr.theme.admin.workshop:
         class: bryxfr\theme\admin\workshop

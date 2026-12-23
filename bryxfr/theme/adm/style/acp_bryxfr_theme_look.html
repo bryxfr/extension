@@ -1,0 +1,15 @@
+{# Drawing of the look of a theme: its colours, its shapes, its font, its logo and its background #}
+<span class="bryxfr-theme-look" style="{{ theme.LOOK }}" aria-hidden="true">
+	{% if theme.BACKGROUND %}<img class="bryxfr-theme-look-background" src="{{ theme.BACKGROUND }}" alt="" loading="lazy" />{% endif %}
+	<span class="bryxfr-theme-look-wrap">
+		<span class="bryxfr-theme-look-header"><img src="{{ theme.LOGO }}" alt="" loading="lazy" /> <span>{{ BRYXFR_THEME_SITE }}</span></span>
+		<span class="bryxfr-theme-look-navbar"><i></i><i></i><i></i></span>
+		<span class="bryxfr-theme-look-list">
+			<span class="bryxfr-theme-look-category"><i></i></span>
+			<span class="bryxfr-theme-look-row"><i></i><i></i></span>
+			<span class="bryxfr-theme-look-row"><i></i><i></i></span>
+		</span>
+		<span class="bryxfr-theme-look-post"><i></i><i></i><i></i></span>
+		<span class="bryxfr-theme-look-button"><i></i></span>
+	</span>
+</span>

@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.0.26
+
+Fin de la troisième étape de la nouvelle interface (issue #97) : la page « Mes thèmes ».
+
+- **Une carte par thème**, avec une vignette de ce qu’il a de publié : couleurs, formes, police, logo et image de fond. La carte dit si le thème est actif, si des brouillons attendent, jusqu’à quand ou à partir de quand il est programmé, et la date de sa prochaine publication programmée.
+- « Modifier » et « Activer » sont sur la carte. Le bouton « … » donne les autres actions : versions publiées, exporter, programmer, dupliquer, supprimer et renommer. Chaque thème se renomme maintenant à part.
+- **Calendrier** : sous les thèmes, une ligne montre ceux qui s’afficheront pendant les 12 prochains mois, puis viennent les périodes et les publications programmées, dans l’ordre des dates. Il remplace l’onglet « Programmation », dont l’ancienne adresse ouvre cette page.
+- « Versions publiées » et une publication programmée du calendrier ouvrent directement la bonne partie de l’atelier.
+- Après une erreur, le formulaire concerné reste ouvert avec ce qui a été écrit.
+- Corrigé : la page d’une feuille de style, d’un script ou d’un template affichait le nom d’un texte manquant au lieu d’indiquer si elle montre le brouillon ou la version publiée (depuis la version 1.0.23).
+- Les thèmes, leurs brouillons, leurs versions et leurs périodes ne changent pas. Pas de migration.
+- À faire après la mise à jour : vider le cache de phpBB. D’ici là, la liste des thèmes garde son ancienne présentation, sans accès aux périodes ; le forum et les périodes elles-mêmes ne sont pas touchés.
+
 ## 1.0.25
 
 Troisième étape de la nouvelle interface (issue #97), première partie : revenir en arrière, et publier à une date.
