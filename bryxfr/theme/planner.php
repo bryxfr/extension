@@ -52,12 +52,13 @@ class planner
 	public function settle()
 	{
 		$now = time();
+		$again = 0;
 
 		foreach ($this->versions->planned() as $theme_id => $plan)
 		{
 			if ($plan['time'] > $now)
 			{
-				return $plan['time'];
+				return $again ? min($again, $plan['time']) : $plan['time'];
 			}
 
 			$published = $this->versions->carry_out($theme_id, function (array $changes) use ($theme_id)
@@ -65,7 +66,12 @@ class planner
 				$this->drafts->publish($theme_id, $changes);
 			});
 
-			if ($published)
+			if (!$published)
+			{
+				// Someone was saving the theme: a page shown in a minute tries again
+				$again = $now + 60;
+			}
+			else
 			{
 				$this->versions->record($theme_id, $plan['user_id']);
 				$this->store->touch($theme_id);
@@ -75,6 +81,6 @@ class planner
 			}
 		}
 
-		return 0;
+		return $again;
 	}
 }

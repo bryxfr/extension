@@ -132,6 +132,8 @@ class listener implements EventSubscriberInterface
 	 */
 	public function add_theme()
 	{
+		global $phpbb_admin_path;
+
 		if (!$this->is_prosilver() || (defined('ADMIN_START') && ADMIN_START))
 		{
 			return;
@@ -154,7 +156,7 @@ class listener implements EventSubscriberInterface
 		}
 
 		$role = code::role($this->user, $this->auth);
-		$page = pathinfo(isset($this->user->page['page_name']) ? $this->user->page['page_name'] : '', PATHINFO_FILENAME);
+		$page = pathinfo(explode('/', isset($this->user->page['page_name']) ? $this->user->page['page_name'] : '')[0], PATHINFO_FILENAME);
 
 		foreach (array('stylesheets', 'scripts') as $kind)
 		{
@@ -190,7 +192,7 @@ class listener implements EventSubscriberInterface
 				'S_BRYXFR_THEME_PREVIEW'	=> true,
 				'BRYXFR_THEME_PREVIEW_ID'	=> $preview['id'],
 				'BRYXFR_THEME_PREVIEW_NAME'	=> $preview['name'],
-				'U_BRYXFR_THEME_EDIT'		=> append_sid($this->root_path . 'adm/index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=colours&amp;theme_id=' . $preview['id'], true, $this->user->session_id),
+				'U_BRYXFR_THEME_EDIT'		=> append_sid($phpbb_admin_path . 'index.' . $this->php_ext, 'i=-bryxfr-theme-acp-main_module&amp;mode=colours&amp;theme_id=' . $preview['id'], true, $this->user->session_id),
 			));
 		}
 	}

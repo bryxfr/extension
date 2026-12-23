@@ -369,6 +369,10 @@ class themes extends base
 				{
 					$this->store->rename($id, $new);
 				}
+				if (!$renamed)
+				{
+					redirect($this->u_action);
+				}
 				$name = implode(', ', $renamed);
 			break;
 
@@ -503,6 +507,10 @@ class themes extends base
 			$message = $this->language->lang('ACP_BRYXFR_THEME_IMPORT_CONFIRM' . ($in_use ? '_IN_USE' : ''), $themes[$target]['name'], utf8_htmlspecialchars($package['name']));
 
 			$message .= ' ' . $this->language->lang('ACP_BRYXFR_THEME_IMPORT_' . ($this->has_versions() ? 'KEPT' : 'LOST'));
+			if ($this->has_versions() && isset($this->versions->planned()[$target]))
+			{
+				$message .= ' ' . $this->language->lang('ACP_BRYXFR_THEME_IMPORT_PLANNED');
+			}
 
 			confirm_box(false, implode('<br /><br />', array_merge(array($message), $notes)), build_hidden_fields(array(
 				'theme_action'	=> $action,
@@ -515,6 +523,11 @@ class themes extends base
 
 		$name = $target ? $themes[$target]['name'] : $this->imported_name($package['name']);
 		$this->record($this->package->write($package, $name, $target));
+
+		if ($target && $this->has_versions())
+		{
+			$this->versions->cancel($target);
+		}
 
 		if ($target && $target === $this->builder->in_use()['theme'])
 		{
@@ -640,7 +653,8 @@ class themes extends base
 	 */
 	protected function copy_name($name)
 	{
-		$base = utf8_substr($name, 0, store::NAME_MAX - 10);
+		// Room for the words added, and no entity cut in two
+		$base = preg_replace('/&[^;]*$/', '', utf8_substr($name, 0, store::NAME_MAX - 12));
 		$copy = $this->language->lang('ACP_BRYXFR_THEME_COPY_OF', $base);
 
 		for ($i = 2; $this->store->name_exists($copy) && $i < 100; $i++)

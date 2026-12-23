@@ -38,7 +38,7 @@
 	<div class="bryxfr-workshop-question" role="group" aria-labelledby="bryxfr-question-end" data-question="index" hidden>
 		<h3 id="bryxfr-question-end" tabindex="-1">{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END') }}</h3>
 		<p>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END_EXPLAIN') }}</p>
-		{% if not S_BRYXFR_THEME_IN_USE %}<p>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END_USE') }}</p>{% endif %}
+		{% if not S_BRYXFR_THEME_IN_USE and not S_BRYXFR_THEME_USUAL %}<p>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END_' ~ (S_BRYXFR_THEME_FOUNDER ? 'USE' : 'FOUNDER')) }}</p>{% endif %}
 		<button type="button" class="bryxfr-workshop-main" data-end-publish>{{ lang('ACP_BRYXFR_THEME_PUBLISH') }}</button>
 		<button type="button" data-end-details>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_DETAILS') }}</button>
 	</div>

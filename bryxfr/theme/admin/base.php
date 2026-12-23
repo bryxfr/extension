@@ -269,6 +269,7 @@ abstract class base
 		$this->template->assign_vars(array(
 			'BRYXFR_THEME_NAME'		=> $this->theme['name'],
 			'S_BRYXFR_THEME_IN_USE'	=> $this->theme['id'] === $this->builder->in_use()['theme'],
+			'S_BRYXFR_THEME_USUAL'	=> $this->theme['id'] === (int) $this->config['bryxfr_theme_active'],
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
 			'U_ACTION'				=> $this->u_action,
 		));
@@ -290,7 +291,7 @@ abstract class base
 
 	/**
 	 * After a change: the new version of the theme, the build of the theme in use when it is this theme, the
-	 * time of its last publication, the images nobody uses any more, and the log entry.
+	 * time of its last publication, and the log entry.
 	 *
 	 * @param string	$operation
 	 * @param string	$subject	What was changed
@@ -308,8 +309,6 @@ abstract class base
 				$this->builder->refresh();
 			}
 		}
-
-		$this->files->clean_images($this->used_images());
 
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_BRYXFR_THEME_CHANGED', false, array(
 			$this->theme['name'],
@@ -399,27 +398,31 @@ abstract class base
 		$board = generate_board_url() . '/';
 		$pages = array('index' => $board . 'index.' . $this->php_ext . '?' . $query);
 
-		$readable = array_keys($this->auth->acl_getf('f_read', true));
-		if ($readable)
+		$forums = array_keys($this->auth->acl_getf('f_read', true));
+		if ($forums)
 		{
+			// A forum with a password would only show the form that asks for it
 			$sql = 'SELECT forum_id
 				FROM ' . FORUMS_TABLE . '
-				WHERE forum_type = ' . FORUM_POST . '
-					AND ' . $this->db->sql_in_set('forum_id', $readable) . '
+				WHERE forum_type = ' . FORUM_POST . "
+					AND forum_password = ''
+					AND " . $this->db->sql_in_set('forum_id', $forums) . '
 				ORDER BY left_id';
-			$result = $this->db->sql_query_limit($sql, 1);
-			$forum_id = (int) $this->db->sql_fetchfield('forum_id');
+			$result = $this->db->sql_query($sql);
+			$forums = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'forum_id'));
 			$this->db->sql_freeresult($result);
+		}
 
-			if ($forum_id)
-			{
-				$pages['forum'] = $board . 'viewforum.' . $this->php_ext . '?f=' . $forum_id . '&' . $query;
-			}
+		if ($forums)
+		{
+			$pages['forum'] = $board . 'viewforum.' . $this->php_ext . '?f=' . $forums[0] . '&' . $query;
 
+			// The link that a moved topic leaves behind has no page
 			$sql = 'SELECT topic_id
 				FROM ' . TOPICS_TABLE . '
 				WHERE topic_visibility = ' . ITEM_APPROVED . '
-					AND ' . $this->db->sql_in_set('forum_id', $readable) . '
+					AND topic_moved_id = 0
+					AND ' . $this->db->sql_in_set('forum_id', $forums) . '
 				ORDER BY topic_last_post_time DESC';
 			$result = $this->db->sql_query_limit($sql, 1);
 			$topic_id = (int) $this->db->sql_fetchfield('topic_id');

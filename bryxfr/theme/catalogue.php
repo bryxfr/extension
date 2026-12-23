@@ -175,7 +175,7 @@ class catalogue
 				'fieldset.polls dd div { color: %category_text%; }',
 			),
 			'category_text'	=> array(
-				'table.table1 thead th, th a, th a:hover, .forabg .header a:hover, .forumbg .header a:hover { color: %category_text%; }',
+				'table.table1 thead th, th a, th a:hover, .forabg .header a, .forabg .header a:hover, .forumbg .header a, .forumbg .header a:hover { color: %category_text%; }',
 			),
 			'row'			=> array(
 				'.cp-mini, .jumpbox-forum-link, .jumpbox-sub-link { background-color: %row%; }',
@@ -747,7 +747,7 @@ class catalogue
 	 */
 	public static function is_colour($value)
 	{
-		return (bool) preg_match('/^#[0-9a-f]{6}$/', $value);
+		return (bool) preg_match('/^#[0-9a-f]{6}$/D', $value);
 	}
 
 	/**

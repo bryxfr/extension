@@ -69,7 +69,10 @@
 			}
 
 			return workshop.send('open', { resource: resource, name: name }).then(function (answer) {
-				files[key] = Object.assign({ resource: resource, name: name, dirty: false, busy: false }, answer.file);
+				// A change kept from the last visit may have been taken up meanwhile
+				if (!files[key] || !(files[key].dirty || files[key].busy)) {
+					files[key] = Object.assign({ resource: resource, name: name, dirty: false, busy: false }, answer.file);
+				}
 				show(files[key]);
 			}, function (error) {
 				workshop.open(kindOf(resource));
@@ -160,11 +163,22 @@
 
 		/** Saves the files that wait, one after the other. */
 		function save() {
+			var refusal = null;
+
 			return Object.keys(files).reduce(function (before, key) {
 				return before.then(function () {
 					return files[key] && files[key].dirty ? write(files[key]) : null;
+				}).catch(function (error) {
+					if (!error.refused || error.stale) {
+						throw error;
+					}
+					refusal = refusal || { message: workshop.phrase('refused_file', files[key].name) + error.message, refused: true };
 				});
-			}, Promise.resolve());
+			}, Promise.resolve()).then(function () {
+				if (refusal) {
+					throw refusal;
+				}
+			});
 		}
 
 		function write(file) {
@@ -238,7 +252,16 @@
 			if (link) {
 				link.media = 'not all';
 			}
-			style.textContent = isUsed(file) ? file.code : '';
+			style.textContent = isUsed(file) ? placed(file.code) : '';
+		}
+
+		/** Code of a style sheet with its short addresses as the board reads them: from the folder that serves it, not from the page. */
+		function placed(code) {
+			var folder = new URL(section.getAttribute('data-folder'), window.location.href);
+
+			return code.replace(/(\burl\(\s*)(["']?)(?![a-z][a-z0-9+.-]*:|[\/#"'])([^"'()]+)\2(\s*\))/gi, function (all, start, quote, address, end) {
+				return start + quote + new URL(address, folder).href + quote + end;
+			});
 		}
 
 		/** Each new page of the preview. */
@@ -579,6 +602,15 @@
 			});
 		}
 
+		/** The draft of a file, or the whole draft, is given up: what still waits to be saved goes with it. */
+		function drop(resource, name) {
+			Object.keys(files).forEach(function (key) {
+				if (!resource || key === keyOf(resource, name)) {
+					files[key].dirty = false;
+				}
+			});
+		}
+
 		/** Gives up what could not be saved, to open the page again. */
 		function forget() {
 			files = {};
@@ -614,7 +646,9 @@
 
 					event.preventDefault();
 					refuse(listOf(kind), '');
-					workshop.send('create', { resource: kind, name: input.value }).then(function (answer) {
+					workshop.save().then(function () {
+						return workshop.send('create', { resource: kind, name: input.value });
+					}).then(function (answer) {
 						input.value = '';
 						workshop.draw();
 						open(kind, answer.name);
@@ -642,6 +676,7 @@
 		return {
 			back: back,
 			draw: draw,
+			drop: drop,
 			follow: follow,
 			forget: forget,
 			isOpen: function () {

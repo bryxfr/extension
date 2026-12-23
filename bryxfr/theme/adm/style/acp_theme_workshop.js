@@ -51,6 +51,7 @@
 	/** Style sheets, scripts and templates; nothing to do without them, until the cache is purged after an update. */
 	var code = {
 		draw: function () {},
+		drop: function () {},
 		follow: function () {},
 		forget: function () {},
 		isOpen: function () {
@@ -404,7 +405,7 @@
 				throw { message: phrases.expired, expired: true };
 			});
 		}, function () {
-			throw { message: phrases.offline };
+			throw { message: phrases.offline, lost: true };
 		}).then(function (answer) {
 			if (answer.error) {
 				throw { message: answer.error, stale: Boolean(answer.stale), refused: true };
@@ -423,7 +424,7 @@
 		var before = work.version;
 
 		return send(operation, fields).then(function (answer) {
-			if (work.version !== before) {
+			if (answer.work && work.version !== before) {
 				failed({ message: phrases.changed, stale: true });
 			}
 			return answer;
@@ -489,6 +490,22 @@
 
 		message(error.message, error.expired ? 'login' : (error.stale ? 'reload' : 'retry'));
 		draw();
+
+		// The board does not answer: tried again on its own
+		if (error.lost) {
+			window.clearTimeout(saving.timer);
+			saving.timer = window.setTimeout(again, 10000);
+		}
+	}
+
+	/** Tries again; nothing waits when only the opening of a file, or an operation on the whole theme, had failed. */
+	function again() {
+		if (saving.dirty || code.waits()) {
+			save();
+		} else {
+			message('');
+			status();
+		}
 	}
 
 	function restore() {
@@ -518,12 +535,17 @@
 
 		saving.failed = text !== '';
 		box.hidden = !saving.failed;
-		one('p', box).textContent = text;
-		if (action) {
+		// The same message is not read again by screen readers
+		if (one('p', box).textContent !== text) {
+			one('p', box).textContent = text;
+		}
+		if (action && button.textContent !== phrases[action]) {
 			button.textContent = phrases[action];
+		}
+		if (action) {
 			button.onclick = function () {
 				if (action === 'retry') {
-					save();
+					again();
 				} else {
 					saving.dirty = false;
 					code.forget();
@@ -819,6 +841,7 @@
 			cancel = make('button', 'bryxfr-workshop-link', phrases.cancel);
 			cancel.type = 'button';
 			confirmed(cancel, phrases.cancel_confirm, function () {
+				code.drop(element.resource, element.name);
 				act('discard', { resource: element.resource, name: element.name }).then(function (done) {
 					if (done) {
 						reload();
@@ -874,6 +897,7 @@
 			fields.stamp = work.stamp;
 			fields.planned = work.planned ? work.planned.id : 0;
 			return send(operation, fields).then(function () {
+				message('');
 				draw();
 				return true;
 			}, function (error) {
@@ -914,6 +938,7 @@
 	}
 
 	function discard() {
+		code.drop();
 		act('discard', {}).then(function (done) {
 			if (done) {
 				renew();
@@ -1101,7 +1126,11 @@
 	function page() {
 		var doc = live.document();
 		var name = doc ? doc.location.pathname.split('/').pop() : '';
-		return { '': 'index', 'index.php': 'index', 'viewforum.php': 'forum', 'viewtopic.php': 'topic' }[name] || '';
+		var section = doc && doc.body ? /\bsection-(\w+)/.exec(doc.body.className) : null;
+
+		// The class of the page is needed for the readable addresses of another extension
+		return { '': 'index', 'index.php': 'index', 'viewforum.php': 'forum', 'viewtopic.php': 'topic' }[name]
+			|| (section && { index: 'index', viewforum: 'forum', viewtopic: 'topic' }[section[1]]) || '';
 	}
 
 	function show(name) {
@@ -1121,9 +1150,16 @@
 		});
 	}
 
-	/** Whether a link can be followed in the frame: a page of the board, without any action of the user on it. */
+	/**
+	 * Whether a link can be followed in the frame: a page of the board, without any action of the user on it. The workshop is
+	 * itself in the folder of the administration, whatever its name.
+	 */
 	function followed(link) {
-		return link.origin === window.location.origin && !/\/adm\//.test(link.pathname) && !/[?&](hash|mode=(logout|delete_cookies))\b/.test(link.search);
+		var administration = window.location.pathname.replace(/[^\/]*$/, '');
+
+		return link.origin === window.location.origin
+			&& link.pathname.indexOf(administration) !== 0
+			&& !/[?&](hash|logout|mode=(logout|delete_cookies))\b/.test(link.search);
 	}
 
 	/** A click in the preview opens the settings of the part of the board, or follows the links. */

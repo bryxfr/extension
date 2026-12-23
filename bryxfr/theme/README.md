@@ -31,7 +31,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 - **Activer un thème pendant une période** change le thème habituel : il s’affiche à la fin de la période.
 - Les dates sont à l’heure du forum (*Général › Paramètres du forum*), changements d’heure compris ; la page indique l’heure actuelle du forum.
 - Le changement se fait à la première page affichée après l’heure prévue, sans tâche planifiée.
-- Un thème supprimé perd ses périodes. Un thème remplacé par une importation les garde. Elles ne font partie ni d’une copie, ni d’un fichier exporté.
+- Un thème supprimé perd ses périodes. Un thème remplacé par une importation les garde, mais sa publication programmée est annulée. Les périodes ne font partie ni d’une copie, ni d’un fichier exporté.
 
 ## Export et import
 
@@ -137,7 +137,7 @@ Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’
 ### Templates
 
 - La liste commence par les templates remplacés dans ce thème, puis **ceux de la page affichée dans l’aperçu**. Les autres sont rangés par groupe (général, forums, rédaction, messages privés, groupes, profils, compte, connexion, modération), et une recherche porte sur les noms et les descriptions.
-- Un template remplacé part de l’original de prosilver. Un template identique à l’original n’est pas gardé.
+- Un template remplacé part de l’original de prosilver. Un template identique à l’original n’est pas gardé, un template vidé non plus : pour ne rien afficher, n’y laissez qu’un commentaire (`{# vide #}`).
 - Une erreur de syntaxe (phpBB ou Twig) ou l’inclusion d’un template qui n’existe pas est signalée avec sa ligne ; l’aperçu garde alors la version publiée, et rien ne peut être publié avant la correction. Les événements de template de l’original qui manquent sont signalés aussi.
 - **Un template qui arrête la page** : l’aperçu affiche l’erreur à la place de la page, et l’atelier la rappelle avant la publication.
 - Le template du thème est utilisé à la place de celui de prosilver, aussi dans les styles enfants.

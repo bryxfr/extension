@@ -98,6 +98,7 @@ class workshop extends base
 		$this->module->tpl_name = 'acp_bryxfr_theme_workshop';
 		$this->module->page_title = 'ACP_BRYXFR_THEME_TAB_COLOURS';
 
+		$this->builder->clean_previews();
 		$this->assign_preview();
 		$this->assign_presets();
 		$this->assign_questions();
@@ -280,7 +281,14 @@ class workshop extends base
 				throw new \InvalidArgumentException('NO_ACTION');
 		}
 
-		$this->files->release_images(array_diff($used, $this->used_images()));
+		// The images that have just stopped being used stay one more day, for "Undo"
+		$still_used = $this->used_images();
+		$this->files->release_images(array_diff($used, $still_used));
+
+		if ($operation !== 'save')
+		{
+			$this->files->clean_images($still_used);
+		}
 
 		return array('work' => $this->work());
 	}
@@ -986,6 +994,7 @@ class workshop extends base
 			'BRYXFR_THEME_FILES_MAX'		=> code::FILES_MAX,
 			'BRYXFR_THEME_TITLE_MAX'		=> code::TITLE_MAX,
 			'BRYXFR_THEME_START'			=> self::json($this->start()),
+			'U_BRYXFR_THEME_FILES'			=> $this->files->url(''),
 			'U_BRYXFR_THEME_CODE_EDITOR'	=> $this->root_path . 'ext/bryxfr/theme/adm/style/editor/editor.min.js?assets_version=' . $this->config['assets_version'],
 		));
 	}

@@ -53,7 +53,7 @@ class code
 	 */
 	public static function is_name($kind, $name)
 	{
-		return isset(self::KINDS[$kind]) && (bool) preg_match('#^[a-z0-9][a-z0-9._-]{0,59}\.' . self::KINDS[$kind] . '$#', $name);
+		return isset(self::KINDS[$kind]) && (bool) preg_match('#^[a-z0-9][a-z0-9._-]{0,59}\.' . self::KINDS[$kind] . '$#D', $name);
 	}
 
 	/**

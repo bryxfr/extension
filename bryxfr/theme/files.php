@@ -102,7 +102,7 @@ class files
 	 */
 	public function path($name)
 	{
-		return preg_match('#^[a-z0-9-]+\.(?:css|js|png|jpg|gif|webp)$#', $name) ? $this->root_path . self::FOLDER . $name : null;
+		return preg_match('#^[a-z0-9-]+\.(?:css|js|png|jpg|gif|webp)$#D', $name) ? $this->root_path . self::FOLDER . $name : null;
 	}
 
 	/**

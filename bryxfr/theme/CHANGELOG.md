@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.29
+
+Corrections (issue #99).
+
+- **Avec les adresses lisibles de SEO Suite** : les feuilles de style et les scripts réservés aux forums ou aux sujets s’y chargent de nouveau, l’atelier reconnaît la page affichée, et le lien de déconnexion de l’aperçu ne déconnecte plus l’administrateur.
+- **Atelier** : un administrateur seul n’est plus averti qu’un autre a modifié le thème, ce qui arrêtait l’enregistrement. Un fichier dont les options sont refusées est nommé et ne bloque plus les autres. Après une coupure, les modifications en attente partent dès le retour de la connexion, et le code tapé à la fin d’une session n’est plus perdu.
+- **Annuler** rend aussi les images du brouillon, après « Tout abandonner », un retour à une version ou l’annulation d’une publication programmée.
+- **Couleurs** : « Texte des en-têtes de catégorie » s’applique aussi au nom des catégories, qui restait blanc.
+- **Publication programmée** : annulée quand le thème est remplacé par une importation, et reprise une minute plus tard quand elle tombe pendant un enregistrement.
+- **Aperçu** : « Dernier sujet » et « Premier forum » ne mènent plus à une page d’erreur ni à un mot de passe, et le retour à l’éditeur fonctionne avec un dossier d’administration renommé. Les fichiers des anciens aperçus sont effacés.
+- **Importation** : un thème qui contient un script au nom non valide est refusé, car personne n’aurait pu ouvrir ni supprimer ce script.
+- L’adresse d’une image sans `/` au début donne le même résultat sur le forum que dans l’aperçu.
+- L’assistant ne propose à chacun que ce qu’il peut faire, même s’il n’est pas fondateur ou pendant une période. Renommer un thème sans changer son nom n’écrit plus d’entrée dans le journal.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.28
 
 Cinquième et dernière étape de la nouvelle interface (issue #97) : l’assistant.
