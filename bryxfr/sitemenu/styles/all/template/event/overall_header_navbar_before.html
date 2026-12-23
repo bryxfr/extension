@@ -1,5 +1,5 @@
 {% if S_BRYXFR_SITEMENU %}
-	<nav class="bryxfr-sitemenu{% if S_BRYXFR_SITEMENU_DARK %} bryxfr-sitemenu-dark{% endif %}{% if S_BRYXFR_SITEMENU_CAPITALS %} bryxfr-sitemenu-capitals{% endif %}" aria-label="{{ lang('BRYXFR_SITEMENU')|e('html_attr') }}">
+	<nav class="bryxfr-sitemenu{% if S_BRYXFR_SITEMENU_DARK %} bryxfr-sitemenu-dark{% endif %}{% if S_BRYXFR_SITEMENU_UPPERCASE %} bryxfr-sitemenu-capitals{% endif %}" aria-label="{{ lang('BRYXFR_SITEMENU')|e('html_attr') }}">
 		{% if bryxfr_sitemenu_left %}
 			<a class="bryxfr-sitemenu-link bryxfr-sitemenu-open-list" href="#bryxfr-sitemenu-list" role="button" aria-controls="bryxfr-sitemenu-list" aria-expanded="false"><i class="icon fa-bars fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_SITEMENU_TOGGLE') }}</span></a>
 		{% endif %}

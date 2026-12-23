@@ -3,7 +3,7 @@
     "type": "phpbb-extension",
     "description": "Adds a navigation menu that extends the header of the board: pages of the board, member area and custom links, with drop-down sub-menus, separators, buttons, icons and visibility by member level, managed from the ACP.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.18",
+    "version": "1.0.19",
     "time": "2026-12-22",
     "license": "GPL-2.0-only",
     "authors": [

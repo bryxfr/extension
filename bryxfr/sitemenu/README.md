@@ -19,7 +19,7 @@ Prolonge l’en-tête du forum par une barre de navigation : pages du forum, esp
 - **Zone de gauche** : liens et sous-menus, sur trois niveaux au maximum. Un sous-menu s’ouvre au survol, au clavier ou par son bouton ▾, et se ferme par un clic ailleurs ou la touche Échap. Le lien qui le porte garde sa propre adresse.
 - **Zone de droite** : comme celle de gauche, sous-menus compris, qui s’ouvrent alors vers la gauche.
 - **Sous 1 000 pixels de large** : la zone de gauche se replie dans un bouton « Menu », et ses sous-menus s’ouvrent dans la page, un seul à la fois par niveau. La zone de droite reste visible. Sur téléphone, ses boutons et ses titres de sous-menu sont réduits à leur icône, s’ils en ont une, et ses sous-menus prennent la largeur de la barre.
-- **Page en cours** : son lien est marqué, ainsi que le lien dont le sous-menu le contient. Sur une page du forum sans lien dans le menu, c’est le lien vers l’accueil du forum qui est marqué. Les adresses réécrites par SEO Suite sont reconnues.
+- **Page en cours** : son lien est marqué d’un trait, ainsi que le lien dont le sous-menu le contient. Sur une page du forum sans lien dans le menu, c’est le lien vers l’accueil du forum qui est marqué. Les adresses réécrites par SEO Suite sont reconnues.
 - **Sans JavaScript** : les sous-menus s’ouvrent au survol et au clavier, et le bouton « Menu » affiche tous les liens.
 
 ## Liens
@@ -43,7 +43,7 @@ Prolonge l’en-tête du forum par une barre de navigation : pages du forum, esp
 L’onglet « Apparence » de la page a trois options :
 
 - **Barre sombre** (désactivée) : fond presque noir, quel que soit le thème, au lieu de la couleur des catégories ;
-- **Libellés en capitales** (activée) : dans la barre seulement ;
+- **Libellés en capitales** (désactivée) : dans la barre seulement ;
 - **Nom du forum au début de la barre** (désactivée) : il mène à l’accueil du forum.
 
 ## Icônes
@@ -60,7 +60,7 @@ L’onglet « Apparence » de la page a trois options :
 
 ## Noms
 
-- Paramètres `bryxfr_sitemenu_dark`, `bryxfr_sitemenu_capitals` et `bryxfr_sitemenu_name`. Dans la table, une page du forum a pour adresse `board:` suivi de son nom (liste dans `pages.php`).
+- Paramètres `bryxfr_sitemenu_dark`, `bryxfr_sitemenu_uppercase` et `bryxfr_sitemenu_name`. Dans la table, une page du forum a pour adresse `board:` suivi de son nom (liste dans `pages.php`).
 - Table `phpbb_bryxfr_sitemenu`, cache `_bryxfr_sitemenu_links`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr, classes CSS `bryxfr-sitemenu-*`.
 
 ## Désactivation et suppression des données

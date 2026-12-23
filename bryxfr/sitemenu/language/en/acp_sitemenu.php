@@ -102,8 +102,8 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SITEMENU_LOOK_EXPLAIN'		=> 'Look of the bar on the board. The colours follow Theme Editor and Night Mode.',
 	'ACP_BRYXFR_SITEMENU_DARK'				=> 'Dark bar',
 	'ACP_BRYXFR_SITEMENU_DARK_EXPLAIN'		=> 'The background is almost black, whatever the theme. If this option is disabled, the bar takes the colour of the categories of the board.',
-	'ACP_BRYXFR_SITEMENU_CAPITALS'			=> 'Labels in capitals',
-	'ACP_BRYXFR_SITEMENU_CAPITALS_EXPLAIN'	=> 'Only in the bar: the labels of the sub-menus do not change.',
+	'ACP_BRYXFR_SITEMENU_UPPERCASE'			=> 'Labels in capitals',
+	'ACP_BRYXFR_SITEMENU_UPPERCASE_EXPLAIN'	=> 'Only in the bar: the labels of the sub-menus do not change.',
 	'ACP_BRYXFR_SITEMENU_NAME'				=> 'Board name at the start of the bar',
 	'ACP_BRYXFR_SITEMENU_NAME_EXPLAIN'		=> 'The name leads to the board index. This option is useful if your header does not show the name of the board.',
 ));

@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.19
+
+Nouvelle présentation du menu, choisie par Bryx parmi trois (issue #94). Il suffit de vider le cache après la mise à jour.
+
+- Les liens n’ont plus de fond : la barre garde une seule couleur. Un trait blanc, au bas de la barre, marque la page en cours ou le sous-menu qui la contient ; un trait plus discret marque le lien survolé. Dans la liste du téléphone, le trait est au début du lien.
+- Libellés en minuscules et sans gras, à 12 pixels dans la barre et 11 pixels dans les sous-menus. L’option « Libellés en capitales » est désactivée par défaut.
+- Les sous-menus s’ouvrent juste sous la barre.
+- Migration `v1019` : le paramètre `bryxfr_sitemenu_uppercase` remplace `bryxfr_sitemenu_capitals`. Le menu fonctionne sans elle ; elle s’exécute à la prochaine activation de l’extension.
+
 ## 1.0.18
 
 Plus de marge à l’intérieur des liens, pour que la barre se voie autour d’eux (issue #94). La taille des textes ne change pas. Il suffit de vider le cache après la mise à jour.

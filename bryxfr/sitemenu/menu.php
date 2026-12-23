@@ -45,7 +45,7 @@ class menu
 	/** Settings of the look, by name, with their value until they are saved */
 	const SETTINGS = array(
 		'bryxfr_sitemenu_dark'		=> 0,
-		'bryxfr_sitemenu_capitals'	=> 1,
+		'bryxfr_sitemenu_uppercase'	=> 0,
 		'bryxfr_sitemenu_name'		=> 0,
 	);
 

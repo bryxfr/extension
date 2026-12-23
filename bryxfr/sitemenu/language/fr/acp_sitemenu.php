@@ -102,8 +102,8 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SITEMENU_LOOK_EXPLAIN'		=> 'Présentation de la barre sur le forum. Les couleurs suivent l’Éditeur de thèmes du forum et le mode nuit.',
 	'ACP_BRYXFR_SITEMENU_DARK'				=> 'Barre sombre',
 	'ACP_BRYXFR_SITEMENU_DARK_EXPLAIN'		=> 'Le fond est presque noir, quel que soit le thème. Si cette option est désactivée, la barre prend la couleur des catégories du forum.',
-	'ACP_BRYXFR_SITEMENU_CAPITALS'			=> 'Libellés en capitales',
-	'ACP_BRYXFR_SITEMENU_CAPITALS_EXPLAIN'	=> 'Uniquement dans la barre : les libellés des sous-menus ne changent pas.',
+	'ACP_BRYXFR_SITEMENU_UPPERCASE'			=> 'Libellés en capitales',
+	'ACP_BRYXFR_SITEMENU_UPPERCASE_EXPLAIN'	=> 'Uniquement dans la barre : les libellés des sous-menus ne changent pas.',
 	'ACP_BRYXFR_SITEMENU_NAME'				=> 'Nom du forum au début de la barre',
 	'ACP_BRYXFR_SITEMENU_NAME_EXPLAIN'		=> 'Le nom mène à l’accueil du forum. Cette option est utile si votre en-tête ne montre pas le nom du forum.',
 ));
