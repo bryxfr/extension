@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.106] - 2026-12-23
+
+### Modifié
+- Site Menu 1.0.20 : les boutons et les icônes de la barre ont la même taille (issue #94).
+
+### Corrigé
+- Le fichier `VERSION`, vidé par erreur dans la version 0.0.105, contient de nouveau le numéro de version.
+
 ## [0.0.105] - 2026-12-23
 
 ### Ajouté
