@@ -374,12 +374,22 @@
 		inset-inline: 100% auto;
 	}
 
-	.bryxfr-sitemenu-sub .bryxfr-sitemenu-toggle .icon {
-		transform: rotate(-90deg);
+	/* The arrow points to the side where the list opens: it turns with the direction of the text, in the right zone and when
+	   the list has no room */
+	.rtl .bryxfr-sitemenu {
+		--bryxfr-sitemenu-direction: -1;
 	}
 
-	.rtl .bryxfr-sitemenu-sub .bryxfr-sitemenu-toggle .icon {
-		transform: rotate(90deg);
+	.bryxfr-sitemenu-actions {
+		--bryxfr-sitemenu-zone: -1;
+	}
+
+	.bryxfr-sitemenu-sub .bryxfr-sitemenu-flipped {
+		--bryxfr-sitemenu-side: -1;
+	}
+
+	.bryxfr-sitemenu-sub .bryxfr-sitemenu-toggle .icon {
+		transform: rotate(calc(-90deg * var(--bryxfr-sitemenu-direction, 1) * var(--bryxfr-sitemenu-zone, 1) * var(--bryxfr-sitemenu-side, 1)));
 	}
 }
 
@@ -418,7 +428,7 @@
 	}
 
 	.bryxfr-sitemenu .bryxfr-sitemenu-list.bryxfr-sitemenu-open,
-	.bryxfr-sitemenu .bryxfr-sitemenu-list:target {
+	.bryxfr-sitemenu:not(.bryxfr-sitemenu-ready) .bryxfr-sitemenu-list:target {
 		display: flex;
 	}
 
@@ -505,11 +515,11 @@
 	}
 
 	/* Unfolded without script: every sub-menu shows, their buttons are of no use */
-	.bryxfr-sitemenu .bryxfr-sitemenu-list:target .bryxfr-sitemenu-sub {
+	.bryxfr-sitemenu:not(.bryxfr-sitemenu-ready) .bryxfr-sitemenu-list:target .bryxfr-sitemenu-sub {
 		display: block;
 	}
 
-	.bryxfr-sitemenu .bryxfr-sitemenu-list:target a + .bryxfr-sitemenu-toggle {
+	.bryxfr-sitemenu:not(.bryxfr-sitemenu-ready) .bryxfr-sitemenu-list:target a + .bryxfr-sitemenu-toggle {
 		display: none;
 	}
 }

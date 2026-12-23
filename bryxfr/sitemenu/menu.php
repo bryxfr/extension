@@ -98,7 +98,7 @@ class menu
 					'id'			=> (int) $row['item_id'],
 					'parent_id'		=> (int) $row['parent_id'],
 					'order'			=> (int) $row['item_order'],
-					'label'			=> $row['item_label'],
+					'label'			=> utf8_decode_ncr($row['item_label']),
 					'url'			=> $row['item_url'],
 					'icon'			=> $icon,
 					'svg'			=> icons::svg($icon),
@@ -306,6 +306,12 @@ class menu
 	 */
 	public function save(array $data, $item_id = 0)
 	{
+		if (isset($data['item_label']))
+		{
+			// The tables of phpBB do not take emojis as they are: all() reads them back
+			$data['item_label'] = utf8_encode_ucr($data['item_label']);
+		}
+
 		if ($item_id)
 		{
 			$sql = 'UPDATE ' . $this->table . '
@@ -472,7 +478,7 @@ class menu
 	 */
 	public static function valid_url($url)
 	{
-		if ($url === '' || strlen($url) > 255 || preg_match('/[\x00-\x20\x7f\\\\]/', $url))
+		if ($url === '' || utf8_strlen($url) > 255 || preg_match('/[\x00-\x20\x7f\\\\]/', $url))
 		{
 			return false;
 		}
@@ -482,6 +488,7 @@ class menu
 			return !isset($url[1]) || $url[1] !== '/';
 		}
 
-		return (bool) preg_match('#^https?://[a-z0-9.-]+(?::[0-9]{1,5})?(?:[/?\#].*)?$#iD', $url);
+		// The name of a site may have accents, which browsers know how to read
+		return (bool) preg_match('#^https?://[a-z0-9.\x80-\xff-]+(?::[0-9]{1,5})?(?:[/?\#].*)?$#iD', $url);
 	}
 }

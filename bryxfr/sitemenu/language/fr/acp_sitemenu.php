@@ -91,7 +91,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SITEMENU_AUDIENCE_5'		=> 'Invités uniquement',
 	'ACP_BRYXFR_SITEMENU_AUDIENCE_PAGE'		=> 'Qui peut ouvrir la page',
 
-	'ACP_BRYXFR_SITEMENU_LABEL_INVALID'		=> 'Le libellé doit contenir entre 1 et %d caractères.',
+	'ACP_BRYXFR_SITEMENU_LABEL_INVALID'		=> 'Le libellé doit contenir entre 1 et %d caractères. Un émoji peut en prendre 9.',
 	'ACP_BRYXFR_SITEMENU_URL_INVALID'		=> 'L’adresse doit commencer par http://, https:// ou un seul /, ne pas contenir d’espace et ne pas dépasser 255 caractères. Pour un lien sans adresse, choisissez le type « Titre de sous-menu ».',
 	'ACP_BRYXFR_SITEMENU_PAGE_INVALID'		=> 'Choisissez une page du forum dans la liste.',
 	'ACP_BRYXFR_SITEMENU_SEPARATOR_INVALID'	=> 'Un séparateur doit être placé dans un sous-menu et ne peut pas avoir de sous-liens.',

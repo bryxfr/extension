@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.21
+
+Corrections (issue #99).
+
+- Un émoji dans le libellé ou l’adresse d’un lien est accepté, au lieu d’une erreur SQL qui faisait perdre la saisie.
+- Le nom du site d’un lien peut avoir des accents (`https://été.fr`).
+- Au clavier, un seul sous-menu est ouvert à la fois.
+- Sur petit écran, la liste se referme même si « Menu » a été touché avant la fin du chargement de la page.
+- À droite de la barre, la flèche d’un sous-menu de troisième niveau pointe du côté où il s’ouvre.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.20
 
 Les boutons et les icônes seules de la barre ont la même taille (issue #94). Il suffit de vider le cache après la mise à jour.

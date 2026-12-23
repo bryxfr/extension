@@ -356,8 +356,8 @@ class links_page
 		$errors = array();
 		$height = $item['id'] ? menu::height($items, $item['id']) : 0;
 
-		// phpBB names its own pages, and a separator may be a simple line
-		if (($item['label'] === '' && in_array($type, array('address', 'title'), true)) || utf8_strlen($item['label']) > self::LABEL_MAX)
+		// phpBB names its own pages, and a separator may be a simple line. An emoji takes the place of several characters.
+		if (($item['label'] === '' && in_array($type, array('address', 'title'), true)) || utf8_strlen(utf8_encode_ucr($item['label'])) > self::LABEL_MAX)
 		{
 			$errors[] = $this->language->lang('ACP_BRYXFR_SITEMENU_LABEL_INVALID', self::LABEL_MAX);
 		}
@@ -604,7 +604,12 @@ class links_page
 		switch ($type)
 		{
 			case 'address':
-				return trim(htmlspecialchars_decode($this->request->variable('item_url', '', true), ENT_COMPAT));
+				$url = trim(htmlspecialchars_decode($this->request->variable('item_url', '', true), ENT_COMPAT));
+
+				// Emojis, which the tables of phpBB do not take, are written as browsers send them
+				return preg_replace_callback('/[\xF0-\xF4].../', function ($match) {
+					return rawurlencode($match[0]);
+				}, $url);
 
 			case 'page':
 				return pages::PREFIX . $this->request->variable('item_page', '');
@@ -657,7 +662,7 @@ class links_page
 	 */
 	protected function saved($operation, $label = '')
 	{
-		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $operation, false, $label !== '' ? array(utf8_htmlspecialchars($label)) : array());
+		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $operation, false, $label !== '' ? array(utf8_encode_ucr(utf8_htmlspecialchars($label))) : array());
 
 		redirect($this->u_action . '&amp;saved=1');
 	}

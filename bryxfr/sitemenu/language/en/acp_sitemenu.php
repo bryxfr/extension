@@ -91,7 +91,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SITEMENU_AUDIENCE_5'		=> 'Guests only',
 	'ACP_BRYXFR_SITEMENU_AUDIENCE_PAGE'		=> 'Whoever can open the page',
 
-	'ACP_BRYXFR_SITEMENU_LABEL_INVALID'		=> 'The label must have between 1 and %d characters.',
+	'ACP_BRYXFR_SITEMENU_LABEL_INVALID'		=> 'The label must have between 1 and %d characters. An emoji can take 9 of them.',
 	'ACP_BRYXFR_SITEMENU_URL_INVALID'		=> 'The address must start with http://, https:// or a single /, contain no spaces and be 255 characters long at most. For a link without address, choose the type “Sub-menu title”.',
 	'ACP_BRYXFR_SITEMENU_PAGE_INVALID'		=> 'Choose a page of the board from the list.',
 	'ACP_BRYXFR_SITEMENU_SEPARATOR_INVALID'	=> 'A separator must be placed in a sub-menu and cannot have sub-links.',

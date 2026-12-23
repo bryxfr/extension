@@ -25,11 +25,11 @@ Prolonge l’en-tête du forum par une barre de navigation : pages du forum, esp
 ## Liens
 
 - **Type de lien** :
-  - **Adresse** : une adresse complète en `http://` ou `https://`, ou un chemin du site commençant par un seul `/`, sans espace et de 255 caractères au plus ; `javascript:` et `//` sont refusés ;
+  - **Adresse** : une adresse complète en `http://` ou `https://`, ou un chemin du site commençant par un seul `/`, sans espace et de 255 caractères au plus ; le nom du site peut avoir des accents ; `javascript:` et `//` sont refusés ;
   - **Page du forum** : accueil, FAQ, contact, conditions, confidentialité, recherches, membres, équipe, qui est en ligne, profil, messages privés, panneaux de contrôle, connexion, inscription et déconnexion. phpBB donne l’adresse et le libellé, dans la langue du visiteur, et le lien ne s’affiche que si le visiteur peut ouvrir la page : la connexion pour un invité, la déconnexion pour un membre, « PCM » pour un modérateur ;
   - **Titre de sous-menu** : sans adresse. Il ne s’affiche que si son sous-menu a un lien visible ;
   - **Séparateur** : une ligne dans un sous-menu, avec ou sans titre. Il disparaît quand il n’a plus rien à séparer.
-- **Libellé** : 64 caractères au plus, facultatif pour une page du forum et un séparateur. Il sert aussi d’infobulle et de nom accessible pour une icône seule.
+- **Libellé** : 64 caractères au plus (un émoji peut en prendre 9), facultatif pour une page du forum et un séparateur. Il sert aussi d’infobulle et de nom accessible pour une icône seule.
 - **Icône** : facultative, parmi les icônes gratuites de Font Awesome 7. Elle se choisit dans la liste (`solid/house`, `regular/star`, `brands/github`) ou se saisit par son nom (`house`), ses classes (`fa-solid fa-house`) ou le code copié de fontawesome.com, avec un aperçu. Les noms de Font Awesome 4 (`home`, `star-o`) sont convertis.
 - **Ouverture dans un nouvel onglet**.
 - **Emplacement** : dans la barre, à gauche ou à droite, ou dans un autre lien, dont il suit la zone. Dans la barre, le lien s’affiche en lien, bouton ou icône seule (ces deux-là ont la même hauteur) ; dans un sous-menu, il garde toujours son libellé.

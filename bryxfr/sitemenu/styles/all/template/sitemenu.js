@@ -10,6 +10,7 @@
 	var OPEN = 'bryxfr-sitemenu-open';
 	var CLOSED = 'bryxfr-sitemenu-closed';
 	var FLIPPED = 'bryxfr-sitemenu-flipped';
+	var READY = 'bryxfr-sitemenu-ready';
 
 	function each(list, callback) {
 		Array.prototype.forEach.call(list, callback);
@@ -56,8 +57,8 @@
 				return;
 			}
 
-			// The pointer goes before a sub-menu left open, or kept open by the focus
-			if (event.type === 'mouseenter' && !item.classList.contains(OPEN)) {
+			// The pointer and the focus go before a sub-menu left open
+			if (!item.classList.contains(OPEN)) {
 				closeOthers(item);
 			}
 
@@ -106,6 +107,13 @@
 				button.click();
 			}
 		});
+
+		// From now on this script alone opens and closes the list, even when the link was followed before
+		nav.classList.add(READY);
+
+		if (window.location.hash === '#' + list.id) {
+			setListOpen(true);
+		}
 
 		return setListOpen;
 	}
