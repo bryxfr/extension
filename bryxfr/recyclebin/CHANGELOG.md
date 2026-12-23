@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.12
+
+Corrections (issue #99).
+
+- **Forums** : un forum ou une catégorie supprimé dans l’administration est maintenant gardé, avec ses sous-forums, son contenu et les avertissements donnés pour ses messages. Cette partie ne fonctionnait pas : un forum supprimé avant cette version n’est pas dans la corbeille. Le contenu effacé quand un forum devient une catégorie ou un lien est gardé aussi.
+- **Restauration d’un message** : il revient dans son sujet, même déplacé, fusionné ou masqué depuis, avec ses pièces jointes, et suit les permissions du forum où se trouve le sujet. La page de confirmation indique le sujet et le forum où il ira.
+- **Restauration d’un sujet** : refusée avec une explication quand son forum est devenu une catégorie ou un lien. Les marques de rapport et de participation, la liste des modérateurs, les compteurs de messages et de fichiers sont justes ensuite. Une grande restauration n’est plus coupée par la limite de temps du serveur.
+- Les réactions de Member Toolkit et les versions de Post Toolkit reviennent avec les messages.
+- **Messages privés** : un message retiré de la boîte d’envoi garde son texte ; celui d’un dossier disparu revient dans la boîte de réception ; la copie d’un message envoyé à soi-même aussi. Leurs pièces jointes ne sont visibles que des fondateurs, et sont effacées avec le compte.
+- **Pièces jointes** : gardées aussi quand le dossier est en dehors du forum (`../files`) et avec « Supprimer toutes les pièces jointes » d’un membre. La place qu’elles occupent reste juste dans les statistiques.
+- Une erreur SQL pendant une restauration annule tout et l’affiche dans la page, au lieu de l’arrêter. Un contenu dont la table a perdu une colonne se restaure.
+- Plusieurs sujets supprimés en même temps portent tous leurs titres, une fusion ne laisse plus d’élément vide, et un sujet effacé par le délestage automatique ne porte plus le nom d’un visiteur.
+- Pour les autres extensions : événements `bryxfr.recyclebin.post_tables` et `bryxfr.recyclebin.restored`.
+- Migration `v1012_owners`, qui complète les pièces jointes privées déjà gardées. À faire après la mise à jour : vider le cache de phpBB, puis désactiver et réactiver l’extension. Rien n’est effacé.
+
 ## 1.0.11
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

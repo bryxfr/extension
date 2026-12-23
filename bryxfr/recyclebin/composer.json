@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Keeps permanently deleted content for a set time so that administrators can restore it from the ACP.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.11",
-    "time": "2026-12-22",
+    "version": "1.0.12",
+    "time": "2026-12-23",
     "license": "GPL-2.0-only",
     "authors": [
         {

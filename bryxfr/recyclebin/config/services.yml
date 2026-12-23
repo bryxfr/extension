@@ -13,7 +13,7 @@ services:
 
     bryxfr.recyclebin.listener:
         class: bryxfr\recyclebin\event\listener
-        arguments: ['@bryxfr.recyclebin.store', '@dbal.conn', '@auth', '@request', '@user', '@log', '%core.table_prefix%']
+        arguments: ['@bryxfr.recyclebin.store', '@dbal.conn', '@auth', '@request', '@user', '@log', '%core.table_prefix%', '@dispatcher']
         tags: [{ name: event.listener }]
 
     bryxfr.recyclebin.cron.purge:

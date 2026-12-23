@@ -64,16 +64,23 @@ class main_module
 		{
 			$item = $store->item($item_id);
 
-			if (!$item || (int) $item['item_state'] !== store::READY || ($item['item_type'] === 'pm' && !$founder))
+			if (!$item || (int) $item['item_state'] !== store::READY || (store::is_private($item) && !$founder))
 			{
 				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_NOT_FOUND') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 			$label = $this->label($item, $user);
+			/** @var \bryxfr\recyclebin\restorer $restorer */
+			$restorer = $phpbb_container->get('bryxfr.recyclebin.restorer');
 
 			if (!confirm_box(true))
 			{
-				confirm_box(false, $user->lang($action === 'restore' ? 'ACP_BRYXFR_RECYCLEBIN_RESTORE_CONFIRM' : 'ACP_BRYXFR_RECYCLEBIN_DELETE_CONFIRM', $label),
-					build_hidden_fields(array('item' => $item_id, 'action' => $action, 'start' => $start)));
+				$question = $user->lang($action === 'restore' ? 'ACP_BRYXFR_RECYCLEBIN_RESTORE_CONFIRM' : 'ACP_BRYXFR_RECYCLEBIN_DELETE_CONFIRM', $label);
+
+				foreach ($action === 'restore' ? $this->destinations($restorer, $item_id) : array() as $topic)
+				{
+					$question .= '<br />' . $user->lang('ACP_BRYXFR_RECYCLEBIN_RESTORE_MERGED', $topic['topic_title'], $topic['forum_name']);
+				}
+				confirm_box(false, $question, build_hidden_fields(array('item' => $item_id, 'action' => $action, 'start' => $start)));
 				redirect($this->u_action . '&amp;start=' . $start);
 			}
 
@@ -84,6 +91,10 @@ class main_module
 			{
 				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_BUSY') . $back, E_USER_WARNING);
 			}
+
+			// A large item takes longer than the usual time limit of PHP, and the recounts after a restore must not be cut.
+			@set_time_limit(0);
+			@ignore_user_abort(true);
 
 			if ($action === 'delete')
 			{
@@ -97,8 +108,6 @@ class main_module
 				}
 				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_DELETED') . $back);
 			}
-			/** @var \bryxfr\recyclebin\restorer $restorer */
-			$restorer = $phpbb_container->get('bryxfr.recyclebin.restorer');
 
 			try
 			{
@@ -132,7 +141,7 @@ class main_module
 
 			try
 			{
-				$phpbb_container->get('bryxfr.recyclebin.resync')->run($done, $done['size']);
+				$phpbb_container->get('bryxfr.recyclebin.resync')->run($done);
 			}
 			catch (\Throwable $error)
 			{
@@ -170,13 +179,13 @@ class main_module
 		foreach ($rows as $row)
 		{
 			$item = (int) $row['item_id'];
-			$owner = $owners[(int) $row['item_owner']] ?? '';
+			$owner = $owners[(int) $row['item_owner']] ?? (string) $row['item_username'];
 			$template->assign_block_vars('recyclebin_items', array(
 				'TYPE' => $user->lang('ACP_BRYXFR_RECYCLEBIN_TYPE_' . strtoupper(in_array($row['item_type'], self::TYPES, true) ? $row['item_type'] : 'post')),
-				'LABEL' => $row['item_type'] === 'pm' ? $user->lang('ACP_BRYXFR_RECYCLEBIN_PM_LABEL', $owner) : (string) $row['item_label'],
+				'LABEL' => store::is_private($row) ? $user->lang('ACP_BRYXFR_RECYCLEBIN_PM_LABEL', $owner) : (string) $row['item_label'],
 				'FORUM' => $forums[(int) $row['item_forum']] ?? '',
 				'COUNT' => (int) $row['item_count'],
-				'DELETED_BY' => (string) $row['item_username'],
+				'DELETED_BY' => (int) $row['item_user'] ? (string) $row['item_username'] : $user->lang('ACP_BRYXFR_RECYCLEBIN_PRUNED'),
 				'DATE' => $user->format_date((int) $row['item_time']),
 				'EXPIRES' => $user->format_date((int) $row['item_time'] + $days * 86400, '|d/m/Y|'),
 				'U_RESTORE' => $this->u_action . '&amp;action=restore&amp;item=' . $item . '&amp;start=' . $start,
@@ -195,13 +204,26 @@ class main_module
 	/** Label of an item for the confirmation and the log (private messages: owner only, without content). */
 	protected function label(array $item, \phpbb\user $user): string
 	{
-		if ($item['item_type'] === 'pm')
+		if (store::is_private($item))
 		{
 			return $user->lang('ACP_BRYXFR_RECYCLEBIN_PM_LABEL', '#' . (int) $item['item_owner']);
 		}
 
 		return $user->lang('ACP_BRYXFR_RECYCLEBIN_ITEM_LABEL', $user->lang('ACP_BRYXFR_RECYCLEBIN_TYPE_' . strtoupper(in_array($item['item_type'], self::TYPES, true) ? $item['item_type'] : 'post')),
 			$item['item_label']);
+	}
+
+	/** Topics where the item would go because its own was merged into another one; none when its data are unreadable. */
+	protected function destinations(\bryxfr\recyclebin\restorer $restorer, int $item): array
+	{
+		try
+		{
+			return $restorer->destinations($item);
+		}
+		catch (\RuntimeException $error)
+		{
+			return array();
+		}
 	}
 
 	/** Names of the rows $ids of $table (forums, members). */

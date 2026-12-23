@@ -16,8 +16,9 @@ if (!defined('IN_PHPBB'))
 }
 
 /**
- * Recounts after a restore (restorer::restore()): forum tree, topics and forums (phpBB sync), user post counts,
- * board statistics, attachments, private message folders, search index of the restored posts and caches.
+ * Recounts after a restore (restorer::restore()): forum tree and moderators, topics and forums (phpBB sync), topics
+ * where members posted, user post counts, board statistics, attachments, private message folders, search index of the
+ * restored posts and caches.
  */
 final class resync
 {
@@ -58,9 +59,8 @@ final class resync
 	 * Recounts after a restore.
 	 *
 	 * @param array $done Result of restorer::restore()
-	 * @param int   $size Size of the files put back
 	 */
-	public function run(array $done, int $size): void
+	public function run(array $done): void
 	{
 		if (!function_exists('sync'))
 		{
@@ -74,17 +74,20 @@ final class resync
 			$tree->regenerate_left_right_ids(1);
 			$this->cache->destroy('sql', $this->prefix . 'forums');
 			$this->auth->acl_clear_prefetch();
+			phpbb_cache_moderators($this->db, $this->cache, $this->auth);
 		}
 		$topics = array_values(array_unique(array_merge(array_column($done['topics'], 'topic_id'), array_column($done['posts'], 'topic_id'))));
 		$forums = array_values(array_unique(array_merge(array_column($done['forums'], 'forum_id'), array_column($done['topics'], 'forum_id'),
 			array_column($done['posts'], 'forum_id'))));
 
 		$this->counters($done);
-		$this->attachments($done['attachments'], $size);
+		$this->attachments($done['attachments'], $done['files'], $done['size']);
 
 		if ($topics)
 		{
-			sync('topic', 'topic_id', array_map('intval', $topics));
+			$topics = array_map('intval', $topics);
+			sync('topic', 'topic_id', $topics, false, true);
+			update_posted_info($topics);
 		}
 
 		if ($forums)
@@ -93,15 +96,33 @@ final class resync
 		}
 		$this->folders($done['privmsgs_to']);
 		$this->index($done['posts']);
+
+		if ($topics)
+		{
+			$topic_ids = $topics;
+
+			/**
+			 * Topics and posts put back, the counters of phpBB included
+			 *
+			 * @event bryxfr.recyclebin.restored
+			 * @var	array	topic_ids	Topics put back, or that got posts back
+			 * @since 1.0.12
+			 */
+			$vars = array('topic_ids');
+			extract($this->dispatcher->trigger_event('bryxfr.recyclebin.restored', compact($vars)));
+		}
 	}
 
-	/** User post counts and board statistics (approved posts and topics). */
+	/**
+	 * User post counts and board statistics (approved posts and topics). phpBB has kept counting the posts of the forums it
+	 * pruned.
+	 */
 	private function counters(array $done): void
 	{
 		$counts = array();
 		$posts = 0;
 
-		foreach ($done['posts'] as $row)
+		foreach ($done['recount'] ? $done['posts'] : array() as $row)
 		{
 			if ((int) $row['post_visibility'] !== ITEM_APPROVED)
 			{
@@ -135,8 +156,8 @@ final class resync
 		}
 	}
 
-	/** Restored attachments: post and topic flags, statistics. */
-	private function attachments(array $rows, int $size): void
+	/** Restored attachments: post and topic flags, statistics ($count files put back, of a total size $size). */
+	private function attachments(array $rows, int $count, int $size): void
 	{
 		if (!$rows)
 		{
@@ -165,10 +186,10 @@ final class resync
 				$this->db->sql_query('UPDATE ' . $this->prefix . $short . ' SET ' . $flag . ' = 1 WHERE ' . $this->db->sql_in_set($column, array_unique($ids)));
 			}
 		}
-		$this->config->increment('num_files', count($rows), false);
 
-		if ($size)
+		if ($count)
 		{
+			$this->config->increment('num_files', $count, false);
 			$this->config->increment('upload_dir_size', $size, false);
 		}
 	}
@@ -192,7 +213,10 @@ final class resync
 		}
 	}
 
-	/** Search index of the restored posts (board search backend); a failure does not cancel the restore. */
+	/**
+	 * Search index of the restored posts (board search backend), except in the forums left out of the index; a failure
+	 * does not cancel the restore.
+	 */
 	private function index(array $posts): void
 	{
 		$class = (string) ($this->config['search_type'] ?? '');
@@ -204,6 +228,17 @@ final class resync
 
 		try
 		{
+			$indexed = array();
+			$result = $this->db->sql_query('SELECT forum_id
+				FROM ' . $this->prefix . 'forums
+				WHERE enable_indexing = 1');
+
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$indexed[(int) $row['forum_id']] = true;
+			}
+			$this->db->sql_freeresult($result);
+
 			$error = false;
 			$search = new $class($error, $this->root_path, $this->php_ext, $this->auth, $this->config, $this->db, $this->user, $this->dispatcher);
 
@@ -214,6 +249,10 @@ final class resync
 
 			foreach ($posts as $row)
 			{
+				if (!isset($indexed[(int) $row['forum_id']]))
+				{
+					continue;
+				}
 				// Text and subject are passed by reference (fulltext_native::index()).
 				$text = (string) $row['post_text'];
 				$subject = (string) $row['post_subject'];

@@ -38,13 +38,16 @@ final class store
 	public const PENDING = 0;
 	public const READY = 1;
 	public const BUSY = 2;
+	/** Work tables of an item: a post left in each topic of the deleted posts; mark of the posts that phpBB pruned. */
+	public const REMAINING_POSTS = '_topics';
+	public const NOT_COUNTED = '_no_recount';
 	/** Rows read or written per batch. */
 	private const BATCH = 500;
 	/** Key of the copied phpBB tables that have one (batch order); other tables: all their columns. */
 	private const KEYS = array('forums' => array('forum_id'), 'forums_access' => array('forum_id', 'user_id', 'session_id'),
 		'topics' => array('topic_id'), 'posts' => array('post_id'), 'bookmarks' => array('topic_id', 'user_id'),
 		'topics_posted' => array('user_id', 'topic_id'), 'reports' => array('report_id'), 'privmsgs' => array('msg_id'));
-	/** Short name of a phpBB or extension table (without prefix), or of a work table (_names). */
+	/** Short name of a phpBB or extension table (without prefix), or of a work table (_names, _topics...). */
 	private const TABLE_PATTERN = '/\A_?[a-z][a-z0-9_]{0,62}\z/D';
 	/** Name of an attachment file (phpBB physical_filename, thumbnail thumb_<name>). */
 	private const FILE_PATTERN = '/\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}\z/D';
@@ -68,18 +71,14 @@ final class store
 	}
 
 	/**
-	 * Attachments folder of the board (upload_path), without trailing slash; empty when it is unknown or not safe.
+	 * Attachments folder of the board (upload_path), without trailing slash; empty when it is unknown. phpBB always starts
+	 * from the folder of the board, and accepts one outside it (../files).
 	 */
 	public function upload_dir(): string
 	{
 		$path = trim((string) ($this->config['upload_path'] ?? ''));
 
-		if ($path === '' || (strpos($path, '..') !== false))
-		{
-			return '';
-		}
-
-		return rtrim((strpos($path, '/') === 0) ? $path : $this->root_path . $path, '/');
+		return ($path === '') ? '' : rtrim($this->root_path . $path, '/');
 	}
 
 	public function table(string $short): string
@@ -264,7 +263,7 @@ final class store
 		}
 	}
 
-	/** Private message items of the members $user_ids (deleted accounts). */
+	/** Items of the private messages of the members $user_ids (deleted accounts). */
 	public function owned_by(array $user_ids): array
 	{
 		$user_ids = array_values(array_filter(array_map('intval', $user_ids)));
@@ -273,9 +272,8 @@ final class store
 		{
 			return array();
 		}
-		$result = $this->db->sql_query('SELECT item_id FROM ' . $this->table(self::ITEMS_TABLE) . "
-			WHERE item_type = 'pm'
-				AND " . $this->db->sql_in_set('item_owner', $user_ids));
+		$result = $this->db->sql_query('SELECT item_id FROM ' . $this->table(self::ITEMS_TABLE) . '
+			WHERE ' . $this->db->sql_in_set('item_owner', $user_ids));
 		$items = array();
 
 		while ($row = $this->db->sql_fetchrow($result))
@@ -308,7 +306,7 @@ final class store
 		}
 	}
 
-	/** Tables kept in the item. */
+	/** Tables of the board kept in the item (short names, without the work tables). */
 	public function tables(int $item): array
 	{
 		$result = $this->db->sql_query('SELECT DISTINCT row_table FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE item_id = ' . (int) $item);
@@ -316,7 +314,10 @@ final class store
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$tables[] = (string) $row['row_table'];
+			if (strpos((string) $row['row_table'], '_') !== 0)
+			{
+				$tables[] = (string) $row['row_table'];
+			}
 		}
 		$this->db->sql_freeresult($result);
 		sort($tables);
@@ -436,20 +437,22 @@ final class store
 
 	/**
 	 * Puts back the kept files of the item (never overwriting an existing file).
-	 * Returns array(total size put back, copied files, failed files). A file missing from the backup (already missing
-	 * at deletion time) is not a failure.
+	 * Returns array(number and total size of the files put back, copied files, failed files). The thumbnails are left out
+	 * of the number and of the size, as in phpBB's statistics. A file missing from the backup (already missing at
+	 * deletion time) is not a failure.
 	 */
 	public function restore_files(int $item, array $rows): array
 	{
 		$source = $this->files_dir($item);
 		$target = $this->upload_dir();
-		$size = 0;
+		$sizes = array_column($rows, 'filesize', 'physical_filename');
+		$count = $size = 0;
 		$copied = array();
 		$failed = array();
 
 		if ($target === '' || !is_dir($source))
 		{
-			return array(0, $copied, $failed);
+			return array($count, $size, $copied, $failed);
 		}
 
 		foreach ($this->file_names($rows) as $name)
@@ -462,7 +465,12 @@ final class store
 			if ($this->copy_file($source . '/' . $name, $target . '/' . $name))
 			{
 				$copied[] = $name;
-				$size += (int) filesize($target . '/' . $name);
+
+				if (isset($sizes[$name]))
+				{
+					$count++;
+					$size += (int) $sizes[$name];
+				}
 			}
 			else
 			{
@@ -470,7 +478,7 @@ final class store
 			}
 		}
 
-		return array($size, $copied, $failed);
+		return array($count, $size, $copied, $failed);
 	}
 
 	/** Removes from the attachments folder files put back by restore_files() (cancelled restore). */
@@ -545,13 +553,19 @@ final class store
 				AND item_state = ' . self::BUSY);
 	}
 
+	/** Item reserved for founders: private messages, or attachments of private messages (they have no forum). */
+	public static function is_private(array $item): bool
+	{
+		return $item['item_type'] === 'pm' || ($item['item_type'] === 'attachment' && !(int) $item['item_forum']);
+	}
+
 	/**
-	 * Listed items, newest first; $private: private messages included (founders only).
+	 * Listed items, newest first; $private: the items of is_private() included (founders only).
 	 * Returns array(rows, total).
 	 */
 	public function items(int $start, int $limit, bool $private): array
 	{
-		$where = 'item_state = ' . self::READY . ($private ? '' : " AND item_type <> 'pm'");
+		$where = 'item_state = ' . self::READY . ($private ? '' : " AND item_type <> 'pm' AND (item_type <> 'attachment' OR item_forum <> 0)");
 		$result = $this->db->sql_query('SELECT COUNT(item_id) AS total FROM ' . $this->table(self::ITEMS_TABLE) . ' WHERE ' . $where);
 		$total = (int) $this->db->sql_fetchfield('total');
 		$this->db->sql_freeresult($result);

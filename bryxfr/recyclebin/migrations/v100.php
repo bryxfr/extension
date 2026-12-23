@@ -180,7 +180,7 @@ class v100 extends \phpbb\db\migration\migration
 	}
 
 	/**
-	 * Folder of the kept files, <upload_path>/recyclebin, without trailing slash; empty when upload_path is not safe.
+	 * Folder of the kept files, <upload_path>/recyclebin, without trailing slash; empty when upload_path is unknown.
 	 *
 	 * @return string
 	 */
@@ -188,11 +188,6 @@ class v100 extends \phpbb\db\migration\migration
 	{
 		$path = trim((string) (isset($this->config['upload_path']) ? $this->config['upload_path'] : ''));
 
-		if ($path === '' || strpos($path, '..') !== false)
-		{
-			return '';
-		}
-
-		return rtrim((strpos($path, '/') === 0) ? $path : $this->phpbb_root_path . $path, '/') . '/recyclebin';
+		return ($path === '') ? '' : rtrim($this->phpbb_root_path . $path, '/') . '/recyclebin';
 	}
 }
