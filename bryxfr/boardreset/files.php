@@ -146,9 +146,11 @@ class files
 	{
 		$locked = array();
 
-		foreach (array_keys($this->get_summary()) as $folder)
+		foreach (array_keys(self::FOLDERS) as $folder)
 		{
-			if (!$this->is_inside($folder) || !is_writable($this->root_path . $folder))
+			$is_elsewhere = is_dir($this->root_path . $folder) && !$this->is_inside($folder);
+
+			if ($is_elsewhere || ($this->get_added($folder) && !is_writable($this->root_path . $folder)))
 			{
 				$locked[] = $folder;
 			}

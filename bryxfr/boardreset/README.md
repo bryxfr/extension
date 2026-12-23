@@ -49,7 +49,7 @@ Avec la case « Comptes des membres » :
 - **Droits** : tous redeviennent de simples membres, anciens administrateurs, modérateurs et autres fondateurs compris. Seul le fondateur qui lance la remise à zéro reste administrateur.
 - **Accès retirés** : un compte inactif le reste, les bannissements en cours (compte, adresse e-mail, adresse IP) sont maintenus. Les nouveaux inscrits et les comptes COPPA gardent leur groupe.
 - **Numéros** : chaque membre change de numéro, pour ne pas prendre celui d’un robot du nouveau phpBB. Les liens d’activation déjà envoyés ne marchent plus, une nouvelle demande suffit.
-- Les robots et l’invité ne sont pas copiés : ce sont ceux du nouveau phpBB.
+- Les robots et l’invité ne sont pas copiés : ce sont ceux du nouveau phpBB. Le compte de l’Assistant IA ne l’est pas non plus : son extension le crée de nouveau quand elle est activée.
 
 Sans la case, le forum repart avec le seul compte du fondateur, à la date de la remise à zéro.
 
@@ -68,13 +68,14 @@ Le dossier et la sauvegarde contiennent des données personnelles : les effacer 
 - Pendant la sauvegarde ou la construction : l’ancien forum est intact mais fermé. Revenir sur la page de l’ACP pour continuer ou annuler.
 - Après l’échange : le nouveau forum fonctionne déjà. Recharger la page de la remise à zéro la termine (pendant 24 heures). Si cette page est perdue, activer de nouveau l’extension et recommencer : les anciennes tables et les fichiers restants sont repris.
 - Désactiver l’extension annule une remise à zéro préparée et rouvre le forum.
+- L’annulation attend la fin de l’étape en cours. Si cette étape vient de mettre le nouveau forum en place, il est trop tard : la remise à zéro se poursuit dans sa propre page et la sauvegarde reste dans `store/`.
 
 ## Sécurité
 
 - Fondateurs seulement, avec `a_board` et `a_backup`, jeton de formulaire, phrase et mot de passe.
 - La remise à zéro est faite par `run.php`, hors de phpBB, puisqu’elle en remplace les tables. Cette page n’obéit qu’à une clé aléatoire donnée par l’ACP, valable 10 minutes pour commencer et pour ce seul dossier.
 - Le dossier de la remise à zéro a un nom imprévisible et refuse tout accès HTTP. Il ne contient aucun mot de passe ; la sauvegarde des tables contient, comme toute sauvegarde de phpBB, les mots de passe chiffrés.
-- Les liens symboliques ne sont jamais suivis. Un dossier qui se trouve sur un autre disque reste en place et est signalé.
+- Les liens symboliques ne sont jamais suivis. Si l’un des dossiers à nettoyer (`files/`, `images/…`, `store/`) est lui-même un lien vers un dossier hors du forum, la page le cite et la remise à zéro n’est pas proposée. Ce qui se trouve sur un autre disque reste en place et est signalé.
 
 ## Limites
 

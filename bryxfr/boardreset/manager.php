@@ -65,7 +65,39 @@ class manager
 	{
 		$name = (string) $this->config[self::JOB_CONFIG];
 
-		return $name !== '' && $this->job->open($name);
+		if ($name === '')
+		{
+			return false;
+		}
+
+		if ($this->job->open($name))
+		{
+			return true;
+		}
+
+		// Another request has just given up this reset. The settings read by this one, a closed board, are out of date:
+		// this change keeps them out of the cache.
+		$this->config->set(self::JOB_CONFIG, '');
+
+		return false;
+	}
+
+	/**
+	 * Keep the other requests from working on the reset until the end of this one.
+	 *
+	 * @return bool
+	 */
+	protected function lock()
+	{
+		if ($this->job->lock())
+		{
+			return true;
+		}
+
+		// Another request may have just given up the reset: this is then noticed here.
+		$this->open();
+
+		return false;
 	}
 
 	/**
@@ -166,10 +198,7 @@ class manager
 		{
 			$this->job->save(array('tables' => $names));
 			$this->backup->save_tables(0);
-			$this->job->save(array(
-				'board_disable'		=> (int) $this->config['board_disable'],
-				'board_disable_msg'	=> (string) $this->config['board_disable_msg'],
-			));
+			$this->job->save($this->get_closing());
 		}
 		catch (step_failed $error)
 		{
@@ -183,6 +212,21 @@ class manager
 	}
 
 	/**
+	 * Settings that close the board, as they are in the database: those of the cache may be out of date.
+	 *
+	 * @return array
+	 * @throws step_failed
+	 */
+	protected function get_closing()
+	{
+		$rows = $this->tables->fetch_rows('SELECT config_name, config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name IN ('board_disable', 'board_disable_msg')");
+
+		return array_column($rows, 'config_value', 'config_name');
+	}
+
+	/**
 	 * Save the next tables. An error is kept in the journal, to be shown next to the button that cancels the reset.
 	 *
 	 * @return void
@@ -190,7 +234,7 @@ class manager
 	 */
 	public function advance()
 	{
-		if (!$this->job->lock() || $this->job->get('state') !== job::BACKUP)
+		if (!$this->lock() || $this->job->get('state') !== job::BACKUP)
 		{
 			return;
 		}
@@ -213,18 +257,29 @@ class manager
 	/**
 	 * Give up the reset and open the board again, unless it was closed before. A finished backup stays in store/.
 	 *
-	 * @return void
+	 * @return bool		False when it is too late: the new board has just been put in place
 	 */
 	public function cancel()
 	{
 		if ($this->open())
 		{
+			// A step that is running ends first: it would make again what is erased here.
+			$this->job->lock(true);
+
+			// This step was the swap, or another request gave up the reset: the settings below are not to be changed.
+			if (!in_array($this->job->get('state'), job::CANCELLABLE, true))
+			{
+				return $this->job->get_name() === '';
+			}
+
 			$this->config->set('board_disable', (int) $this->job->get('board_disable', 0));
 			$this->config->set('board_disable_msg', (string) $this->job->get('board_disable_msg', ''));
 			$this->job->delete();
 			$this->tables->drop_temporary();
 		}
 		$this->config->set(self::JOB_CONFIG, '');
+
+		return true;
 	}
 
 	/**
@@ -249,7 +304,7 @@ class manager
 	 */
 	public function confirm($user_id, $language, $members)
 	{
-		if (!$this->job->lock())
+		if (!$this->lock())
 		{
 			throw new step_failed('BRYXFR_BOARDRESET_ERROR_LOCKED');
 		}

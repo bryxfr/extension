@@ -84,7 +84,11 @@ class main_module
 			else if ($this->request->is_set_post('cancel') && $open)
 			{
 				$this->check_form();
-				$this->manager->cancel();
+
+				if (!$this->manager->cancel())
+				{
+					trigger_error($this->language->lang('ACP_BRYXFR_BOARDRESET_TOO_LATE') . adm_back_link($this->u_action), E_USER_WARNING);
+				}
 				$phpbb_log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_BRYXFR_BOARDRESET_CANCEL');
 				trigger_error($this->language->lang('ACP_BRYXFR_BOARDRESET_CANCELLED') . adm_back_link($this->u_action));
 			}

@@ -61,6 +61,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_BOARDRESET_CREATED'			=> 'Créée le',
 	'ACP_BRYXFR_BOARDRESET_CANCEL'			=> 'Annuler et rouvrir le forum',
 	'ACP_BRYXFR_BOARDRESET_CANCELLED'		=> 'La remise à zéro a été annulée. Le forum est revenu à son état précédent. Si la sauvegarde était terminée, elle reste disponible dans Maintenance › Base de données › Restaurer.',
+	'ACP_BRYXFR_BOARDRESET_TOO_LATE'		=> 'Le nouveau forum était déjà en place : la remise à zéro n’a pas pu être annulée et se poursuit dans sa propre page. La sauvegarde de l’ancien forum reste dans store/.',
 
 	'ACP_BRYXFR_BOARDRESET_CONFIRM'				=> 'Remettre le forum à zéro',
 	'ACP_BRYXFR_BOARDRESET_CONFIRM_EXPLAIN'		=> 'Le forum repart de zéro, en anglais, sans aucun de ses messages. Le seul moyen de revenir en arrière est de restaurer la sauvegarde.',

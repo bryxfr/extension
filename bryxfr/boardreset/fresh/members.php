@@ -27,6 +27,9 @@ class members
 	/** Real accounts: USER_NORMAL, USER_INACTIVE and USER_FOUNDER, neither the guest nor the bots (USER_IGNORE). */
 	const ACCOUNTS = 'user_type IN (0, 1, 3) AND user_id <> 1';
 
+	/** Setting of AI Assistant holding the id of its account, which this extension creates again once enabled. */
+	const ASSISTANT = 'bryxfr_aiassistant_user_id';
+
 	/** USER_NORMAL, USER_INACTIVE and INACTIVE_MANUAL of phpBB, whose constants are not loaded here. */
 	const NORMAL = 0;
 	const INACTIVE = 1;
@@ -78,7 +81,7 @@ class members
 	 */
 	public function count()
 	{
-		return $this->count_accounts($this->prefix, $this->founder);
+		return $this->count_accounts($this->prefix, $this->get_left_out());
 	}
 
 	/**
@@ -129,7 +132,7 @@ class members
 		$accounts = $this->tables->fetch_rows('SELECT ' . implode(', ', array_merge(builder::ACCOUNT, self::COLUMNS, self::MEMBER_COLUMNS)) . "
 			FROM {$this->prefix}users
 			WHERE " . self::ACCOUNTS . "
-				AND user_id <> {$this->founder}
+				AND user_id NOT IN ({$this->get_left_out()})
 				AND user_id > $last
 			ORDER BY user_id
 			LIMIT " . self::BATCH);
@@ -332,18 +335,32 @@ class members
 	}
 
 	/**
-	 * Number of real accounts, one of them left out.
+	 * Ids of the former accounts that are not copied: the founder, kept apart, and the assistant.
+	 *
+	 * @return string	List for a query
+	 */
+	protected function get_left_out()
+	{
+		$row = $this->tables->fetch_row("SELECT config_value
+			FROM {$this->prefix}config
+			WHERE config_name = '" . self::ASSISTANT . "'");
+
+		return $this->founder . ', ' . ($row ? (int) $row['config_value'] : 0);
+	}
+
+	/**
+	 * Number of real accounts, some of them left out.
 	 *
 	 * @param string $prefix	Prefix of the tables
-	 * @param int	 $user_id	Account left out
+	 * @param string $left_out	Ids of the accounts left out
 	 * @return int
 	 */
-	protected function count_accounts($prefix, $user_id)
+	protected function count_accounts($prefix, $left_out)
 	{
 		$row = $this->tables->fetch_row("SELECT COUNT(*) AS total
 			FROM {$prefix}users
 			WHERE " . self::ACCOUNTS . '
-				AND user_id <> ' . (int) $user_id);
+				AND user_id NOT IN (' . $left_out . ')');
 
 		return (int) $row['total'];
 	}

@@ -251,6 +251,7 @@ class runner
 		$values = array(
 			'state'	=> job::SWAP,
 			'old'	=> $this->tables->get_old_names($this->job->get('tables')),
+			'fresh'	=> count($this->tables->get_fresh_tables()),
 		);
 
 		if ($this->job->get('members'))
@@ -331,12 +332,13 @@ class runner
 	{
 		if (!$this->is_swapped())
 		{
-			// Last check before the only step that changes the board: its tables are those of the backup.
+			// Last check before the only step that changes the board: its tables are those of the backup, and the new ones
+			// are all there.
 			$saved = $this->job->get('tables');
 			$tables = array_keys($this->tables->get_board_tables());
 			$backup = $this->job->store_path() . $this->job->get('backup');
 
-			if (array_diff($saved, $tables) || array_diff($tables, $saved) || !is_file($backup) || hash_file('sha256', $backup) !== $this->job->get('backup_sha256'))
+			if (array_diff($saved, $tables) || array_diff($tables, $saved) || count($this->tables->get_fresh_tables()) !== $this->job->get('fresh') || !is_file($backup) || hash_file('sha256', $backup) !== $this->job->get('backup_sha256'))
 			{
 				throw new step_failed('BRYXFR_BOARDRESET_ERROR_CHANGED');
 			}

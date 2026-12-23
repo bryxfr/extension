@@ -61,6 +61,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_BOARDRESET_CREATED'			=> 'Made on',
 	'ACP_BRYXFR_BOARDRESET_CANCEL'			=> 'Cancel and open the board again',
 	'ACP_BRYXFR_BOARDRESET_CANCELLED'		=> 'The reset is cancelled. The board is back as it was. If the backup was complete, it stays available in Maintenance › Database › Restore.',
+	'ACP_BRYXFR_BOARDRESET_TOO_LATE'		=> 'The new board was already in place: the reset could not be cancelled, and it goes on in its own page. The backup of the former board stays in store/.',
 
 	'ACP_BRYXFR_BOARDRESET_CONFIRM'				=> 'Reset the board',
 	'ACP_BRYXFR_BOARDRESET_CONFIRM_EXPLAIN'		=> 'The board starts again from scratch, in English, without any of its posts. The only way back is to restore the backup.',

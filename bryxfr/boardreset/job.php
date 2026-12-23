@@ -28,6 +28,9 @@ class job
 	const FINISH = 'finish';
 	const DONE = 'done';
 
+	/** States in which the board still has its own tables: the reset can be given up. */
+	const CANCELLABLE = array(self::BACKUP, self::READY, self::BUILD, self::MEMBERS, self::SWAP);
+
 	/** Name of a folder. */
 	const PATTERN = '/\Aboardreset_[0-9]{8}_[0-9]{6}_[0-9a-f]{16}\z/';
 
@@ -66,7 +69,8 @@ class job
 
 		if (!@mkdir($this->store . $name, 0755)
 			|| @file_put_contents($this->store . $name . '/.htaccess', self::HTACCESS) !== strlen(self::HTACCESS)
-			|| @file_put_contents($this->store . $name . '/index.htm', '') === false)
+			|| @file_put_contents($this->store . $name . '/index.htm', '') === false
+			|| @file_put_contents($this->store . $name . '/lock', '') === false)
 		{
 			throw new step_failed('BRYXFR_BOARDRESET_ERROR_WRITE', 'store/');
 		}
@@ -108,13 +112,15 @@ class job
 	/**
 	 * Keep other requests from working on the same reset until the end of this one.
 	 *
+	 * @param bool $wait	Whether to wait for the end of the step that is running
 	 * @return bool
 	 */
-	public function lock()
+	public function lock($wait = false)
 	{
-		$this->lock = @fopen($this->path('lock'), 'c');
+		// Made with the folder: a reset that is being given up does not get another one.
+		$this->lock = @fopen($this->path('lock'), 'r+');
 
-		if (!$this->lock || !flock($this->lock, LOCK_EX | LOCK_NB))
+		if (!$this->lock || !flock($this->lock, $wait ? LOCK_EX : LOCK_EX | LOCK_NB))
 		{
 			return false;
 		}
@@ -217,7 +223,7 @@ class job
 	 */
 	public function delete()
 	{
-		if ($this->name === '' || !in_array($this->get('state'), array(self::BACKUP, self::READY, self::BUILD, self::MEMBERS, self::SWAP), true))
+		if ($this->name === '' || !in_array($this->get('state'), self::CANCELLABLE, true))
 		{
 			return;
 		}

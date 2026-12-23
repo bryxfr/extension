@@ -21,8 +21,9 @@ class builder
 	/** Settings asked by phpBB's installer that depend on the server: they are kept from the former board. */
 	const SERVER_SETTINGS = array(
 		'board_contact', 'board_email', 'cookie_domain', 'cookie_path', 'cookie_secure', 'email_enable',
-		'force_server_vars', 'script_path', 'server_name', 'server_port', 'server_protocol', 'smtp_auth_method',
-		'smtp_delivery', 'smtp_host', 'smtp_password', 'smtp_port', 'smtp_username',
+		'email_force_sender', 'email_max_chunk_size', 'email_package_size', 'force_server_vars', 'script_path',
+		'server_name', 'server_port', 'server_protocol', 'smtp_allow_self_signed', 'smtp_auth_method', 'smtp_delivery',
+		'smtp_host', 'smtp_password', 'smtp_port', 'smtp_username', 'smtp_verify_peer', 'smtp_verify_peer_name',
 	);
 
 	/** Columns of the founder's account kept from the former board. */

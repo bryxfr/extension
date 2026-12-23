@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.0.10
+
+Corrections (issue #99).
+
+- Tous les paramètres d’envoi des e-mails sont conservés : il manquait la vérification du certificat du serveur SMTP, l’adresse d’expéditeur imposée et la taille des envois.
+- « Annuler » et la désactivation de l’extension attendent la fin de l’étape en cours, ne laissent plus de tables ni de dossier derrière elles, et rouvrent toujours le forum s’il était ouvert. Si le nouveau forum vient d’être mis en place, la page dit qu’il est trop tard.
+- Le nouveau forum n’est mis en place que si toutes ses tables sont là.
+- Un dossier de fichiers (`files/`, `images/…`) qui est un lien vers un autre emplacement est signalé avant de commencer.
+- Le compte d’AI Assistant n’est plus copié avec les membres : l’extension le crée de nouveau, sans « AI Assistant 2 ».
+- Page de confirmation : le texte de la case qui conserve les comptes des membres s’affiche en entier.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.9
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
