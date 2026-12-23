@@ -4,6 +4,19 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.112] - 2026-12-23
+
+### Corrigé
+- Recherche et correction des défauts des 13 extensions, analyse de sécurité comprise (issue #99). Le détail est dans le `CHANGELOG.md` de chacune.
+- Post Toolkit 1.1.20 : contenu masqué, historique, éditeur visuel, mentions, modèles et images.
+- Recycle Bin 1.0.12 : forums supprimés, messages déplacés ou fusionnés, messages privés et pièces jointes. Migration `v1012_owners`.
+- SEO Suite 1.0.15 : contenu réservé, redirections, liens vers un message, `robots.txt` et plan du site.
+- AI Assistant 1.0.4 : messages écrits pendant une réponse, données envoyées, onglet Textes et limites.
+- Theme Editor 1.0.29 : adresses lisibles, atelier et publications programmées.
+- Member Toolkit 1.0.9 : messages les plus appréciés, compteurs et notifications.
+- Home Panel 1.0.18 : actualités, activité et liens rapides.
+- Advertisements 1.0.16, Automatic Polls 1.0.29, Board Reset 1.0.10, Night Mode 1.0.17, Site Menu 1.0.21 et Whois 1.0.9 : corrections.
+
 ## [0.0.111] - 2026-12-23
 
 ### Ajouté
