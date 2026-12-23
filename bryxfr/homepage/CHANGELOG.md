@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.0.18
+
+Corrections (issue #99).
+
+- **Actualités** : « Messages récents » affiche le nombre d’éléments demandé, même quand un seul sujet est très actif, avec une requête plus légère. Un sujet supprimé, masqué ou renommé est retiré ou mis à jour aussitôt, au lieu de cinq minutes au plus.
+- **Activité** : les nouveaux messages et les nouveaux sujets restent justes après le déplacement, la copie ou la division d’un ancien sujet. Un membre qui a masqué sa présence n’est plus nommé aux autres à la fin de la période, ni après un allongement de la période.
+- **Liens rapides** : une ligne refusée reste dans le formulaire avec le message d’erreur. Un libellé peut contenir ✅ ou une lettre comme « Å ».
+- Les titres des blocs et les libellés des liens gardent leurs 100 caractères, même avec des guillemets ou un `&`.
+- Le titre du bloc Bienvenue suit la police du thème.
+- Avec SEO Suite, les titres des sujets listés ne coûtent plus une requête chacun.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.17
 
 - Quand l’extension AI Assistant (`bryxfr/aiassistant`) est activée, les textes Bienvenue et Présentation du panneau peuvent être retravaillés dans son onglet **Contenus** (issue #90). Sans elle, rien ne change.

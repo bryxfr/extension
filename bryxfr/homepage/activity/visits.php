@@ -113,23 +113,29 @@ class visits
 	}
 
 	/**
-	 * Members and bots seen since a time.
+	 * Members and bots seen since a time. The time of a visit is only written again after REFRESH seconds: members who
+	 * are known to have come since then keep their note a little longer, as it tells whether they were hidden.
 	 *
-	 * @param int $since
+	 * @param int	$since
+	 * @param array	$seen	Ids of the members whose last visit is in the period
 	 * @return array Keyed by user id: whether the visit was hidden
 	 */
-	public function members($since)
+	public function members($since, array $seen = array())
 	{
 		$members = array();
+		$seen = array_fill_keys($seen, true);
 
-		$sql = 'SELECT user_id, visit_hidden
+		$sql = 'SELECT user_id, visit_hidden, visit_time
 			FROM ' . $this->table . '
-			WHERE visit_time >= ' . (int) $since . '
+			WHERE visit_time >= ' . ((int) $since - self::REFRESH) . '
 				AND user_id > 0';
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$members[(int) $row['user_id']] = (bool) $row['visit_hidden'];
+			if ((int) $row['visit_time'] >= $since || isset($seen[(int) $row['user_id']]))
+			{
+				$members[(int) $row['user_id']] = (bool) $row['visit_hidden'];
+			}
 		}
 		$this->db->sql_freeresult($result);
 
@@ -222,7 +228,7 @@ class visits
 			if ($this->config->set_atomic(counter::CONFIG_PREFIX . 'salt_day', $current, $day, false))
 			{
 				$this->config->set(counter::CONFIG_PREFIX . 'salt', bin2hex(random_bytes(16)), false);
-				$this->prune($now - $period);
+				$this->prune($now - $period - self::REFRESH);
 			}
 		}
 

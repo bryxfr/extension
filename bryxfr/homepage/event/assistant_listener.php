@@ -75,6 +75,7 @@ class assistant_listener implements EventSubscriberInterface
 				'label'	=> $this->language->lang('BRYXFR_HOMEPAGE_' . strtoupper($name)),
 				'text'	=> html_entity_decode(generate_text_for_edit($block['text'], $block['uid'], $block['flags'])['text'], ENT_QUOTES, 'UTF-8'),
 				'limit'	=> self::LIMIT,
+				'auth'	=> 'a_board',
 			);
 		}
 

@@ -137,7 +137,7 @@ class main_module
 				'enabled'	=> $this->request->variable($name . '_enabled', 0) === 1,
 				'order'		=> max(1, min(99, $this->request->variable($name . '_order', 1))),
 			);
-			$settings[$name]['title'] = utf8_substr(trim($this->request->variable($name . '_title', '', true)), 0, 100);
+			$settings[$name]['title'] = truncate_string(trim($this->request->variable($name . '_title', '', true)), 100, 1000);
 		}
 
 		foreach (settings::TEXT_BLOCKS as $name)
@@ -159,7 +159,7 @@ class main_module
 		$settings['news']['forums'] = array_values(array_intersect($forums, array_keys($this->post_forums())));
 
 		$settings['links']['items'] = array();
-		$lines = preg_split('/\R/', $this->request->variable('links', '', true));
+		$lines = preg_split('/\R/u', $this->request->variable('links', '', true));
 		foreach ($lines as $number => $line)
 		{
 			if (trim($line) === '')
@@ -174,7 +174,7 @@ class main_module
 				continue;
 			}
 
-			$settings['links']['items'][] = array('label' => utf8_substr($parts[0], 0, 100), 'url' => $parts[1]);
+			$settings['links']['items'][] = array('label' => truncate_string($parts[0], 100, 1000), 'url' => $parts[1]);
 		}
 
 		if (count($settings['links']['items']) > settings::MAX_LINKS)
@@ -305,7 +305,7 @@ class main_module
 			'BRYXFR_HOMEPAGE_ENABLED'		=> $enabled,
 			'BRYXFR_HOMEPAGE_WELCOME_TEXT'	=> $welcome['text'],
 			'BRYXFR_HOMEPAGE_CONTEXT_TEXT'	=> $context['text'],
-			'BRYXFR_HOMEPAGE_LINKS'			=> implode("\n", $links),
+			'BRYXFR_HOMEPAGE_LINKS'			=> $errors ? $this->request->variable('links', '', true) : implode("\n", $links),
 			'BRYXFR_HOMEPAGE_NEWS_COUNT'	=> $settings['news']['count'],
 			'BRYXFR_HOMEPAGE_MAX_NEWS'		=> settings::MAX_NEWS,
 			'U_BRYXFR_HOMEPAGE_PREVIEW'		=> $helper->route('bryxfr_homepage_preview'),

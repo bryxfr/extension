@@ -47,6 +47,9 @@ class panel
 	/** @var view|null */
 	protected $activity;
 
+	/** @var \bryxfr\seosuite\urls\names|null */
+	protected $names;
+
 	/** @var string */
 	protected $root_path;
 
@@ -94,6 +97,18 @@ class panel
 	}
 
 	/**
+	 * Sets the titles of the readable addresses of SEO Suite, when that extension is enabled: the titles of the topics
+	 * listed here are given at once, instead of being read one by one for their links.
+	 *
+	 * @param \bryxfr\seosuite\urls\names $names
+	 * @return void
+	 */
+	public function set_names(\bryxfr\seosuite\urls\names $names)
+	{
+		$this->names = $names;
+	}
+
+	/**
 	 * Assigns the enabled blocks.
 	 *
 	 * @return void
@@ -138,6 +153,11 @@ class panel
 
 				case 'news':
 					$news = $this->news($settings['news']);
+
+					if ($this->names !== null)
+					{
+						$this->names->register_topics($news);
+					}
 				break;
 
 				case 'activity':
@@ -274,9 +294,10 @@ class panel
 	 * Items of the news block, from the chosen source:
 	 * - topics: newest topics, by creation date, with their author;
 	 * - active: topics with the latest replies, by date of the last post, with its author;
-	 * - posts: latest posts, one per topic, linked to the post itself.
+	 * - posts: latest posts, one per topic, that is to say the last post of the same topics.
 	 *
-	 * Only approved content is listed. The list is kept a few minutes in the cache for each set of readable forums.
+	 * Only approved content is listed. The choice of the topics is kept a few minutes in the cache for each set of
+	 * readable forums; the topics themselves are read each time, as one may have been hidden, moved or renamed since.
 	 *
 	 * @param array $news Settings of the block
 	 * @return array Rows: topic_id, post_id (0 for a topic), forum_id, forum_name, topic_title, time, poster_*
@@ -294,13 +315,19 @@ class panel
 
 		$forum_ids = array_keys($forums);
 		sort($forum_ids);
-		$key = '_bryxfr_homepage_news_' . hash('sha256', implode(',', $forum_ids) . '|' . $source . '|' . $count);
-		$rows = $this->cache->get($key);
+		$key = '_bryxfr_homepage_news_ids_' . hash('sha256', implode(',', $forum_ids) . '|' . $source . '|' . $count);
+		$topic_ids = $this->cache->get($key);
 
-		if ($rows === false)
+		if ($topic_ids === array())
 		{
-			$rows = ($source === 'posts') ? $this->latest_posts($forum_ids, $count) : $this->latest_topics($forum_ids, $count, $source === 'active');
-			$this->cache->put($key, $rows, self::NEWS_TTL);
+			return array();
+		}
+
+		$rows = $this->latest_topics($forum_ids, $count, $source !== 'topics', $topic_ids ?: array());
+
+		if ($topic_ids === false)
+		{
+			$this->cache->put($key, array_map('intval', array_column($rows, 'topic_id')), self::NEWS_TTL);
 		}
 
 		foreach ($rows as &$row)
@@ -318,9 +345,10 @@ class panel
 	 * @param array	$forum_ids
 	 * @param int	$count
 	 * @param bool	$active		Sorted by last post instead of creation
+	 * @param array	$topic_ids	Topics already chosen, empty for all the topics
 	 * @return array
 	 */
-	protected function latest_topics(array $forum_ids, $count, $active)
+	protected function latest_topics(array $forum_ids, $count, $active, array $topic_ids)
 	{
 		$prefix = $active ? 'topic_last_' : 'topic_first_';
 		$sql = 'SELECT topic_id, forum_id, topic_title, ' . ($active ? 'topic_last_post_time' : 'topic_time') . ' AS time,
@@ -328,6 +356,7 @@ class panel
 				' . $prefix . 'poster_colour AS poster_colour' . ($active ? ', topic_last_post_id AS post_id' : '') . '
 			FROM ' . TOPICS_TABLE . '
 			WHERE ' . $this->db->sql_in_set('forum_id', $forum_ids) . '
+				' . ($topic_ids ? 'AND ' . $this->db->sql_in_set('topic_id', $topic_ids) : '') . '
 				AND topic_visibility = ' . ITEM_APPROVED . '
 				AND topic_status <> ' . ITEM_MOVED . '
 			ORDER BY ' . ($active ? 'topic_last_post_time' : 'topic_time') . ' DESC, topic_id DESC';
@@ -342,48 +371,5 @@ class panel
 		$this->db->sql_freeresult($result);
 
 		return $rows;
-	}
-
-	/**
-	 * Latest posts, one per topic: the topics with the latest posts are read first, then their latest approved post.
-	 *
-	 * @param array	$forum_ids
-	 * @param int	$count
-	 * @return array
-	 */
-	protected function latest_posts(array $forum_ids, $count)
-	{
-		$sql = 'SELECT p.post_id, p.topic_id, p.forum_id, p.post_time AS time, p.poster_id, t.topic_title,
-				u.username AS poster_name, u.user_colour AS poster_colour, p.post_username
-			FROM ' . POSTS_TABLE . ' p
-			JOIN ' . TOPICS_TABLE . ' t ON t.topic_id = p.topic_id
-			JOIN ' . USERS_TABLE . ' u ON u.user_id = p.poster_id
-			WHERE ' . $this->db->sql_in_set('p.forum_id', $forum_ids) . '
-				AND p.post_visibility = ' . ITEM_APPROVED . '
-				AND t.topic_visibility = ' . ITEM_APPROVED . '
-			ORDER BY p.post_time DESC, p.post_id DESC';
-
-		// Several posts of the same topic may come first: a few more rows are read than shown.
-		$result = $this->db->sql_query_limit($sql, $count * 5);
-		$rows = array();
-
-		while (($row = $this->db->sql_fetchrow($result)) && count($rows) < $count)
-		{
-			if (isset($rows[(int) $row['topic_id']]))
-			{
-				continue;
-			}
-
-			// Guests keep the name they posted with.
-			if ((int) $row['poster_id'] === ANONYMOUS && $row['post_username'] !== '')
-			{
-				$row['poster_name'] = $row['post_username'];
-			}
-			unset($row['post_username']);
-			$rows[(int) $row['topic_id']] = $row;
-		}
-		$this->db->sql_freeresult($result);
-
-		return array_values($rows);
 	}
 }

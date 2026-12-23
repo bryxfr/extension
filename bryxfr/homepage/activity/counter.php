@@ -15,9 +15,8 @@ use bryxfr\homepage\settings;
 /**
  * Activity of the board over the configured period, refreshed by a cron task and kept in the cache.
  *
- * Posts, topics and members are counted from an id marker found on the primary key, so that no query scans
- * a whole table. A marker is the first id created at or after a given time: ids grow with time on a board, which
- * is what the search relies on.
+ * Posts and topics are counted by date, among the topics whose last post is in the period: phpBB keeps them in an
+ * index. Their ids cannot stand for their dates, as a topic moved, copied or split takes a new id with its old date.
  *
  * Each refresh notes its total in a history, the highest per hour and per period length. The record of a period
  * length is the highest total of the last six weeks: going back to a period used before finds its record again.
@@ -35,7 +34,7 @@ class counter
 	public const TTL_MAX = 3600;
 
 	/** Format of the cached activity: an entry kept in another format is built again. */
-	public const DATA_FORMAT = 3;
+	public const DATA_FORMAT = 4;
 
 	/** Time kept in the history of the totals, in seconds (six weeks). */
 	public const HISTORY_KEEP = 3628800;
@@ -134,8 +133,8 @@ class counter
 	/**
 	 * Activity of the period, from the cache. It is only built here when the cron task has not done it yet.
 	 *
-	 * @return array users (id, name, colour, hidden, bot), guests, posts, topics, members, record (count, time),
-	 *               period and time
+	 * @return array users (id, name, colour, hidden, unsure, bot), guests, posts, topics, members, record (count,
+	 *               time), period and time
 	 */
 	public function get()
 	{
@@ -220,10 +219,7 @@ class counter
 			'time'		=> $now,
 		);
 
-		foreach ($this->counted_tables() as $name => $table)
-		{
-			$data[$name] = $this->count_since($table, $this->first_id_since($table, $since));
-		}
+		$data += $this->new_content($since);
 
 		$this->remember(count($data['users']) + $data['guests'], $period, $now);
 		$data['record'] = $this->best($period, $now);
@@ -236,8 +232,8 @@ class counter
 	 * open.
 	 *
 	 * @param int $since
-	 * @return array Keyed by user id: id, name, clean name, colour, whether the member is hidden and whether it is
-	 *               a bot; members first, then bots, each sorted by name
+	 * @return array Keyed by user id: id, name, clean name, colour, whether the member is hidden, whether this is not
+	 *               known and whether it is a bot; members first, then bots, each sorted by name
 	 */
 	protected function active_users($since)
 	{
@@ -252,12 +248,12 @@ class counter
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$rows[(int) $row['user_id']] = $row;
-			$shown[(int) $row['user_id']] = true;
+			$shown[(int) $row['user_id']] = null;
 		}
 		$this->db->sql_freeresult($result);
 
-		// A noted visit tells whether the member was hidden, which the last visit does not.
-		foreach ($this->visits->members($since) as $user_id => $hidden)
+		// The last visit does not tell whether the member was hidden, as before the block is enabled: a noted visit does.
+		foreach ($this->visits->members($since, array_keys($rows)) as $user_id => $hidden)
 		{
 			$shown[$user_id] = !$hidden;
 		}
@@ -309,96 +305,62 @@ class counter
 	/**
 	 * Entry of an active member or bot. A bot is never hidden.
 	 *
-	 * @param array	$row			User row
-	 * @param bool	$session_shown	Whether the session of the member is shown in Who is online
+	 * @param array		$row			User row
+	 * @param bool|null	$session_shown	Whether the session of the member is shown in Who is online, null when not known
 	 * @return array
 	 */
 	protected function user_entry(array $row, $session_shown)
 	{
 		$bot = (int) $row['user_type'] === USER_IGNORE;
+		$hidden = !$bot && (!$row['user_allow_viewonline'] || $session_shown === false);
 
 		return array(
 			'id'		=> (int) $row['user_id'],
 			'name'		=> $row['username'],
 			'clean'		=> $row['username_clean'],
 			'colour'	=> $row['user_colour'],
-			'hidden'	=> !$bot && (!$row['user_allow_viewonline'] || !$session_shown),
+			'hidden'	=> $hidden,
+			'unsure'	=> !$bot && !$hidden && $session_shown === null,
 			'bot'		=> $bot,
 		);
 	}
 
 	/**
-	 * Tables counted for the period: id column, time column and the condition of a counted row.
+	 * Posts, topics and members created since a time.
 	 *
-	 * @return array
+	 * @param int $since
+	 * @return array Number of posts, topics and members
 	 */
-	protected function counted_tables()
+	protected function new_content($since)
 	{
 		return array(
-			'posts'		=> array(POSTS_TABLE, 'post_id', 'post_time', 'post_visibility = ' . ITEM_APPROVED),
-			'topics'	=> array(TOPICS_TABLE, 'topic_id', 'topic_time', 'topic_visibility = ' . ITEM_APPROVED . ' AND topic_moved_id = 0'),
-			'members'	=> array(USERS_TABLE, 'user_id', 'user_regdate', $this->db->sql_in_set('user_type', array(USER_NORMAL, USER_FOUNDER))),
+			'posts'		=> $this->total('SELECT COUNT(p.post_id) AS total
+				FROM ' . TOPICS_TABLE . ' t, ' . POSTS_TABLE . ' p
+				WHERE t.topic_last_post_time >= ' . (int) $since . '
+					AND p.topic_id = t.topic_id
+					AND p.post_time >= ' . (int) $since . '
+					AND p.post_visibility = ' . ITEM_APPROVED),
+			'topics'	=> $this->total('SELECT COUNT(topic_id) AS total
+				FROM ' . TOPICS_TABLE . '
+				WHERE topic_last_post_time >= ' . (int) $since . '
+					AND topic_time >= ' . (int) $since . '
+					AND topic_visibility = ' . ITEM_APPROVED . '
+					AND topic_moved_id = 0'),
+			'members'	=> $this->total('SELECT COUNT(user_id) AS total
+				FROM ' . USERS_TABLE . '
+				WHERE user_regdate >= ' . (int) $since . '
+					AND ' . $this->db->sql_in_set('user_type', array(USER_NORMAL, USER_FOUNDER))),
 		);
 	}
 
 	/**
-	 * First id of a table created at or after a time, found by a binary search on the primary key.
+	 * Result of a query that counts rows.
 	 *
-	 * @param array	$table	Table, id column, time column and condition
-	 * @param int	$time
-	 * @return int Id, or the next id after the last row when no row is that recent
-	 */
-	protected function first_id_since(array $table, $time)
-	{
-		list($name, $id_column, $time_column) = $table;
-
-		$sql = 'SELECT MAX(' . $id_column . ') AS last_id
-			FROM ' . $name;
-		$result = $this->db->sql_query($sql);
-		$high = (int) $this->db->sql_fetchfield('last_id') + 1;
-		$this->db->sql_freeresult($result);
-
-		$low = 0;
-		while ($low < $high)
-		{
-			$middle = (int) (($low + $high) / 2);
-
-			$sql = 'SELECT ' . $id_column . ' AS id, ' . $time_column . ' AS created
-				FROM ' . $name . '
-				WHERE ' . $id_column . ' >= ' . $middle . '
-				ORDER BY ' . $id_column . ' ASC';
-			$result = $this->db->sql_query_limit($sql, 1);
-			$row = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
-
-			if (!$row || (int) $row['created'] >= $time)
-			{
-				$high = $middle;
-			}
-			else
-			{
-				$low = (int) $row['id'] + 1;
-			}
-		}
-
-		return $low;
-	}
-
-	/**
-	 * Counted rows of a table from an id.
-	 *
-	 * @param array	$table	Table, id column, time column and condition
-	 * @param int	$from	First id
+	 * @param string $sql Query with a "total" column
 	 * @return int
 	 */
-	protected function count_since(array $table, $from)
+	protected function total($sql)
 	{
-		list($name, $id_column, , $condition) = $table;
-
-		$sql = 'SELECT COUNT(' . $id_column . ') AS total
-			FROM ' . $name . '
-			WHERE ' . $id_column . ' >= ' . (int) $from . '
-				AND ' . $condition;
 		$result = $this->db->sql_query($sql);
 		$total = (int) $this->db->sql_fetchfield('total');
 		$this->db->sql_freeresult($result);

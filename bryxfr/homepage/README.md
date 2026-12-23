@@ -18,7 +18,7 @@ Affiche un panneau d’accueil au-dessus des forums de l’index, avec des blocs
 
 - **Bienvenue** : bannière pleine largeur avec un titre et un texte facultatif (BBCode, émoticônes et liens).
 - **Liens rapides** : barre de boutons pleine largeur, jusqu’à 20 liens, un par ligne sous la forme `libellé | adresse`. L’adresse commence par `https://` ou `http://`, par `/` (adresse du site) ou par `./` (page du forum) ; toute autre forme est refusée.
-- **Actualités** : de 1 à 50 éléments, au choix **nouveaux sujets**, **sujets actifs** (réponses les plus récentes, lien vers le dernier message) ou **messages récents** (un par sujet, lien vers le message), avec le forum, l’auteur et la date. On peut limiter le bloc à certains forums. Seuls les forums que le visiteur peut lire sont pris, avec les mêmes exclusions que les flux du forum (forums protégés par un mot de passe et forums exclus des flux). La liste est gardée cinq minutes en cache pour chaque ensemble de forums lisibles.
+- **Actualités** : de 1 à 50 éléments, au choix **nouveaux sujets**, **sujets actifs** (réponses les plus récentes, lien vers le dernier message) ou **messages récents** (un par sujet, lien vers le message), avec le forum, l’auteur et la date. On peut limiter le bloc à certains forums. Seuls les forums que le visiteur peut lire sont pris, avec les mêmes exclusions que les flux du forum (forums protégés par un mot de passe et forums exclus des flux). Le choix des sujets est gardé cinq minutes en cache pour chaque ensemble de forums lisibles ; un sujet masqué, déplacé ou renommé entre-temps est retiré ou mis à jour aussitôt.
 - **Présentation** : second texte avec BBCode, par exemple pour les règles ou les événements.
 
 `{SITENAME}` est remplacé par le nom du forum dans les titres et les textes.
@@ -37,12 +37,12 @@ Ce bloc reprend l’extension Activity Overview (`bryxfr/activity24hours`). Il e
 - **Période** : 24 heures par défaut, réglable en heures, jours ou semaines, 31 jours au plus.
 - **Permission** : seuls les utilisateurs qui **peuvent voir l’aperçu de l’activité** (`u_bryxfr_activity24hours_view`, onglet Divers) voient le bloc. Elle est accordée à l’installation aux rôles « Fonctionnalités standards » et « Toutes les fonctionnalités » et aux utilisateurs inscrits, pas aux invités.
 - **Membres et robots** : leur dernière visite, une visite enregistrée ou une session encore ouverte tombe dans la période. Au-delà de 200 noms, les suivants sont comptés (« et N autres »).
-- **Membres invisibles** : comptés pour tous ; leur nom, en italique, n’est affiché qu’à ceux qui peuvent voir les utilisateurs invisibles (`u_viewonline`) et à eux-mêmes.
+- **Membres invisibles** : comptés pour tous ; leur nom, en italique, n’est affiché qu’à ceux qui peuvent voir les utilisateurs invisibles (`u_viewonline`) et à eux-mêmes. Quand rien n’indique si un membre était invisible, parce que sa visite est antérieure à l’activation du bloc ou à l’allongement de la période, il est compté parmi les inscrits, mais son nom n’est affiché qu’à ces mêmes personnes.
 - **Invités** : connus par une clé anonyme de 8 caractères tirée de leur adresse et de leur navigateur avec un sel changé chaque jour. Ni l’adresse ni le navigateur ne sont enregistrés. Un invité revenu un autre jour, ou qui change d’adresse ou de navigateur, compte une fois de plus.
 - **Visites** : une ligne par visiteur, réécrite au plus toutes les 15 minutes, seulement quand le bloc est activé. Celles qui sont plus anciennes que la période sont retirées une fois par jour.
 - **Record** : plus grand total des six dernières semaines, propre à chaque durée de période.
 
-Les chiffres sont recalculés par la tâche planifiée `bryxfr.homepage.cron.task.activity`, toutes les 5 minutes pour un jour et au plus toutes les heures pour une longue période. L’index ne les calcule que s’ils manquent. Le comptage suppose que les identifiants croissent avec la date : après une importation d’anciens messages, il peut être approximatif pendant une période.
+Les chiffres sont recalculés par la tâche planifiée `bryxfr.homepage.cron.task.activity`, toutes les 5 minutes pour un jour et au plus toutes les heures pour une longue période. L’index ne les calcule que s’ils manquent. Les messages et les sujets sont comptés d’après leur date : copier, déplacer ou diviser un ancien sujet ne change pas les chiffres.
 
 ### Reprise d’Activity Overview
 

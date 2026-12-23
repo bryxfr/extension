@@ -24,6 +24,7 @@ services:
             - '%core.php_ext%'
         calls:
             - [set_activity, ['@bryxfr.homepage.activity.view']]
+            - [set_names, ['@?bryxfr.seosuite.urls.names']]
 
     bryxfr.homepage.activity.visits:
         class: bryxfr\homepage\activity\visits

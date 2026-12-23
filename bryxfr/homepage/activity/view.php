@@ -104,7 +104,8 @@ class view
 		{
 			$counts[$user['bot'] ? 'bots' : ($user['hidden'] ? 'hidden' : 'registered')]++;
 
-			if ($user['hidden'] && !$see_hidden && $user['id'] !== (int) $this->user->data['user_id'])
+			// A member who was hidden, or may have been, is only named to those who see the hidden members
+			if (($user['hidden'] || $user['unsure']) && !$see_hidden && $user['id'] !== (int) $this->user->data['user_id'])
 			{
 				continue;
 			}
