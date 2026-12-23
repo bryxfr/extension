@@ -25,7 +25,7 @@ abstract class base
 	/** @var string Key of the forms of the editor */
 	const FORM_KEY = 'bryxfr_theme';
 
-	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes and their periods, then the pages of a theme */
+	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes and their periods, then the pages of a theme, "colours" being the workshop */
 	const TABS = array(
 		'themes'		=> 'fa-list-ul',
 		'schedule'		=> 'fa-calendar',
@@ -413,6 +413,7 @@ abstract class base
 		foreach ($pages as $key => $url)
 		{
 			$this->template->assign_block_vars('bryxfr_theme_preview', array(
+				'KEY'	=> $key,
 				'LABEL'	=> $this->language->lang('ACP_BRYXFR_THEME_PREVIEW_' . strtoupper($key)),
 				'URL'	=> $url,
 			));

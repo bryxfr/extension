@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.23
+
+Première étape de la nouvelle interface, choisie par Bryx (issue #97) : l’**atelier** prend la place de l’onglet « Couleurs ».
+
+- **Le forum à côté de ses paramètres**, en pleine fenêtre : chaque changement se voit aussitôt, en largeur d’ordinateur, de tablette ou de téléphone, et l’on navigue dans l’aperçu comme sur le forum.
+- **Un seul brouillon, enregistré tout seul** : plus de bouton « Enregistrer ». Annuler et rétablir, au clavier aussi.
+- **Un seul bouton « Publier »**, avec la liste des modifications en attente, images et code compris ; chacune peut être annulée. Une erreur dans un template bloque toute la publication.
+- **Deux couleurs suffisent** : toutes les autres suivent la couleur principale et la couleur d’accent, sauf celles choisies à la main, qui peuvent redevenir automatiques.
+- **Nouveaux paramètres** : largeur du forum, coins arrondis des blocs, des boutons et des avatars, espace du titre, espace entre les lignes des listes.
+- Les thèmes existants, leurs brouillons et les fichiers exportés gardent exactement leurs couleurs.
+- Deux administrateurs ne peuvent pas écraser le travail l’un de l’autre. Après une coupure de la connexion ou la fin de la session, les changements en cours sont repris.
+- Retiré : l’onglet « Couleurs » et sa palette rapide, que l’atelier remplace. Les onglets Images, CSS, JavaScript et Templates ne changent pas.
+- Pour les développeurs : l’événement `bryxfr.theme.settings_css` reçoit toutes les couleurs du thème, y compris celles qui sont calculées.
+- À faire après la mise à jour : vider le cache de phpBB. D’ici là, l’onglet « Atelier » affiche une erreur ; le reste fonctionne. Il n’est pas nécessaire de publier de nouveau les thèmes.
+
 ## 1.0.22
 
 - **Le thème s’applique à toutes les pages** du forum (issue #98) :

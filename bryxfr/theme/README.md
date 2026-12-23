@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, 24 modèles de couleurs, palette calculée à partir de deux couleurs avec contrôle du contraste, polices, tailles du texte, remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Chaque partie d’un thème a son propre brouillon, essayé dans un aperçu en direct avant d’être publié. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
 
 ## Prérequis
 
@@ -17,7 +17,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - La liste montre chaque thème, celui qui est actif, les brouillons en attente et la date de la dernière publication.
 - **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, supprimer. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
-- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), **Programmation**, puis les cinq onglets d’un thème, **Couleurs**, **Images**, **CSS**, **JavaScript** et **Templates**.
+- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), **Programmation**, puis les cinq onglets d’un thème, **Atelier**, **Images**, **CSS**, **JavaScript** et **Templates**. L’atelier s’ouvre en pleine fenêtre ; « Mes thèmes » ramène à la liste.
 
 ## Programmation
 
@@ -41,20 +41,51 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 - 20 Mio au plus, ou moins si PHP limite davantage les envois (`upload_max_filesize`, `post_max_size`) ; la page indique la limite.
 - N’importer que des fichiers de confiance : le CSS, le JavaScript et les templates s’exécutent sur le forum.
 
-## Brouillons par ressource
+## Atelier
 
-- Les réglages de l’onglet Couleurs, la liste des images, chaque feuille de style, chaque script et chaque template ont **leur propre brouillon** : on peut publier une feuille de style sans publier les couleurs en cours d’essai.
-- Pour chacun : **enregistrer le brouillon**, **publier**, **abandonner le brouillon**, **revenir à prosilver** (ou à l’original). Les listes proposent aussi de publier ou d’abandonner tous les brouillons d’un coup.
-- Si un autre administrateur a enregistré la même ressource entre-temps, l’enregistrement est refusé avec un message, au lieu d’écraser son travail.
-- **Aperçu en direct** sous chaque formulaire : de vraies pages du forum (index, premier forum, dernier sujet) avec les brouillons du thème et les changements du formulaire appliqués pendant la saisie. Seul l’administrateur qui le regarde voit l’aperçu (paramètre `bryxfr_theme_preview`, permission `a_bryxfr_theme` et session d’administration requises) ; il peut aussi s’ouvrir dans un nouvel onglet, avec un bandeau et un lien de retour à l’éditeur.
+Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit aussitôt et s’enregistre tout seul dans le brouillon ; les visiteurs ne voient rien avant la publication.
 
-## Couleurs
+- **Aperçu** : les vraies pages du forum, où l’on navigue en suivant les liens, en largeur d’ordinateur, de tablette ou de téléphone. Les liens qui agissent (déconnexion, suppression, etc.) ne s’ouvrent pas.
+- **Cinq rubriques** : Général, En-tête, Listes des forums, Messages, Boutons et formulaires. En ouvrir une affiche la page du forum qui convient.
+- **Annuler et rétablir** : les deux boutons, ou Ctrl+Z et Ctrl+Y.
+- **Publier** : le bouton indique le nombre de modifications en attente et ouvre leur liste, avec l’ancienne et la nouvelle valeur. Chacune peut être annulée, ou tout abandonné. Les brouillons des images, des feuilles de style, des scripts et des templates y sont aussi et partent avec le reste ; ceux du code sont réservés aux fondateurs.
+- Une erreur dans un template bloque toute la publication et est signalée : rien n’est publié à moitié.
+- Si un autre administrateur a modifié le thème entre-temps, rien n’est écrasé : l’enregistrement ou la publication est refusé avec un message et un bouton pour rouvrir la page.
+- **Connexion coupée** : les changements restent dans l’atelier et sont envoyés dès que possible. **Session terminée** : ils sont repris à la prochaine ouverture de l’atelier, dans le même onglet du navigateur.
+- Avec un téléphone, l’aperçu est en haut et les paramètres en dessous. Avec un clavier, tout est accessible.
 
-- **Modèles de couleurs** : prosilver et 24 modèles (Océan, Ciel, Lagon, Turquoise, Menthe, Forêt, Sapin, Olive, Sable, Soleil, Mandarine, Corail, Framboise, Bordeaux, Rose, Orchidée, Prune, Lavande, Indigo, Marine, Acier, Ardoise, Graphite, Chocolat). Un clic remplit toutes les couleurs du formulaire ; rien n’est enregistré avant le brouillon ou la publication.
-- **Palette rapide** : une couleur principale (en-tête, catégories, fonds) et une couleur d’accent (liens, boutons) ; toutes les couleurs en sont calculées, les textes restant lisibles. Comme pour les modèles, l’en-tête et les catégories sont assombris si aucun texte n’est lisible sur la couleur choisie.
-- **25 couleurs** modifiables une à une, rangées en cinq rubriques (page, en-tête, listes, messages, panneaux et formulaires), avec la valeur de prosilver et un bouton pour y revenir. Les textes dont le contraste avec leur fond est inférieur à 4,5 (WCAG) sont signalés pendant la saisie.
-- **Police** et **tailles** : texte des listes et panneaux (10 à 24 px), texte des messages (10 à 32 px), titre du forum (16 à 48 px). Un champ vide garde la valeur de prosilver.
+### Couleurs
+
+- **Deux couleurs suffisent** : la **couleur principale** (en-tête, fonds) et la **couleur d’accent** (catégories, liens, boutons). Les 25 couleurs du forum en découlent et les textes restent lisibles. La couleur d’accent suit elle-même la couleur principale tant qu’elle n’est pas choisie.
+- **24 modèles** (Océan, Ciel, Lagon, Turquoise, Menthe, Forêt, Sapin, Olive, Sable, Soleil, Mandarine, Corail, Framboise, Bordeaux, Rose, Orchidée, Prune, Lavande, Indigo, Marine, Acier, Ardoise, Graphite, Chocolat), et prosilver.
+- **Chaque couleur** peut être choisie à la main dans sa rubrique ; elle ne suit alors plus les autres, jusqu’au bouton « Automatique ». Un contraste trop faible (moins de 4,5, WCAG) est signalé.
+- **Thèmes faits avant la version 1.0.23** : ils gardent exactement leurs couleurs. L’atelier reconnaît le modèle ou la couleur principale dont elles viennent ; celles qui en diffèrent sont marquées comme choisies à la main.
 - **Mode nuit** : avec l’extension Night Mode (1.0.9 ou plus récent), chaque thème a sa version de nuit, calculée à partir de ses couleurs à la publication. Il n’y a rien à régler.
+
+### Textes et formes
+
+| Paramètre | Limites | prosilver |
+|---|---|---|
+| Police | 7 polices, ou celles de prosilver | prosilver |
+| Texte des listes et des panneaux | 10 à 24 px | 10 px |
+| Texte des messages | 10 à 32 px | 13 px |
+| Taille du titre du forum | 16 à 48 px | 20 px |
+| Largeur du forum | 900 à 1800 px | 1152 px |
+| Coins arrondis des blocs | 0 à 16 px | 7 px |
+| Coins arrondis des boutons et des champs | 0 à 16 px | 4 px |
+| Espace au-dessus et en dessous du titre | 0 à 60 px | 5 px |
+| Espace entre les lignes des listes | 0 à 24 px | 2 px |
+| Arrondi des avatars | 0 à 50 % | 0 % |
+
+Le bouton « D’origine » rend la valeur de prosilver.
+
+## Brouillons des images et du code
+
+- La liste des images, chaque feuille de style, chaque script et chaque template ont **leur propre brouillon** dans leur onglet : on peut publier une feuille de style seule.
+- Pour chacun : **enregistrer le brouillon**, **publier**, **abandonner le brouillon**, **revenir à prosilver** (ou à l’original). Les listes proposent aussi de publier ou d’abandonner tous les brouillons d’un coup, comme l’atelier.
+- Si un autre administrateur a enregistré la même ressource entre-temps, l’enregistrement est refusé avec un message, au lieu d’écraser son travail.
+- **Aperçu en direct** sous chaque formulaire : de vraies pages du forum (index, premier forum, dernier sujet) avec les brouillons du thème et les changements du formulaire appliqués pendant la saisie.
+- Seul l’administrateur qui regarde un aperçu, ici ou dans l’atelier, le voit (paramètre `bryxfr_theme_preview`, permission `a_bryxfr_theme` et session d’administration requises) ; il peut aussi s’ouvrir dans un nouvel onglet, avec un bandeau et un lien de retour à l’éditeur.
 
 ## Images
 
@@ -80,6 +111,9 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 ## Fonctionnement
 
 - La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période : le thème à afficher est alors calculé à nouveau.
+- `catalogue::recipes()` dit comment chaque couleur se calcule à partir de la couleur principale et de la couleur d’accent ; seules les couleurs choisies sont enregistrées, `catalogue::complete()` ajoute les autres. `adm/style/acp_theme_workshop.js` applique les mêmes recettes dans l’aperçu : une nouvelle façon de calculer se change aux deux endroits. `catalogue::linked()` lit les thèmes faits avant la version 1.0.23, sans en changer une couleur.
+- `catalogue::measures()` décrit les tailles et les formes : rubrique, limites, valeur de prosilver, unité et règle CSS.
+- `drafts.php` réunit les brouillons d’un thème pour l’atelier. Chaque enregistrement porte la version qu’il remplace et chaque publication l’état du thème entier : si l’un des deux a changé, rien n’est écrit. La publication se fait en une seule transaction.
 - `catalogue::colours()` relie chaque couleur à ses sélecteurs principaux, et `catalogue::rules()` au reste de prosilver qui a une couleur à lui. Une couleur s’y écrit `%clé%`. Les textes suivent les paires de `catalogue::contrasts()` et les traits sont d’un gris translucide, valable sur tous les fonds.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs. Ils sont envoyés dès l’événement `core.common`, avant l’ouverture de la session : une page affichée à un visiteur refusé (forum désactivé, bannissement, mot de passe à changer) garde ainsi son thème.
 - Un fichier exporté porte un numéro de format (`package::VERSION`), différent de la version de l’extension : l’augmenter seulement si les anciens fichiers ne peuvent plus être lus de la même façon, et continuer à lire les anciens. Pendant la confirmation d’un remplacement, le fichier importé attend dans `files/bryxfr_theme/`, une heure au plus ; il n’est jamais servi aux visiteurs.

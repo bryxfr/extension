@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.11
+
+- Feuille sombre de l’administration recalculée pour l’atelier de Theme Editor 1.0.23 (issue #97).
+
 ## 1.0.10
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

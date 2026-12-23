@@ -1270,41 +1270,8 @@ html:where(.bryxfr-night) {
 	color: var(--bryxfr-page-accent-dark);
 }
 
-.bryxfr-night .bryxfr-theme-preset {
-	background-color: #242424;
-	border-color: #50555a;
-}
-
-.bryxfr-night .bryxfr-theme-preset:hover,
-.bryxfr-night .bryxfr-theme-preset:focus,
-.bryxfr-night .bryxfr-theme-preset[aria-pressed="true"] {
-	border-color: #376999;
-	box-shadow: 0 0 0 1px #001a34;
-}
-
-.bryxfr-night .bryxfr-theme-preset-swatch {
-	border-color: rgba(162, 162, 162, 0.15);
-}
-
-.bryxfr-night .bryxfr-theme-preset-text {
+.bryxfr-night .bryxfr-theme-status {
 	color: #abbee0;
-}
-
-.bryxfr-night .bryxfr-theme-status,
-.bryxfr-night .bryxfr-theme-pending {
-	color: #abbee0;
-}
-
-.bryxfr-night .bryxfr-theme-picker {
-	border-color: #50555a;
-}
-
-.bryxfr-night .bryxfr-theme-contrast {
-	color: #83d283;
-}
-
-.bryxfr-night .bryxfr-theme-contrast-low {
-	color: #fd9aa6;
 }
 
 .bryxfr-night .bryxfr-theme-thumb {
@@ -1341,6 +1308,215 @@ html:where(.bryxfr-night) {
 .bryxfr-night .bryxfr-theme-live-frame {
 	border-color: #50555a;
 	background-color: #242424;
+}
+
+/* bryxfr/theme/adm/style/acp_theme_workshop.css */
+
+.bryxfr-night .bryxfr-workshop {
+	background-color: #2e3134;
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop h1,
+.bryxfr-night .bryxfr-workshop h2 {
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop h3 {
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop p {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop button {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop button:hover {
+	background-color: #2c3238;
+}
+
+.bryxfr-night .bryxfr-workshop button:disabled {
+	background-color: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop button:focus-visible,
+.bryxfr-night .bryxfr-workshop a:focus-visible,
+.bryxfr-night .bryxfr-workshop input:focus-visible,
+.bryxfr-night .bryxfr-workshop select:focus-visible {
+	outline-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop button[aria-pressed="true"] {
+	border-color: var(--bryxfr-page-accent);
+	background-color: #2c3238;
+	color: var(--bryxfr-page-accent-dark);
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-main {
+	border-color: #3465a3;
+	background-color: #033973;
+	color: #ffffff;
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-main:hover {
+	background-color: #032a58;
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-main:disabled {
+	border-color: var(--bryxfr-page-border);
+	background-color: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-link {
+	background-color: transparent;
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-bar {
+	border-bottom-color: var(--bryxfr-page-border);
+	background-color: #242424;
+}
+
+.bryxfr-night .bryxfr-workshop-badge {
+	background-color: #2b352b;
+	color: var(--bryxfr-page-success);
+}
+
+.bryxfr-night .bryxfr-workshop-status::before {
+	background-color: currentColor;
+	color: #abbee0;
+}
+
+.bryxfr-night .bryxfr-workshop-status[data-state="draft"]::before {
+	color: #f89b4b;
+}
+
+.bryxfr-night .bryxfr-workshop-status[data-state="published"]::before,
+.bryxfr-night .bryxfr-workshop-status[data-state="done"]::before {
+	color: #6ed27e;
+}
+
+.bryxfr-night .bryxfr-workshop-status[data-state="unsaved"]::before {
+	color: #f99da6;
+}
+
+.bryxfr-night .bryxfr-workshop-message {
+	border-bottom-color: #815863;
+	background-color: #352b2d;
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-message p {
+	color: var(--bryxfr-page-error);
+}
+
+.bryxfr-night .bryxfr-workshop-screen {
+	background-color: #242424;
+	box-shadow: 0 0 0 1px var(--bryxfr-page-border), 0 4px 16px rgba(6, 12, 22, 0.12);
+}
+
+.bryxfr-night .bryxfr-workshop-panel {
+	border-right-color: var(--bryxfr-page-border);
+	background-color: #242424;
+}
+
+.bryxfr-night .rtl .bryxfr-workshop-panel {
+	border-left-color: var(--bryxfr-page-border);
+}
+
+.bryxfr-night .bryxfr-workshop-zones li + li {
+	border-top-color: var(--bryxfr-page-line);
+}
+
+.bryxfr-night .bryxfr-workshop-zones button span {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop-zones button .icon {
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-links a {
+	border-color: var(--bryxfr-page-border);
+}
+
+.bryxfr-night .bryxfr-workshop-hand {
+	background-color: var(--bryxfr-page-soft);
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-picker {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+}
+
+.bryxfr-night .bryxfr-workshop-note {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-warning {
+	color: var(--bryxfr-page-error);
+}
+
+.bryxfr-night .bryxfr-workshop input[type="text"] {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop-measure output {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop-measure input[type="range"] {
+	background-color: transparent;
+	accent-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-measure select {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop-dialog {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+	box-shadow: 0 12px 32px rgba(6, 12, 22, 0.25);
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop-dialog::backdrop {
+	background-color: rgba(26, 34, 45, 0.25);
+}
+
+.bryxfr-night .bryxfr-workshop-changes li {
+	border-top-color: var(--bryxfr-page-line);
+}
+
+.bryxfr-night .bryxfr-workshop-values {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop-dot {
+	border-color: rgba(110, 119, 132, 0.35);
+}
+
+@media (max-width: 800px) {
+	.bryxfr-night .bryxfr-workshop-panel {
+		border-top-color: var(--bryxfr-page-border);
+		box-shadow: 0 -4px 16px rgba(6, 12, 22, 0.14);
+	}
+
+	.bryxfr-night .bryxfr-workshop .bryxfr-workshop-handle {
+		background-color: #242424;
+	}
+
 }
 
 /* Images shown by the pages, not by the style sheets */

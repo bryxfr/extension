@@ -31,7 +31,7 @@ Mode nuit du forum (prosilver), de l’administration et des thèmes de Theme Ed
 
 - Chaque thème a sa version de nuit, sans rien régler : ses couleurs sont assombries en gardant leur teinte, et ses textes éclaircis si besoin jusqu’à un contraste de 4,5:1. Elle est calculée à la publication, et quand le cache est vidé.
 - Les autres extensions bryxfr suivent : elles lisent les mêmes propriétés CSS `--bryxfr-theme-*`.
-- L’aperçu d’un thème s’ouvre en mode jour. Son bouton montre la nuit sans changer le choix de l’administrateur. L’onglet Couleurs, qui montre des couleurs pas encore enregistrées, n’a pas de bouton.
+- L’aperçu d’un thème s’ouvre en mode jour. Son bouton montre la nuit sans changer le choix de l’administrateur. L’atelier, qui montre des couleurs pas encore enregistrées, n’a pas de bouton.
 
 ## Couleurs sombres
 

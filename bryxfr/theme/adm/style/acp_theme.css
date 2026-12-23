@@ -61,80 +61,14 @@
 	font-weight: bold;
 }
 
-/* Presets */
-.bryxfr-theme-presets {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-	gap: 8px;
-}
-
-.bryxfr-theme-preset {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 4px;
-	padding: 6px;
-	background-color: #ffffff;
-	border: 1px solid #c7ced6;
-	border-radius: 4px;
-	text-align: left;
-	cursor: pointer;
-}
-
-.bryxfr-theme-preset:hover,
-.bryxfr-theme-preset:focus,
-.bryxfr-theme-preset[aria-pressed="true"] {
-	border-color: #105289;
-	box-shadow: 0 0 0 1px #105289;
-}
-
-.bryxfr-theme-preset-swatch {
-	display: block;
-	width: 100%;
-	height: 18px;
-	border-radius: 3px;
-	border: 1px solid rgba(0, 0, 0, 0.15);
-}
-
-.bryxfr-theme-preset-text {
-	font-size: 0.9em;
-	color: #536482;
-}
-
-.bryxfr-theme-status,
-.bryxfr-theme-pending {
+.bryxfr-theme-status {
 	min-height: 1em;
 	color: #536482;
 	font-style: italic;
 }
 
-/* Colours */
 .bryxfr-theme-section {
 	margin-top: 14px;
-}
-
-.bryxfr-theme-colour-main dt label {
-	font-size: 1.1em;
-}
-
-.bryxfr-theme-picker {
-	width: 40px;
-	height: 26px;
-	padding: 0;
-	vertical-align: middle;
-	border: 1px solid #c7ced6;
-	cursor: pointer;
-}
-
-.bryxfr-theme-contrast {
-	margin-left: 6px;
-	font-size: 0.9em;
-	color: #2e7d32;
-}
-
-.bryxfr-theme-contrast-low {
-	color: #bc2a4d;
-	font-weight: bold;
 }
 
 /* Images */

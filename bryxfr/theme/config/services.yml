@@ -46,6 +46,12 @@ services:
             - '@bryxfr.theme.prosilver'
             - '@bryxfr.theme.store'
 
+    bryxfr.theme.drafts:
+        class: bryxfr\theme\drafts
+        arguments:
+            - '@bryxfr.theme.prosilver'
+            - '@bryxfr.theme.store'
+
     bryxfr.theme.controller:
         class: bryxfr\theme\controller\main
         arguments:
@@ -106,9 +112,11 @@ services:
         calls:
             - [set_package, ['@bryxfr.theme.package']]
 
-    bryxfr.theme.admin.colours:
-        class: bryxfr\theme\admin\colours
+    bryxfr.theme.admin.workshop:
+        class: bryxfr\theme\admin\workshop
         parent: bryxfr.theme.admin.base
+        calls:
+            - [set_drafts, ['@bryxfr.theme.drafts']]
 
     bryxfr.theme.admin.images:
         class: bryxfr\theme\admin\images

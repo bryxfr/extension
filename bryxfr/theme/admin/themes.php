@@ -482,7 +482,7 @@ class themes extends base
 	protected function element_name($element)
 	{
 		$names = array(
-			'settings'			=> 'ACP_BRYXFR_THEME_TAB_COLOURS',
+			'settings'			=> 'ACP_BRYXFR_THEME_SETTINGS',
 			'images'			=> 'ACP_BRYXFR_THEME_TAB_IMAGES',
 			'stylesheets'		=> 'ACP_BRYXFR_THEME_TAB_STYLESHEETS',
 			'scripts'			=> 'ACP_BRYXFR_THEME_TAB_SCRIPTS',

@@ -355,6 +355,35 @@ class store
 	}
 
 	/**
+	 * Saves several resources together: all of them, or none when one changed meanwhile.
+	 *
+	 * @param int	$theme_id
+	 * @param array	$resources	Key => resource as get_all() returns it, with the changes and its former revision
+	 * @return void
+	 * @throws \RuntimeException	When a resource changed meanwhile
+	 */
+	public function save_many($theme_id, array $resources)
+	{
+		$this->db->sql_transaction('begin');
+
+		try
+		{
+			foreach ($resources as $key => $resource)
+			{
+				$this->save($theme_id, $key, $resource, $resource['revision']);
+			}
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->db->sql_transaction('rollback');
+
+			throw $e;
+		}
+
+		$this->db->sql_transaction('commit');
+	}
+
+	/**
 	 * Image files used by any theme, published or in a draft.
 	 *
 	 * @return array

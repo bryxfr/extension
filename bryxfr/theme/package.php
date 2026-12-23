@@ -266,7 +266,7 @@ class package
 	}
 
 	/**
-	 * Colours, font and sizes.
+	 * Colours, font, sizes and shapes.
 	 *
 	 * @param array $resource
 	 * @param array $package
@@ -275,7 +275,7 @@ class package
 	 */
 	protected function read_settings(array $resource, array &$package)
 	{
-		$known = catalogue::colours() + catalogue::sizes() + array('font' => '');
+		$known = array_flip(catalogue::keys());
 
 		foreach (self::STATES as $state)
 		{

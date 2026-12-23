@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.103] - 2026-12-23
+
+### Ajouté
+- Theme Editor 1.0.23 : l’atelier, où le forum se modifie à côté de ses paramètres, prend la place de l’onglet « Couleurs » (première étape de l’issue #97, choisie par Bryx).
+
+### Modifié
+- Night Mode 1.0.11 : couleurs de nuit de l’atelier (issue #97).
+
 ## [0.0.102] - 2026-12-23
 
 ### Corrigé

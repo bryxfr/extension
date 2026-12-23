@@ -1,0 +1,751 @@
+/* Theme Editor: workshop, a page as wide as the window */
+.bryxfr-workshop {
+	position: fixed;
+	z-index: 10;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	background-color: #e9edf2;
+	color: var(--bryxfr-page-text);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.bryxfr-workshop ~ .simple-page-body,
+.bryxfr-workshop ~ #page-footer {
+	display: none;
+}
+
+.bryxfr-workshop [hidden] {
+	display: none !important;
+}
+
+.bryxfr-workshop h1,
+.bryxfr-workshop h2,
+.bryxfr-workshop h3,
+.bryxfr-workshop p {
+	margin: 0;
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.bryxfr-workshop h1,
+.bryxfr-workshop h2 {
+	color: var(--bryxfr-page-text);
+	font-size: 17px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop h3 {
+	margin-top: 8px;
+	color: var(--bryxfr-page-text);
+	font-size: 13px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop p {
+	color: var(--bryxfr-page-muted);
+	font-size: 13px;
+}
+
+.bryxfr-workshop ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bryxfr-workshop label {
+	padding: 0;
+	font-size: 14px;
+	font-weight: bold;
+}
+
+/* Buttons */
+.bryxfr-workshop button {
+	min-height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 8px;
+	background-color: #ffffff;
+	color: var(--bryxfr-page-text);
+	font: inherit;
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.bryxfr-workshop button:hover {
+	background-color: #e4edf7;
+}
+
+.bryxfr-workshop button:disabled {
+	background-color: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-muted);
+	cursor: default;
+}
+
+.bryxfr-workshop button:disabled .icon {
+	opacity: 0.5;
+}
+
+.bryxfr-workshop button:focus-visible,
+.bryxfr-workshop a:focus-visible,
+.bryxfr-workshop input:focus-visible,
+.bryxfr-workshop select:focus-visible {
+	outline: 2px solid var(--bryxfr-page-accent);
+	outline-offset: 2px;
+}
+
+.bryxfr-workshop button[aria-pressed="true"] {
+	border-color: var(--bryxfr-page-accent);
+	background-color: #e4edf7;
+	color: var(--bryxfr-page-accent-dark);
+	font-weight: bold;
+}
+
+.bryxfr-workshop .bryxfr-workshop-main {
+	border-color: #115098;
+	background-color: #115098;
+	color: #ffffff;
+	font-weight: bold;
+}
+
+.bryxfr-workshop .bryxfr-workshop-main:hover {
+	background-color: #0c3d75;
+}
+
+.bryxfr-workshop .bryxfr-workshop-main:disabled {
+	border-color: var(--bryxfr-page-border);
+	background-color: var(--bryxfr-page-soft);
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-workshop .bryxfr-workshop-link {
+	min-height: 28px;
+	padding: 0 2px;
+	border: 0;
+	background-color: transparent;
+	color: var(--bryxfr-page-accent);
+	font-size: 13px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop .bryxfr-workshop-link:hover {
+	text-decoration: underline;
+}
+
+.rtl .bryxfr-workshop .fa-chevron-left::before {
+	display: inline-block;
+	transform: scaleX(-1);
+}
+
+/* Top bar */
+.bryxfr-workshop-bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 14px;
+	border-bottom: 1px solid var(--bryxfr-page-border);
+	background-color: #ffffff;
+}
+
+.bryxfr-workshop-bar h1 {
+	overflow: hidden;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bryxfr-workshop-back {
+	flex: none;
+	padding: 10px 4px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop-badge {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background-color: #dff0df;
+	color: var(--bryxfr-page-success);
+	font-size: 12px;
+	vertical-align: middle;
+}
+
+.bryxfr-workshop .bryxfr-workshop-status {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 7px;
+	white-space: nowrap;
+}
+
+.bryxfr-workshop-status::before {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background-color: currentColor;
+	color: #536482;
+	content: "";
+}
+
+.bryxfr-workshop-status[data-state="draft"]::before {
+	color: #c26a00;
+}
+
+.bryxfr-workshop-status[data-state="published"]::before,
+.bryxfr-workshop-status[data-state="done"]::before {
+	color: #1c8a3a;
+}
+
+.bryxfr-workshop-status[data-state="unsaved"]::before {
+	color: #c0264b;
+}
+
+.bryxfr-workshop-devices,
+.bryxfr-workshop-history {
+	display: flex;
+	flex: none;
+}
+
+.bryxfr-workshop-devices button,
+.bryxfr-workshop-history button {
+	margin-left: -1px;
+	border-radius: 0;
+	white-space: nowrap;
+}
+
+.bryxfr-workshop-devices button:first-child,
+.bryxfr-workshop-history button:first-child {
+	margin-left: 0;
+	border-radius: 8px 0 0 8px;
+}
+
+.bryxfr-workshop-devices button:last-child,
+.bryxfr-workshop-history button:last-child {
+	border-radius: 0 8px 8px 0;
+}
+
+.rtl .bryxfr-workshop-devices,
+.rtl .bryxfr-workshop-history {
+	direction: ltr;
+}
+
+.bryxfr-workshop-devices button[aria-pressed="true"] {
+	position: relative;
+}
+
+.bryxfr-workshop-bar > .bryxfr-workshop-main {
+	flex: none;
+	min-width: 104px;
+}
+
+.bryxfr-workshop-message {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 14px;
+	border-bottom: 1px solid #d9a0ae;
+	background-color: #fdecef;
+}
+
+.bryxfr-workshop .bryxfr-workshop-message p {
+	color: var(--bryxfr-page-error);
+	font-weight: bold;
+}
+
+/* Board and settings, side by side */
+.bryxfr-workshop-body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: row-reverse;
+	min-height: 0;
+}
+
+.bryxfr-workshop-preview {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+}
+
+.bryxfr-workshop-pages {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.bryxfr-workshop-pages button {
+	min-height: 32px;
+	border-radius: 16px;
+	font-size: 13px;
+}
+
+.bryxfr-workshop-pages p {
+	margin-left: 8px;
+}
+
+.bryxfr-workshop-stage {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.bryxfr-workshop-screen {
+	overflow: hidden;
+	height: 100%;
+	margin: 0 auto;
+	border-radius: 8px;
+	background-color: #ffffff;
+	direction: ltr;
+	box-shadow: 0 0 0 1px var(--bryxfr-page-border), 0 4px 16px rgba(40, 49, 63, 0.12);
+}
+
+.bryxfr-workshop-screen iframe {
+	display: block;
+	border: 0;
+	transform-origin: 0 0;
+}
+
+.bryxfr-workshop-panel {
+	overflow-y: auto;
+	flex: none;
+	box-sizing: border-box;
+	width: 340px;
+	padding: 16px;
+	border-right: 1px solid var(--bryxfr-page-border);
+	background-color: #ffffff;
+}
+
+.rtl .bryxfr-workshop-panel {
+	border-right: 0;
+	border-left: 1px solid var(--bryxfr-page-border);
+}
+
+.bryxfr-workshop .bryxfr-workshop-handle {
+	display: none;
+}
+
+/* List of the sections */
+.bryxfr-workshop-zones li + li {
+	border-top: 1px solid var(--bryxfr-page-line);
+}
+
+.bryxfr-workshop-zones button {
+	position: relative;
+	display: block;
+	width: 100%;
+	min-height: 56px;
+	padding: 8px 34px 8px 8px;
+	border: 0;
+	text-align: left;
+}
+
+.rtl .bryxfr-workshop-zones button {
+	padding: 8px 8px 8px 34px;
+	text-align: right;
+}
+
+.bryxfr-workshop-zones button strong,
+.bryxfr-workshop-zones button span {
+	display: block;
+}
+
+.bryxfr-workshop-zones button span {
+	color: var(--bryxfr-page-muted);
+	font-size: 13px;
+}
+
+.bryxfr-workshop-zones button .icon {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	margin-top: -7px;
+	color: var(--bryxfr-page-accent);
+}
+
+.rtl .bryxfr-workshop-zones button .icon {
+	right: auto;
+	left: 8px;
+	transform: scaleX(-1);
+}
+
+.bryxfr-workshop-zones h2 {
+	margin-top: 22px;
+	font-size: 14px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-links {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	margin-top: 10px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-links li {
+	border: 0;
+}
+
+.bryxfr-workshop-links a {
+	display: block;
+	padding: 10px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 8px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop .bryxfr-workshop-credit {
+	margin-top: 22px;
+	font-size: 11px;
+}
+
+/* A section */
+.bryxfr-workshop-panel section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.bryxfr-workshop-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.bryxfr-workshop-title h2 {
+	flex: 1 1 auto;
+}
+
+.bryxfr-workshop-title button {
+	flex: none;
+	width: 40px;
+	padding: 0;
+}
+
+.bryxfr-workshop-presets {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.bryxfr-workshop-presets button {
+	padding: 5px;
+	font-size: 12px;
+	font-weight: normal;
+}
+
+/* The first presets and the one in use, then all of them */
+.bryxfr-workshop-presets:has(+ [aria-expanded="false"]) button:nth-child(n + 7):not([aria-pressed="true"]) {
+	display: none;
+}
+
+.bryxfr-workshop-swatch {
+	display: flex;
+	overflow: hidden;
+	height: 24px;
+	margin-bottom: 4px;
+	border-radius: 5px;
+}
+
+.bryxfr-workshop-swatch span {
+	flex: 2;
+}
+
+.bryxfr-workshop-swatch span + span {
+	flex: 1;
+}
+
+.bryxfr-workshop [data-more] {
+	align-self: flex-start;
+}
+
+.bryxfr-workshop-hand {
+	padding: 8px 10px;
+	border-radius: 8px;
+	background-color: var(--bryxfr-page-soft);
+}
+
+.bryxfr-workshop-colour {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-picker {
+	flex: none;
+	box-sizing: border-box;
+	width: 44px;
+	height: 40px;
+	padding: 3px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 8px;
+	background-color: #ffffff;
+	cursor: pointer;
+}
+
+.bryxfr-workshop-colour-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-top: 1px;
+}
+
+.bryxfr-workshop-colour-text label {
+	display: block;
+	line-height: 1.3;
+}
+
+.bryxfr-workshop-note {
+	display: block;
+	color: var(--bryxfr-page-muted);
+	font-size: 12px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-warning {
+	display: block;
+	color: var(--bryxfr-page-error);
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop-colour-value {
+	flex: none;
+	width: 84px;
+	text-align: right;
+}
+
+.rtl .bryxfr-workshop-colour-value {
+	text-align: left;
+}
+
+.bryxfr-workshop input[type="text"] {
+	box-sizing: border-box;
+	width: 84px;
+	height: 32px;
+	padding: 0 8px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 6px;
+	background-color: #ffffff;
+	color: var(--bryxfr-page-text);
+	direction: ltr;
+	font-family: Consolas, "Courier New", monospace;
+	font-size: 13px;
+}
+
+.bryxfr-workshop-measure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 8px;
+}
+
+.bryxfr-workshop-measure label {
+	flex: 1 1 auto;
+}
+
+.bryxfr-workshop-measure output {
+	color: var(--bryxfr-page-muted);
+	direction: ltr;
+	font-size: 13px;
+}
+
+.bryxfr-workshop-measure input[type="range"] {
+	flex: 1 0 100%;
+	height: 28px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background-color: transparent;
+	accent-color: var(--bryxfr-page-accent);
+	cursor: pointer;
+}
+
+.bryxfr-workshop-measure select {
+	flex: 1 0 100%;
+	height: 38px;
+	margin-top: 4px;
+	padding: 0 8px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 8px;
+	background-color: #ffffff;
+	color: var(--bryxfr-page-text);
+	font-size: 14px;
+}
+
+/* What waits to be published */
+.bryxfr-workshop-dialog {
+	box-sizing: border-box;
+	width: 380px;
+	max-width: calc(100vw - 20px);
+	max-height: calc(100vh - 80px);
+	margin: 62px 14px auto auto;
+	padding: 16px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 12px;
+	background-color: #ffffff;
+	box-shadow: 0 12px 32px rgba(40, 49, 63, 0.25);
+	color: var(--bryxfr-page-text);
+}
+
+.rtl .bryxfr-workshop-dialog {
+	margin: 62px auto auto 14px;
+}
+
+.bryxfr-workshop-dialog::backdrop {
+	background-color: rgba(40, 49, 63, 0.25);
+}
+
+.bryxfr-workshop .bryxfr-workshop-dialog > * + * {
+	margin-top: 10px;
+}
+
+.bryxfr-workshop-dialog > button {
+	display: block;
+	width: 100%;
+}
+
+.bryxfr-workshop-changes li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 0;
+	border-top: 1px solid var(--bryxfr-page-line);
+}
+
+.bryxfr-workshop-changes li > div {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.bryxfr-workshop-changes li strong {
+	display: block;
+}
+
+.bryxfr-workshop-values {
+	color: var(--bryxfr-page-muted);
+	font-size: 13px;
+}
+
+.bryxfr-workshop-dot {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border: 1px solid rgba(40, 49, 63, 0.35);
+	border-radius: 4px;
+	vertical-align: -3px;
+}
+
+.bryxfr-workshop-dot:last-of-type {
+	margin-right: 6px;
+}
+
+.rtl .bryxfr-workshop-dot:last-of-type {
+	margin-right: 0;
+	margin-left: 6px;
+}
+
+/* Smaller windows: the icons of the bar alone */
+@media (max-width: 1100px) {
+	.bryxfr-workshop-devices button span {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip: rect(0, 0, 0, 0);
+	}
+
+	.bryxfr-workshop-panel {
+		width: 310px;
+	}
+
+	.bryxfr-workshop-pages p {
+		display: none;
+	}
+}
+
+/* Phones: the board above, the settings in a sheet below that folds */
+@media (max-width: 800px) {
+	.bryxfr-workshop-bar {
+		flex-wrap: wrap;
+		gap: 6px 8px;
+		padding: 6px 10px;
+	}
+
+	.bryxfr-workshop-back span {
+		position: absolute;
+		overflow: hidden;
+		width: 1px;
+		height: 1px;
+		clip: rect(0, 0, 0, 0);
+	}
+
+	.bryxfr-workshop-bar h1 {
+		flex: 1 1 calc(100% - 200px);
+		font-size: 15px;
+	}
+
+	.bryxfr-workshop-bar > .bryxfr-workshop-main {
+		order: 1;
+	}
+
+	.bryxfr-workshop .bryxfr-workshop-status {
+		order: 2;
+	}
+
+	.bryxfr-workshop-devices,
+	.bryxfr-workshop-history {
+		order: 3;
+	}
+
+	.bryxfr-workshop-body {
+		flex-direction: column;
+	}
+
+	.bryxfr-workshop-preview {
+		flex: 1 1 0;
+		gap: 6px;
+		min-height: 0;
+		padding: 6px 10px;
+	}
+
+	.bryxfr-workshop-panel {
+		flex: none;
+		width: 100%;
+		height: 46%;
+		padding: 0 14px 14px;
+		border-top: 1px solid var(--bryxfr-page-border);
+		border-right: 0;
+		border-radius: 14px 14px 0 0;
+		box-shadow: 0 -4px 16px rgba(40, 49, 63, 0.14);
+	}
+
+	.bryxfr-workshop-folded .bryxfr-workshop-panel {
+		overflow: hidden;
+		height: 44px;
+	}
+
+	.bryxfr-workshop .bryxfr-workshop-handle {
+		position: sticky;
+		z-index: 1;
+		top: 0;
+		display: block;
+		width: 100%;
+		min-height: 44px;
+		border: 0;
+		border-radius: 0;
+		background-color: #ffffff;
+		font-weight: bold;
+	}
+
+	.bryxfr-workshop-dialog,
+	.rtl .bryxfr-workshop-dialog {
+		margin: auto auto 10px;
+	}
+}

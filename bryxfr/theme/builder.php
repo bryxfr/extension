@@ -231,7 +231,7 @@ class builder
 	}
 
 	/**
-	 * Rules of the colours, the font and the sizes. The colours are custom properties
+	 * Rules of the colours, the font, the sizes and the shapes. The colours are custom properties
 	 * --bryxfr-theme-{name}, read by the rules, by the style sheets of the theme and by the other
 	 * extensions: giving them another value is enough to change a colour everywhere.
 	 *
@@ -240,6 +240,7 @@ class builder
 	 */
 	public function settings_css(array $settings)
 	{
+		$settings = catalogue::complete($settings);
 		$variables = $rules = array();
 		$added = catalogue::rules();
 
@@ -261,11 +262,11 @@ class builder
 			$rules[] = catalogue::font_selectors() . ' { font-family: ' . catalogue::fonts()[$settings['font']] . '; }';
 		}
 
-		foreach (catalogue::sizes() as $key => $field)
+		foreach (catalogue::measures() as $key => $field)
 		{
 			if (isset($settings[$key]))
 			{
-				$rules[] = $field[2] . ' { font-size: ' . (int) $settings[$key] . 'px; }';
+				$rules[] = sprintf($field[5], (int) $settings[$key]);
 			}
 		}
 
@@ -278,10 +279,10 @@ class builder
 		}
 
 		/**
-		 * Event to add rules to the colours, the font and the sizes of a theme, before the style sheet is written
+		 * Event to add rules to the colours, the font, the sizes and the shapes of a theme, before the style sheet is written
 		 *
 		 * @event bryxfr.theme.settings_css
-		 * @var	array	settings	Colours (#rrggbb), font and sizes set by the theme, by key of the catalogue
+		 * @var	array	settings	Colours (#rrggbb) with the automatic ones, font, sizes and shapes of the theme, by key of the catalogue
 		 * @var	string	css			Rules of the theme
 		 * @since 1.0.18
 		 */

@@ -11,13 +11,32 @@
 namespace bryxfr\theme;
 
 /**
- * What the appearance of a theme can change: colours, fonts, text sizes and design presets,
- * with the colour arithmetic shared by the presets, the quick palette and the contrast check.
+ * What the appearance of a theme can change: colours, font, sizes, shapes and design presets, with
+ * the colour arithmetic of the automatic colours and of the contrast check.
+ *
+ * Two colours lead the others: as long as a colour is not chosen by hand, it follows the main colour or
+ * the accent colour, as recipes() says. A theme without any of the two keeps the colours of prosilver.
  */
 class catalogue
 {
 	/** @var float Smallest contrast ratio of a text on its background (WCAG AA) */
 	const CONTRAST_MIN = 4.5;
+
+	/** @var int Colours set by a theme from which it has a complete set of its own, made before the automatic colours */
+	const COMPLETE_SET = 20;
+
+	/**
+	 * Colours that lead the others, with their prosilver value.
+	 *
+	 * @return array
+	 */
+	public static function sources()
+	{
+		return array(
+			'main'		=> '#12a3eb',
+			'accent'	=> '#105289',
+		);
+	}
 
 	/**
 	 * Colours: section, prosilver value, selectors and CSS property. The backgrounds marked "flat"
@@ -222,16 +241,6 @@ class catalogue
 	}
 
 	/**
-	 * Main colours, shown first in the editor.
-	 *
-	 * @return array
-	 */
-	public static function main_colours()
-	{
-		return array('page', 'header', 'link');
-	}
-
-	/**
 	 * Text colours and the background they must stay readable on.
 	 *
 	 * @return array
@@ -282,39 +291,250 @@ class catalogue
 	}
 
 	/**
-	 * Text sizes in pixels: smallest, largest and selectors. Empty: the size of prosilver.
+	 * Sizes and shapes: section, smallest and largest value, value of prosilver, unit and rule. Not set: prosilver.
 	 *
 	 * @return array
 	 */
-	public static function sizes()
+	public static function measures()
 	{
 		return array(
-			'text_size'		=> array(10, 24, '.navbar, .forabg, .forumbg, .panel, .postprofile'),
-			'post_size'		=> array(10, 32, '.postbody .content'),
-			'title_size'	=> array(16, 48, '.site-description h1'),
+			'text_size'		=> array('page', 10, 24, 10, 'px', '.navbar, .forabg, .forumbg, .panel, .postprofile { font-size: %1$dpx; }'),
+			'radius'		=> array('page', 0, 16, 7, 'px', '.wrap, .headerbar, .navbar, .forabg, .forumbg, .panel, .post, .cp-mini, .cp-main .forabg, .cp-main .forumbg, .cp-main .post, .cp-main .panel { border-radius: %1$dpx; }'),
+			'board_width'	=> array('page', 900, 1800, 1152, 'px', '.wrap { max-width: %1$dpx; }'),
+
+			'title_size'	=> array('header', 16, 48, 20, 'px', '.site-description h1 { font-size: %1$dpx; }'),
+			'header_space'	=> array('header', 0, 60, 5, 'px', '.headerbar { padding-top: %1$dpx; padding-bottom: %1$dpx; }'),
+
+			'row_space'		=> array('lists', 0, 24, 2, 'px', 'ul.topiclist li.row dl { margin-top: %1$dpx; margin-bottom: %1$dpx; }'),
+
+			'post_size'		=> array('posts', 10, 32, 13, 'px', '.postbody .content { font-size: %1$dpx; }'),
+			'avatar_radius'	=> array('posts', 0, 50, 0, '%', '.avatar img, .header-avatar img, .profile-avatar img, .notification_list img { border-radius: %1$d%%; }'),
+
+			'button_radius'	=> array('forms', 0, 16, 4, 'px', '.button, .inputbox, select, a.button1, input.button1, a.button2, input.button2, input.button3, .pagination li a, .pagination li.active span { border-radius: %1$dpx; }'
+				. "\n" . '.search-box .inputbox, .rtl .button-search-end { border-radius: %1$dpx 0 0 %1$dpx; }'
+				. "\n" . '.button-search-end, .rtl .search-box .inputbox { border-radius: 0 %1$dpx %1$dpx 0; }'
+				. "\n" . '.button-search { border-radius: 0; }'),
 		);
 	}
 
 	/**
-	 * Design presets: "prosilver" puts back every colour, the font and the sizes; each other preset
-	 * starts from a main colour and a dark shade readable on white, and only changes the colours.
+	 * Every setting of the appearance of a theme.
+	 *
+	 * @return array
+	 */
+	public static function keys()
+	{
+		return array_merge(array_keys(self::sources()), array_keys(self::colours()), array('font'), array_keys(self::measures()));
+	}
+
+	/**
+	 * How each automatic colour is made, in an order where each one only uses those before it:
+	 *
+	 *  from		the main or accent colour, another colour or a fixed one
+	 *  with, weight	what it is mixed with, and the share of it
+	 *  carries_text	a background darkened, if needed, until a text reads on it
+	 *  reads_on	backgrounds on which it must be readable; without "from", white or dark grey
+	 *
+	 * The light backgrounds are mixed with the background of the content: when that one is chosen dark, they
+	 * all become dark, and the texts light.
+	 *
+	 * The same recipes make the live preview (adm/style/acp_theme_workshop.js).
+	 *
+	 * @return array
+	 */
+	public static function recipes()
+	{
+		$surfaces = array('wrap', 'page', 'row', 'post_one', 'post_two', 'panel');
+
+		return array(
+			'wrap'			=> array('from' => '#ffffff'),
+			'page'			=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.94),
+			'navbar'		=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.82),
+			'row'			=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.92),
+			'row_hover'		=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.84),
+			'row_border'	=> array('from' => 'wrap'),
+			'post_one'		=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.96),
+			'post_two'		=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.91),
+			'quote'			=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.88),
+			'quote_border'	=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.65),
+			'code'			=> array('from' => 'wrap'),
+			'panel'			=> array('from' => 'main', 'with' => 'wrap', 'weight' => 0.92),
+			'input'			=> array('from' => 'wrap'),
+			'button'		=> array('from' => '#808080', 'with' => 'wrap', 'weight' => 0.827),
+
+			'header'		=> array('from' => 'main', 'carries_text' => true),
+			'header_text'	=> array('reads_on' => array('header')),
+			'category'		=> array('from' => 'accent', 'carries_text' => true),
+			'category_text'	=> array('reads_on' => array('category')),
+
+			'text'			=> array('from' => 'accent', 'with' => '#374151', 'weight' => 0.5, 'reads_on' => $surfaces),
+			'link'			=> array('from' => 'accent', 'reads_on' => $surfaces),
+			'link_hover'	=> array('from' => 'link', 'with' => '#000000', 'weight' => 0.3, 'reads_on' => $surfaces),
+			'post_text'		=> array('from' => '#333333', 'reads_on' => array('post_one', 'post_two', 'quote', 'code')),
+			'panel_text'	=> array('from' => '#28313f', 'reads_on' => array('panel')),
+			'input_text'	=> array('from' => '#333333', 'reads_on' => array('input')),
+			'button_text'	=> array('from' => 'accent', 'reads_on' => array('button')),
+		);
+	}
+
+	/**
+	 * Whether the colours of a theme follow a main colour or an accent colour.
+	 *
+	 * @param array $settings
+	 * @return bool
+	 */
+	public static function is_linked(array $settings)
+	{
+		return isset($settings['main']) || isset($settings['accent']);
+	}
+
+	/**
+	 * Settings of a theme with its automatic colours. Those of prosilver stay unset.
+	 *
+	 * @param array $settings
+	 * @return array
+	 */
+	public static function complete(array $settings)
+	{
+		if (!self::is_linked($settings))
+		{
+			return $settings;
+		}
+
+		$settings = self::with_sources($settings);
+
+		foreach (self::recipes() as $key => $recipe)
+		{
+			if (!isset($settings[$key]))
+			{
+				$settings[$key] = self::cook($recipe, $settings);
+			}
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * The same look with automatic colours, for a theme that has a complete set of colours: its preset is
+	 * recognised, or its header and its links lead the others. The colours that differ are chosen by hand.
+	 *
+	 * @param array $settings
+	 * @return array
+	 */
+	public static function linked(array $settings)
+	{
+		$own = array_intersect_key($settings, self::colours());
+
+		if (self::is_linked($settings) || count($own) < self::COMPLETE_SET)
+		{
+			return $settings;
+		}
+
+		$own += array_map(function ($field)
+		{
+			return $field[1];
+		}, self::colours());
+		$sources = array('main' => $own['header'], 'accent' => $own['link']);
+		$best = count($own) / 2;
+
+		foreach (self::presets() as $preset)
+		{
+			$same = $preset ? count(array_intersect_assoc($own, self::complete($preset))) : 0;
+
+			if ($same > $best)
+			{
+				$best = $same;
+				$sources = $preset;
+			}
+		}
+
+		$linked = $sources;
+		$colours = $sources;
+
+		foreach (self::recipes() as $key => $recipe)
+		{
+			if (self::cook($recipe, $colours) !== $own[$key])
+			{
+				$linked[$key] = $own[$key];
+			}
+			$colours[$key] = $own[$key];
+		}
+
+		return $linked + array_diff_key($settings, $own);
+	}
+
+	/**
+	 * Settings with both leading colours: the accent colour not chosen is a dark shade of the main one.
+	 *
+	 * @param array $settings
+	 * @return array
+	 */
+	protected static function with_sources(array $settings)
+	{
+		if (!isset($settings['main']))
+		{
+			$settings['main'] = self::sources()['main'];
+		}
+
+		if (!isset($settings['accent']))
+		{
+			$settings['accent'] = self::readable_on(self::mix($settings['main'], '#000000', 0.25), array('#ffffff'));
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Colour made by a recipe.
+	 *
+	 * @param array $recipe
+	 * @param array $colours	Colours already known
+	 * @return string
+	 */
+	protected static function cook(array $recipe, array $colours)
+	{
+		$value = function ($name) use ($colours)
+		{
+			return $name[0] === '#' ? $name : $colours[$name];
+		};
+		$backgrounds = isset($recipe['reads_on']) ? array_map($value, $recipe['reads_on']) : array();
+
+		if (!isset($recipe['from']))
+		{
+			return self::readable($backgrounds[0]);
+		}
+
+		$colour = $value($recipe['from']);
+
+		if (isset($recipe['with']))
+		{
+			$colour = self::mix($colour, $value($recipe['with']), $recipe['weight']);
+		}
+
+		if (!empty($recipe['carries_text']))
+		{
+			$colour = self::readable_background($colour);
+		}
+
+		return $backgrounds ? self::readable_on($colour, $backgrounds) : $colour;
+	}
+
+	/**
+	 * Design presets: main and accent colours. "prosilver" puts back every colour, the font, the sizes and
+	 * the shapes.
 	 *
 	 * @return array Key => settings
 	 */
 	public static function presets()
 	{
-		$presets = array('prosilver' => array());
-
-		foreach (self::preset_colours() as $key => $pair)
+		return array('prosilver' => array()) + array_map(function ($pair)
 		{
-			$presets[$key] = self::preset_palette($pair[0], $pair[1]);
-		}
-
-		return $presets;
+			return array('main' => $pair[0], 'accent' => $pair[1]);
+		}, self::preset_colours());
 	}
 
 	/**
-	 * Main colour and dark shade of each design preset.
+	 * Main colour of each design preset, and a dark shade readable on white.
 	 *
 	 * @return array
 	 */
@@ -349,47 +569,8 @@ class catalogue
 	}
 
 	/**
-	 * Every colour of a design preset: light mixes of the main colour for the backgrounds,
-	 * the dark shade for the links, the categories and the buttons.
-	 *
-	 * @param string $main	#rrggbb
-	 * @param string $dark	#rrggbb
-	 * @return array
-	 */
-	public static function preset_palette($main, $dark)
-	{
-		$white = '#ffffff';
-		$colours = array_map(function ($field)
-		{
-			return $field[1];
-		}, self::colours());
-
-		$header = self::readable_background($main);
-
-		return array_merge($colours, array(
-			'page'			=> self::mix($main, $white, 0.94),
-			'text'			=> self::mix($dark, '#374151', 0.5),
-			'link'			=> $dark,
-			'link_hover'	=> self::mix($dark, '#000000', 0.3),
-			'header'		=> $header,
-			'header_text'	=> self::readable($header),
-			'navbar'		=> self::mix($main, $white, 0.82),
-			'category'		=> $dark,
-			'category_text'	=> self::readable($dark),
-			'row'			=> self::mix($main, $white, 0.92),
-			'row_hover'		=> self::mix($main, $white, 0.84),
-			'post_one'		=> self::mix($main, $white, 0.96),
-			'post_two'		=> self::mix($main, $white, 0.91),
-			'quote'			=> self::mix($main, $white, 0.88),
-			'quote_border'	=> self::mix($main, $white, 0.65),
-			'panel'			=> self::mix($main, $white, 0.92),
-			'button_text'	=> $dark,
-		));
-	}
-
-	/**
-	 * Appearance settings kept from a form or from storage: colours, font and sizes; empty values
-	 * (prosilver) are left out.
+	 * Appearance settings kept from a form or from storage: colours, font, sizes and shapes; empty values
+	 * (automatic or prosilver) are left out.
 	 *
 	 * @param array	$input
 	 * @param bool	$strict	Throw on a wrong value instead of leaving it out
@@ -400,7 +581,7 @@ class catalogue
 	{
 		$settings = array();
 
-		foreach (self::colours() as $key => $field)
+		foreach (array_keys(self::sources() + self::colours()) as $key)
 		{
 			$value = isset($input[$key]) ? strtolower(trim((string) $input[$key])) : '';
 			if ($value === '')
@@ -432,7 +613,7 @@ class catalogue
 			}
 		}
 
-		foreach (self::sizes() as $key => $field)
+		foreach (self::measures() as $key => $field)
 		{
 			$value = isset($input[$key]) ? trim((string) $input[$key]) : '';
 			if ($value === '')
@@ -440,7 +621,7 @@ class catalogue
 				continue;
 			}
 
-			if (!ctype_digit($value) || (int) $value < $field[0] || (int) $value > $field[1])
+			if (!ctype_digit($value) || (int) $value < $field[1] || (int) $value > $field[2])
 			{
 				if ($strict)
 				{
@@ -526,6 +707,45 @@ class catalogue
 		}
 
 		return $background;
+	}
+
+	/**
+	 * Text made darker on light backgrounds, or lighter on dark ones, only as much as needed to read on all of them.
+	 *
+	 * @param string	$text			#rrggbb
+	 * @param array		$backgrounds	#rrggbb
+	 * @return string
+	 */
+	public static function readable_on($text, array $backgrounds)
+	{
+		$target = self::readable($backgrounds[0]) === '#ffffff' ? '#ffffff' : '#000000';
+
+		for ($step = 0; $step < 20 && !self::reads_on($text, $backgrounds); $step++)
+		{
+			$text = self::mix($text, $target, 0.1);
+		}
+
+		return $text;
+	}
+
+	/**
+	 * Whether a text has enough contrast on all the backgrounds.
+	 *
+	 * @param string	$text			#rrggbb
+	 * @param array		$backgrounds	#rrggbb
+	 * @return bool
+	 */
+	protected static function reads_on($text, array $backgrounds)
+	{
+		foreach ($backgrounds as $background)
+		{
+			if (self::contrast($text, $background) < self::CONTRAST_MIN)
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

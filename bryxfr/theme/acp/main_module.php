@@ -12,7 +12,7 @@ namespace bryxfr\theme\acp;
 
 /**
  * ACP module: each mode is a page of the editor, handled by its service. The list of the themes has
- * a second page, their periods.
+ * a second page, their periods. The mode "colours" opens the workshop, which took the place of its page.
  */
 class main_module
 {
@@ -36,7 +36,8 @@ class main_module
 	{
 		global $phpbb_container;
 
-		$page = $mode === 'manage' ? 'themes' : $mode;
+		$pages = array('manage' => 'themes', 'colours' => 'workshop');
+		$page = isset($pages[$mode]) ? $pages[$mode] : $mode;
 		if ($page === 'themes' && $phpbb_container->get('request')->variable('tab', '') === 'schedule')
 		{
 			$page = 'schedule';
