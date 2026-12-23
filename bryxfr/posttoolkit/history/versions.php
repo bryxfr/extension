@@ -49,6 +49,16 @@ class versions
 	}
 
 	/**
+	 * Name of the table of the versions.
+	 *
+	 * @return string
+	 */
+	public function table()
+	{
+		return $this->table;
+	}
+
+	/**
 	 * Whether the table and the settings are there: not yet when the files were updated and the extension was not
 	 * enabled again.
 	 *
@@ -108,13 +118,24 @@ class versions
 	}
 
 	/**
-	 * What the history shows of the current version of a post, in the shape of a kept version.
+	 * What the history shows of the current version of a post, in the shape of a kept version. phpBB does not write in
+	 * the post the edits of a moderator without a reason, nor those of the last post of a topic: the version kept just
+	 * before then tells when the current one was written, and by whom.
 	 *
 	 * @param array $post Post row
+	 * @param array $last Newest kept version of the post, if any
 	 * @return array
 	 */
-	public static function describe(array $post)
+	public static function describe(array $post, array $last = array())
 	{
+		// A version is kept a moment after phpBB reads the time of the edit
+		if ($last && (int) $last['replaced_time'] > (int) $post['post_edit_time'] + 5)
+		{
+			$post['post_edit_time'] = $last['replaced_time'];
+			$post['post_edit_user'] = $last['replaced_user_id'];
+			$post['post_edit_reason'] = '';
+		}
+
 		$edited = (int) $post['post_edit_time'] > 0;
 
 		return array(
@@ -138,7 +159,15 @@ class versions
 	 */
 	public function save(array $post, $user_id)
 	{
-		$sql = 'INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', array_merge(self::describe($post), array(
+		$sql = 'SELECT replaced_time, replaced_user_id
+			FROM ' . $this->table . '
+			WHERE post_id = ' . (int) $post['post_id'] . '
+			ORDER BY version_id DESC';
+		$result = $this->db->sql_query_limit($sql, 1);
+		$last = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		$sql = 'INSERT INTO ' . $this->table . ' ' . $this->db->sql_build_array('INSERT', array_merge(self::describe($post, $last ?: array()), array(
 			'post_id'			=> (int) $post['post_id'],
 			'replaced_time'		=> time(),
 			'replaced_user_id'	=> (int) $user_id,
@@ -263,6 +292,28 @@ class versions
 			$sql = 'DELETE FROM ' . $this->table . '
 				WHERE ' . $this->db->sql_in_set('post_id', array_map('intval', $post_ids));
 			$this->db->sql_query($sql);
+		}
+	}
+
+	/**
+	 * Deletes the versions of the posts of a forum.
+	 *
+	 * @param int $forum_id
+	 * @return void
+	 */
+	public function forget_forum($forum_id)
+	{
+		$sql = 'SELECT DISTINCT v.post_id
+			FROM ' . $this->table . ' v, ' . POSTS_TABLE . ' p
+			WHERE p.forum_id = ' . (int) $forum_id . '
+				AND v.post_id = p.post_id';
+		$result = $this->db->sql_query($sql);
+		$post_ids = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
+		$this->db->sql_freeresult($result);
+
+		foreach (array_chunk($post_ids, 500) as $chunk)
+		{
+			$this->forget($chunk);
 		}
 	}
 

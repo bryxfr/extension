@@ -122,11 +122,11 @@
 
 			surface.addEventListener('drop', function (event) {
 				var files = inside ? [] : Array.prototype.slice.call(event.dataTransfer.files);
-				var attachments = surface.name === 'message' && window.phpbb.plupload;
+				var attachments = window.phpbb.plupload && window.phpbb.plupload.uploader;
 
 				inside = false;
 
-				// phpBB attaches the other files dropped on its text area; without it, the browser would open them
+				// phpBB attaches the other files dropped on the message; without it, the browser would open them
 				if (!files.length || (attachments && !files.every(accepted))) {
 					return;
 				}

@@ -113,6 +113,12 @@ class variables
 			$context['recipient'] = $this->username($user_id);
 		}
 
+		// Names and titles are the words of other members: what they contain does not become a BBCode of the message
+		foreach (array('recipient', 'username', 'forum_name', 'topic_title') as $name)
+		{
+			$context[$name] = self::plain($context[$name]);
+		}
+
 		$context['forum_link'] = self::link($context['forum_url'], $context['forum_name']);
 		$context['topic_link'] = self::link($context['topic_url'], $context['topic_title']);
 		$context['post_link'] = self::link($context['post_url'], $context['topic_title'] !== '' ? $context['topic_title'] : $context['post_url']);
@@ -174,20 +180,27 @@ class variables
 	 */
 	protected function forum(array &$context, $forum_id, $topic_id, $post_id, $board_url)
 	{
-		$sql = 'SELECT forum_name
+		$sql = 'SELECT forum_name, forum_password
 			FROM ' . FORUMS_TABLE . '
 			WHERE forum_id = ' . (int) $forum_id;
 		$result = $this->db->sql_query($sql);
-		$forum_name = $this->db->sql_fetchfield('forum_name');
+		$forum = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		if ($forum_name === false)
+		if (!$forum)
 		{
 			return;
 		}
 
-		$context['forum_name'] = $forum_name;
+		$context['forum_name'] = $forum['forum_name'];
 		$context['forum_url'] = $this->url($board_url, 'viewforum', 'f=' . (int) $forum_id);
+
+		// Password not given yet: nothing about the topics and the posts of the forum
+		if ($forum['forum_password'] !== '' && in_array((int) $forum_id, $this->user->get_passworded_forums()))
+		{
+			return;
+		}
+
 		$moderator = $this->auth->acl_get('m_approve', (int) $forum_id);
 
 		if ($post_id)
@@ -258,6 +271,18 @@ class variables
 	protected function url($board_url, $page, $params)
 	{
 		return append_sid($board_url . '/' . $page . '.' . $this->php_ext, $params, false, '');
+	}
+
+	/**
+	 * Text that phpBB does not read as a BBCode, nor the editor as a field to fill in: a zero width space follows the
+	 * brackets that would open one, as in the fields filled in by the member (tools_models.js).
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	protected static function plain($text)
+	{
+		return preg_replace('#\[(?=/?[a-z*])|\{(?=\{)#i', "$0\u{200B}", $text);
 	}
 
 	/**

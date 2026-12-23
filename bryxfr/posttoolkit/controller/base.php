@@ -10,6 +10,7 @@
 
 namespace bryxfr\posttoolkit\controller;
 
+use bryxfr\posttoolkit\counter_lock;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
@@ -36,19 +37,21 @@ abstract class base
 	{
 		$now = time();
 		$key .= $user_id;
+		$lock = counter_lock::acquire($this->cache, $key);
 		$times = array_filter((array) $this->cache->get($key), function ($time) use ($now, $seconds) {
 			return $time > $now - $seconds;
 		});
+		$allowed = count($times) < $most;
 
-		if (count($times) >= $most)
+		if ($allowed)
 		{
-			return true;
+			$times[] = $now;
+			$this->cache->put($key, array_values($times), $seconds);
 		}
 
-		$times[] = $now;
-		$this->cache->put($key, array_values($times), $seconds);
+		$lock->release();
 
-		return false;
+		return !$allowed;
 	}
 
 	/**

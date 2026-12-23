@@ -22,10 +22,13 @@ class parser
 	const TAG = 'MENTION';
 
 	/** @var array Elements whose text is never searched for mentions */
-	const SKIP = array('QUOTE', 'CODE', 'URL', 'EMAIL', 'IMG', 'MENTION', 's', 'e', 'i');
+	const SKIP = array('QUOTE', 'CODE', 'ICODE', 'KBD', 'NOPARSE', 'URL', 'EMAIL', 'IMG', 'ATTACHMENT', 'MENTION', 's', 'e', 'i');
 
 	/** @var int Longest name looked for */
 	const NAME_LENGTH = 100;
+
+	/** @var string Characters of a name written without quotes, escaped as in the XML */
+	const BARE = '(?:[^\s"@<>\[\]&]|&amp;)';
 
 	/** @var string Characters that end a sentence after a name and are not part of it */
 	const TRAILING = '.,;:!?)\'';
@@ -49,11 +52,12 @@ class parser
 	/**
 	 * Marks the mentions of existing members in parsed text.
 	 *
-	 * @param string	$xml	Text formatter XML
-	 * @param int		$limit	Most members mentioned; later names stay plain text
+	 * @param string		$xml	Text formatter XML
+	 * @param int			$limit	Most members mentioned; later names stay plain text
+	 * @param array|null	$only	IDs of the only members to mention, null for any member
 	 * @return string
 	 */
-	public function link($xml, $limit)
+	public function link($xml, $limit, ?array $only = null)
 	{
 		if (strpos($xml, '@') === false || $limit < 1)
 		{
@@ -79,7 +83,7 @@ class parser
 				$name = $this->pick($match, $users);
 				$user_id = $name === null ? 0 : $users[self::clean($name)];
 
-				if (!$user_id || (!isset($linked[$user_id]) && count($linked) >= $limit))
+				if (!$user_id || ($only !== null && !in_array($user_id, $only, true)) || (!isset($linked[$user_id]) && count($linked) >= $limit))
 				{
 					unset($found[$index][$key]);
 					continue;
@@ -123,14 +127,15 @@ class parser
 	}
 
 	/**
-	 * IDs of the members mentioned in parsed text, in their order.
+	 * IDs of the members mentioned in parsed text, in their order. A BBCode [mention={NUMBER}] of the board is not a mention:
+	 * its tag comes before its text.
 	 *
 	 * @param string $xml
 	 * @return array
 	 */
 	public static function ids($xml)
 	{
-		if (!preg_match_all('#<' . self::TAG . ' mention="(\d+)"#', (string) $xml, $matches))
+		if (!preg_match_all('#<' . self::TAG . ' mention="(\d+)">@#', (string) $xml, $matches))
 		{
 			return array();
 		}
@@ -139,14 +144,15 @@ class parser
 	}
 
 	/**
-	 * Every @name written outside quotes, code, links and markup.
+	 * Every @name written outside quotes, code, links and markup. An invisible word joiner (U+2060) after the @ keeps a name
+	 * from being a mention: the AI Assistant extension writes it in its answers.
 	 *
 	 * @param array $tokens	XML split into tags (odd keys) and escaped text (even keys)
 	 * @return array Matches by token: offset, text, name (escaped), quoted, rest
 	 */
 	protected function find(array $tokens)
 	{
-		$pattern = '#(?<![\p{L}\p{N}_&])@(?:"([^"<>\r\n]{1,' . self::NAME_LENGTH . '})"|((?:[^\s"@<>\[\]&]|&amp;){1,' . self::NAME_LENGTH . '}))#u';
+		$pattern = '#(?<![\p{L}\p{N}_&])@(?!\x{2060})(?:"([^"<>\r\n]{1,' . self::NAME_LENGTH . '})"|(' . self::BARE . '{1,' . self::NAME_LENGTH . '}))#u';
 		$skipped = 0;
 		$found = array();
 
@@ -298,6 +304,57 @@ class parser
 
 			return '<a class="bryxfr-posttoolkit-mention" href="' . $match[1] . '"' . $style . '>@' . $member['username'] . '</a>';
 		}, $html);
+	}
+
+	/**
+	 * Text to edit or to quote whose mentions are written with the current name of each member: with the former one, saving
+	 * the text again would lose the mention, or give it to another member who took this name. A deleted member keeps the
+	 * written name.
+	 *
+	 * @param string $xml Text formatter XML
+	 * @return string
+	 */
+	public function rename($xml)
+	{
+		$ids = self::ids($xml);
+
+		if (!$ids)
+		{
+			return $xml;
+		}
+
+		$members = $this->members($ids);
+
+		return (string) preg_replace_callback('#(<' . self::TAG . ' mention="(\d+)">@).*?(</' . self::TAG . '>)#s', function ($match) use ($members) {
+			$name = isset($members[(int) $match[2]]) ? $members[(int) $match[2]]['username'] : '';
+
+			// A name with quotation marks cannot be written in a mention
+			if ($name === '' || strpos($name, '&quot;') !== false)
+			{
+				return $match[0];
+			}
+
+			$is_bare = preg_match('#^' . self::BARE . '+$#uD', $name) && rtrim($name, self::TRAILING) === $name;
+			$quote = $is_bare ? '' : '<i>"</i>';
+
+			return $match[1] . $quote . $name . $quote . $match[3];
+		}, $xml);
+	}
+
+	/**
+	 * Reads in one query the members mentioned in several texts about to be shown.
+	 *
+	 * @param array $texts Text formatter XML
+	 * @return void
+	 */
+	public function preload(array $texts)
+	{
+		$ids = self::ids(implode('', $texts));
+
+		if ($ids)
+		{
+			$this->members($ids);
+		}
 	}
 
 	/**

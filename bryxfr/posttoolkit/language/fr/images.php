@@ -28,6 +28,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_IMAGES_INVALID'			=> 'Ce fichier n’est pas une image JPEG, PNG, GIF ou WebP lisible.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_TOO_BIG'			=> 'L’image est trop lourde : %s au maximum.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_TOO_WIDE'		=> 'L’image est trop grande : %d pixels de côté et 16 mégapixels au maximum.',
+	'BRYXFR_POSTTOOLKIT_IMAGES_ANIMATION_WIDE'	=> 'Une image animée ne peut pas être réduite : %d pixels de côté au maximum.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_QUOTA'			=> 'Il n’y a plus assez d’espace pour cette image. Supprimez-en d’autres dans « Mes images » ; si cela ne suffit pas, contactez un administrateur.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_STORAGE'			=> 'L’image n’a pas pu être enregistrée. Réessayez plus tard.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_TOO_FAST'		=> 'Vous avez essayé d’importer plus de %1$d images en %2$d minutes. Patientez un peu.',

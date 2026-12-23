@@ -83,9 +83,20 @@ class models extends base
 		$text = strtr($model['model_content'], $values);
 
 		return new JsonResponse(array(
-			'title'		=> htmlspecialchars_decode($model['model_title'], ENT_COMPAT),
-			'content'	=> htmlspecialchars_decode($text, ENT_COMPAT),
+			'title'		=> self::typed($model['model_title']),
+			'content'	=> self::typed($text),
 		));
+	}
+
+	/**
+	 * A saved text as it was typed, with its emojis, which phpBB saves as entities.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	protected static function typed($text)
+	{
+		return htmlspecialchars_decode(utf8_decode_ncr($text), ENT_COMPAT);
 	}
 
 	/**

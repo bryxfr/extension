@@ -85,6 +85,29 @@ class settings
 	}
 
 	/**
+	 * Forgets a deleted group. A BBCode kept for this group alone is turned off, not offered to everyone.
+	 *
+	 * @param int $group_id
+	 * @return void
+	 */
+	public function forget_group($group_id)
+	{
+		$settings = $this->get();
+
+		foreach ($settings['groups'] as $name => $group_ids)
+		{
+			$settings['groups'][$name] = array_diff($group_ids, array((int) $group_id));
+
+			if (!$settings['groups'][$name])
+			{
+				$settings['disabled'][] = $name;
+			}
+		}
+
+		$this->set($settings);
+	}
+
+	/**
 	 * Keeps known BBCodes and group IDs only.
 	 *
 	 * @param array $settings

@@ -92,6 +92,13 @@
 	/** Text shown in place of an icon */
 	var CODE_TEXTS = { h1: 'H1', h2: 'H2', h3: 'H3' };
 
+	/** Numbered types of [list], and their names in CSS */
+	var LIST_NUMBERS = ['1', 'a', 'A', 'i', 'I'];
+	var LIST_NAMES = ['decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman'];
+
+	/** Other types of [list], written by their name in CSS */
+	var LIST_TYPE = /^[a-z-]{2,}$/i;
+
 	/** Buttons of the board's own BBCodes, by command name: their tag */
 	var BOARD_TAGS = {};
 
@@ -217,6 +224,16 @@
 	}
 
 	/**
+	 * Gives back the ordinary spaces that the editor shows as non-breaking ones: code copied from a post must run.
+	 *
+	 * @param {string} text
+	 * @return {string}
+	 */
+	function spaces(text) {
+		return text.replace(/\u00a0/g, ' ');
+	}
+
+	/**
 	 * Label shown above a block in the editor.
 	 *
 	 * @param {Object} labels
@@ -305,7 +322,7 @@
 			format: function (element, content) {
 				var language = element.getAttribute('data-ptk-attr');
 
-				return '[code' + (language ? '=' + attribute(language) : '') + ']' + content + '[/code]';
+				return '[code' + (language ? '=' + attribute(language) : '') + ']' + spaces(content) + '[/code]';
 			},
 			html: function (token, attrs, content) {
 				var language = attrs.defaultattr || '';
@@ -319,29 +336,86 @@
 			}
 		});
 
-		// [list], [list=1], [list=a] and [*]
-		bbcode.set('ul', { format: '[list]{0}[/list]' });
+		// [list], [list=1], [list=a], [list=square] and [*]
+		bbcode.set('ul', {
+			format: function (element, content) {
+				var type = element.style.listStyleType;
+
+				return '[list' + (LIST_TYPE.test(type) ? '=' + type : '') + ']' + content + '[/list]';
+			}
+		});
 		bbcode.set('ol', {
 			format: function (element, content) {
 				var type = element.getAttribute('type');
 
-				return '[list=' + (/^[1aAiI]$/.test(type) ? type : '1') + ']' + content + '[/list]';
+				return '[list=' + (LIST_NUMBERS.indexOf(type) !== -1 ? type : '1') + ']' + content + '[/list]';
 			}
 		});
 		bbcode.set('list', {
 			html: function (token, attrs, content) {
-				var type = attrs.defaultattr;
+				var type = attrs.defaultattr || '';
+				var number = LIST_NUMBERS[LIST_NAMES.indexOf(type.toLowerCase())] || type;
 
-				return type ? '<ol type="' + escape(type) + '">' + content + '</ol>' : '<ul>' + content + '</ul>';
+				if (LIST_NUMBERS.indexOf(number) !== -1) {
+					return '<ol type="' + number + '">' + content + '</ol>';
+				}
+
+				return '<ul' + (LIST_TYPE.test(type) ? ' style="list-style-type:' + type + '"' : '') + '>' + content + '</ul>';
 			}
 		});
 		bbcode.set('li', { format: '[*]{0}' });
 		bbcode.set('*', { excludeClosing: true });
 
+		// The new lines between the rows and the cells would show above the table
+		['table', 'tr'].forEach(function (name) {
+			bbcode.set(name, {
+				html: function (token, attrs, content) {
+					return '<' + name + '>' + content.replace(/(^|<\/t[rdh]>)(?:\s|<br \/>)+/g, '$1') + '</' + name + '>';
+				}
+			});
+		});
+
+		// [font] only takes the fonts of its list: a text pasted from another page keeps the font of the board
+		bbcode.set('font', {
+			format: function (element, content) {
+				var font = (element.getAttribute('face') || element.style.fontFamily).split(',')[0].replace(/["']/g, '').trim().toLowerCase();
+				var known = settings.known.indexOf('font') === -1 ? [] : FONTS.split(',').filter(function (name) {
+					return name.toLowerCase() === font;
+				});
+
+				return known.length ? '[font=' + known[0] + ']' + content + '[/font]' : content;
+			}
+		});
+
+		// SCEditor breaks the addresses that are not of the web, such as steam://: those that the board allows are kept aside
+		var linkFormat = bbcode.get('url').format;
+		var linkHtml = bbcode.get('url').html;
+
+		bbcode.set('url', {
+			format: function (element, content) {
+				var address = element.getAttribute('data-ptk-url');
+
+				return address ? '[url=' + address + ']' + content + '[/url]' : linkFormat.call(this, element, content);
+			},
+			html: function (token, attrs, content) {
+				var address = attrs.defaultattr ? escape(attrs.defaultattr) : content;
+				var scheme = /^([a-z][a-z0-9+.-]*):[^<>"]*$/i.exec(address);
+
+				if (scheme && !/^(?:https?|ftp|mailto)$/i.test(scheme[1]) && settings.schemes.indexOf(scheme[1].toLowerCase()) !== -1) {
+					return '<a href="#" data-ptk-url="' + address + '">' + content + '</a>';
+				}
+
+				return linkHtml.call(this, token, attrs, content);
+			}
+		});
+
 		// [img] of phpBB has no size
 		bbcode.set('img', {
 			format: function (element) {
-				return '[img]' + element.getAttribute('src') + '[/img]';
+				var src = element.getAttribute('src') || '';
+
+				// A picture pasted with its data has no address: phpBB would show the data as text
+				return /^data:/i.test(src) ? '' : '[img]' + src + '[/img]';
 			}
 		});
 
@@ -380,7 +454,7 @@
 				format: function (node, content) {
 					var value = node.getAttribute('data-ptk-attr');
 
-					return '[' + name + (value ? '=' + attribute(value) : '') + ']' + content + '[/' + name + ']';
+					return '[' + name + (value ? '=' + attribute(value) : '') + ']' + (ELEMENTS[name][2] ? spaces(content) : content) + '[/' + name + ']';
 				},
 				html: function (token, attrs, content) {
 					var value = attrs.defaultattr || '';
@@ -395,6 +469,9 @@
 					}
 					if (name === 'dir' && /^(ltr|rtl)$/.test(value)) {
 						extra += ' dir="' + value + '"';
+					}
+					if (name === 'attachment') {
+						extra += ' contenteditable="false"';
 					}
 					if (['spoiler', 'hidden', 'offtopic', 'mod'].indexOf(name) !== -1) {
 						extra += ' data-ptk-label="' + escape(label(settings.labels, name, value)) + '"';
@@ -532,6 +609,13 @@
 					command.get('color')._dropDown(editor, caller, function (color) {
 						wrap(editor, '[bgcolor=' + color + ']', close, code.label);
 					});
+				} else if (code.name === 'abbr') {
+					// Without its meaning, phpBB shows the tags as text
+					var meaning = window.prompt(settings.labels.meaning, '');
+
+					if (meaning) {
+						wrap(editor, '[abbr=' + attribute(meaning) + ']', close, code.label);
+					}
 				} else {
 					wrap(editor, code.open, code.close, code.label);
 				}
@@ -710,10 +794,35 @@
 			synced = textarea.value;
 		}
 
+		/** Moves the caret after the quote or the attachment just inserted: what is typed next is not part of it */
+		function leave() {
+			var helper = editor.getRangeHelper();
+			var range = editor.sourceMode() ? null : helper.selectedRange();
+			var node = range ? range.startContainer : null;
+			var inside = node && (node.nodeType === 1 ? node : node.parentNode).closest('blockquote, [data-ptk="attachment"]');
+
+			if (inside) {
+				// The caret needs a text to stand in; the editor drops this empty character
+				var after = inside.ownerDocument.createTextNode('\u200B');
+
+				if (inside.nodeName === 'BLOCKQUOTE' && inside.nextElementSibling && inside.nextElementSibling.nodeName === 'P') {
+					inside.nextElementSibling.insertBefore(after, inside.nextElementSibling.firstChild);
+				} else {
+					inside.parentNode.insertBefore(after, inside.nextSibling);
+				}
+				range.setStart(after, 1);
+				range.collapse(true);
+				helper.selectRange(range);
+			}
+		}
+
 		// Focus first: the editor puts the caret back where it was before the click outside
 		window.insert_text = function (text, spaces) {
 			editor.focus();
 			editor.insert(spaces ? ' ' + text + ' ' : text);
+			if (/\[\/(?:quote|attachment)\]\s*$/i.test(text)) {
+				leave();
+			}
 		};
 
 		window.bbfontstyle = function (open, close) {
@@ -772,11 +881,88 @@
 			}
 		}
 
+		// Ctrl+Enter sends the message, as in the text area of phpBB, which does it
+		editor.getBody().ownerDocument.addEventListener('keydown', function (event) {
+			if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+				event.preventDefault();
+				event.stopPropagation();
+				window.jQuery(textarea).trigger(window.jQuery.Event('keydown', { which: 13, ctrlKey: true }));
+			}
+		}, true);
+
 		textarea.form.addEventListener('submit', function () {
 			editor.updateOriginal();
 			remember();
 		}, true);
 		window.addEventListener('pagehide', remember);
+	}
+
+	/**
+	 * Attaches the files dropped on the message, as phpBB does on its own text area. What is moved inside the message
+	 * stays there, and the images that the board hosts are taken before.
+	 *
+	 * @param {Array} surfaces	Document of the visual editor and text area of the BBCode mode
+	 */
+	function setupDrop(surfaces) {
+		var uploader = window.phpbb && window.phpbb.plupload && window.phpbb.plupload.uploader;
+		var inside = false;
+
+		if (!uploader) {
+			return;
+		}
+
+		surfaces.forEach(function (surface) {
+			surface.addEventListener('dragstart', function () {
+				inside = true;
+			});
+			surface.addEventListener('dragend', function () {
+				inside = false;
+			});
+			surface.addEventListener('dragover', function (event) {
+				if (!inside && Array.prototype.indexOf.call(event.dataTransfer.types, 'Files') !== -1) {
+					event.preventDefault();
+				}
+			});
+			surface.addEventListener('drop', function (event) {
+				var files = Array.prototype.slice.call(event.dataTransfer.files);
+
+				if (!inside && files.length) {
+					event.preventDefault();
+					uploader.addFile(files);
+				}
+				inside = false;
+			});
+		});
+	}
+
+	/**
+	 * Removes from a pasted text what word processors add to it: a black colour, unreadable in a dark style, and the <b>
+	 * without bold that Google Docs puts around the text.
+	 *
+	 * @param {string} html
+	 * @return {string}
+	 */
+	function cleanPaste(html) {
+		var page = new DOMParser().parseFromString(html, 'text/html');
+
+		Array.prototype.forEach.call(page.querySelectorAll('b[style], strong[style]'), function (element) {
+			if (/^(?:normal|400)$/.test(element.style.fontWeight)) {
+				while (element.firstChild) {
+					element.parentNode.insertBefore(element.firstChild, element);
+				}
+				element.parentNode.removeChild(element);
+			}
+		});
+		Array.prototype.forEach.call(page.querySelectorAll('[style], font[color]'), function (element) {
+			if (/^(?:black|windowtext|rgb\(0, 0, 0\))$/i.test(element.style.color)) {
+				element.style.color = '';
+			}
+			if (/^(?:black|#0{3}|#0{6})$/i.test(element.getAttribute('color') || '')) {
+				element.removeAttribute('color');
+			}
+		});
+
+		return page.body.innerHTML;
 	}
 
 	/**
@@ -886,12 +1072,18 @@
 			resizeWidth: false,
 			autoUpdate: true,
 			startInSourceMode: source,
-			bbcodeTrim: false
+			bbcodeTrim: false,
+			allowedAttributes: ['contenteditable']
 		});
 
 		var editor = window.sceditor.instance(textarea);
 		var container = textarea.parentNode.querySelector('.sceditor-container');
 
+		editor.bind('pasteraw', function (event) {
+			if (event.detail.html) {
+				event.detail.html = cleanPaste(event.detail.html);
+			}
+		});
 		styleContent(editor, container, textarea, base, version);
 		bridge(editor, textarea);
 		setupKeyboard(container);
@@ -900,6 +1092,7 @@
 		if (window.bryxfrPosttoolkit) {
 			window.bryxfrPosttoolkit.adopt(container, editor.getBody().ownerDocument);
 		}
+		setupDrop([editor.getBody().ownerDocument, container.querySelector('textarea')]);
 	}
 
 	if (document.readyState === 'loading') {

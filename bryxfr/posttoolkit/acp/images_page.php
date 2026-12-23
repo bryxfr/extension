@@ -204,7 +204,7 @@ class images_page
 			$names = array($username);
 			user_get_id_name($user_ids, $names);
 			$user_id = $user_ids ? (int) reset($user_ids) : -1;
-			$u_list .= '&amp;member=' . urlencode($username);
+			$u_list .= '&amp;member=' . urlencode(html_entity_decode($username, ENT_COMPAT));
 
 			$template->assign_var('BRYXFR_POSTTOOLKIT_IMAGES_MEMBER_UNKNOWN', $user_id < 0 ? $language->lang('NO_USER') : '');
 		}

@@ -179,7 +179,8 @@ class models_page
 
 			if ($copy_id)
 			{
-				$model['model_title'] = utf8_substr($this->language->lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_COPY_OF', $model['model_title']), 0, catalog::TITLE_LENGTH);
+				$title = $this->language->lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_COPY_OF', utf8_decode_ncr($model['model_title']));
+				$model['model_title'] = utf8_encode_ucr(utf8_substr($title, 0, catalog::TITLE_LENGTH));
 			}
 		}
 		else
@@ -201,9 +202,10 @@ class models_page
 				trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
+			// The tables of phpBB do not take emojis as they are: they are saved as entities, like those of the topic titles
 			$model = array(
-				'model_title'	=> trim($this->request->variable('model_title', '', true)),
-				'model_content'	=> rtrim(str_replace("\r\n", "\n", $this->request->variable('model_content', '', true))),
+				'model_title'	=> utf8_encode_ucr(trim($this->request->variable('model_title', '', true))),
+				'model_content'	=> utf8_encode_ucr(rtrim(str_replace("\r\n", "\n", $this->request->variable('model_content', '', true)))),
 				'model_level'	=> $this->request->variable('model_level', 0),
 				'model_pm'		=> $this->request->variable('model_pm', 0) ? 1 : 0,
 			);
@@ -292,7 +294,7 @@ class models_page
 	 * Text of a template shown as in a post: variables and fields get example values; a field used as the address of
 	 * a link or an image gets an example address.
 	 *
-	 * @param string $content	Text as sent by the form
+	 * @param string $content	Text as it is saved
 	 * @return string
 	 */
 	protected function preview($content)
@@ -325,7 +327,7 @@ class models_page
 			return isset($fields[$name]) ? $fields[$name] : $match[0];
 		}, $content);
 
-		$content = strtr($content, $samples);
+		$content = utf8_decode_ncr(strtr($content, $samples));
 		$uid = $bitfield = '';
 		$flags = 0;
 		$links = (bool) $this->config['allow_post_links'];

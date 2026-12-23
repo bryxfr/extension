@@ -10,6 +10,7 @@
 
 namespace bryxfr\posttoolkit\event;
 
+use bryxfr\posttoolkit\members;
 use bryxfr\posttoolkit\mentions\notifier;
 use bryxfr\posttoolkit\mentions\parser;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -46,8 +47,17 @@ class mentions_listener implements EventSubscriberInterface
 	/** @var string */
 	protected $php_ext;
 
+	/** @var \phpbb\user|null */
+	protected $user;
+
 	/** @var array|null Notification data of the post being submitted */
 	protected $submitted;
+
+	/** @var array Members mentioned in the text that an edit replaces */
+	protected $mentioned = array();
+
+	/** @var array|null Members mentioned in a stored text that phpBB is about to parse again by itself */
+	protected $stored;
 
 	/**
 	 * Constructor
@@ -61,8 +71,9 @@ class mentions_listener implements EventSubscriberInterface
 	 * @param \phpbb\path_helper		$path_helper
 	 * @param \phpbb\template\template	$template
 	 * @param string					$php_ext
+	 * @param \phpbb\user|null			$user		Null while the container was built by an earlier version
 	 */
-	public function __construct(parser $parser, notifier $notifier, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\path_helper $path_helper, \phpbb\template\template $template, $php_ext)
+	public function __construct(parser $parser, notifier $notifier, \phpbb\auth\auth $auth, \phpbb\config\config $config, \phpbb\controller\helper $helper, \phpbb\language\language $language, \phpbb\path_helper $path_helper, \phpbb\template\template $template, $php_ext, ?\phpbb\user $user = null)
 	{
 		$this->parser = $parser;
 		$this->notifier = $notifier;
@@ -73,6 +84,7 @@ class mentions_listener implements EventSubscriberInterface
 		$this->path_helper = $path_helper;
 		$this->template = $template;
 		$this->php_ext = $php_ext;
+		$this->user = $user;
 	}
 
 	/**
@@ -90,7 +102,10 @@ class mentions_listener implements EventSubscriberInterface
 			'core.text_formatter_s9e_renderer_setup'		=> 'set_profile_url',
 			'core.text_formatter_s9e_parse_after'			=> 'link_mentions',
 			'core.text_formatter_s9e_render_after'			=> 'refresh_mentions',
+			'core.decode_message_before'					=> 'rename_mentions',
+			'core.viewtopic_modify_post_data'				=> 'preload_members',
 			'core.markread_before'							=> 'mark_read',
+			'core.submit_post_modify_sql_data'				=> 'keep_mentioned',
 			'core.modify_submit_notification_data'			=> 'keep_post',
 			'core.submit_post_end'							=> 'notify_post',
 			'core.approve_posts_after'						=> 'notify_approved_posts',
@@ -135,7 +150,7 @@ class mentions_listener implements EventSubscriberInterface
 	 */
 	public function add_suggestions()
 	{
-		if (!$this->allowed())
+		if (!$this->allowed() || !members::may_list($this->auth))
 		{
 			return;
 		}
@@ -159,9 +174,20 @@ class mentions_listener implements EventSubscriberInterface
 		/** @var \s9e\TextFormatter\Configurator $configurator */
 		$configurator = $event['configurator'];
 
-		$tag = $configurator->tags->add(parser::TAG);
-		$tag->attributes->add('mention')->filterChain->append('#uint');
-		$tag->template = '<a class="bryxfr-posttoolkit-mention" href="{$U_BRYXFR_POSTTOOLKIT_MENTION}{@mention}"><xsl:apply-templates/></a>';
+		$tag = isset($configurator->tags[parser::TAG]) ? $configurator->tags[parser::TAG] : $configurator->tags->add(parser::TAG);
+
+		if (!isset($tag->attributes['mention']))
+		{
+			$attribute = $tag->attributes->add('mention');
+			$attribute->filterChain->append('#uint');
+			$attribute->required = false;
+		}
+
+		// A BBCode of the board with this name keeps its own look, even [mention={NUMBER}]: only our mentions start with an @.
+		// Once it is deleted, its text is shown alone
+		$link = '<a class="bryxfr-posttoolkit-mention" href="{$U_BRYXFR_POSTTOOLKIT_MENTION}{@mention}"><xsl:apply-templates/></a>';
+		$other = isset($tag->template) ? (string) $tag->template : '<xsl:apply-templates/>';
+		$tag->template = '<xsl:choose><xsl:when test="@mention and starts-with(., \'@\')">' . $link . '</xsl:when><xsl:otherwise>' . $other . '</xsl:otherwise></xsl:choose>';
 	}
 
 	/**
@@ -177,17 +203,39 @@ class mentions_listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Marks the @name of members when the author may mention.
+	 * Marks the @name of members when the author may mention. A stored text that phpBB parses again by itself keeps its
+	 * mentions, and gets no other.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
 	 */
 	public function link_mentions($event)
 	{
-		if ($this->allowed())
+		if ($this->stored !== null)
+		{
+			$event['xml'] = $this->parser->link($event['xml'], count($this->stored), $this->stored);
+			$this->stored = null;
+		}
+		else if ($this->allowed())
 		{
 			$event['xml'] = $this->parser->link($event['xml'], (int) $this->config['bryxfr_posttoolkit_mentions_per_post']);
 		}
+	}
+
+	/**
+	 * Text to edit or to quote: its mentions are written with the current names.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function rename_mentions($event)
+	{
+		if ($this->user !== null && members::is_system($this->user))
+		{
+			$this->stored = parser::ids($event['message_text']);
+		}
+
+		$event['message_text'] = $this->parser->rename($event['message_text']);
 	}
 
 	/**
@@ -202,6 +250,17 @@ class mentions_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Members mentioned on a topic page, read at once.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function preload_members($event)
+	{
+		$this->parser->preload(array_column($event['rowset'], 'post_text'));
+	}
+
+	/**
 	 * Mention notifications marked read with the topics, the forums or the whole board.
 	 *
 	 * @param \phpbb\event\data $event
@@ -213,6 +272,19 @@ class mentions_listener implements EventSubscriberInterface
 		{
 			$this->notifier->mark_read((string) $event['mode'], $event['forum_id'], $event['topic_id'], (int) $event['post_time'], (int) $event['user_id']);
 		}
+	}
+
+	/**
+	 * Before an edit is saved, keeps the members that the post already mentions: they were told once, even if their
+	 * notification is gone since.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function keep_mentioned($event)
+	{
+		$is_edit = strpos($event['post_mode'], 'edit') === 0 && !empty($event['data']['post_id']);
+		$this->mentioned = $is_edit ? $this->notifier->mentioned((int) $event['data']['post_id']) : array();
 	}
 
 	/**
@@ -243,7 +315,7 @@ class mentions_listener implements EventSubscriberInterface
 		}
 
 		$post['post_id'] = (int) $event['data']['post_id'];
-		$this->notifier->submitted($post, strpos($event['mode'], 'edit') === 0);
+		$this->notifier->submitted($post, strpos($event['mode'], 'edit') === 0, $this->mentioned);
 	}
 
 	/**

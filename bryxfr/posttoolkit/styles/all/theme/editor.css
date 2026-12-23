@@ -181,4 +181,15 @@ div.sceditor-dropdown.sceditor-ptk-size {
 	.sceditor-button {
 		padding: 6px;
 	}
+
+	/* From the left edge of the editor: under a button near the right edge, a list would leave the screen */
+	div.sceditor-dropdown {
+		left: 0 !important;
+	}
+}
+
+/* [img] of phpBB has no size: its form does not ask for one */
+.sceditor-insertimage > div > div:nth-child(2),
+.sceditor-insertimage > div > div:nth-child(3) {
+	display: none;
 }

@@ -56,6 +56,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_ED_MORE'			=> 'Plus',
 	'BRYXFR_POSTTOOLKIT_ED_QUOTE_LABEL'		=> 'Citation',
 	'BRYXFR_POSTTOOLKIT_ED_WROTE'			=> '%s a écrit :',
+	'BRYXFR_POSTTOOLKIT_ED_MEANING'			=> 'Signification de l’abréviation',
 	'BRYXFR_POSTTOOLKIT_ED_FX_GLOW'			=> 'Lueur',
 	'BRYXFR_POSTTOOLKIT_ED_FX_SHADOW'		=> 'Ombre',
 	'BRYXFR_POSTTOOLKIT_ED_FX_OUTLINE'		=> 'Contour',

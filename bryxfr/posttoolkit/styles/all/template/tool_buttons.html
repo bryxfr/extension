@@ -6,7 +6,7 @@
 		<i class="icon fa fa-file-text-o fa-fw" aria-hidden="true"></i><span{{ S_BBCODE_ALLOWED ? ' class="sr-only"' }}>{{ lang('BRYXFR_POSTTOOLKIT_MODELS') }}</span>
 	</button>
 {% endif %}
-{% if S_BRYXFR_POSTTOOLKIT_IMAGES and S_BBCODE_IMG %}
+{% if S_BRYXFR_POSTTOOLKIT_IMAGES and S_BBCODE_ALLOWED and S_BBCODE_IMG %}
 	{% INCLUDEJS '@bryxfr_posttoolkit/tools_images.js' %}
 	<button type="button" class="button button-icon-only ptk-tool" data-ptk-tool="upload" title="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SEND') }}&#10;{{ BRYXFR_POSTTOOLKIT_IMAGES_HELP }}">
 		<i class="icon fa fa-upload fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SEND') }}</span>

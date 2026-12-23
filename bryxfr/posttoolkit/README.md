@@ -46,14 +46,16 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 - `[tr]` n’est reconnu que dans `[table]`, `[th]` et `[td]` que dans `[tr]`.
 - `[spoiler]` utilise `<details>` : il s’ouvre sans JavaScript.
 - `[fx=fade]` (fondu) et `[scroll]` (texte défilant de droite à gauche ou vers le haut) sont animés en CSS seul, arrêtés au survol et immobiles quand l’appareil demande moins d’animations ; `[fx=fliph]` et `[fx=flipv]` retournent le texte en miroir ou à l’envers.
-- `[hidden]` n’est montré qu’aux membres inscrits ; les invités et les robots voient un message à la place. Pour eux, le contenu caché est aussi retiré des textes de citation et de modification, de l’index de recherche natif, et les pièces jointes d’un message dont le contenu caché contient une pièce jointe ne sont pas listées.
+- `[hidden]` n’est montré qu’aux membres inscrits ; les invités et les robots voient un message à la place. Pour eux, le contenu caché est aussi retiré des textes de citation et de modification, des résultats de la recherche et de l’index de recherche natif. Quand il contient une pièce jointe, les pièces jointes du message ne leur sont ni listées (sujet, revue du sujet sous l’éditeur, flux) ni envoyées, même avec leur adresse.
 - `[mod]` est réservé, à l’installation, aux groupes Administrateurs et Modérateurs généraux.
+- Un message qui contient un BBCode réservé à d’autres, comme la note `[mod]` d’un modérateur, reste modifiable par son auteur : ce bloc y reste tel quel, et seul un membre qui a droit à ce BBCode peut le changer ou en ajouter. Dans une citation, le BBCode est retiré et son texte reste, précédé du titre de la note pour `[mod]` ; le contenu d’un `[hidden]` ou d’un `[spoiler]` réservé à d’autres en est retiré avec lui.
+- Quand phpBB relit les textes enregistrés (commande `reparser:reparse` ou tâche planifiée), le contenu caché, les BBCodes réservés et les mentions y restent.
 
 ## Réglages des BBCodes (ACP)
 
 - **Éditeur visuel** : oui (défaut) ou non.
 - **Aperçu en direct** : oui ou non.
-- Pour chaque BBCode : **Proposé** (un BBCode retiré n’est plus reconnu dans les nouveaux messages mais reste affiché dans les anciens) et **Réservé aux groupes** (aucun groupe : tout le monde).
+- Pour chaque BBCode : **Proposé** (un BBCode retiré n’est plus reconnu dans les nouveaux messages mais reste affiché dans les anciens) et **Réservé aux groupes** (aucun groupe : tout le monde). Un BBCode réservé à un seul groupe n’est plus proposé quand ce groupe est supprimé.
 - Un BBCode personnalisé du forum qui porte le même nom passe avant celui de l’extension ; l’ACP le signale.
 - Chaque enregistrement est inscrit dans le journal d’administration. L’onglet demande la permission `a_bbcode`.
 
@@ -62,7 +64,8 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 - **Éditeur visuel** (SCEditor 3.2.3, licence MIT, fourni dans `styles/all/template/sceditor/` et `styles/all/theme/sceditor/`) à la place de la zone de texte, pour les messages et les messages privés. Le message reste du BBCode phpBB ; le bouton `<>` passe au BBCode brut et le navigateur retient ce choix. Sa barre d’outils, aux icônes Font Awesome de prosilver, a un bouton par BBCode : ceux de phpBB, ceux de la box proposés au membre (`[box]`, `[fx]`, `[float]`, `[dir]` et `[scroll]` ouvrent la liste de leurs valeurs, `[bgcolor]` une palette) et les BBCodes personnalisés du forum. Elle s’utilise aussi au clavier : Tab pour y entrer, flèches, Entrée. Désactivable dans l’ACP ; sans JavaScript, la zone de texte de phpBB reste.
 - **Outils** dans la même barre : **Modèles de messages**, **Importer une image** et **Mes images** (voir plus bas), dans l’éditeur visuel, en mode visuel comme en BBCode, et dans la barre de phpBB quand l’éditeur visuel est désactivé. Un outil n’a de bouton que si sa fonction est activée et permise au membre. Les modèles et les images s’ouvrent dans un panneau sous leur bouton (Échap pour fermer, flèches pour se déplacer), de la largeur de l’éditeur sur téléphone ; les messages d’importation s’affichent sous la barre.
 - Sans l’éditeur visuel, trois listes (**Texte**, **Mise en page**, **Blocs**) après les boutons de phpBB insèrent le BBCode autour de la sélection.
-- **Aperçu en direct** sous le message : rendu par phpBB, rafraîchi pendant la frappe, membres inscrits seulement, 60 aperçus par minute et 60 000 caractères au plus.
+- **Aperçu en direct** sous le message : rendu par phpBB, rafraîchi pendant la frappe. Il suit les cases du message qui désactivent le BBCode, les smileys ou les liens automatiques. Membres inscrits seulement, 60 aperçus par minute et 60 000 caractères au plus.
+- Un texte collé dans l’éditeur visuel garde sa mise en forme, sans la couleur noire de son origine ni les polices que `[font]` ne propose pas. Une image collée est hébergée si le membre peut envoyer des images, sinon elle n’est pas insérée.
 
 ## Apparence
 
@@ -72,7 +75,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 
 ## Images hébergées
 
-- Dans la barre d’outils de l’éditeur des messages et des messages privés : **Importer une image** (plusieurs fichiers possibles). Les images peuvent aussi être collées ou glissées dans le message, dans l’éditeur visuel comme dans la zone de texte. Le BBCode `[img]…[/img]` de chaque image est inséré à l’endroit du curseur. Un refus s’affiche sous la barre avec le nom du fichier. Pas de bouton là où la balise `[img]` est interdite.
+- Dans la barre d’outils de l’éditeur des messages et des messages privés : **Importer une image** (plusieurs fichiers possibles). Les images peuvent aussi être collées ou glissées dans le message, dans l’éditeur visuel comme dans la zone de texte. Le BBCode `[img]…[/img]` de chaque image est inséré à l’endroit du curseur. Un refus s’affiche sous la barre avec le nom du fichier. Un autre fichier déposé sur le message est ajouté à ses pièces jointes, comme dans phpBB. Pas de bouton là où le BBCode ou la balise `[img]` est interdit.
 - **Mes images**, à côté de ce bouton : un panneau qui montre l’espace utilisé, les envois des dernières 24 heures et les vignettes des images du membre (12 à la fois, bouton « Plus d’images »). Chaque vignette s’insère dans le message en un clic et se supprime en deux clics, sans quitter l’éditeur. Le panneau se met à jour après chaque envoi.
 - **Gérer toutes mes images** (`/imagehost/mine`) : les images du membre, avec leur BBCode, leurs dimensions, leur poids et un bouton de suppression (avec confirmation). Une image supprimée disparaît des messages qui l’affichent.
 - Les images sont publiques pour toute personne qui connaît leur adresse, comme une image dans un message.
@@ -85,7 +88,7 @@ Le dossier `files/bryxfr_posttoolkit/` et deux modèles d’exemple, dans la lan
 - Le profil de couleurs ICC (RVB, 64 Kio au plus) des JPEG, PNG et WebP est relu puis remis dans l’image enregistrée, pour que les couleurs ne changent pas.
 - Avec le réglage « Convertir en WebP » (activé par défaut), les images fixes sont enregistrées en WebP (qualité 82), plus léger. Si GD ne sait pas écrire le WebP, les images gardent leur format et l’ACP le signale.
 - Les images plus grandes que le réglage « Largeur ou hauteur maximale » (2048 pixels par défaut) sont réduites.
-- Les GIF et WebP animés gardent toutes leurs images et leur boucle : ils ne sont ni redessinés ni convertis, seulement nettoyés de leurs commentaires et métadonnées. Leur taille doit déjà respecter les limites.
+- Les GIF et WebP animés gardent toutes leurs images et leur boucle : ils ne sont ni redessinés ni convertis, seulement nettoyés de leurs commentaires et métadonnées. Ils ne sont pas réduits : au-delà du réglage « Largeur ou hauteur maximale », ils sont refusés avec un message.
 
 ### Limites d’envoi
 
@@ -119,17 +122,18 @@ Taille par fichier ≤ espace par membre ≤ espace du forum. La même page mont
 
 ## Mentions
 
-- Écrire `@nom`, ou `@"nom avec espaces"` pour un nom qui contient des espaces ou finit par une ponctuation. Dans l’éditeur des messages, des messages privés et de la réponse rapide (et dans le mode BBCode d’un éditeur visuel SCEditor), les membres dont le pseudo commence par le texte tapé sont proposés avec leur avatar et la couleur de leur groupe : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
+- Écrire `@nom`, ou `@"nom avec espaces"` pour un nom qui contient des espaces ou finit par une ponctuation. Dans l’éditeur des messages, des messages privés et de la réponse rapide (et dans le mode BBCode d’un éditeur visuel SCEditor), les membres dont le pseudo commence par le texte tapé sont proposés avec leur avatar et la couleur de leur groupe : flèches, Entrée ou Tab pour choisir, Échap pour fermer. Il faut pour cela avoir le droit de voir la liste des membres (`u_viewprofile`) ; sans lui, un `@nom` écrit en entier reste une mention. En mode visuel, les noms ne sont pas proposés.
 - À l’envoi, chaque `@nom` d’un membre existant (actif ou fondateur, sans tenir compte des majuscules) devient un lien vers son profil. Les guillemets ne s’affichent pas et reviennent à la modification du message.
-- À l’affichage, la mention montre le pseudo actuel du membre dans la couleur de son groupe, même s’il a changé de pseudo depuis.
-- Jamais de mention dans les citations, le code, les liens, les adresses e-mail ni les images.
+- À l’affichage, la mention montre le pseudo actuel du membre dans la couleur de son groupe, même s’il a changé de pseudo depuis ; c’est aussi ce pseudo qui revient à la modification du message ou dans une citation.
+- Jamais de mention dans les citations, le code (`[code]`, `[icode]`, `[kbd]` et `[noparse]`), les liens, les adresses e-mail, les images ni le nom des pièces jointes.
+- Un BBCode personnalisé du forum nommé `[mention]` garde son propre affichage.
 - La ponctuation qui suit un pseudo (`@admin,`) n’en fait pas partie.
 
 ### Notifications
 
 - Le membre mentionné reçoit la notification « Mentionné par … » (sur le forum, et par e-mail s’il le choisit dans ses préférences), s’il peut lire le forum. L’auteur ne se notifie jamais lui-même ; un membre qui a l’auteur dans ses ennemis n’est jamais averti ; un membre mentionné plusieurs fois dans un message n’est averti qu’une fois.
 - La notification passe en lue quand le membre lit le sujet, ou marque le forum ou tout le forum comme lu.
-- Message modifié : seuls les membres nouvellement mentionnés sont avertis ; la notification de ceux qui ne sont plus mentionnés est retirée.
+- Message modifié : seuls les membres nouvellement mentionnés sont avertis, et ceux qui l’ont déjà été ne le sont pas de nouveau, même après avoir lu le sujet ; la notification de ceux qui ne sont plus mentionnés est retirée.
 - Message en attente de validation : les membres sont avertis quand un modérateur l’approuve.
 - Message supprimé : ses notifications sont retirées.
 - Les mentions des messages privés font des liens mais n’envoient pas de notification (le destinataire reçoit déjà le message).
@@ -155,7 +159,7 @@ Le texte d’un modèle n’est envoyé qu’à l’insertion, après une nouvel
 ### Rédiger un modèle
 
 - Texte libre avec BBCodes et émoticônes, comme dans l’éditeur.
-- **Variables**, remplacées à l’insertion ou laissées vides quand elles ne s’appliquent pas ou que le membre ne peut pas les lire :
+- **Variables**, remplacées à l’insertion ou laissées vides quand elles ne s’appliquent pas ou que le membre ne peut pas les lire, par exemple tant qu’il n’a pas donné le mot de passe du forum. Un titre ou un pseudo y est inséré comme du texte : ses BBCodes ne s’appliquent pas.
 
 | Variable | Valeur |
 |---|---|
@@ -177,9 +181,10 @@ La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éd
 ## Historique des modifications
 
 - À chaque modification qui change le texte, le titre ou les options de mise en forme d’un message (BBCode, smileys, liens automatiques), la version remplacée est enregistrée avec sa date, son auteur, la date du remplacement et la personne qui l’a remplacée. Une modification qui ne change que d’autres options (signature, notification…) n’est pas enregistrée.
+- phpBB n’indique pas sur le message les modifications du dernier message d’un sujet, ni celles d’un modérateur qui ne donne pas de raison : l’historique, lui, dit qui les a faites et quand.
 - Sur un message qui a des versions précédentes, un bouton **Historique des modifications** apparaît avec le nombre de versions, pour les membres qui peuvent les lire.
 - La page de l’historique montre la version actuelle puis les précédentes, de la plus récente à la plus ancienne. Pour chacune, le volet « Changements apportés par la version suivante » montre les différences mot à mot (texte retiré barré sur fond rouge, texte ajouté sur fond vert).
-- **Restaurer cette version** remplace le texte et le titre du message par ceux de la version choisie, comme une modification ordinaire : la version actuelle reste dans l’historique, la raison « Version du … restaurée » est affichée, les pièces jointes et la visibilité du message ne changent pas. Un membre de nouveau mentionné par la version restaurée est averti, comme pour toute modification.
+- **Restaurer cette version** remplace le texte et le titre du message par ceux de la version choisie, comme une modification ordinaire : la version actuelle reste dans l’historique, la raison « Version du … restaurée » est affichée, les pièces jointes, le sondage et la visibilité du message ne changent pas. Un membre de nouveau mentionné par la version restaurée est averti, comme pour toute modification.
 - Si le message a été modifié pendant la lecture de l’historique, la restauration est refusée et la page doit être relue. Restaurer une version identique à la version actuelle ne crée pas de nouvelle modification.
 - Quand le modérateur n’est pas l’auteur du message, phpBB ajoute la restauration au journal de modération, comme toute modification.
 
@@ -207,8 +212,9 @@ La liste se range avec les flèches ; c’est l’ordre de la liste dans l’éd
 
 ### Messages supprimés
 
-- Les versions d’un message ou d’un sujet supprimé définitivement sont effacées avec lui, même quand l’historique est désactivé. Un message supprimé de façon réversible garde son historique.
-- La tâche planifiée efface aussi les versions des messages supprimés sans passer par les fonctions de phpBB, par exemple avec leur forum (500 messages par jour).
+- Les versions d’un message ou d’un sujet supprimé définitivement sont effacées avec lui, même quand l’historique est désactivé. Un message supprimé de façon réversible garde son historique. L’extension Recycle Bin garde les versions avec le message et les remet avec lui.
+- Les versions des messages d’un forum supprimé dans l’administration sont effacées avec lui.
+- La tâche planifiée efface aussi les versions des messages supprimés sans passer par les fonctions de phpBB (500 messages par jour).
 
 ## Permissions
 

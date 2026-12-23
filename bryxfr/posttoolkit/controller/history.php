@@ -106,7 +106,8 @@ class history
 	{
 		$post = $this->load_post($post_id);
 		$can_restore = $this->access->can_restore($post);
-		$entries = array_merge(array(versions::describe($post)), $this->versions->for_post($post_id));
+		$kept = $this->versions->for_post($post_id);
+		$entries = array_merge(array(versions::describe($post, $kept ? $kept[0] : array())), $kept);
 
 		$this->user_loader->load_users(array_merge(array_column($entries, 'version_user_id'), array_column($entries, 'replaced_user_id')));
 
@@ -212,7 +213,8 @@ class history
 
 		$sql = 'SELECT p.*, t.topic_title, t.topic_poster, t.topic_first_post_id, t.topic_last_post_id, t.topic_posts_approved,
 				t.topic_posts_unapproved, t.topic_posts_softdeleted, t.topic_visibility, t.topic_status, t.topic_type,
-				t.topic_time_limit, t.topic_attachment, f.forum_name, f.forum_password, u.username
+				t.topic_time_limit, t.topic_attachment, t.poll_title, t.poll_start, t.poll_length, t.poll_max_options,
+				t.poll_vote_change, f.forum_name, f.forum_password, f.enable_indexing, u.username
 			FROM ' . POSTS_TABLE . ' p
 			JOIN ' . TOPICS_TABLE . ' t
 				ON t.topic_id = p.topic_id
@@ -259,10 +261,21 @@ class history
 	{
 		return array(
 			'DIFF'			=> $this->diff->render($this->source($entry), $this->source($newer)),
-			'SUBJECT_DIFF'	=> ($entry['post_subject'] !== $newer['post_subject']) ? $this->diff->render(htmlspecialchars_decode($entry['post_subject'], ENT_COMPAT), htmlspecialchars_decode($newer['post_subject'], ENT_COMPAT)) : '',
+			'SUBJECT_DIFF'	=> ($entry['post_subject'] !== $newer['post_subject']) ? $this->diff->render($this->subject($entry), $this->subject($newer)) : '',
 			'REPLACED'		=> $this->language->lang('BRYXFR_POSTTOOLKIT_HISTORY_REPLACED', $this->user->format_date((int) $entry['replaced_time']), $this->username($entry['replaced_user_id'])),
 			'VERSION_ID'	=> (int) $entry['version_id'],
 		);
+	}
+
+	/**
+	 * Subject of a version, as written by its author (not escaped), with its emojis, which phpBB saves as entities.
+	 *
+	 * @param array $entry
+	 * @return string
+	 */
+	protected function subject(array $entry)
+	{
+		return htmlspecialchars_decode(utf8_decode_ncr($entry['post_subject']), ENT_COMPAT);
 	}
 
 	/**
@@ -341,7 +354,7 @@ class history
 		}
 
 		$options = versions::option_columns($version);
-		$poll = array();
+		$poll = $this->poll($post);
 		$data = array(
 			'forum_id'					=> (int) $post['forum_id'],
 			'forum_name'				=> $post['forum_name'],
@@ -354,7 +367,7 @@ class history
 			'topic_posts_softdeleted'	=> (int) $post['topic_posts_softdeleted'],
 			'topic_visibility'			=> (int) $post['topic_visibility'],
 			'topic_status'				=> (int) $post['topic_status'],
-			'topic_time_limit'			=> (int) $post['topic_time_limit'],
+			'topic_time_limit'			=> (int) $post['topic_time_limit'] / 86400,
 			'topic_attachment'			=> (int) $post['topic_attachment'],
 			'post_id'					=> (int) $post['post_id'],
 			'poster_id'					=> (int) $post['poster_id'],
@@ -364,7 +377,7 @@ class history
 			'enable_bbcode'				=> (bool) $options['enable_bbcode'],
 			'enable_smilies'			=> (bool) $options['enable_smilies'],
 			'enable_urls'				=> (bool) $options['enable_magic_url'],
-			'enable_indexing'			=> true,
+			'enable_indexing'			=> (bool) $post['enable_indexing'],
 			'message'					=> $version['post_text'],
 			'message_md5'				=> md5($version['post_text']),
 			'bbcode_uid'				=> $version['bbcode_uid'],
@@ -384,6 +397,37 @@ class history
 		$username = ((int) $post['poster_id'] === ANONYMOUS) ? $post['post_username'] : (string) $post['username'];
 
 		submit_post('edit', $version['post_subject'], $username, (int) $post['topic_type'], $poll, $data);
+	}
+
+	/**
+	 * Poll of the topic, so that the edit of its first post keeps it.
+	 *
+	 * @param array $post
+	 * @return array
+	 */
+	protected function poll(array $post)
+	{
+		if (!$post['poll_start'] || (int) $post['topic_first_post_id'] !== (int) $post['post_id'])
+		{
+			return array();
+		}
+
+		$sql = 'SELECT poll_option_text
+			FROM ' . POLL_OPTIONS_TABLE . '
+			WHERE topic_id = ' . (int) $post['topic_id'] . '
+			ORDER BY poll_option_id';
+		$result = $this->db->sql_query($sql);
+		$options = array_column($this->db->sql_fetchrowset($result), 'poll_option_text');
+		$this->db->sql_freeresult($result);
+
+		return array(
+			'poll_title'		=> $post['poll_title'],
+			'poll_start'		=> (int) $post['poll_start'],
+			'poll_length'		=> (int) $post['poll_length'] / 86400,
+			'poll_max_options'	=> (int) $post['poll_max_options'],
+			'poll_vote_change'	=> (int) $post['poll_vote_change'],
+			'poll_options'		=> $options,
+		);
 	}
 
 	/**

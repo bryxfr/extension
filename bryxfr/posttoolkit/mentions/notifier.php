@@ -10,6 +10,8 @@
 
 namespace bryxfr\posttoolkit\mentions;
 
+use bryxfr\posttoolkit\counter_lock;
+
 /**
  * Notifies the members mentioned in visible posts, within the hourly limit of each author.
  */
@@ -62,9 +64,10 @@ class notifier
 	 *
 	 * @param array	$post		Notification data of submit_post()
 	 * @param bool	$edit		Whether the post was edited
+	 * @param array	$mentioned	Members mentioned before the edit
 	 * @return void
 	 */
-	public function submitted(array $post, $edit)
+	public function submitted(array $post, $edit, array $mentioned = array())
 	{
 		$ids = array_slice(array_diff(parser::ids($post['post_text']), array((int) $post['poster_id'])), 0, max(1, (int) $this->config['bryxfr_posttoolkit_mentions_per_post']));
 		$old = $edit ? array_map('intval', array_keys($this->notification_manager->get_notified_users(self::TYPE, array('item_id' => (int) $post['post_id'])))) : array();
@@ -74,7 +77,7 @@ class notifier
 			return;
 		}
 
-		$new = $this->quota((int) $post['poster_id'], array_diff($ids, $old));
+		$new = $this->quota((int) $post['poster_id'], array_diff($ids, $old, $mentioned));
 		$post['bryxfr_posttoolkit_mentions_ids'] = array_values(array_intersect($ids, array_merge($old, $new)));
 
 		if ($edit)
@@ -85,6 +88,25 @@ class notifier
 		{
 			$this->notification_manager->add_notifications(self::TYPE, $post);
 		}
+	}
+
+	/**
+	 * Members mentioned in the saved text of a visible post.
+	 *
+	 * @param int $post_id
+	 * @return array User IDs
+	 */
+	public function mentioned($post_id)
+	{
+		$sql = 'SELECT post_text
+			FROM ' . POSTS_TABLE . '
+			WHERE post_id = ' . (int) $post_id . '
+				AND post_visibility = ' . ITEM_APPROVED;
+		$result = $this->db->sql_query($sql);
+		$text = $this->db->sql_fetchfield('post_text');
+		$this->db->sql_freeresult($result);
+
+		return parser::ids($text);
 	}
 
 	/**
@@ -224,6 +246,7 @@ class notifier
 
 		$now = time();
 		$key = self::QUOTA_KEY . $user_id;
+		$lock = counter_lock::acquire($this->cache, $key);
 		$sent = array_filter((array) $this->cache->get($key), function ($time) use ($now) {
 			return $time > $now - self::QUOTA_WINDOW;
 		});
@@ -233,6 +256,8 @@ class notifier
 		{
 			$this->cache->put($key, array_merge($sent, array_fill(0, count($ids), $now)), self::QUOTA_WINDOW);
 		}
+
+		$lock->release();
 
 		return $ids;
 	}

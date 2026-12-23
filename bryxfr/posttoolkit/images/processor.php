@@ -65,7 +65,7 @@ class processor
 	 * @param int		$max_side	Longest side kept, 0 to keep the size
 	 * @param bool		$webp		Convert still images to WebP when GD can write it
 	 * @return array data, ext, width, height
-	 * @throws \RuntimeException With a language key when the image is refused
+	 * @throws \RuntimeException When the image is refused: a language key, and the longest side allowed as its code
 	 */
 	public function process($file, $max_side, $webp = true)
 	{
@@ -81,12 +81,17 @@ class processor
 
 		if ($width < 1 || $height < 1 || $width > self::MAX_SIDE || $height > self::MAX_SIDE || $width * $height > self::MAX_PIXELS)
 		{
-			throw new \RuntimeException('BRYXFR_POSTTOOLKIT_IMAGES_TOO_WIDE');
+			throw new \RuntimeException('BRYXFR_POSTTOOLKIT_IMAGES_TOO_WIDE', self::MAX_SIDE);
 		}
 
 		// Animations are kept as sent, at their size, cleaned of their comments and metadata.
 		if (profile::animated($bytes, $type))
 		{
+			if ($max_side > 0 && max($width, $height) > $max_side)
+			{
+				throw new \RuntimeException('BRYXFR_POSTTOOLKIT_IMAGES_ANIMATION_WIDE', (int) $max_side);
+			}
+
 			$data = profile::clean_animation($bytes, $type);
 
 			if ($data === null)
@@ -109,6 +114,10 @@ class processor
 		if ($type === IMAGETYPE_JPEG)
 		{
 			$image = self::upright($image, self::orientation($file));
+		}
+		else if ($type === IMAGETYPE_PNG && imagecolortransparent($image) >= 0)
+		{
+			$image = self::clear($image);
 		}
 
 		$ext = ($webp && self::webp_supported()) ? 'webp' : self::FORMATS[$type];
@@ -141,6 +150,29 @@ class processor
 	protected static function decode($file, $bytes, $type)
 	{
 		return ($type === IMAGETYPE_WEBP) ? @imagecreatefromwebp($file) : @imagecreatefromstring($bytes);
+	}
+
+	/**
+	 * Turns the transparent colour of a PNG without alpha channel into real transparency, which WebP and a smaller size
+	 * keep.
+	 *
+	 * @param resource $image
+	 * @return resource
+	 */
+	protected static function clear($image)
+	{
+		$width = imagesx($image);
+		$height = imagesy($image);
+		$copy = imagecreatetruecolor($width, $height);
+		imagealphablending($copy, false);
+		imagesavealpha($copy, true);
+		imagefill($copy, 0, 0, imagecolorallocatealpha($copy, 0, 0, 0, 127));
+
+		// GD leaves the pixels of the transparent colour out of the copy
+		imagecopy($copy, $image, 0, 0, 0, 0, $width, $height);
+		imagedestroy($image);
+
+		return $copy;
 	}
 
 	/**

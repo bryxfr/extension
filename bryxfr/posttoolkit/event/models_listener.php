@@ -82,6 +82,7 @@ class models_listener implements EventSubscriberInterface
 			'core.posting_modify_template_vars'				=> 'show_in_posting',
 			'core.viewtopic_modify_quick_reply_template_vars'	=> 'show_in_quick_reply',
 			'core.ucp_pm_compose_modify_data'				=> 'find_recipient',
+			'core.message_list_actions'						=> 'follow_recipients',
 			'core.ucp_pm_compose_template'					=> 'show_in_pm',
 		);
 	}
@@ -167,6 +168,22 @@ class models_listener implements EventSubscriberInterface
 		$result = $this->db->sql_query_limit($sql, 1);
 		$this->recipient = (int) $this->db->sql_fetchfield('author_id');
 		$this->db->sql_freeresult($result);
+	}
+
+	/**
+	 * Follows the recipients added or removed with the form: the first one when the member kept is not in the list.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function follow_recipients($event)
+	{
+		$recipients = isset($event['address_list']['u']) ? $event['address_list']['u'] : array();
+
+		if (!isset($recipients[$this->recipient]))
+		{
+			$this->recipient = $recipients ? (int) key($recipients) : 0;
+		}
 	}
 
 	/**

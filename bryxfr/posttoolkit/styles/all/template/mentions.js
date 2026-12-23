@@ -45,7 +45,8 @@
 
 		/** The @name being typed, with where it starts, or null */
 		function current() {
-			if (textarea.selectionStart !== textarea.selectionEnd) {
+			// A visual editor hides the text area and writes the message in it
+			if (textarea.offsetParent === null || textarea.selectionStart !== textarea.selectionEnd) {
 				return null;
 			}
 

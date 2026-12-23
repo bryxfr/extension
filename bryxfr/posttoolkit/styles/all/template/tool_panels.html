@@ -20,7 +20,7 @@
 		</div>
 	</div>
 {% endif %}
-{% if S_BRYXFR_POSTTOOLKIT_IMAGES and S_BBCODE_IMG %}
+{% if S_BRYXFR_POSTTOOLKIT_IMAGES and S_BBCODE_ALLOWED and S_BBCODE_IMG %}
 	<div class="ptk-panel ptk-images" role="dialog" aria-labelledby="ptk-images-title" tabindex="-1" hidden data-upload="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_UPLOAD }}" data-list="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_PANEL }}" data-delete="{{ U_BRYXFR_POSTTOOLKIT_IMAGES_DELETE }}" data-max="{{ BRYXFR_POSTTOOLKIT_IMAGES_FILE_LIMIT }}" data-colon="{{ lang('COLON')|e('html_attr') }}" data-sending="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SENDING')|e('html_attr') }}" data-sent="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_SENT')|e('html_attr') }}" data-failed="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_FAILED')|e('html_attr') }}" data-invalid="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_INVALID')|e('html_attr') }}" data-too-big="{{ BRYXFR_POSTTOOLKIT_IMAGES_TOO_BIG|e('html_attr') }}" data-confirm="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_DELETE_SURE')|e('html_attr') }}" data-error="{{ lang('AJAX_ERROR_TEXT')|e('html_attr') }}">
 		<p class="ptk-panel-title" id="ptk-images-title">{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_MINE') }}</p>
 		<p class="ptk-panel-message" role="status" aria-live="polite"></p>

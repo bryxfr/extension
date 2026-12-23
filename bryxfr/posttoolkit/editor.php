@@ -138,6 +138,7 @@ class editor
 			'known'		=> array_values($known),
 			'groups'	=> $groups,
 			'sizes'		=> $sizes,
+			'schemes'	=> array_map('trim', explode(',', strtolower($this->config['allowed_schemes_links']))),
 			'locale'	=> $locale,
 			'labels'	=> array(
 				'spoiler'	=> $this->language->lang('BRYXFR_POSTTOOLKIT_SPOILER'),
@@ -147,6 +148,7 @@ class editor
 				'code'		=> $this->language->lang('BRYXFR_POSTTOOLKIT_ED_CODE'),
 				'quote'		=> $this->language->lang('BRYXFR_POSTTOOLKIT_ED_QUOTE_LABEL'),
 				'wrote'		=> $this->language->lang('BRYXFR_POSTTOOLKIT_ED_WROTE'),
+				'meaning'	=> $this->language->lang('BRYXFR_POSTTOOLKIT_ED_MEANING'),
 			),
 		);
 	}

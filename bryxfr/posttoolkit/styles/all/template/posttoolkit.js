@@ -7,6 +7,9 @@
 	/** Wait after the last key before refreshing the preview, in milliseconds */
 	var DELAY = 800;
 
+	/** Boxes of the form that change how the message shows */
+	var OPTIONS = ['disable_bbcode', 'disable_smilies', 'disable_magic_url'];
+
 	/**
 	 * Inserts a BBCode around the selection, or alone, with the editor of phpBB.
 	 *
@@ -50,6 +53,15 @@
 			var data = new FormData();
 			panel.classList.add('ptk-loading');
 			data.append('message', textarea.value);
+
+			// Options of the message, turned off for it by its author
+			OPTIONS.forEach(function (name) {
+				var option = textarea.form && textarea.form.elements[name];
+
+				if (option && option.checked) {
+					data.append(name, '1');
+				}
+			});
 
 			fetch(panel.getAttribute('data-url'), {
 				method: 'POST',
@@ -95,6 +107,11 @@
 		});
 
 		textarea.addEventListener('input', schedule);
+		textarea.form.addEventListener('change', function (event) {
+			if (OPTIONS.indexOf(event.target.name) !== -1) {
+				schedule();
+			}
+		});
 		// Buttons of the editor change the text without an input event
 		textarea.addEventListener('focus', schedule);
 		document.addEventListener('click', function (event) {

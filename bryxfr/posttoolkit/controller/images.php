@@ -10,6 +10,7 @@
 
 namespace bryxfr\posttoolkit\controller;
 
+use bryxfr\posttoolkit\counter_lock;
 use bryxfr\posttoolkit\images\library;
 use bryxfr\posttoolkit\images\processor;
 use bryxfr\posttoolkit\members;
@@ -148,19 +149,22 @@ class images extends base
 		}
 		catch (\RuntimeException $e)
 		{
-			return $this->error($e->getMessage(), 400, array(processor::MAX_SIDE));
+			return $this->error($e->getMessage(), 400, array($e->getCode()));
 		}
 
+		// Images sent at the same moment are stored one after the other: each one finds the room left by the others
 		$size = strlen($image['data']);
-		$mine = $this->images->usage((int) $this->user->data['user_id']);
-		$board = $this->images->usage();
+		$lock = counter_lock::acquire($this->cache, '_bryxfr_posttoolkit_images_store');
+		$has_room = $this->images->usage($user_id)['bytes'] + $size <= self::bytes($this->config['bryxfr_posttoolkit_images_user_limit'])
+			&& $this->images->usage()['bytes'] + $size <= self::bytes($this->config['bryxfr_posttoolkit_images_board_limit']);
+		$row = $has_room ? $this->images->store($image, $user_id) : null;
+		$lock->release();
 
-		if ($mine['bytes'] + $size > self::bytes($this->config['bryxfr_posttoolkit_images_user_limit']) || $board['bytes'] + $size > self::bytes($this->config['bryxfr_posttoolkit_images_board_limit']))
+		if (!$has_room)
 		{
 			return $this->error('BRYXFR_POSTTOOLKIT_IMAGES_QUOTA', 413);
 		}
 
-		$row = $this->images->store($image, (int) $this->user->data['user_id']);
 		if ($row === null)
 		{
 			return $this->error('BRYXFR_POSTTOOLKIT_IMAGES_STORAGE', 500);

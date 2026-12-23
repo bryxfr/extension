@@ -77,7 +77,11 @@ class main extends base
 		$uid = $bitfield = '';
 		$flags = 0;
 
-		generate_text_for_storage($text, $uid, $bitfield, $flags, (bool) $this->config['allow_bbcode'], true, (bool) $this->config['allow_smilies']);
+		$bbcode = $this->config['allow_bbcode'] && !$this->request->is_set_post('disable_bbcode');
+		$urls = !$this->request->is_set_post('disable_magic_url');
+		$smilies = $this->config['allow_smilies'] && !$this->request->is_set_post('disable_smilies');
+
+		generate_text_for_storage($text, $uid, $bitfield, $flags, $bbcode, $urls, $smilies);
 
 		return new JsonResponse(array(
 			'html'	=> generate_text_for_display($text, $uid, $bitfield, $flags),

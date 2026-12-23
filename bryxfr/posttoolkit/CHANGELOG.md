@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## 1.1.20
+
+Corrections (issue #99).
+
+- **Contenu masqué** : la protection de `[hidden]` et de ses pièces jointes est renforcée. Videz le cache dès la mise à jour.
+- **Textes relus par phpBB** (`reparser:reparse` ou tâche planifiée) : le contenu masqué, les BBCodes réservés et les mentions y restent. Ne lancez pas cette commande avec une version précédente.
+- **BBCodes réservés** : l’auteur d’un message annoté avec `[mod]` peut de nouveau le modifier, et les autres membres le citer. Un BBCode réservé au seul groupe qui vient d’être supprimé n’est plus proposé à personne, au lieu d’être refusé à tous sans que l’administration le montre.
+- **Historique** : restaurer une version garde le sondage du sujet, et ne finit plus en erreur SQL sur une annonce ou un post-it qui a une durée. L’historique dit qui a écrit chaque version, et quand. Les versions d’un forum supprimé sont effacées avec lui.
+- **Éditeur visuel, saisie** : ce qui est tapé après une pièce jointe insérée ou une citation ne va plus à l’intérieur. Un texte collé perd la couleur noire de son origine et les polices que le forum ne propose pas, et n’est plus tout en gras depuis Google Docs. Une image collée avec ses données est hébergée au lieu d’écrire des milliers de caractères. Les fichiers déposés sur le message sont de nouveau joints. Ctrl+Entrée envoie le message.
+- **Éditeur visuel, BBCodes** : le code garde des espaces ordinaires, les listes à puces leur style, les tableaux leurs lignes sans espace ajouté, les liens `steam://` leur adresse. Le bouton Abréviation et la taille d’une image donnent un BBCode reconnu. Les fenêtres tiennent dans l’écran d’un téléphone.
+- **Aperçu en direct** : il suit les cases qui désactivent le BBCode, les smileys ou les liens, et n’est plus proposé aux invités.
+- **Mentions** : un membre déjà averti ne l’est pas une seconde fois après une correction du message. Une mention suit le membre qui change de nom. Plus de mention dans `[icode]`, `[kbd]` et `[noparse]`. Un BBCode du forum nommé `[mention]` garde son affichage. Les noms proposés demandent le droit de voir la liste des membres.
+- **Modèles** : les émojis sont acceptés au lieu d’une erreur SQL. Les variables ne donnent que ce que le membre peut lire, insérées comme du texte, et `{RECIPIENT_USERNAME}` est remplie quand le destinataire est ajouté avec le formulaire.
+- **Images** : la couleur transparente d’un PNG est gardée. Une image animée plus grande que la limite est refusée avec un message. Les boutons n’apparaissent plus dans un message privé sans BBCode. La deuxième page des images d’un membre s’ouvre, même si son nom contient un `&`.
+- Les limites par heure (images, aperçus, mentions) tiennent aussi quand plusieurs demandes arrivent au même moment.
+- Un message restauré n’entre plus dans l’index de recherche d’un forum qui en est exclu, et un message avec un très long contenu masqué y entre de nouveau.
+- Une page de sujet demande une requête de moins par message qui mentionne un membre.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB. Un sondage déjà effacé par une restauration et un BBCode réservé à un groupe déjà supprimé ne reviennent pas seuls : créez de nouveau le sondage, et enregistrez de nouveau le BBCode dans l’administration.
+
 ## 1.1.19
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

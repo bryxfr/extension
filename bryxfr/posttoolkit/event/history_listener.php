@@ -68,10 +68,13 @@ class history_listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return array(
-			'core.submit_post_modify_sql_data'	=> 'keep_version',
-			'core.delete_posts_after'			=> 'forget_posts',
-			'core.viewtopic_modify_post_data'	=> 'count_versions',
-			'core.viewtopic_modify_post_row'	=> 'add_button',
+			'core.submit_post_modify_sql_data'			=> 'keep_version',
+			'core.delete_posts_in_transaction_before'	=> 'add_table',
+			'bryxfr.recyclebin.post_tables'				=> 'add_table',
+			'core.delete_forum_content_before_query'	=> 'forget_forum',
+			'core.delete_posts_after'					=> 'forget_posts',
+			'core.viewtopic_modify_post_data'			=> 'count_versions',
+			'core.viewtopic_modify_post_row'			=> 'add_button',
 		);
 	}
 
@@ -98,6 +101,23 @@ class history_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Versions of deleted posts: phpBB erases them with the posts, so that an extension that keeps a copy of what is
+	 * deleted, such as Recycle Bin, keeps them too.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function add_table($event)
+	{
+		if ($this->versions->installed())
+		{
+			$tables = $event['table_ary'];
+			$tables[] = $this->versions->table();
+			$event['table_ary'] = $tables;
+		}
+	}
+
+	/**
 	 * Deleted posts, alone or with their topic: their versions go too, even while the history is off.
 	 *
 	 * @param \phpbb\event\data $event
@@ -108,6 +128,20 @@ class history_listener implements EventSubscriberInterface
 		if ($this->versions->installed())
 		{
 			$this->versions->forget((array) $event['post_ids']);
+		}
+	}
+
+	/**
+	 * Deleted forum: the versions of its posts go too, before the posts are gone.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function forget_forum($event)
+	{
+		if ($this->versions->installed())
+		{
+			$this->versions->forget_forum((int) $event['forum_id']);
 		}
 	}
 

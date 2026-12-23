@@ -111,6 +111,7 @@ services:
             - '@path_helper'
             - '@template'
             - '%core.php_ext%'
+            - '@user'
         tags:
             - { name: event.listener }
 
