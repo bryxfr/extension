@@ -16,8 +16,8 @@ use bryxfr\aiassistant\members;
 /**
  * What the assistant may read on the board, as plain text.
  *
- * Only approved messages of members who accepted the conditions leave the board. Hidden content, attachments, names of
- * members and e-mail addresses never do.
+ * Only approved messages of members who accepted the conditions leave the board, without what they quote from others.
+ * Hidden content, attachments, names of members and e-mail addresses never do.
  */
 class reader
 {
@@ -27,6 +27,9 @@ class reader
 	/** Characters read in a message, and in a whole topic */
 	const MAX_POST_CHARS = 6000;
 	const MAX_TOPIC_CHARS = 24000;
+
+	/** What replaces the start and the end of a quote of the assistant */
+	const OWN_QUOTE = array('s' => '[you wrote]', 'e' => '[/you wrote]');
 
 	/** @var account */
 	protected $account;
@@ -123,7 +126,7 @@ class reader
 				continue;
 			}
 
-			$text = $this->plain($row['post_text'], self::MAX_POST_CHARS);
+			$text = $is_assistant ? $this->plain($row['post_text'], self::MAX_POST_CHARS) : $this->message($row['post_text'], self::MAX_POST_CHARS);
 			$chars += utf8_strlen($text);
 
 			if ($text === '' || ($messages && $chars > self::MAX_TOPIC_CHARS && (int) $row['post_id'] !== (int) $topic['topic_first_post_id']))
@@ -181,7 +184,8 @@ class reader
 	}
 
 	/**
-	 * Latest titles of a forum, so that the assistant does not write about the same subject again.
+	 * Latest titles of a forum, so that the assistant does not write about the same subject again. Those that wait for a
+	 * moderator are only read when the assistant wrote them.
 	 *
 	 * @param int $forum_id
 	 * @param int $count
@@ -192,7 +196,8 @@ class reader
 		$sql = 'SELECT topic_title
 			FROM ' . TOPICS_TABLE . '
 			WHERE forum_id = ' . (int) $forum_id . '
-				AND ' . $this->db->sql_in_set('topic_visibility', array(ITEM_APPROVED, ITEM_UNAPPROVED)) . '
+				AND (topic_visibility = ' . ITEM_APPROVED . '
+					OR (topic_visibility = ' . ITEM_UNAPPROVED . ' AND topic_poster = ' . (int) $this->account->id() . '))
 			ORDER BY topic_time DESC';
 		$result = $this->db->sql_query_limit($sql, $count);
 		$titles = array_column($this->db->sql_fetchrowset($result), 'topic_title');
@@ -213,8 +218,74 @@ class reader
 	}
 
 	/**
-	 * Plain text of a message or of a text of the board: hidden content, attachments, names of members and e-mail
-	 * addresses are taken out.
+	 * Plain text of the message of a member, without what it quotes from other members: they may not have accepted the
+	 * conditions.
+	 *
+	 * @param string	$text	As phpBB keeps it
+	 * @param int		$chars	Characters kept
+	 * @return string
+	 */
+	public function message($text, $chars)
+	{
+		// A message that phpBB has not converted since version 3.1 is not XML
+		if (preg_match('#^<[rt][ >]#', $text))
+		{
+			$text = $this->remove_quotes($text);
+		}
+
+		$text = $this->read($text);
+
+		// Quotes left as text, as in such a message or in one without BBCodes: from the inner ones to the outer ones
+		do
+		{
+			$text = preg_replace('#\[quote\b[^\]]*\](?:[^\[]++|\[(?!/?quote\b))*+\[/quote[^\]]*\]#i', '', $text, -1, $count);
+		}
+		while ($count);
+
+		return $this->cut($text, $chars);
+	}
+
+	/**
+	 * Message without its quotes. Those of the assistant stay, between marks of their own: quoting it is a way to call it.
+	 *
+	 * @param string $xml Message as phpBB keeps it
+	 * @return string
+	 */
+	protected function remove_quotes($xml)
+	{
+		if (strpos($xml, '<QUOTE') === false)
+		{
+			return $xml;
+		}
+
+		$name = html_entity_decode($this->account->name(), ENT_QUOTES, 'UTF-8');
+		$document = new \DOMDocument();
+		$document->loadXML($xml, LIBXML_NONET | LIBXML_PARSEHUGE);
+		$xpath = new \DOMXPath($document);
+
+		foreach ($xpath->query('//QUOTE') as $quote)
+		{
+			if ($name === '' || $quote->getAttribute('author') !== $name)
+			{
+				$quote->parentNode->removeChild($quote);
+
+				continue;
+			}
+
+			foreach ($quote->childNodes as $node)
+			{
+				if (isset(self::OWN_QUOTE[$node->nodeName]))
+				{
+					$node->textContent = self::OWN_QUOTE[$node->nodeName];
+				}
+			}
+		}
+
+		return $document->saveXML($document->documentElement);
+	}
+
+	/**
+	 * Plain text of a text of the board, with its quotes.
 	 *
 	 * @param string	$text	As phpBB keeps it
 	 * @param int		$chars	Characters kept
@@ -222,20 +293,38 @@ class reader
 	 */
 	public function plain($text, $chars)
 	{
-		// Inner blocks first
-		do
+		return $this->cut($this->read($text), $chars);
+	}
+
+	/**
+	 * Text as it was typed: hidden content, attachments, names of members and e-mail addresses are taken out.
+	 *
+	 * @param string $text As phpBB keeps it
+	 * @return string
+	 */
+	protected function read($text)
+	{
+		// Not with a regular expression: it fails on a long hidden block, and the whole text would be lost
+		if (strpos($text, '<HIDDEN') !== false)
 		{
-			$text = preg_replace('#<HIDDEN\b[^>]*>(?:(?!<HIDDEN\b).)*?</HIDDEN>#s', '', $text, -1, $count);
+			$text = $this->text_utils->remove_bbcode($text, 'hidden');
 		}
-		while ($count);
 
 		$text = preg_replace('#<ATTACHMENT\b[^>]*>.*?</ATTACHMENT>#s', '', $text);
 		$text = preg_replace('#<MENTION\b[^>]*>.*?</MENTION>#s', '@member', $text);
 
-		$text = html_entity_decode($this->text_utils->unparse($text), ENT_QUOTES, 'UTF-8');
-		$text = preg_replace('/\[quote=[^\]]*\]/i', '[quote]', $text);
-		$text = $this->mask($text);
+		return $this->mask(preg_replace('/\[quote=[^\]]*\]/i', '[quote]', $this->text_utils->unparse($text)));
+	}
 
+	/**
+	 * Beginning of a text.
+	 *
+	 * @param string	$text
+	 * @param int		$chars	Characters kept
+	 * @return string
+	 */
+	protected function cut($text, $chars)
+	{
 		return trim(utf8_strlen($text) > $chars ? utf8_substr($text, 0, $chars) . "\n[…]" : $text);
 	}
 

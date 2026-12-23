@@ -19,6 +19,7 @@ class failure extends \RuntimeException
 	const KEY = 'KEY';
 	const CREDIT = 'CREDIT';
 	const MODEL = 'MODEL';
+	const OUTDATED = 'OUTDATED';
 	const RATE = 'RATE';
 	const BUSY = 'BUSY';
 	const TIMEOUT = 'TIMEOUT';

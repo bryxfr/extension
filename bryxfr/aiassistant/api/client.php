@@ -63,7 +63,7 @@ class client
 	}
 
 	/**
-	 * Checks the key and the access to a model, free of charge.
+	 * Checks the key, the access to a model and what this model can do, free of charge.
 	 *
 	 * @param string $model
 	 * @return void
@@ -71,7 +71,13 @@ class client
 	 */
 	public function check($model)
 	{
-		$this->call('/v1/models/' . rawurlencode($model), 20);
+		$data = $this->call('/v1/models/' . rawurlencode($model), 20);
+
+		// The options of the requests came with adaptive thinking: the models before Claude 4.6 refuse them.
+		if (isset($data->capabilities->thinking->types->adaptive->supported) && !$data->capabilities->thinking->types->adaptive->supported)
+		{
+			throw new failure(failure::OUTDATED, 'Claude 4.6 or later is needed.');
+		}
 	}
 
 	/**

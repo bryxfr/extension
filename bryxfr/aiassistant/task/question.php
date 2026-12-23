@@ -16,6 +16,7 @@ use bryxfr\aiassistant\api\reply;
 use bryxfr\aiassistant\content\finder;
 use bryxfr\aiassistant\content\formatter;
 use bryxfr\aiassistant\content\reader;
+use bryxfr\aiassistant\jobs;
 use bryxfr\aiassistant\settings;
 
 /**
@@ -58,9 +59,9 @@ class question extends discussion
 	public function prepare(array $job)
 	{
 		$topic = $this->open_topic($job);
-		$messages = $topic ? $this->reader->messages($topic) : array();
+		$messages = $topic ? $this->messages($topic, $job) : array();
 
-		if (!$messages || end($messages)['is_assistant'])
+		if (!$messages)
 		{
 			return null;
 		}
@@ -80,7 +81,7 @@ class question extends discussion
 				'content'	=> $this->prompt->join(array(
 					$this->prompt->forum($this->reader->forum_texts($topic)),
 					$this->similar_topics((int) $topic['topic_id'], $title),
-					$this->topic($title, $messages),
+					$this->topic($title, $messages, jobs::messages($job)),
 					$this->order($job['job_key']),
 				)),
 			)),
@@ -138,7 +139,7 @@ class question extends discussion
 				return 'A member has just opened this topic. Write the first reply: answer the question if there is one, or else say something useful about the subject.';
 		}
 
-		return 'A member called you in the last message. Write your answer to it.';
+		return 'Members called you in the messages marked with calls_you="yes", and wait for your answer. Write it.';
 	}
 
 	/**
@@ -159,17 +160,23 @@ class question extends discussion
 	 *
 	 * @param string	$title
 	 * @param array		$messages
+	 * @param int[]		$calls		Messages that wait for the answer
 	 * @return string
 	 */
-	protected function topic($title, array $messages)
+	protected function topic($title, array $messages, array $calls)
 	{
 		$parts = array($this->prompt->wrap('topic_title', $title));
 
 		foreach ($messages as $message)
 		{
-			$parts[] = $this->prompt->wrap('message', $message['text'], array(
-				'from'	=> $message['is_assistant'] ? 'you' : 'member ' . $message['author'],
-			));
+			$attributes = array('from' => $message['is_assistant'] ? 'you' : 'member ' . $message['author']);
+
+			if (in_array($message['post_id'], $calls, true))
+			{
+				$attributes['calls_you'] = 'yes';
+			}
+
+			$parts[] = $this->prompt->wrap('message', $message['text'], $attributes);
 		}
 
 		return $this->prompt->join($parts);

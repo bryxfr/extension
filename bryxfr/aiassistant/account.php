@@ -174,6 +174,11 @@ class account
 	 */
 	protected function submit($mode, array $place, $subject, $text, $approved)
 	{
+		if (!$this->row())
+		{
+			throw new \RuntimeException('The account of the assistant no longer exists.');
+		}
+
 		$this->load_functions();
 
 		$current = array($this->user->data, $this->user->ip);
@@ -230,6 +235,33 @@ class account
 	 * @throws \RuntimeException When phpBB refuses the plain text too
 	 */
 	protected function parse($text)
+	{
+		// The limits of the board are for the members: a short answer is an answer.
+		$limits = array('min_post_chars' => $this->config['min_post_chars'], 'max_post_chars' => $this->config['max_post_chars']);
+		$this->config['min_post_chars'] = 1;
+		$this->config['max_post_chars'] = 0;
+
+		try
+		{
+			return $this->parse_text($text);
+		}
+		finally
+		{
+			foreach ($limits as $name => $value)
+			{
+				$this->config[$name] = $value;
+			}
+		}
+	}
+
+	/**
+	 * Parses a text with its BBCodes, then without them when phpBB refuses it.
+	 *
+	 * @param string $text
+	 * @return \parse_message
+	 * @throws \RuntimeException When phpBB refuses the plain text too
+	 */
+	protected function parse_text($text)
 	{
 		foreach (array(true, false) as $with_bbcodes)
 		{

@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 1.0.4
+
+Corrections (issue #99).
+
+- **Réponses** : un message écrit pendant que l’assistant rédige reçoit lui aussi sa réponse, et l’assistant répond au bon message quand plusieurs membres écrivent en même temps. Seul le membre qui a posé la question est conduit à la réponse quand elle arrive.
+- Les étapes d’une réponse sont numérotées 1, 2, 3, même quand un texte les sépare. Les limites de longueur des messages du forum ne font plus perdre une réponse déjà payée.
+- Les réponses ne contiennent que la mise en forme prévue, et un nom écrit par l’assistant ne prévient plus un membre.
+- **Données envoyées** : les citations de membres qui n’ont pas accepté les conditions, les titres en attente d’approbation et les adresses e-mail des textes à retravailler ne partent plus chez Anthropic.
+- **Onglet Textes** : un administrateur n’y trouve que les textes qu’il a le droit de modifier dans leur propre page. Le texte remplacé reste restaurable pendant 30 jours, comme annoncé.
+- **Limites** : la limite par jour d’un membre compte aussi les réponses aux sujets sans réponse. Quand le budget du mois est atteint, le message affiché le dit.
+- **Émojis** : acceptés dans les instructions, les types de sujets et le nom des forums, au lieu d’une erreur SQL. Une coche ou une lettre comme « Å » dans la première ligne d’une publication programmée n’en retire plus le titre.
+- **Profil** : une image refusée ne supprime plus l’avatar en place, et un GIF transparent garde son fond quand il est réduit.
+- « Tester la connexion » signale un modèle trop ancien pour l’assistant (avant Claude 4.6), au lieu d’un test réussi suivi de réponses toutes en échec.
+- Une réponse interrompue est reprise après dix minutes, au lieu d’une heure au plus. Si le compte de l’assistant a été supprimé, rien n’est publié sous le nom d’un membre.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB. Une publication programmée parue sans titre avant cette version est à renommer à la main.
+
 ## 1.0.3
 
 - Nouvel onglet Profil (demande de Bryx, issue #90) : nom de l’assistant, avatar, couleur du nom, titre et image du rang, signature, et les champs de profil du forum (localisation, site web, etc.), avec un aperçu.

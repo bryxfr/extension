@@ -1,6 +1,6 @@
 {% if BRYXFR_AIASSISTANT_STATE %}
 {% INCLUDECSS '@bryxfr_aiassistant/aiassistant.css' %}
-<div id="bryxfr-aiassistant-state" class="panel bryxfr-aiassistant-state{% if U_BRYXFR_AIASSISTANT_RUN %} is-waiting{% endif %}"{% if U_BRYXFR_AIASSISTANT_RUN %} data-url="{{ U_BRYXFR_AIASSISTANT_RUN }}" data-hash="{{ BRYXFR_AIASSISTANT_RUN_HASH }}" data-ready="{{ lang('BRYXFR_AIASSISTANT_READY')|e('html_attr') }}" data-late="{{ lang('BRYXFR_AIASSISTANT_LATER')|e('html_attr') }}"{% endif %}>
+<div id="bryxfr-aiassistant-state" class="panel bryxfr-aiassistant-state{% if U_BRYXFR_AIASSISTANT_RUN %} is-waiting{% endif %}"{% if U_BRYXFR_AIASSISTANT_RUN %} data-url="{{ U_BRYXFR_AIASSISTANT_RUN }}" data-hash="{{ BRYXFR_AIASSISTANT_RUN_HASH }}" data-ready="{{ lang('BRYXFR_AIASSISTANT_READY')|e('html_attr') }}" data-late="{{ lang('BRYXFR_AIASSISTANT_LATER')|e('html_attr') }}"{% if S_BRYXFR_AIASSISTANT_OWN %} data-own="1"{% endif %}{% endif %}>
 	<div class="inner">
 		<i class="icon fa-commenting-o fa-fw" aria-hidden="true"></i>
 		<span class="bryxfr-aiassistant-text" role="status">{{ BRYXFR_AIASSISTANT_STATE }}</span>

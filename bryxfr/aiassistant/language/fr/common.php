@@ -29,6 +29,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_READING'			=> 'L’assistant lit ce sujet. S’il peut vous aider, sa réponse sera publiée ici.',
 	'BRYXFR_AIASSISTANT_LATER'				=> 'L’assistant n’est pas disponible pour le moment. Sa réponse sera publiée dans ce sujet dès que possible.',
 	'BRYXFR_AIASSISTANT_FAILED'				=> 'L’assistant n’a pas pu répondre à ce message. Pour réessayer, écrivez un nouveau message.',
+	'BRYXFR_AIASSISTANT_BUDGET'				=> 'L’assistant a atteint sa limite du mois avant de pouvoir répondre à ce message.',
 	'BRYXFR_AIASSISTANT_READY'				=> 'L’assistant a répondu.',
 	'BRYXFR_AIASSISTANT_SHOW_ANSWER'		=> 'Voir la réponse',
 	'BRYXFR_AIASSISTANT_READ_CONDITIONS'	=> 'Lire les conditions',

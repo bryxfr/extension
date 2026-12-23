@@ -74,7 +74,8 @@ class publication implements task_interface
 	 */
 	public function prepare(array $job)
 	{
-		$publication = $this->publications->get((int) $job['job_key']);
+		// Nothing without the account that writes the topic
+		$publication = $this->account->row() ? $this->publications->get((int) $job['job_key']) : null;
 		$forum = $publication ? $this->reader->forum((int) $publication['forum_id']) : null;
 
 		if (!$forum)
@@ -118,8 +119,8 @@ class publication implements task_interface
 			return '';
 		}
 
-		$parts = preg_split('/\R/', $reply->text(), 2);
-		$title = trim(preg_replace('/[*_`#]+/', '', $parts[0]));
+		$parts = preg_split('/\R/u', $reply->text(), 2);
+		$title = trim(preg_replace('/^\s*(?:#{1,6}\s+)?([*_`]*)(.*?)\1\s*$/u', '$2', $parts[0]));
 
 		if ($title === '' || !isset($parts[1]) || trim($parts[1]) === '')
 		{
@@ -149,7 +150,7 @@ class publication implements task_interface
 	 */
 	public static function themes($text)
 	{
-		$lines = array_map('trim', preg_split('/\R/', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
+		$lines = array_map('trim', preg_split('/\R/u', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
 
 		return array_values(array_filter($lines, 'strlen'));
 	}

@@ -143,7 +143,7 @@ class run
 					: array('state' => 'running');
 
 			case jobs::FAILED:
-				return array('state' => 'failed', 'message' => $this->language->lang('BRYXFR_AIASSISTANT_FAILED'));
+				return array('state' => 'failed', 'message' => $this->language->lang($job['job_error'] === 'BUDGET' ? 'BRYXFR_AIASSISTANT_BUDGET' : 'BRYXFR_AIASSISTANT_FAILED'));
 		}
 
 		$post_id = $job['topic_id'] ? (int) $job['job_result'] : 0;

@@ -101,7 +101,8 @@ class reply
 			{
 				if (isset($citation->url) && preg_match('#^https?://[^\s\[\]"<>]+$#i', $citation->url))
 				{
-					$sources[$citation->url] = isset($citation->title) ? (string) $citation->title : $citation->url;
+					$title = isset($citation->title) ? trim($citation->title) : '';
+					$sources[$citation->url] = $title !== '' ? $title : $citation->url;
 				}
 			}
 		}

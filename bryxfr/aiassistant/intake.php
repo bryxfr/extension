@@ -90,7 +90,7 @@ class intake
 	 */
 	public function mode($forum_id)
 	{
-		return $this->settings->ready() && $this->account->id() ? $this->answers->mode((int) $forum_id) : answers::NEVER;
+		return $this->settings->ready() && $this->account->row() ? $this->answers->mode((int) $forum_id) : answers::NEVER;
 	}
 
 	/**
@@ -164,7 +164,9 @@ class intake
 				break;
 			}
 
-			if (in_array((int) $topic['topic_id'], $known, true) || !in_array((int) $topic['topic_poster'], $accepted, true) || !$this->members->may_use((int) $topic['topic_poster']))
+			$poster_id = (int) $topic['topic_poster'];
+
+			if (in_array((int) $topic['topic_id'], $known, true) || !in_array($poster_id, $accepted, true) || $this->objection($poster_id) !== '')
 			{
 				continue;
 			}
@@ -173,6 +175,7 @@ class intake
 				'forum_id'	=> (int) $topic['forum_id'],
 				'topic_id'	=> (int) $topic['topic_id'],
 				'post_id'	=> (int) $topic['topic_first_post_id'],
+				'user_id'	=> $poster_id,
 				'job_key'	=> task\question::UNASKED,
 			));
 			$added++;
@@ -314,7 +317,7 @@ class intake
 			return false;
 		}
 
-		$outside = html_entity_decode($this->text_utils->unparse($this->text_utils->remove_bbcode($text, 'quote')), ENT_QUOTES, 'UTF-8');
+		$outside = $this->text_utils->unparse($this->text_utils->remove_bbcode($text, 'quote'));
 
 		return preg_match('/(?<![\p{L}\p{N}_])@"?' . preg_quote($name, '/') . '(?![\p{L}\p{N}_])/iu', $outside)
 			|| in_array($name, $this->text_utils->get_outermost_quote_authors($text), true);

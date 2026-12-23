@@ -214,7 +214,7 @@ class settings
 	 */
 	public function instructions()
 	{
-		return (string) $this->config_text->get(self::PREFIX . 'instructions');
+		return $this->text('instructions');
 	}
 
 	/**
@@ -225,7 +225,7 @@ class settings
 	 */
 	public function set_instructions($text)
 	{
-		$this->config_text->set(self::PREFIX . 'instructions', $text);
+		$this->set_text('instructions', $text);
 	}
 
 	/**
@@ -235,7 +235,7 @@ class settings
 	 */
 	public function topics()
 	{
-		return (string) $this->config_text->get(self::PREFIX . 'topics');
+		return $this->text('topics');
 	}
 
 	/**
@@ -246,7 +246,30 @@ class settings
 	 */
 	public function set_topics($text)
 	{
-		$this->config_text->set(self::PREFIX . 'topics', $text);
+		$this->set_text('topics', $text);
+	}
+
+	/**
+	 * Text of the administrator, with its emojis.
+	 *
+	 * @param string $name
+	 * @return string
+	 */
+	protected function text($name)
+	{
+		return utf8_decode_ncr((string) $this->config_text->get(self::PREFIX . $name));
+	}
+
+	/**
+	 * Saves a text of the administrator. The tables of phpBB do not take emojis as they are: they are saved as entities.
+	 *
+	 * @param string $name
+	 * @param string $text
+	 * @return void
+	 */
+	protected function set_text($name, $text)
+	{
+		$this->config_text->set(self::PREFIX . $name, utf8_encode_ucr($text));
 	}
 
 	/**

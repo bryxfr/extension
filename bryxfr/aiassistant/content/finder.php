@@ -124,7 +124,7 @@ class finder
 			$topics[] = array(
 				'title'		=> $this->reader->title($row['topic_title']),
 				'url'		=> generate_board_url() . '/viewtopic.' . $this->php_ext . '?t=' . (int) $row['topic_id'],
-				'excerpt'	=> in_array((int) $row['topic_poster'], $accepted, true) ? $this->reader->plain($row['post_text'], self::EXCERPT) : '',
+				'excerpt'	=> in_array((int) $row['topic_poster'], $accepted, true) ? $this->reader->message($row['post_text'], self::EXCERPT) : '',
 			);
 		}
 
@@ -169,7 +169,27 @@ class finder
 		$error = false;
 		$search = new $class($error, $this->root_path, $this->php_ext, $this->auth, $this->config, $this->db, $this->user, $this->dispatcher);
 
-		if ($error || !$search->split_keywords(implode(' ', $words), 'any'))
+		if ($error)
+		{
+			return array();
+		}
+
+		// The search engines of phpBB may take the words by reference. They stop the page above the limit of words of the
+		// board, and one of them counts each Chinese or Japanese character as a word: no limit for these few words.
+		$keywords = implode(' ', $words);
+		$limit = $this->config['max_num_search_keywords'];
+		$this->config['max_num_search_keywords'] = 0;
+
+		try
+		{
+			$has_words = $search->split_keywords($keywords, 'any');
+		}
+		finally
+		{
+			$this->config['max_num_search_keywords'] = $limit;
+		}
+
+		if (!$has_words)
 		{
 			return array();
 		}

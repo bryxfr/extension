@@ -29,6 +29,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_READING'			=> 'The assistant is reading this topic. If it can help you, its answer will be posted here.',
 	'BRYXFR_AIASSISTANT_LATER'				=> 'The assistant is not available at the moment. Its answer will be posted in this topic as soon as possible.',
 	'BRYXFR_AIASSISTANT_FAILED'				=> 'The assistant could not answer this message. To try again, write a new message.',
+	'BRYXFR_AIASSISTANT_BUDGET'				=> 'The assistant reached its limit for the month before it could answer this message.',
 	'BRYXFR_AIASSISTANT_READY'				=> 'The assistant has answered.',
 	'BRYXFR_AIASSISTANT_SHOW_ANSWER'		=> 'Show the answer',
 	'BRYXFR_AIASSISTANT_READ_CONDITIONS'	=> 'Read the conditions',

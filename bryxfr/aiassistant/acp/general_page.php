@@ -154,7 +154,7 @@ class general_page extends settings_page
 		}
 
 		// An administrator deleted the account of the assistant: a new one is created.
-		if (!$this->errors && $values[$prefix . 'enabled'] && !$this->store->get('user_id') && !$phpbb_container->get('bryxfr.aiassistant.account_factory')->create())
+		if (!$this->errors && $values[$prefix . 'enabled'] && !$phpbb_container->get('bryxfr.aiassistant.account')->row() && !$phpbb_container->get('bryxfr.aiassistant.account_factory')->create())
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_NO_ACCOUNT');
 		}

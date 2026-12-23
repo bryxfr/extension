@@ -110,7 +110,7 @@ abstract class page
 	 */
 	protected function is_ready()
 	{
-		$ready = $this->container->get('bryxfr.aiassistant.settings')->ready() && $this->container->get('bryxfr.aiassistant.account')->id();
+		$ready = $this->container->get('bryxfr.aiassistant.settings')->ready() && $this->container->get('bryxfr.aiassistant.account')->row();
 
 		if (!$ready)
 		{

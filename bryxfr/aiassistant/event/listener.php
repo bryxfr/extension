@@ -222,12 +222,14 @@ class listener implements EventSubscriberInterface
 
 		$job = $state['job'];
 		$is_failed = (int) $job['job_status'] === jobs::FAILED;
+		$failure = $job['job_error'] === 'BUDGET' ? 'BRYXFR_AIASSISTANT_BUDGET' : 'BRYXFR_AIASSISTANT_FAILED';
 		$progress = $job['job_key'] === '' ? 'BRYXFR_AIASSISTANT_WRITING' : 'BRYXFR_AIASSISTANT_READING';
 
 		$this->template->assign_vars(array(
-			'BRYXFR_AIASSISTANT_STATE'		=> $this->language->lang($is_failed ? 'BRYXFR_AIASSISTANT_FAILED' : $progress),
+			'BRYXFR_AIASSISTANT_STATE'		=> $this->language->lang($is_failed ? $failure : $progress),
 			'U_BRYXFR_AIASSISTANT_RUN'		=> $is_failed ? '' : $this->helper->route('bryxfr_aiassistant_run', array('job_id' => (int) $job['job_id'])),
 			'BRYXFR_AIASSISTANT_RUN_HASH'	=> generate_link_hash(run::TOKEN),
+			'S_BRYXFR_AIASSISTANT_OWN'		=> (int) $job['user_id'] === (int) $this->user->data['user_id'],
 		));
 	}
 

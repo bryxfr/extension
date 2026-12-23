@@ -15,6 +15,7 @@ use bryxfr\aiassistant\answers;
 use bryxfr\aiassistant\api\reply;
 use bryxfr\aiassistant\content\formatter;
 use bryxfr\aiassistant\content\reader;
+use bryxfr\aiassistant\jobs;
 use bryxfr\aiassistant\settings;
 
 /**
@@ -71,16 +72,16 @@ class discussion implements task_interface
 	public function prepare(array $job)
 	{
 		$topic = $this->open_topic($job);
-		$messages = $topic ? $this->reader->messages($topic) : array();
+		$messages = $topic ? $this->messages($topic, $job) : array();
 
-		if (!$messages || end($messages)['is_assistant'])
+		if (!$messages)
 		{
 			return null;
 		}
 
 		return array(
-			'system'		=> $this->prompt->for_board('Members talk with you in this forum: each topic is a conversation. Answer the last message, with the start of the topic in mind. When several members write, their messages start with "Member 1:", "Member 2:"... These are not their names: do not use them. Keep your answer as short as the question allows.'),
-			'messages'		=> $this->conversation($this->reader->title($topic['topic_title']), $messages),
+			'system'		=> $this->prompt->for_board('Members talk with you in this forum: each topic is a conversation. Answer the messages written since your last answer, with the start of the topic in mind. When several members write, their messages start with "Member 1:", "Member 2:"... These are not their names: do not use them. Keep your answer as short as the question allows.'),
+			'messages'		=> $this->conversation($this->reader->title($topic['topic_title']), $messages, jobs::messages($job)),
 			'max_tokens'	=> self::MAX_TOKENS,
 			'effort'		=> 'low',
 			'timeout'		=> self::TIMEOUT,
@@ -106,14 +107,14 @@ class discussion implements task_interface
 	}
 
 	/**
-	 * Topic of a job, if the assistant may still write in it.
+	 * Topic of a job, if the assistant still has its account and may still write in it.
 	 *
 	 * @param array $job
 	 * @return array|null
 	 */
 	protected function open_topic(array $job)
 	{
-		$topic = $this->reader->topic((int) $job['topic_id']);
+		$topic = $this->account->row() ? $this->reader->topic((int) $job['topic_id']) : null;
 
 		if (!$topic || (int) $topic['topic_status'] !== ITEM_UNLOCKED || (int) $topic['forum_status'] !== ITEM_UNLOCKED)
 		{
@@ -121,6 +122,39 @@ class discussion implements task_interface
 		}
 
 		return $this->is_allowed((int) $topic['forum_id']) ? $topic : null;
+	}
+
+	/**
+	 * Messages of the topic of a job.
+	 *
+	 * @param array $topic
+	 * @param array $job
+	 * @return array Empty when there is nothing to answer
+	 */
+	protected function messages(array $topic, array $job)
+	{
+		$messages = $this->reader->messages($topic);
+		$is_called = $job['job_key'] === '';
+
+		// Deleted since, or written by a member who no longer accepts the conditions
+		if ($is_called && !array_intersect(jobs::messages($job), array_column($messages, 'post_id')))
+		{
+			return array();
+		}
+
+		// Nobody called the assistant, or the process of the job was lost, maybe after its answer: one answer is enough.
+		if (!$is_called || $job['job_error'] === 'LOST')
+		{
+			foreach ($messages as $message)
+			{
+				if ($message['is_assistant'] && $message['post_id'] > (int) $job['post_id'])
+				{
+					return array();
+				}
+			}
+		}
+
+		return $messages;
 	}
 
 	/**
@@ -139,10 +173,17 @@ class discussion implements task_interface
 	 *
 	 * @param string	$title
 	 * @param array		$messages
+	 * @param int[]		$calls		Messages that wait for the answer
 	 * @return array
 	 */
-	protected function conversation($title, array $messages)
+	protected function conversation($title, array $messages, array $calls)
 	{
+		// The assistant may have answered someone else while they were waiting: they come after that answer.
+		$waiting = array_filter($messages, function ($message) use ($calls) {
+			return in_array($message['post_id'], $calls, true);
+		});
+		$messages = array_merge(array_diff_key($messages, $waiting), $waiting);
+
 		$several = max(array_column($messages, 'author')) > 1;
 		$turns = array(
 			array('role' => 'user', 'content' => 'Title of the topic: ' . $title),

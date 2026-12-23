@@ -21,6 +21,9 @@ class texts_page extends page
 	/** Longest instructions of a request, in characters */
 	const MAX_INSTRUCTIONS = 2000;
 
+	/** The texts that were replaced are found again in the list */
+	const LIST_SIZE = 50;
+
 	/** @var string */
 	public $tpl_name = 'acp_bryxfr_aiassistant_texts';
 
@@ -29,6 +32,9 @@ class texts_page extends page
 
 	/** @var jobs */
 	protected $jobs;
+
+	/** @var array Texts this administrator cannot change, by key */
+	protected $out_of_reach;
 
 	/**
 	 * {@inheritdoc}
@@ -41,11 +47,18 @@ class texts_page extends page
 		// Messages of the text parser of phpBB
 		$this->language->add_lang('posting');
 
-		$texts = $this->board_texts->all();
+		$all = $this->board_texts->all();
+		$texts = array_filter($all, array($this, 'can_change'));
+		$this->out_of_reach = array_diff_key($all, $texts);
 		$job = $this->current_job(jobs::IMPROVEMENT);
 
 		if ($job)
 		{
+			if (isset($this->out_of_reach[$job['job_key']]))
+			{
+				trigger_error($this->language->lang('NOT_AUTHORISED') . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+
 			$this->show_proposal($job, $texts);
 
 			return;
@@ -64,6 +77,17 @@ class texts_page extends page
 
 		$this->show_form($form, $texts);
 		$this->show_latest();
+	}
+
+	/**
+	 * Whether this administrator can change a text elsewhere in the administration: this page gives no other right.
+	 *
+	 * @param array $text
+	 * @return bool
+	 */
+	protected function can_change(array $text)
+	{
+		return (bool) $this->container->get('auth')->acl_get($text['auth'] ?? 'a_board');
 	}
 
 	/**
@@ -118,9 +142,11 @@ class texts_page extends page
 	protected function show_proposal(array $job, array $texts)
 	{
 		$key = $job['job_key'];
-		$data = json_decode($job['job_data'], true);
+		$data = (array) json_decode($job['job_data'], true);
 		$name = utf8_htmlspecialchars($data['group'] . $this->language->lang('COLON') . ' ' . $data['label']);
 		$proposal = (int) $job['job_status'] === jobs::DONE ? (string) json_decode($job['job_result']) : '';
+		$exists = isset($texts[$key]);
+		$current = $exists ? $texts[$key]['text'] : '';
 
 		if ($this->is_sent('delete'))
 		{
@@ -131,17 +157,22 @@ class texts_page extends page
 		if ($this->is_sent('apply'))
 		{
 			$proposal = html_entity_decode(trim($this->request->variable('proposal', '', true)), ENT_QUOTES, 'UTF-8');
-			$this->apply($key, $name, $proposal, $data['limit']);
+
+			// The text it takes the place of can be restored, unless it comes from this suggestion too.
+			if (!isset($data['applied']) || $current !== $data['applied'])
+			{
+				$data['text'] = $current;
+			}
+
+			$this->apply($job, $data, $name, $proposal, $data['limit']);
 		}
 		else if ($this->is_sent('restore'))
 		{
-			$this->apply($key, $name, $data['text'], $data['limit']);
+			// It was on the board, whatever its length.
+			$this->apply($job, $data, $name, $data['text'], utf8_strlen($data['text']));
 		}
 
 		$this->show_state($job);
-
-		$exists = isset($texts[$key]);
-		$current = $exists ? $texts[$key]['text'] : '';
 
 		$this->template->assign_vars(array(
 			'BRYXFR_AIASSISTANT_CURRENT'	=> utf8_htmlspecialchars($current),
@@ -158,16 +189,19 @@ class texts_page extends page
 	}
 
 	/**
-	 * Puts a text on the board.
+	 * Puts a text on the board, and keeps the one that can be restored.
 	 *
-	 * @param string	$key
+	 * @param array		$job
+	 * @param array		$data	Data of the job, with the text to restore
 	 * @param string	$name	Escaped
 	 * @param string	$text
 	 * @param int		$limit
 	 * @return void
 	 */
-	protected function apply($key, $name, $text, $limit)
+	protected function apply(array $job, array $data, $name, $text, $limit)
 	{
+		$key = $job['job_key'];
+
 		if (utf8_strlen($text) > $limit)
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_TEXT_TOO_LONG', (int) $limit);
@@ -178,7 +212,11 @@ class texts_page extends page
 		}
 		else
 		{
-			$this->log('LOG_BRYXFR_AIASSISTANT_TEXT', array($name));
+			// As the board gives it back: phpBB may write its BBCodes in another way.
+			$data['applied'] = $this->board_texts->all()[$key]['text'];
+
+			$this->jobs->keep((int) $job['job_id'], json_encode($data));
+			$this->log('LOG_BRYXFR_AIASSISTANT_TEXT', array(utf8_encode_ucr($name)));
 			trigger_error($this->language->lang('ACP_BRYXFR_AIASSISTANT_TEXT_SAVED') . adm_back_link($this->u_action));
 		}
 	}
@@ -252,7 +290,12 @@ class texts_page extends page
 	{
 		foreach ($this->jobs->of_type(jobs::IMPROVEMENT, self::LIST_SIZE) as $job)
 		{
-			$data = json_decode($job['job_data'], true);
+			if (isset($this->out_of_reach[$job['job_key']]))
+			{
+				continue;
+			}
+
+			$data = (array) json_decode($job['job_data'], true);
 
 			$this->template->assign_block_vars('jobs', array(
 				'NAME'	=> utf8_htmlspecialchars($data['group'] . $this->language->lang('COLON') . ' ' . $data['label']),

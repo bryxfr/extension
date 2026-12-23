@@ -50,15 +50,16 @@ class improvement implements task_interface
 	public function prepare(array $job)
 	{
 		$data = json_decode($job['job_data'], true);
+		$marks = $this->marks($data);
 
 		return array(
-			'system'		=> $this->prompt->for_administrator('The text keeps the BBCodes of phpBB it has, such as [b]...[/b], [list][*]...[/list] or [url=...]...[/url]. You may use these ones where they help. Never use Markdown or HTML. Write only the new text, between <new_text> and </new_text>, in the language of the current text, or in the language of the instructions when there is no text.'),
+			'system'		=> $this->prompt->for_administrator('The text keeps the BBCodes of phpBB it has, such as [b]...[/b], [list][*]...[/list] or [url=...]...[/url]. You may use these ones where they help. Never use Markdown or HTML. Write only the new text, between <new_text> and </new_text>, in the language of the current text, or in the language of the instructions when there is no text. Copy the marks such as {address-1} as they are.'),
 			'messages'		=> array(array(
 				'role'		=> 'user',
 				'content'	=> $this->prompt->join(array(
 					$this->prompt->wrap('text_name', $data['group'] . ': ' . $data['label']),
-					$this->prompt->wrap('current_text', $data['text']),
-					$this->prompt->wrap('instructions', $data['instructions']),
+					$this->prompt->wrap('current_text', strtr($data['text'], $marks)),
+					$this->prompt->wrap('instructions', strtr($data['instructions'], $marks)),
 					self::GOALS[$data['goal']] . ' The new text has at most ' . (int) $data['limit'] . ' characters.',
 				)),
 			)),
@@ -79,7 +80,28 @@ class improvement implements task_interface
 			throw new \RuntimeException('The answer holds no text.');
 		}
 
+		$marks = array_flip($this->marks(json_decode($job['job_data'], true)));
+
 		// JSON keeps the characters that the tables of phpBB cannot hold.
-		return json_encode(trim($match[1]));
+		return json_encode(trim(strtr($match[1], $marks)));
+	}
+
+	/**
+	 * Marks that stand for the e-mail addresses of a request: the addresses stay on the board.
+	 *
+	 * @param array $data Data of the job
+	 * @return string[] Mark of each address
+	 */
+	protected function marks(array $data)
+	{
+		preg_match_all('/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/u', $data['text'] . ' ' . $data['instructions'], $matches);
+		$marks = array();
+
+		foreach (array_values(array_unique($matches[0])) as $index => $address)
+		{
+			$marks[$address] = '{address-' . ($index + 1) . '}';
+		}
+
+		return $marks;
 	}
 }

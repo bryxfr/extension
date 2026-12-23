@@ -193,6 +193,16 @@ class pictures
 			->set_disallowed_content(array_filter(explode('|', (string) $this->config['mime_triggers'])))
 			->handle_upload('files.types.form', $field);
 
+		// A file that is refused after its move would take the place of the current one.
+		$info = $file->error ? false : @getimagesize($file->get('filename'));
+
+		if (!$info || !in_array(strtolower($file->get('extension')), \phpbb\files\upload::image_types()[$info[2]] ?? array(), true))
+		{
+			$errors = array_merge($errors, array_filter($file->error) ?: array($this->language->lang('ACP_BRYXFR_AIASSISTANT_PICTURE_INVALID')));
+
+			return null;
+		}
+
 		call_user_func_array(array($file, 'clean_filename'), $name);
 		$moved = $file->move_file($folder, true);
 
@@ -251,7 +261,21 @@ class pictures
 		$picture = imagecreatetruecolor($new_width, $new_height);
 		imagealphablending($picture, false);
 		imagesavealpha($picture, true);
-		imagecopyresampled($picture, $source, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+		$transparent = $type === IMAGETYPE_GIF ? imagecolortransparent($source) : -1;
+
+		if ($transparent >= 0)
+		{
+			// GIF has no partial transparency: one exact colour stands for it, so the pixels are not mixed.
+			$parts = imagecolorsforindex($source, $transparent);
+			$colour = imagecolorallocate($picture, $parts['red'], $parts['green'], $parts['blue']);
+			imagefill($picture, 0, 0, $colour);
+			imagecolortransparent($picture, $colour);
+			imagecopyresized($picture, $source, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+		}
+		else
+		{
+			imagecopyresampled($picture, $source, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
+		}
 
 		if ($type === IMAGETYPE_JPEG)
 		{

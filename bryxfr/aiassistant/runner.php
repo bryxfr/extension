@@ -99,7 +99,7 @@ class runner
 			@set_time_limit(task\publication::TIMEOUT * self::MAX_TURNS + 60);
 		}
 
-		$request = $task->prepare($job);
+		$request = $this->jobs->is_covered($job) ? null : $task->prepare($job);
 
 		if ($request === null)
 		{

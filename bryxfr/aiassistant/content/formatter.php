@@ -21,6 +21,14 @@ class formatter
 	/** Invisible character that stops phpBB from reading what follows as a BBCode or a mention */
 	const BREAK = "\u{2060}";
 
+	/** Marks of the brackets of the BBCodes written by this class, and of the addresses kept aside, until the end of a line */
+	const OPEN = "\x0e";
+	const CLOSE = "\x0f";
+	const ADDRESS = "\x04";
+
+	/** Sign that phpBB would read as the start of a mention */
+	const MENTION = '(?<![\p{L}\p{N}_])@(?=[\p{L}\p{N}_"])';
+
 	/** BBCodes written by this class */
 	const BBCODES = 'b|i|code|list|quote|url|\*';
 
@@ -29,6 +37,9 @@ class formatter
 
 	/** @var array Code blocks kept aside while the text around them is read */
 	protected $codes = array();
+
+	/** @var array Addresses kept aside while the text around them is changed */
+	protected $addresses = array();
 
 	/**
 	 * Text with BBCodes.
@@ -51,10 +62,13 @@ class formatter
 			$this->read_line($line, $blocks);
 		}
 
+		// The lists of phpBB start at 1: when something stands between the steps, their numbers are written as text.
+		$is_split = $blocks && max(array_column($blocks, 'number')) > 1;
 		$output = array();
+
 		foreach ($blocks as $block)
 		{
-			$output[] = $this->write_block($block);
+			$output[] = $is_split && $block['type'] === 'list=1' ? $this->write_steps($block) : $this->write_block($block);
 		}
 
 		return trim(preg_replace("/\n{3,}/", "\n\n", implode("\n", $output)));
@@ -118,6 +132,7 @@ class formatter
 	{
 		$type = 'text';
 		$text = $line;
+		$number = 0;
 
 		if (preg_match('/^\s*(?:[-*_]\s*){3,}$/', $line))
 		{
@@ -129,7 +144,7 @@ class formatter
 			$type = 'code';
 			$text = $match[1];
 		}
-		else if (preg_match('/^\s*#{1,6}\s+(.+?)\s*#*\s*$/u', $line, $match))
+		else if (preg_match('/^\s*#{1,6}\s+(.+?)(?:\s+#+)?\s*$/u', $line, $match))
 		{
 			$type = 'title';
 			$text = $match[1];
@@ -139,10 +154,11 @@ class formatter
 			$type = 'list';
 			$text = $match[1];
 		}
-		else if (preg_match('/^\s*\d{1,3}[.)]\s+(.+)$/u', $line, $match))
+		else if (preg_match('/^\s*(\d{1,3})[.)]\s+(.+)$/u', $line, $match))
 		{
 			$type = 'list=1';
-			$text = $match[1];
+			$number = (int) $match[1];
+			$text = $match[2];
 		}
 		else if (preg_match('/^\s*>\s?(.*)$/u', $line, $match))
 		{
@@ -159,7 +175,25 @@ class formatter
 			return;
 		}
 
-		$blocks[] = array('type' => $type, 'lines' => array($text));
+		$blocks[] = array('type' => $type, 'lines' => array($text), 'number' => $number);
+	}
+
+	/**
+	 * Steps of a list that something interrupts, with their numbers.
+	 *
+	 * @param array $block
+	 * @return string
+	 */
+	protected function write_steps(array $block)
+	{
+		$lines = array();
+
+		foreach ($block['lines'] as $index => $line)
+		{
+			$lines[] = ($block['number'] + $index) . '. ' . $this->write_line($line);
+		}
+
+		return implode("\n", $lines);
 	}
 
 	/**
@@ -175,13 +209,15 @@ class formatter
 			return '[code]' . $this->codes[(int) $block['lines'][0]] . '[/code]';
 		}
 
+		if ($block['type'] === 'title')
+		{
+			return '[b]' . $this->write_line($block['lines'][0], false) . '[/b]';
+		}
+
 		$lines = array_map(array($this, 'write_line'), $block['lines']);
 
 		switch ($block['type'])
 		{
-			case 'title':
-				return '[b]' . self::strip($lines[0]) . '[/b]';
-
 			case 'quote':
 				return '[quote]' . implode("\n", $lines) . '[/quote]';
 
@@ -196,55 +232,88 @@ class formatter
 	/**
 	 * Links, bold and italic of a line.
 	 *
-	 * @param string $line
+	 * What the model wrote is only made harmless once the line is complete: a bracket and the name of a BBCode can come
+	 * from two parts of the line that nothing separates any more.
+	 *
+	 * @param string	$line
+	 * @param bool		$with_bbcodes	Whether the line keeps its links, bold and italic
 	 * @return string
 	 */
-	protected function write_line($line)
+	protected function write_line($line, $with_bbcodes = true)
 	{
-		$pattern = '#(\[[^\[\]\n]+\]\(\s*<?https?://[^\s()<>]+>?[^()\n]*\)|https?://[^\s<>\[\]"]+)#u';
-		$output = '';
+		$pattern = '#\[([^\[\]\n]+)\]\(\s*<?(https?://[^\s()<>\[\]]+)>?[^()\n]*\)|(https?://[^\s<>\[\]"]+)#u';
+		$this->addresses = array();
 
-		foreach (preg_split($pattern, $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $index => $part)
+		$line = preg_replace('/`([^`\n]+)`/u', '$1', $line);
+		$line = preg_replace_callback($pattern, array($this, 'write_link'), $line);
+		$line = preg_replace('/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/u', $this->tag('b') . '$2' . $this->tag('/b'), $line);
+		$line = preg_replace('/(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\p{L}\p{N}*])/u', $this->tag('i') . '$1' . $this->tag('/i'), $line);
+
+		if (!$with_bbcodes)
 		{
-			$output .= $index % 2 ? $this->write_link($part) : $this->escape($part);
+			$line = preg_replace('/' . self::OPEN . '[^' . self::CLOSE . ']*' . self::CLOSE . '/', '', $line);
 		}
 
-		$output = preg_replace('/`([^`\n]+)`/u', '$1', $output);
-		$output = preg_replace('/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/u', '[b]$2[/b]', $output);
-		$output = preg_replace('/(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\p{L}\p{N}*])/u', '[i]$1[/i]', $output);
+		$line = strtr($this->escape($line), array(self::OPEN => '[', self::CLOSE => ']'));
 
-		return $output;
+		return preg_replace_callback('/' . self::ADDRESS . '(\d+)' . self::ADDRESS . '/', function ($match) {
+			return $this->addresses[(int) $match[1]];
+		}, $line);
 	}
 
 	/**
 	 * A link: it can be clicked when it leads to this board.
 	 *
-	 * @param string $link Address, or Markdown link
+	 * @param array $match Whole link, label and address of a Markdown link, or address alone
 	 * @return string
 	 */
-	protected function write_link($link)
+	protected function write_link(array $match)
 	{
-		$label = '';
-		$url = $link;
-
-		if (preg_match('#^\[([^\[\]]+)\]\(\s*<?(https?://[^\s()<>]+)#u', $link, $match))
-		{
-			list(, $label, $url) = $match;
-		}
-
+		$label = $match[1];
+		$url = isset($match[3]) ? $match[3] : $match[2];
 		$after = '';
-		if ($label === '' && preg_match('/[.,;:!?)]+$/', $url, $match))
+
+		if ($label === '' && preg_match('/(?:[.,;:!?)*]|__)+$/', $url, $end))
 		{
-			$after = $match[0];
+			$after = $end[0];
 			$url = substr($url, 0, -strlen($after));
 		}
 
-		if (strpos($url, generate_board_url() . '/') !== 0)
+		$is_board = strpos($url, generate_board_url() . '/') === 0;
+
+		if ($label !== '')
 		{
-			return ($label === '' ? $url : $this->escape($label)) . $after;
+			return $is_board ? $this->tag('url=' . $this->keep_address($url)) . $label . $this->tag('/url') : $label;
 		}
 
-		return $label === '' ? '[url]' . $url . '[/url]' . $after : '[url=' . $url . ']' . $this->escape($label) . '[/url]';
+		$address = $this->keep_address($url);
+
+		return ($is_board ? $this->tag('url') . $address . $this->tag('/url') : $address) . $after;
+	}
+
+	/**
+	 * BBCode of this class, with the marks of its brackets.
+	 *
+	 * @param string $tag
+	 * @return string
+	 */
+	protected function tag($tag)
+	{
+		return self::OPEN . $tag . self::CLOSE;
+	}
+
+	/**
+	 * Puts an address aside, so that what follows does not change it. phpBB may end an address before its last character:
+	 * its @ is written in the other way that addresses have.
+	 *
+	 * @param string $url
+	 * @return string Mark left in its place
+	 */
+	protected function keep_address($url)
+	{
+		$this->addresses[] = preg_replace('/' . self::MENTION . '/u', '%40', $url);
+
+		return self::ADDRESS . (count($this->addresses) - 1) . self::ADDRESS;
 	}
 
 	/**
@@ -257,6 +326,6 @@ class formatter
 	{
 		$text = preg_replace('#\[(?=/?[a-z*])#i', '[' . self::BREAK, $text);
 
-		return preg_replace('/(?<![\p{L}\p{N}_])@(?=[\p{L}\p{N}_"])/u', '@' . self::BREAK, $text);
+		return preg_replace('/' . self::MENTION . '/u', '@' . self::BREAK, $text);
 	}
 }

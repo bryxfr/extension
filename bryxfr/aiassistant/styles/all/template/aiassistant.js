@@ -41,7 +41,8 @@
 		} else if (!url) {
 			// The assistant read the topic and has nothing to add.
 			panel.hidden = true;
-		} else if (link && isWriting()) {
+		} else if (link && (isWriting() || !panel.hasAttribute('data-own'))) {
+			// Only the member who waits for the answer is taken to it.
 			show(panel.getAttribute('data-ready'));
 			link.href = url;
 			link.hidden = false;

@@ -59,7 +59,7 @@ class jobs
 	}
 
 	/**
-	 * Adds a job. A topic has one waiting job at most: a new message takes its place, the answer covers both.
+	 * Adds a job. A topic has one waiting job at most: a new message takes its place, the answer covers both (messages()).
 	 *
 	 * @param string	$type
 	 * @param array		$values	Columns of the job: forum_id, topic_id, post_id, user_id, job_key, job_data
@@ -71,19 +71,15 @@ class jobs
 
 		if ($values['topic_id'])
 		{
-			$sql = 'SELECT job_id
-				FROM ' . $this->table . '
-				WHERE topic_id = ' . (int) $values['topic_id'] . '
-					AND job_status = ' . self::WAITING;
-			$result = $this->db->sql_query_limit($sql, 1);
-			$job_id = (int) $this->db->sql_fetchfield('job_id');
-			$this->db->sql_freeresult($result);
+			$job = $this->first('topic_id = ' . (int) $values['topic_id'] . ' AND job_status = ' . self::WAITING);
 
-			if ($job_id)
+			if ($job)
 			{
-				$this->update($job_id, array('job_type' => $type) + $values);
+				// The answer to a job whose process was lost may be published already
+				$values['job_data'] = $job['job_error'] !== 'LOST' ? implode(',', self::messages($job)) : '';
+				$this->update($job['job_id'], array('job_type' => $type, 'job_created' => time(), 'job_error' => '') + $values);
 
-				return $job_id;
+				return (int) $job['job_id'];
 			}
 		}
 
@@ -97,6 +93,25 @@ class jobs
 		$this->db->sql_query($sql);
 
 		return (int) $this->db->sql_nextid();
+	}
+
+	/**
+	 * Messages that a job has to answer, the latest at the end: its own, and those of the jobs whose place it took.
+	 *
+	 * @param array $job
+	 * @return int[] Empty when nobody called the assistant
+	 */
+	public static function messages(array $job)
+	{
+		if ($job['job_key'] !== '')
+		{
+			return array();
+		}
+
+		$post_ids = $job['job_data'] !== '' ? array_map('intval', explode(',', $job['job_data'])) : array();
+		$post_ids[] = (int) $job['post_id'];
+
+		return $post_ids;
 	}
 
 	/**
@@ -192,6 +207,27 @@ class jobs
 		$this->db->sql_query($sql);
 
 		return false;
+	}
+
+	/**
+	 * Whether an answer written since covers the message of a job: the assistant read it with the rest of the topic.
+	 *
+	 * @param array $job
+	 * @return bool
+	 */
+	public function is_covered(array $job)
+	{
+		if (!$job['topic_id'])
+		{
+			return false;
+		}
+
+		$answer = $this->first('topic_id = ' . (int) $job['topic_id'] . '
+			AND job_status = ' . self::DONE . '
+			AND job_started > ' . (int) $job['job_created'] . "
+			AND job_result <> ''");
+
+		return $answer !== null;
 	}
 
 	/**
@@ -293,15 +329,15 @@ class jobs
 	}
 
 	/**
-	 * When the next waiting job can run.
+	 * When the next waiting job can run, or when a running one counts as lost.
 	 *
-	 * @return int 0 when no job is waiting
+	 * @return int 0 when there is none
 	 */
 	public function next_time()
 	{
-		$sql = 'SELECT MIN(job_next) AS next_time
+		$sql = 'SELECT MIN(CASE WHEN job_status = ' . self::WAITING . ' THEN job_next ELSE job_started + ' . (self::LOST_AFTER + 1) . ' END) AS next_time
 			FROM ' . $this->table . '
-			WHERE job_status = ' . self::WAITING;
+			WHERE ' . $this->db->sql_in_set('job_status', array(self::WAITING, self::RUNNING));
 		$result = $this->db->sql_query($sql);
 		$next_time = (int) $this->db->sql_fetchfield('next_time');
 		$this->db->sql_freeresult($result);
@@ -372,6 +408,21 @@ class jobs
 			WHERE ' . $this->db->sql_in_set('user_id', $user_ids) . '
 				AND ' . $this->db->sql_in_set('job_type', array(self::DISCUSSION, self::QUESTION));
 		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Keeps a finished job with its new data, as long as if it had just finished.
+	 *
+	 * @param int		$job_id
+	 * @param string	$data
+	 * @return void
+	 */
+	public function keep($job_id, $data)
+	{
+		$this->update($job_id, array(
+			'job_data'		=> $data,
+			'job_finished'	=> time(),
+		));
 	}
 
 	/**

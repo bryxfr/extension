@@ -19,6 +19,9 @@ class board_texts
 	/** Longest rules or description phpBB accepts, in characters */
 	const FORUM_LIMIT = 4000;
 
+	/** Permission of the page of the forums, where these texts are usually changed */
+	const FORUM_AUTH = 'a_forum';
+
 	/** Texts of a forum: columns of the table of the forums, and language key of their name */
 	const FORUM_TEXTS = array(
 		'rules'	=> array('column' => 'forum_rules', 'lang' => 'ACP_BRYXFR_AIASSISTANT_TEXT_RULES'),
@@ -56,7 +59,8 @@ class board_texts
 	/**
 	 * Texts by key.
 	 *
-	 * @return array group, label, text (source with its BBCodes, not escaped) and limit (in characters) of each text
+	 * @return array group, label, text (source with its BBCodes, not escaped), limit (in characters) and auth (permission it
+	 *				takes to change it) of each text
 	 */
 	public function all()
 	{
@@ -78,6 +82,7 @@ class board_texts
 					'label'	=> html_entity_decode($row['forum_name'], ENT_QUOTES, 'UTF-8'),
 					'text'	=> $this->source($row[$column], $row[$column . '_uid'], (int) $row[$column . '_options']),
 					'limit'	=> self::FORUM_LIMIT,
+					'auth'	=> self::FORUM_AUTH,
 				);
 			}
 		}
@@ -88,8 +93,10 @@ class board_texts
 		 *
 		 * @event bryxfr.aiassistant.board_texts
 		 * @var array texts Texts by key: group (language string), label (language string), text (source with its BBCodes,
-		 *				not escaped) and limit (in characters). The key starts with the name of the extension
+		 *				not escaped), limit (in characters) and auth (permission of the page where the text is usually
+		 *				changed). The key starts with the name of the extension
 		 * @since 1.0.0
+		 * @changed 1.0.4 Added auth
 		 */
 		$vars = array('texts');
 		extract($this->dispatcher->trigger_event('bryxfr.aiassistant.board_texts', compact($vars)));

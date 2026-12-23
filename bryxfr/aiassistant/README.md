@@ -37,7 +37,7 @@ phpBB ne vérifie pas l’âge des membres, et l’extension non plus. Elle appl
 
 - L’assistant ne répond qu’aux membres qui ont accepté ses conditions sur la page `/ai-assistant` (`app.php/ai-assistant` sans réécriture des adresses) : ils déclarent avoir 18 ans ou plus et acceptent l’envoi de leurs messages à Anthropic.
 - Un membre dont la date de naissance indique moins de 18 ans, ou qui est dans le groupe COPPA, ne peut pas accepter.
-- Les messages des autres membres ne sont jamais envoyés, même dans un sujet où l’assistant répond. Le titre du sujet, lui, l’est.
+- Les messages des autres membres ne sont jamais envoyés, même dans un sujet où l’assistant répond ou quand un autre membre les cite. Le titre du sujet, lui, l’est. Un texte recopié à la main, sans citation, fait partie du message de celui qui l’a recopié.
 - L’accord se retire à tout moment sur la même page.
 
 Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir sur son âge.
@@ -47,7 +47,7 @@ Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir su
 L’onglet **Profil** règle ce que les membres voient de l’assistant :
 
 - **Nom** : celui de son compte, avec les règles du forum pour les noms d’utilisateur. C’est aussi le nom à écrire après un @ pour l’appeler. Un nouveau nom s’applique à ses anciens messages.
-- **Avatar** et **image du rang** : fichiers PNG, JPEG ou GIF de 10 Mio au maximum. Une image trop grande est réduite, aux dimensions maximales des avatars du forum ou à 200 × 100 pixels pour le rang. Cela demande l’extension PHP GD ; sans elle, l’image doit déjà avoir la bonne taille.
+- **Avatar** et **image du rang** : fichiers PNG, JPEG ou GIF de 10 Mio au maximum. Une image trop grande est réduite, aux dimensions maximales des avatars du forum ou à 200 × 100 pixels pour le rang ; un GIF animé réduit ne garde que sa première image. Cela demande l’extension PHP GD ; sans elle, l’image doit déjà avoir la bonne taille.
 - **Couleur du nom** et **titre du rang**.
 - **Signature** : mêmes règles que celles des membres. Elle apparaît sous les messages écrits à partir de la version 1.0.3.
 - **Informations du profil** : les champs de profil actifs du forum, comme la localisation ou le site web.
@@ -76,23 +76,24 @@ L’onglet **Forums** propose un choix pour tous les forums, que chaque forum pe
 
 - Les demandes passent par une file d’attente. Le navigateur du membre qui attend fait le travail en arrière-plan ; sans JavaScript, ou si la page est fermée, la tâche planifiée de phpBB prend le relais.
 - Discussion : l’assistant lit le sujet, dans la limite d’une taille maximale.
+- Une réponse couvre tous les messages qui appellent l’assistant avant qu’elle ne commence. Ceux écrits pendant qu’il la prépare reçoivent la suivante.
 - Questions : il s’appuie sur les règles du forum et sur des sujets proches, pris uniquement dans les forums que les invités peuvent lire. Il se tait s’il n’a rien d’utile à dire.
 - Sujets sans réponse : trois sujets au maximum à la fois.
-- Contenus : rien ne change sur le forum avant « Appliquer la proposition ». L’ancien texte peut être rétabli pendant 30 jours.
+- Contenus : rien ne change sur le forum avant « Appliquer la proposition ». L’ancien texte peut être rétabli pendant 30 jours. Un administrateur ne trouve dans cet onglet que les textes qu’il peut modifier ailleurs : avec `a_forum` pour les règles et les descriptions des forums, avec `a_board` pour les autres.
 - Publications : par défaut, chaque sujet attend l’approbation d’un modérateur. La recherche sur le Web est facultative et ses sources sont citées à la fin du sujet.
 
 ## Dépenses
 
 - Dépense maximale par mois : 10 $ à l’installation. Le coût le plus élevé possible est réservé avant chaque demande : une fois le montant atteint, plus rien n’est envoyé jusqu’au mois suivant.
-- 20 réponses par membre et par jour à l’installation.
-- Modèle à l’installation : Claude Sonnet 5.6. Haiku 5.5, Opus 5.6 ou un autre modèle peuvent être choisis dans l’onglet Paramètres.
+- 20 réponses par membre et par jour à l’installation, réponses aux sujets restés sans réponse comprises.
+- Modèle à l’installation : Claude Sonnet 5.6. Haiku 5.5, Opus 5.6 ou un autre modèle, Claude 4.6 ou plus récent, peuvent être choisis dans l’onglet Paramètres. « Tester la connexion », dans l’onglet Utilisation, vérifie la clé et le modèle.
 - Après trois échecs de suite, ou dès que la clé est refusée ou que le crédit est épuisé, l’assistant se met en pause. L’onglet Utilisation donne la raison.
 - Les montants sont calculés à partir des prix publiés par Anthropic. Seule sa facture fait foi.
 
 ## Sécurité et vie privée
 
 - La clé saisie dans l’administration est chiffrée (AES-256-GCM) avant d’être enregistrée, avec le mot de passe de la base de données, qui n’est que dans `config.php` : une sauvegarde de la base seule ne permet pas de la lire. Si ce mot de passe change, il faut la saisir à nouveau. Elle n’est ni affichée, ni écrite dans un journal.
-- Ne sont jamais envoyés : adresses e-mail (masquées dans les textes), adresses IP, messages privés, pièces jointes, contenus cachés. Les noms d’utilisateur ne sont pas envoyés non plus, sauf si un membre en écrit un lui-même dans son message.
+- Ne sont jamais envoyés : adresses e-mail (masquées dans les messages, remplacées par un repère dans les textes de l’onglet Contenus puis remises à leur place), adresses IP, messages privés, pièces jointes, contenus cachés. Les noms d’utilisateur ne sont pas envoyés non plus, sauf si un membre en écrit un lui-même dans son message.
 - Les messages des membres sont transmis comme des données et non comme des consignes. L’assistant ne peut rien faire d’autre qu’écrire un message : il n’a accès ni à l’administration, ni à la modération.
 - Ses messages passent par le BBCode de phpBB, sans HTML. Ses liens ne sont cliquables que s’ils mènent au forum ou, dans une publication, aux sources trouvées.
 - Le compte de l’assistant n’a ni mot de passe ni adresse e-mail : personne ne peut s’y connecter. Ses messages portent la mention « IA ».
@@ -107,7 +108,7 @@ L’onglet **Forums** propose un choix pour tous les forums, que chaque forum pe
 
 Deux événements permettent à une extension de proposer ses propres textes dans l’onglet Contenus, comme le fait `bryxfr/homepage` :
 
-- `bryxfr.aiassistant.board_texts` (`texts`) : ajouter une entrée `clé => array('group', 'label', 'text', 'limit')`, avec le texte et son BBCode ;
+- `bryxfr.aiassistant.board_texts` (`texts`) : ajouter une entrée `clé => array('group', 'label', 'text', 'limit', 'auth')`, avec le texte et son BBCode, et la permission qu’il faut pour le modifier (`a_board` si elle n’est pas donnée) ;
 - `bryxfr.aiassistant.save_board_text` (`key`, `text`, `saved`) : enregistrer le texte accepté et mettre `saved` à `true`.
 
 ## Désactivation et suppression des données
@@ -119,4 +120,5 @@ Deux événements permettent à une extension de proposer ses propres textes dan
 
 - Un modèle peut se tromper : une relecture reste utile, surtout pour les publications immédiates.
 - Les titres des sujets sont envoyés tels quels, même s’ils contiennent un nom.
+- L’assistant lit le premier message et les 20 derniers d’un sujet : dans un sujet très actif, un appel plus ancien reste sans réponse.
 - Avec un modèle ajouté à la main, les prix indiqués servent au calcul des dépenses : s’ils sont faux, la dépense maximale l’est aussi.
