@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 1.0.20
+
+Les boutons et les icônes seules de la barre ont la même taille (issue #94). Il suffit de vider le cache après la mise à jour.
+
+- Même hauteur pour les deux : 32 pixels, au lieu de 34 pour les boutons et 41 pour les icônes ; 36 pixels sur tablette et téléphone. Un bouton réduit à son icône et une icône seule ont aussi la même largeur.
+- Un cadre fin entoure les icônes seules. Il ressort au survol et sur la page en cours, à la place du trait.
+- Tous les dessins ont la même taille : 14 pixels dans la barre, y compris celui du bouton « Menu », et 12 pixels dans les sous-menus.
+- La barre garde la même hauteur, avec ou sans bouton.
+- Correction : le bouton ▾ d’un sous-menu ne recouvre plus le bord du bouton ou de l’icône qui le précède.
+
 ## 1.0.19
 
 Nouvelle présentation du menu, choisie par Bryx parmi trois (issue #94). Il suffit de vider le cache après la mise à jour.
