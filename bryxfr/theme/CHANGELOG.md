@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.0.28
+
+Cinquième et dernière étape de la nouvelle interface (issue #97) : l’assistant.
+
+- **Quatre questions pour donner un style à un thème** : l’ambiance, les formes, l’espace entre les lignes et la taille du texte. Chaque réponse se voit aussitôt sur le forum affiché à côté, sur la page qui la montre le mieux.
+- **Créer un thème** propose maintenant l’assistant en premier dans « Partir de ». Le thème est créé, puis l’atelier s’ouvre sur la première question. Partir de prosilver ou d’un autre thème reste possible et ne change pas.
+- L’assistant est aussi la première rubrique de l’atelier : il sert à changer le style d’un thème existant, et signale les réponses qui lui correspondent déjà.
+- Une réponse est une modification comme une autre : enregistrée dans le brouillon, annulée par « Annuler », et publiée avec le reste. Choisir une ambiance remplace les couleurs choisies à la main, comme un modèle de couleurs.
+- Corrigé : en passant très vite d’une rubrique à l’autre, l’aperçu pouvait rester sur la page de la précédente.
+- Les thèmes, leurs brouillons, leurs versions, leurs périodes et les fichiers exportés ne changent pas. Pas de migration.
+- À faire après la mise à jour : vider le cache de phpBB. D’ici là, l’assistant n’apparaît pas ; le reste de l’atelier et le forum ne sont pas touchés.
+
 ## 1.0.27
 
 Quatrième étape de la nouvelle interface (issue #97) : le CSS, le JavaScript et les templates dans l’atelier.

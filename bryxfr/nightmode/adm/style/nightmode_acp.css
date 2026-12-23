@@ -1560,6 +1560,44 @@ html:where(.bryxfr-night) {
 	color: var(--bryxfr-page-accent);
 }
 
+.bryxfr-night .bryxfr-workshop-question progress {
+	background-color: var(--bryxfr-page-line);
+}
+
+.bryxfr-night .bryxfr-workshop-question progress::-webkit-progress-bar {
+	background-color: var(--bryxfr-page-line);
+}
+
+.bryxfr-night .bryxfr-workshop-question progress::-webkit-progress-value {
+	background-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-question progress::-moz-progress-bar {
+	background-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-sample {
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-sample i {
+	background-color: currentColor;
+}
+
+.bryxfr-night .bryxfr-workshop-colour[data-own] {
+	border-color: var(--bryxfr-page-border);
+}
+
+.bryxfr-night .bryxfr-workshop-colour[data-own].is-chosen {
+	border-color: var(--bryxfr-page-accent);
+	background-color: #2c3238;
+}
+
+.bryxfr-night .bryxfr-workshop-steps {
+	background-color: #242424;
+	box-shadow: 0 16px 0 #242424;
+}
+
 .bryxfr-night .bryxfr-workshop-hand {
 	background-color: var(--bryxfr-page-soft);
 }

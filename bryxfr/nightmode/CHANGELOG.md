@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.16
+
+- Feuille sombre de l’administration recalculée pour l’assistant de Theme Editor 1.0.28 (issue #97).
+
 ## 1.0.15
 
 - Feuille sombre de l’administration recalculée pour le code dans l’atelier de Theme Editor 1.0.27 (issue #97).

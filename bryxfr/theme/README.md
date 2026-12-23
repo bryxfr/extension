@@ -1,6 +1,6 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Une publication peut attendre une date, et l’on revient d’un clic à une version antérieure. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
+Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, un assistant qui donne un style en quatre questions, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Une publication peut attendre une date, et l’on revient d’un clic à une version antérieure. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
 
 ## Prérequis
 
@@ -17,7 +17,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - **Une carte par thème** : une vignette, son état (actif, brouillons en attente, période ou publication programmée) et la date de sa dernière publication. La vignette est dessinée avec les couleurs, les formes, la police, le logo et l’image de fond publiés ; le CSS, le JavaScript et les templates n’y apparaissent pas.
 - **Modifier** ouvre le thème dans l’atelier, **Activer** en fait le thème habituel. Le bouton **…** donne les autres actions : versions publiées, exporter, programmer, dupliquer, supprimer, renommer.
-- **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, programmer, supprimer. Le thème principal garde son nom. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
+- **Fondateurs seulement** : créer un thème (avec l’assistant, depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, programmer, supprimer. Le thème principal garde son nom. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
 - Deux onglets : **Mes thèmes** et **Atelier**, qui ouvre le thème actif en pleine fenêtre ; « Mes thèmes » ramène à cette page.
 
 ## Calendrier
@@ -57,6 +57,13 @@ Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit 
 - Si un autre administrateur a modifié le thème entre-temps, rien n’est écrasé : l’enregistrement ou la publication est refusé avec un message et un bouton pour rouvrir la page.
 - **Connexion coupée** : les changements restent dans l’atelier et sont envoyés dès que possible. **Session terminée** : ils sont repris à la prochaine ouverture de l’atelier, dans le même onglet du navigateur.
 - Avec un téléphone, l’aperçu est en haut et les paramètres en dessous. Avec un clavier, tout est accessible.
+
+### Assistant
+
+- Quatre questions : l’ambiance (huit modèles de couleurs ou une couleur au choix), les formes, l’espace entre les lignes et la taille du texte. L’aperçu montre à chaque fois la page du forum qui convient.
+- Il s’ouvre après la création d’un thème avec « Partir de : Assistant », et depuis la première rubrique de l’atelier pour un thème existant. Les réponses qui correspondent déjà au thème sont signalées.
+- **Continuer** sans répondre laisse le thème tel qu’il est ; **Retour** revient à la question précédente. L’assistant se quitte à tout moment, sans rien perdre.
+- Une réponse change les mêmes paramètres que les autres rubriques : tout reste modifiable ensuite. Choisir une ambiance remplace les couleurs choisies à la main ; « Annuler » les rend.
 
 ### Publier à une date
 
@@ -140,6 +147,7 @@ Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’
 - La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période, ou de la prochaine publication programmée : le thème à afficher est alors calculé à nouveau.
 - `catalogue::recipes()` dit comment chaque couleur se calcule à partir de la couleur principale et de la couleur d’accent ; seules les couleurs choisies sont enregistrées, `catalogue::complete()` ajoute les autres. `adm/style/acp_theme_workshop.js` applique les mêmes recettes dans l’aperçu : une nouvelle façon de calculer se change aux deux endroits. `catalogue::linked()` lit les thèmes faits avant la version 1.0.23, sans en changer une couleur.
 - `catalogue::measures()` décrit les tailles et les formes : rubrique, limites, valeur de prosilver, unité et règle CSS.
+- `catalogue::questions()` décrit l’assistant : pour chaque question, la page du forum à montrer et les paramètres de chaque réponse. Une question ou une réponse s’ajoute là, avec ses textes `ACP_BRYXFR_THEME_ASK_…` et, sauf pour les couleurs, son dessin `.bryxfr-workshop-sample-…`.
 - `catalogue::parts()` relie chaque partie du forum aux paramètres qu’un clic ouvre dans l’atelier, de la plus précise à la plus large ; les icônes des forums et des sujets s’y ajoutent toutes seules, d’après les feuilles de prosilver.
 - Les images envoyées sont vérifiées par le serveur puis enregistrées dans `files/bryxfr_theme/`, avant d’entrer dans le brouillon. Celles que plus aucun thème, ni aucune de leurs versions, n’utilise sont gardées un jour, pour que « Annuler » puisse les rendre, puis supprimées à la modification suivante.
 - `drafts.php` réunit les brouillons d’un thème pour l’atelier. Chaque enregistrement porte la version qu’il remplace et chaque publication l’état du thème entier : si l’un des deux a changé, rien n’est écrit. La publication se fait en une seule transaction.

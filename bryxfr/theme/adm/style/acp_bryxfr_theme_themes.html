@@ -66,6 +66,7 @@
 					<dt><label for="theme_source">{{ lang('ACP_BRYXFR_THEME_SOURCE') ~ lang('COLON') }}</label><br /><span>{{ lang('ACP_BRYXFR_THEME_SOURCE_EXPLAIN') }}</span></dt>
 					<dd>
 						<select name="theme_source" id="theme_source">
+							<option value="assistant">{{ lang('ACP_BRYXFR_THEME_SOURCE_ASSISTANT') }}</option>
 							<option value="0">{{ lang('ACP_BRYXFR_THEME_SOURCE_PROSILVER') }}</option>
 							{% for theme in bryxfr_themes %}<option value="{{ theme.ID }}">{{ theme.NAME }}</option>{% endfor %}
 						</select>

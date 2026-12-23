@@ -77,6 +77,11 @@
 		return String(phrases[name]).replace('%s', value);
 	}
 
+	/** Assistant: nothing to draw without it, until the cache is purged after an update. */
+	var assistant = {
+		draw: function () {}
+	};
+
 	/** Colour arithmetic, as in catalogue.php. */
 	var colour = {
 		rgb: function (hex) {
@@ -324,6 +329,25 @@
 			} else {
 				chosen[key] = value;
 			}
+		});
+	}
+
+	/** Takes the values of a design or of an answer of the assistant. A design also puts the other colours back to automatic. */
+	function take(values, key) {
+		change(key, function (chosen) {
+			if (values.main) {
+				byHand(chosen).concat('accent').forEach(function (name) {
+					delete chosen[name];
+				});
+			}
+
+			Object.keys(values).forEach(function (name) {
+				if (catalogue.measures[name] && values[name] === catalogue.measures[name].original) {
+					delete chosen[name];
+				} else {
+					chosen[name] = values[name];
+				}
+			});
 		});
 	}
 
@@ -673,6 +697,7 @@
 		one('[data-status]').setAttribute('data-state', state);
 		button.textContent = count ? phrase('publish_count', count) : phrases.publish;
 		button.disabled = !count && !work.planned;
+		assistant.draw();
 	}
 
 	/** List of the changes, each with its former and new value and a button to cancel it. */
@@ -1069,6 +1094,9 @@
 		});
 	}
 
+	/** Page of the board asked to the frame, until it is there. */
+	var coming = '';
+
 	/** Page of the board shown in the frame: index, forum, topic, or an empty string for another one. */
 	function page() {
 		var doc = live.document();
@@ -1080,7 +1108,8 @@
 		var button = one('[data-page="' + name + '"]');
 		var doc = live.document();
 
-		if (button && doc && page() !== name) {
+		if (button && doc && (coming || page()) !== name) {
+			coming = name;
 			doc.location.replace(button.getAttribute('data-url'));
 		}
 	}
@@ -1173,6 +1202,22 @@
 		});
 	}
 
+	if (window.bryxfrThemeAssistant && one('[data-assistant]')) {
+		assistant = window.bryxfrThemeAssistant({
+			one: one,
+			each: each,
+			open: open,
+			show: show,
+			take: take,
+			linked: function () {
+				return linked(settings);
+			},
+			value: function (key) {
+				return catalogue.measures[key] ? (settings[key] === undefined ? catalogue.measures[key].original : settings[key]) : shown(key, complete(settings));
+			}
+		});
+	}
+
 	/** Shows a message for a few seconds in the place of the usual one. */
 	function tell(text) {
 		var box = one('[data-hint]');
@@ -1228,6 +1273,7 @@
 	function watch() {
 		var doc = live.document();
 
+		coming = '';
 		drawPages();
 		if (!doc) {
 			return;
@@ -1354,15 +1400,17 @@
 			button.addEventListener('click', function () {
 				var preset = catalogue.presets[button.getAttribute('data-preset')];
 
+				if (preset.main) {
+					take(preset, '');
+					return;
+				}
+
+				// "prosilver" also puts back the font, the sizes and the shapes
 				change('', function (chosen) {
-					// "prosilver" also puts back the font, the sizes and the shapes
-					(preset.main ? byHand(chosen) : Object.keys(chosen)).forEach(function (key) {
+					Object.keys(chosen).forEach(function (key) {
 						if (!catalogue.images[key]) {
 							delete chosen[key];
 						}
-					});
-					Object.keys(preset).forEach(function (key) {
-						chosen[key] = preset[key];
 					});
 				});
 			});
@@ -1522,9 +1570,13 @@
 		restore();
 	}
 
-	/** The page of the themes has links to the versions of a theme and to its planned publication. */
+	/** The page of the themes has links to the assistant, to the versions of a theme and to its planned publication. */
 	function follow() {
-		var button = {'#history': one('[data-open="history"]'), '#publish': one('[data-publish]')}[window.location.hash];
+		var button = {
+			'#assistant': one('[data-open="assistant"]'),
+			'#history': one('[data-open="history"]'),
+			'#publish': one('[data-publish]')
+		}[window.location.hash];
 
 		if (button) {
 			button.click();

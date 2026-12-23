@@ -476,6 +476,165 @@
 	align-self: flex-start;
 }
 
+/* Assistant */
+.bryxfr-workshop-question {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.bryxfr-workshop-question progress {
+	overflow: hidden;
+	width: 100%;
+	height: 6px;
+	border: 0;
+	border-radius: 3px;
+	background-color: var(--bryxfr-page-line);
+	appearance: none;
+}
+
+.bryxfr-workshop-question progress::-webkit-progress-bar {
+	background-color: var(--bryxfr-page-line);
+}
+
+.bryxfr-workshop-question progress::-webkit-progress-value {
+	border-radius: 3px;
+	background-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-workshop-question progress::-moz-progress-bar {
+	border-radius: 3px;
+	background-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-workshop .bryxfr-workshop-question h3 {
+	margin-top: 4px;
+	font-size: 18px;
+	line-height: 1.3;
+}
+
+.bryxfr-workshop-question h3:focus {
+	outline: 0;
+}
+
+.bryxfr-workshop-choices {
+	display: grid;
+	gap: 8px;
+}
+
+.bryxfr-workshop-choices button {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	text-align: left;
+}
+
+.rtl .bryxfr-workshop-choices button {
+	text-align: right;
+}
+
+.bryxfr-workshop-choices-colours {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bryxfr-workshop-choices-colours button {
+	min-height: 44px;
+	padding: 5px 8px;
+	gap: 8px;
+}
+
+.bryxfr-workshop-choices .bryxfr-workshop-swatch {
+	flex: 0 0 44px;
+	margin: 0;
+}
+
+.bryxfr-workshop-sample {
+	display: flex;
+	flex: 0 0 44px;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: 32px;
+	color: var(--bryxfr-page-accent);
+	font-weight: bold;
+	line-height: 1;
+}
+
+.bryxfr-workshop-sample i {
+	width: 36px;
+	height: 4px;
+	border-radius: 1px;
+	background-color: currentColor;
+}
+
+.bryxfr-workshop-sample-shapes-square,
+.bryxfr-workshop-sample-shapes-soft,
+.bryxfr-workshop-sample-shapes-round {
+	border: 2px solid currentColor;
+}
+
+.bryxfr-workshop-sample-shapes-soft {
+	border-radius: 7px;
+}
+
+.bryxfr-workshop-sample-shapes-round {
+	border-radius: 16px;
+}
+
+.bryxfr-workshop-sample-space-tight {
+	gap: 2px;
+}
+
+.bryxfr-workshop-sample-space-normal {
+	gap: 5px;
+}
+
+.bryxfr-workshop-sample-space-airy {
+	gap: 9px;
+}
+
+.bryxfr-workshop-sample-text-medium {
+	font-size: 15px;
+}
+
+.bryxfr-workshop-sample-text-large {
+	font-size: 21px;
+}
+
+.bryxfr-workshop-sample-text-huge {
+	font-size: 28px;
+}
+
+.bryxfr-workshop-colour[data-own] {
+	padding: 6px 8px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 8px;
+}
+
+.bryxfr-workshop-colour[data-own].is-chosen {
+	border-color: var(--bryxfr-page-accent);
+	background-color: #e4edf7;
+}
+
+/* Always in sight, whatever the height of the question; the shadow hides what goes under the edge of the panel */
+.bryxfr-workshop-steps {
+	position: sticky;
+	z-index: 1;
+	bottom: 0;
+	display: flex;
+	gap: 8px;
+	margin: 0 -4px;
+	padding: 8px 4px 4px;
+	background-color: #ffffff;
+	box-shadow: 0 16px 0 #ffffff;
+}
+
+.bryxfr-workshop-steps [data-next] {
+	flex: 1 1 auto;
+}
+
 .bryxfr-workshop-hand {
 	padding: 8px 10px;
 	border-radius: 8px;
@@ -1253,6 +1412,25 @@
 	/* Room for the outline of the focus, under the handle that stays in place */
 	.bryxfr-workshop-title {
 		padding-top: 4px;
+	}
+
+	/* A question and its answers need more room than the settings */
+	.bryxfr-workshop:not(.bryxfr-workshop-folded) .bryxfr-workshop-panel:has([data-assistant]:not([hidden])) {
+		height: 56%;
+	}
+
+	.bryxfr-workshop-panel section[data-assistant],
+	.bryxfr-workshop-question {
+		gap: 8px;
+	}
+
+	.bryxfr-workshop .bryxfr-workshop-question h3 {
+		margin-top: 0;
+		font-size: 16px;
+	}
+
+	.bryxfr-workshop-choices button {
+		min-height: 44px;
 	}
 
 	.bryxfr-workshop-source {

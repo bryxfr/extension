@@ -75,6 +75,7 @@
 
 			<nav class="bryxfr-workshop-zones" data-zones aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_SETTINGS') }}">
 				<ul>
+					<li><button type="button" data-open="assistant"><strong>{{ lang('ACP_BRYXFR_THEME_ASSISTANT') }}</strong> <span>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_SUMMARY') }}</span> <i class="icon fa fa-magic fa-fw" aria-hidden="true"></i></button></li>
 					{% for zone in bryxfr_zones %}
 						<li><button type="button" data-open="{{ zone.KEY }}"><strong>{{ zone.LABEL }}</strong> <span>{{ zone.EXPLAIN }}</span> <i class="icon fa fa-chevron-right fa-fw" aria-hidden="true"></i></button></li>
 					{% endfor %}
@@ -89,6 +90,8 @@
 				{% endif %}
 				{% if S_COPYRIGHT_HTML %}<p class="bryxfr-workshop-credit">{{ CREDIT_LINE }}</p>{% endif %}
 			</nav>
+
+			{% include 'acp_bryxfr_theme_assistant.html' %}
 
 			{% for zone in bryxfr_zones %}
 				<section data-zone="{{ zone.KEY }}" data-page-shown="{{ zone.PAGE }}" aria-labelledby="bryxfr-zone-{{ zone.KEY }}" hidden>
@@ -212,6 +215,7 @@
 {% INCLUDEJS '@bryxfr_theme/acp_theme_images.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_pick.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_history.js' %}
+{% INCLUDEJS '@bryxfr_theme/acp_theme_assistant.js' %}
 {% if S_BRYXFR_THEME_CODE %}{% INCLUDEJS '@bryxfr_theme/acp_theme_code.js' %}{% endif %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_workshop.js' %}
 {% include 'simple_footer.html' %}

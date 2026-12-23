@@ -1,0 +1,50 @@
+{# Workshop: assistant, a few questions that give a look to the theme #}
+<section class="bryxfr-workshop-assistant" data-zone="assistant" data-page-shown="" data-assistant aria-labelledby="bryxfr-zone-assistant" hidden>
+	<div class="bryxfr-workshop-title">
+		<button type="button" data-close title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BACK') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BACK') }}"><i class="icon fa fa-chevron-left fa-fw" aria-hidden="true"></i></button>
+		<h2 id="bryxfr-zone-assistant">{{ lang('ACP_BRYXFR_THEME_ASSISTANT') }}</h2>
+		<p id="bryxfr-question-step" data-step></p>
+	</div>
+
+	{% for question in bryxfr_questions %}
+		<div class="bryxfr-workshop-question" role="group" aria-labelledby="bryxfr-question-{{ question.KEY }}" data-question="{{ question.PAGE }}" data-number="{{ lang('ACP_BRYXFR_THEME_ASSISTANT_STEP', loop.index, loop.length) }}" hidden>
+			<progress max="{{ loop.length }}" value="{{ loop.index }}" aria-hidden="true"></progress>
+			<h3 id="bryxfr-question-{{ question.KEY }}" tabindex="-1" aria-describedby="bryxfr-question-step">{{ question.LABEL }}</h3>
+			<p>{{ question.EXPLAIN }}</p>
+			<div class="bryxfr-workshop-choices{% if question.S_COLOURS %} bryxfr-workshop-choices-colours{% endif %}">
+				{% for choice in question.choices %}
+					<button type="button" data-choice="{{ choice.SETTINGS }}" aria-pressed="false">
+						{% if question.S_COLOURS %}
+							<span class="bryxfr-workshop-swatch"><span style="background-color: {{ choice.MAIN }};"></span><span style="background-color: {{ choice.ACCENT }};"></span></span>
+						{% else %}
+							<span class="bryxfr-workshop-sample bryxfr-workshop-sample-{{ question.KEY }}-{{ choice.KEY }}" aria-hidden="true">{% if question.KEY == 'text' %}Aa{% elseif question.KEY == 'space' %}<i></i><i></i><i></i>{% endif %}</span>
+						{% endif %}
+						<span>{{ choice.LABEL }}</span>
+					</button>
+				{% endfor %}
+			</div>
+			{% if question.S_COLOURS %}
+				<div class="bryxfr-workshop-colour" data-own>
+					<input type="color" class="bryxfr-workshop-picker" id="bryxfr-question-own" aria-describedby="bryxfr-question-own-explain" />
+					<div class="bryxfr-workshop-colour-text">
+						<label for="bryxfr-question-own">{{ lang('ACP_BRYXFR_THEME_ASK_OWN') }}</label>
+						<span class="bryxfr-workshop-note" id="bryxfr-question-own-explain">{{ lang('ACP_BRYXFR_THEME_ASK_OWN_EXPLAIN') }}</span>
+					</div>
+				</div>
+			{% endif %}
+		</div>
+	{% endfor %}
+
+	<div class="bryxfr-workshop-question" role="group" aria-labelledby="bryxfr-question-end" data-question="index" hidden>
+		<h3 id="bryxfr-question-end" tabindex="-1">{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END') }}</h3>
+		<p>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END_EXPLAIN') }}</p>
+		{% if not S_BRYXFR_THEME_IN_USE %}<p>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_END_USE') }}</p>{% endif %}
+		<button type="button" class="bryxfr-workshop-main" data-end-publish>{{ lang('ACP_BRYXFR_THEME_PUBLISH') }}</button>
+		<button type="button" data-end-details>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_DETAILS') }}</button>
+	</div>
+
+	<div class="bryxfr-workshop-steps">
+		<button type="button" data-previous>{{ lang('ACP_BRYXFR_THEME_ASSISTANT_PREVIOUS') }}</button>
+		<button type="button" class="bryxfr-workshop-main" data-next="{{ lang('ACP_BRYXFR_THEME_ASSISTANT_NEXT') }}" data-last="{{ lang('ACP_BRYXFR_THEME_ASSISTANT_LAST') }}"></button>
+	</div>
+</section>

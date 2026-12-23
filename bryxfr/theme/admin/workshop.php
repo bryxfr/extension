@@ -100,6 +100,7 @@ class workshop extends base
 
 		$this->assign_preview();
 		$this->assign_presets();
+		$this->assign_questions();
 		$this->assign_zones();
 		$this->assign_code();
 
@@ -823,6 +824,39 @@ class workshop extends base
 				'MAIN'			=> $preset['main'],
 				'ACCENT'		=> $preset['accent'],
 			));
+		}
+	}
+
+	/**
+	 * Questions of the assistant.
+	 *
+	 * @return void
+	 */
+	protected function assign_questions()
+	{
+		foreach (catalogue::questions() as $question => $field)
+		{
+			$name = 'ACP_BRYXFR_THEME_ASK_' . strtoupper($question);
+			$colours = $question === 'mood';
+
+			$this->template->assign_block_vars('bryxfr_questions', array(
+				'KEY'		=> $question,
+				'LABEL'		=> $this->language->lang($name),
+				'EXPLAIN'	=> $this->language->lang($name . '_EXPLAIN'),
+				'PAGE'		=> $field['page'],
+				'S_COLOURS'	=> $colours,
+			));
+
+			foreach ($field['choices'] as $choice => $settings)
+			{
+				$this->template->assign_block_vars('bryxfr_questions.choices', array(
+					'KEY'		=> $choice,
+					'LABEL'		=> $this->language->lang(($colours ? 'ACP_BRYXFR_THEME_PRESET_' : $name . '_') . strtoupper($choice)),
+					'SETTINGS'	=> utf8_htmlspecialchars(json_encode($settings)),
+					'MAIN'		=> $colours ? $settings['main'] : '',
+					'ACCENT'	=> $colours ? $settings['accent'] : '',
+				));
+			}
 		}
 	}
 

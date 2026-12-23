@@ -4,6 +4,12 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.111] - 2026-12-23
+
+### Ajouté
+- Theme Editor 1.0.28 : assistant pour donner un style à un thème en quatre questions, à la création ou depuis l’atelier (dernière étape de l’issue #97).
+- Night Mode 1.0.16 : couleurs de nuit de l’assistant (issue #97).
+
 ## [0.0.110] - 2026-12-23
 
 ### Modifié

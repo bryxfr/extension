@@ -329,6 +329,7 @@ class themes extends base
 
 		$this->check_form();
 		$name = '';
+		$next = $this->u_action . '&amp;saved=' . $operation;
 
 		switch ($operation)
 		{
@@ -341,7 +342,13 @@ class themes extends base
 					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_NOT_FOUND');
 				}
 				$this->check_name($name);
-				$this->record($this->store->create($name, $source ? $this->store->get_all($source) : array()));
+				$theme_id = $this->store->create($name, $source ? $this->store->get_all($source) : array());
+				$this->record($theme_id);
+
+				if ($this->request->variable('theme_source', '') === 'assistant')
+				{
+					$next = $this->mode_url('colours', $theme_id) . '#assistant';
+				}
 			break;
 
 			case 'rename':
@@ -378,7 +385,7 @@ class themes extends base
 		}
 
 		$this->log_theme($operation, $name);
-		redirect($this->u_action . '&amp;saved=' . $operation);
+		redirect($next);
 	}
 
 	/**

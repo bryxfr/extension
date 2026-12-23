@@ -631,6 +631,48 @@ class catalogue
 	}
 
 	/**
+	 * Questions of the assistant: page of the board that shows the answers, and settings of each answer. Shapes,
+	 * spaces and sizes include those of prosilver, so that a new theme already has its answers pointed out.
+	 *
+	 * @return array Question => page and choices
+	 */
+	public static function questions()
+	{
+		$moods = array('ocean', 'lagoon', 'forest', 'sun', 'coral', 'raspberry', 'plum', 'slate');
+
+		return array(
+			'mood'		=> array(
+				'page'		=> 'index',
+				'choices'	=> array_intersect_key(self::presets(), array_flip($moods)),
+			),
+			'shapes'	=> array(
+				'page'		=> 'topic',
+				'choices'	=> array(
+					'square'	=> array('radius' => 0, 'button_radius' => 0, 'avatar_radius' => 0),
+					'soft'		=> array('radius' => 7, 'button_radius' => 4, 'avatar_radius' => 0),
+					'round'		=> array('radius' => 16, 'button_radius' => 16, 'avatar_radius' => 50),
+				),
+			),
+			'space'		=> array(
+				'page'		=> 'index',
+				'choices'	=> array(
+					'tight'		=> array('row_space' => 0, 'header_space' => 0),
+					'normal'	=> array('row_space' => 2, 'header_space' => 5),
+					'airy'		=> array('row_space' => 8, 'header_space' => 18),
+				),
+			),
+			'text'		=> array(
+				'page'		=> 'topic',
+				'choices'	=> array(
+					'medium'	=> array('post_size' => 13, 'text_size' => 10),
+					'large'		=> array('post_size' => 16, 'text_size' => 12),
+					'huge'		=> array('post_size' => 19, 'text_size' => 14),
+				),
+			),
+		);
+	}
+
+	/**
 	 * Appearance settings kept from a form or from storage: colours, font, sizes and shapes; empty values
 	 * (automatic or prosilver) are left out.
 	 *
