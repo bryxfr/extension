@@ -36,8 +36,11 @@
 	}
 
 	function open(url) {
-		if (!url) {
+		if (!url && panel.hasAttribute('data-reload')) {
 			window.location.reload();
+		} else if (!url) {
+			// The assistant read the topic and has nothing to add.
+			panel.hidden = true;
 		} else if (link && isWriting()) {
 			show(panel.getAttribute('data-ready'));
 			link.href = url;

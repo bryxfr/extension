@@ -24,6 +24,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_AIASSISTANT'	=> 'AI Assistant',
 
 	'LOG_BRYXFR_AIASSISTANT_SETTINGS'				=> '<strong>Altered AI Assistant settings</strong>',
+	'LOG_BRYXFR_AIASSISTANT_PROFILE'				=> '<strong>Edited the profile of the AI assistant</strong><br />» %s',
 	'LOG_BRYXFR_AIASSISTANT_TEXT'					=> '<strong>Edited a text of the board with the AI assistant</strong><br />» %s',
 	'LOG_BRYXFR_AIASSISTANT_PUBLICATION'			=> '<strong>Edited a publication of the AI assistant</strong><br />» %s',
 	'LOG_BRYXFR_AIASSISTANT_PUBLICATION_DELETED'	=> '<strong>Deleted a publication of the AI assistant</strong><br />» %s',

@@ -2,8 +2,8 @@
 
 Un compte du forum, présenté ouvertement comme une intelligence artificielle, qui utilise Claude, d’Anthropic. Nom affiché : **AI Assistant** en anglais, **Assistant IA** dans l’administration en français.
 
-1. **Discuter** : dans un forum réservé, l’assistant répond à chaque message.
-2. **Répondre aux questions** : dans les forums choisis, il répond quand un membre l’appelle (`@Assistant IA`) ou cite un de ses messages, et aux sujets restés sans réponse.
+1. **Discuter** : dans les forums choisis, l’assistant répond à tous les messages.
+2. **Répondre aux questions** : dans tous les forums ou dans certains, il répond quand un membre l’appelle (`@Assistant IA`) ou cite un de ses messages, aux sujets restés sans réponse, aux nouvelles questions ou à tous les nouveaux sujets.
 3. **Améliorer les contenus** : il propose une nouvelle version des règles et des descriptions des forums, et des textes du Panneau d’accueil. Un administrateur relit puis applique.
 4. **Publier** : il écrit des sujets à intervalles réguliers, avec ou sans relecture.
 
@@ -19,7 +19,7 @@ Un compte du forum, présenté ouvertement comme une intelligence artificielle, 
 2. Dans la console d’Anthropic, créer une clé d’API et fixer une limite de dépenses.
 3. *Personnalisation › Gérer les extensions* : activer **AI Assistant**. L’activation crée le compte de l’assistant.
 4. *Extensions › Bryxfr › Assistant IA*, onglet **Paramètres** : coller la clé, activer l’assistant et envoyer.
-5. Onglet **Utilisation** : tester la connexion. Onglet **Forums** : choisir les forums de l’assistant.
+5. Onglet **Utilisation** : tester la connexion. Onglet **Forums** : choisir où et quand l’assistant répond. À l’installation, il ne répond nulle part. Onglet **Profil** : lui donner un nom et un avatar, si besoin.
 6. Pour l’ouvrir aux membres, leur donner la permission « Peut discuter avec l’assistant IA » (onglet Divers des permissions des utilisateurs).
 7. Indiquer dans la politique de confidentialité du forum que les messages adressés à l’assistant sont envoyés à Anthropic, aux États-Unis.
 
@@ -42,12 +42,42 @@ phpBB ne vérifie pas l’âge des membres, et l’extension non plus. Elle appl
 
 Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir sur son âge.
 
+## Profil de l’assistant
+
+L’onglet **Profil** règle ce que les membres voient de l’assistant :
+
+- **Nom** : celui de son compte, avec les règles du forum pour les noms d’utilisateur. C’est aussi le nom à écrire après un @ pour l’appeler. Un nouveau nom s’applique à ses anciens messages.
+- **Avatar** et **image du rang** : fichiers PNG, JPEG ou GIF de 10 Mio au maximum. Une image trop grande est réduite, aux dimensions maximales des avatars du forum ou à 200 × 100 pixels pour le rang. Cela demande l’extension PHP GD ; sans elle, l’image doit déjà avoir la bonne taille.
+- **Couleur du nom** et **titre du rang**.
+- **Signature** : mêmes règles que celles des membres. Elle apparaît sous les messages écrits à partir de la version 1.0.3.
+- **Informations du profil** : les champs de profil actifs du forum, comme la localisation ou le site web.
+
+Quel que soit ce profil, ses messages gardent la mention « IA », comme le demandent les règles d’Anthropic.
+
+## Où et quand l’assistant répond
+
+L’onglet **Forums** propose un choix pour tous les forums, que chaque forum peut remplacer par le sien.
+
+| Choix | L’assistant répond |
+|---|---|
+| Jamais | à personne, même si on l’appelle |
+| Quand on l’appelle | à un message qui contient son nom précédé d’un @, ou qui cite un des siens |
+| Aux sujets sans réponse | en plus, aux sujets restés sans réponse après 24 heures (réglable, de 1 à 720) |
+| Aux nouveaux sujets qui posent une question | en plus de l’appel, aux nouveaux sujets qui posent une question, s’il peut aider |
+| À tous les nouveaux sujets | en plus de l’appel, à chaque nouveau sujet |
+| À tous les messages | à chaque message, comme dans une discussion |
+
+- Le choix fait pour tous les forums vaut pour ceux que les invités peuvent lire, y compris les futurs forums. Un forum privé reste sur « Jamais » tant qu’un autre choix n’est pas fait pour lui ; les messages de ses membres qui ont accepté les conditions sont alors envoyés à Anthropic. Un forum qui avait son propre choix le garde s’il devient privé : remettez-le sur « Jamais » si ses messages ne doivent plus être envoyés.
+- **Types de sujets** (facultatif) : l’administrateur décrit les sujets à traiter, par exemple « uniquement les questions techniques ». L’assistant se tait dans les autres, sauf si on l’appelle ou s’il répond à tous les messages du forum. C’est le modèle qui juge : il peut se tromper, et la lecture d’un sujet est facturée même s’il se tait.
+- Sans appel, les annonces et les sujets épinglés ne reçoivent pas de réponse.
+- L’accord des membres, le nombre de réponses par jour et la dépense maximale s’appliquent à tous les choix.
+
 ## Fonctionnement
 
 - Les demandes passent par une file d’attente. Le navigateur du membre qui attend fait le travail en arrière-plan ; sans JavaScript, ou si la page est fermée, la tâche planifiée de phpBB prend le relais.
 - Discussion : l’assistant lit le sujet, dans la limite d’une taille maximale.
 - Questions : il s’appuie sur les règles du forum et sur des sujets proches, pris uniquement dans les forums que les invités peuvent lire. Il se tait s’il n’a rien d’utile à dire.
-- Sujets sans réponse : 24 heures après leur publication (réglable, 0 pour ne jamais le faire), trois sujets au maximum à la fois.
+- Sujets sans réponse : trois sujets au maximum à la fois.
 - Contenus : rien ne change sur le forum avant « Appliquer la proposition ». L’ancien texte peut être rétabli pendant 30 jours.
 - Publications : par défaut, chaque sujet attend l’approbation d’un modérateur. La recherche sur le Web est facultative et ses sources sont citées à la fin du sujet.
 
@@ -83,7 +113,7 @@ Deux événements permettent à une extension de proposer ses propres textes dan
 ## Désactivation et suppression des données
 
 - La désactivation arrête l’assistant et retire la page et les mentions. Ses messages restent.
-- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La clé enregistrée part avec les paramètres. Celle de `config.php` est à retirer à la main.
+- La suppression des données retire les paramètres, les accords des membres, le suivi, les permissions, le compte, son avatar et son rang. Les messages de l’assistant restent, sous son nom, et les textes appliqués aussi. La clé enregistrée part avec les paramètres. Celle de `config.php` est à retirer à la main.
 
 ## Limites
 

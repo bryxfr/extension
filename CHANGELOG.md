@@ -4,11 +4,21 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
-## [0.0.108] - 2026-12-23
+## [0.0.110] - 2026-12-23
 
 ### Modifié
 - Theme Editor 1.0.27 : CSS, JavaScript et templates dans l’atelier, essai d’un template avant sa publication, retrait des anciens onglets (quatrième étape de l’issue #97).
 - Night Mode 1.0.15 : couleurs de nuit de ces rubriques, éditeur de code lisible la nuit (issue #97).
+
+## [0.0.109] - 2026-12-23
+
+### Ajouté
+- AI Assistant 1.0.3 : onglet « Profil » pour le nom, l’avatar, la couleur, le rang, la signature et les champs de profil de l’assistant (issue #90).
+
+## [0.0.108] - 2026-12-23
+
+### Modifié
+- AI Assistant 1.0.2 : choix des réponses de l’assistant pour tous les forums ou forum par forum, et des types de sujets auxquels il répond (issue #90).
 
 ## [0.0.107] - 2026-12-23
 

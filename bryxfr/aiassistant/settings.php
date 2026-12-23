@@ -28,11 +28,14 @@ class settings
 	/** Form of an API key. Once encrypted, the longest one still fits in a phpBB setting. */
 	const KEY_PATTERN = '/^sk-ant-[A-Za-z0-9_\-]{10,140}$/D';
 
-	/** Forums kept in one setting, limited by the size of a phpBB setting */
+	/** Longest choice of forums, limited by the size of a phpBB setting */
 	const MAX_LIST = 255;
 
 	/** Longest instructions of the administrator, in characters */
 	const MAX_INSTRUCTIONS = 4000;
+
+	/** Longest description of the kinds of topics, in characters */
+	const MAX_TOPICS = 500;
 
 	/** @var \phpbb\config\config */
 	protected $config;
@@ -170,34 +173,16 @@ class settings
 	}
 
 	/**
-	 * Forum of the conversations, 0 when there is none.
+	 * When the assistant answers: a choice for all the forums, and the forums that have their own.
 	 *
-	 * @return int
+	 * @return array all (int) and forums (int[] by forum id), with the choices of the answers class
 	 */
-	public function talk_forum()
+	public function answers()
 	{
-		return (int) $this->get('talk_forum');
-	}
+		$packed = $this->get('answers');
 
-	/**
-	 * Forums where the assistant answers questions.
-	 *
-	 * @return int[]
-	 */
-	public function answer_forums()
-	{
-		return self::ids($this->get('answer_forums'));
-	}
-
-	/**
-	 * Forum ids of a setting.
-	 *
-	 * @param string $list Ids separated by commas
-	 * @return int[]
-	 */
-	public static function ids($list)
-	{
-		return array_values(array_unique(array_filter(array_map('intval', explode(',', $list)))));
+		// Empty while the migration that adds the setting has not run
+		return answers::unpack($packed !== '' ? $packed : answers::pack_former($this->config, $this->db));
 	}
 
 	/**
@@ -241,6 +226,27 @@ class settings
 	public function set_instructions($text)
 	{
 		$this->config_text->set(self::PREFIX . 'instructions', $text);
+	}
+
+	/**
+	 * Kinds of topics the assistant answers when nobody calls it, as the administrator describes them.
+	 *
+	 * @return string Empty for every topic
+	 */
+	public function topics()
+	{
+		return (string) $this->config_text->get(self::PREFIX . 'topics');
+	}
+
+	/**
+	 * Saves the kinds of topics.
+	 *
+	 * @param string $text
+	 * @return void
+	 */
+	public function set_topics($text)
+	{
+		$this->config_text->set(self::PREFIX . 'topics', $text);
 	}
 
 	/**

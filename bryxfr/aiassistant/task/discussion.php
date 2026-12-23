@@ -11,13 +11,14 @@
 namespace bryxfr\aiassistant\task;
 
 use bryxfr\aiassistant\account;
+use bryxfr\aiassistant\answers;
 use bryxfr\aiassistant\api\reply;
 use bryxfr\aiassistant\content\formatter;
 use bryxfr\aiassistant\content\reader;
 use bryxfr\aiassistant\settings;
 
 /**
- * Answer in the forum of the conversations: a topic is a conversation with the assistant.
+ * Answer in a forum where the assistant answers every message: a topic is a conversation with it.
  */
 class discussion implements task_interface
 {
@@ -29,6 +30,9 @@ class discussion implements task_interface
 
 	/** @var account */
 	protected $account;
+
+	/** @var answers */
+	protected $answers;
 
 	/** @var formatter */
 	protected $formatter;
@@ -58,6 +62,7 @@ class discussion implements task_interface
 		$this->prompt = $prompt;
 		$this->reader = $reader;
 		$this->settings = $settings;
+		$this->answers = new answers($settings, $reader);
 	}
 
 	/**
@@ -126,7 +131,7 @@ class discussion implements task_interface
 	 */
 	protected function is_allowed($forum_id)
 	{
-		return $forum_id === $this->settings->talk_forum();
+		return $this->answers->mode($forum_id) === answers::MESSAGES;
 	}
 
 	/**

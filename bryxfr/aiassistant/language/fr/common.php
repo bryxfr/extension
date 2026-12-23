@@ -26,6 +26,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_NOTICE_ANSWERS'	=> 'Dans ce forum, une intelligence artificielle peut répondre aux membres de 18 ans ou plus : écrivez %s dans votre message pour l’appeler.',
 
 	'BRYXFR_AIASSISTANT_WRITING'			=> 'L’assistant écrit sa réponse. Vous pouvez quitter cette page : la réponse sera publiée dans ce sujet.',
+	'BRYXFR_AIASSISTANT_READING'			=> 'L’assistant lit ce sujet. S’il peut vous aider, sa réponse sera publiée ici.',
 	'BRYXFR_AIASSISTANT_LATER'				=> 'L’assistant n’est pas disponible pour le moment. Sa réponse sera publiée dans ce sujet dès que possible.',
 	'BRYXFR_AIASSISTANT_FAILED'				=> 'L’assistant n’a pas pu répondre à ce message. Pour réessayer, écrivez un nouveau message.',
 	'BRYXFR_AIASSISTANT_READY'				=> 'L’assistant a répondu.',
@@ -35,6 +36,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_OBJECTION_PERMISSION'	=> 'Vous n’avez pas l’autorisation de discuter avec l’assistant.',
 	'BRYXFR_AIASSISTANT_OBJECTION_MINOR'		=> 'L’assistant est réservé aux personnes de 18 ans ou plus : il ne peut pas vous répondre.',
 	'BRYXFR_AIASSISTANT_OBJECTION_CONDITIONS'	=> 'L’assistant ne peut pas encore vous répondre : vous devez d’abord accepter ses conditions.',
+	'BRYXFR_AIASSISTANT_OBJECTION_OFFER'		=> 'L’assistant peut répondre à votre sujet si vous acceptez ses conditions.',
 	'BRYXFR_AIASSISTANT_OBJECTION_LIMIT'		=> array(
 		1	=> 'Vous avez atteint la limite d’un message par jour pour l’assistant. Réessayez plus tard.',
 		2	=> 'Vous avez atteint la limite de %d messages par jour pour l’assistant. Réessayez plus tard.',
@@ -45,7 +47,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_SOURCES'		=> 'Sources',
 
 	'BRYXFR_AIASSISTANT_WHAT'			=> 'Ce que fait l’assistant',
-	'BRYXFR_AIASSISTANT_WHAT_EXPLAIN'	=> '%1$s n’est pas une personne : c’est une intelligence artificielle, qui utilise %2$s, un modèle de la société Anthropic. Dans certains forums, elle discute avec les membres, répond à des questions, y compris dans des sujets restés sans réponse, et écrit des sujets. Ses messages portent la mention « IA ».',
+	'BRYXFR_AIASSISTANT_WHAT_EXPLAIN'	=> '%1$s n’est pas une personne : c’est une intelligence artificielle, qui utilise %2$s, un modèle de la société Anthropic. Dans certains forums, elle discute avec les membres, répond à leurs sujets, même sans être appelée, et écrit des sujets. Ses messages portent la mention « IA ».',
 	'BRYXFR_AIASSISTANT_MISTAKES'		=> 'L’assistant peut se tromper : vérifiez ce qu’il écrit. Pour une question de santé, de droit ou d’argent, consultez un professionnel.',
 	'BRYXFR_AIASSISTANT_ADULTS'			=> 'Réservé aux adultes',
 	'BRYXFR_AIASSISTANT_ADULTS_EXPLAIN'	=> 'Sur %s, l’assistant est réservé aux personnes de 18 ans ou plus. Il ne répond qu’aux membres qui ont accepté les conditions de cette page, et ne lit que leurs messages.',

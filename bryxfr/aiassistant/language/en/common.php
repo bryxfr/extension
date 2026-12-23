@@ -26,6 +26,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_NOTICE_ANSWERS'	=> 'In this forum, an artificial intelligence can answer members aged 18 or over: write %s in your message to call it.',
 
 	'BRYXFR_AIASSISTANT_WRITING'			=> 'The assistant is writing its answer. You can leave this page: the answer will be posted in this topic.',
+	'BRYXFR_AIASSISTANT_READING'			=> 'The assistant is reading this topic. If it can help you, its answer will be posted here.',
 	'BRYXFR_AIASSISTANT_LATER'				=> 'The assistant is not available at the moment. Its answer will be posted in this topic as soon as possible.',
 	'BRYXFR_AIASSISTANT_FAILED'				=> 'The assistant could not answer this message. To try again, write a new message.',
 	'BRYXFR_AIASSISTANT_READY'				=> 'The assistant has answered.',
@@ -35,6 +36,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_OBJECTION_PERMISSION'	=> 'You are not authorised to talk with the assistant.',
 	'BRYXFR_AIASSISTANT_OBJECTION_MINOR'		=> 'The assistant is reserved for people aged 18 or over: it cannot answer you.',
 	'BRYXFR_AIASSISTANT_OBJECTION_CONDITIONS'	=> 'The assistant cannot answer you yet: you have to accept its conditions first.',
+	'BRYXFR_AIASSISTANT_OBJECTION_OFFER'		=> 'The assistant can answer your topic if you accept its conditions.',
 	'BRYXFR_AIASSISTANT_OBJECTION_LIMIT'		=> array(
 		1	=> 'You have reached the limit of one message per day for the assistant. Try again later.',
 		2	=> 'You have reached the limit of %d messages per day for the assistant. Try again later.',
@@ -45,7 +47,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_AIASSISTANT_SOURCES'		=> 'Sources',
 
 	'BRYXFR_AIASSISTANT_WHAT'			=> 'What the assistant does',
-	'BRYXFR_AIASSISTANT_WHAT_EXPLAIN'	=> '%1$s is not a person: it is an artificial intelligence, which uses %2$s, a model made by the company Anthropic. In some forums, it talks with members, answers questions, including in topics nobody has answered, and writes topics. Its messages are marked “AI”.',
+	'BRYXFR_AIASSISTANT_WHAT_EXPLAIN'	=> '%1$s is not a person: it is an artificial intelligence, which uses %2$s, a model made by the company Anthropic. In some forums, it talks with members, answers their topics, even without being called, and writes topics. Its messages are marked “AI”.',
 	'BRYXFR_AIASSISTANT_MISTAKES'		=> 'The assistant can be wrong: check what it writes. For a question about health, law or money, ask a professional.',
 	'BRYXFR_AIASSISTANT_ADULTS'			=> 'For adults only',
 	'BRYXFR_AIASSISTANT_ADULTS_EXPLAIN'	=> 'On %s, the assistant is reserved for people aged 18 or over. It only answers members who have accepted the conditions of this page, and only reads their messages.',

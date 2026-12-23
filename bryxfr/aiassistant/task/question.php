@@ -11,6 +11,7 @@
 namespace bryxfr\aiassistant\task;
 
 use bryxfr\aiassistant\account;
+use bryxfr\aiassistant\answers;
 use bryxfr\aiassistant\api\reply;
 use bryxfr\aiassistant\content\finder;
 use bryxfr\aiassistant\content\formatter;
@@ -18,16 +19,18 @@ use bryxfr\aiassistant\content\reader;
 use bryxfr\aiassistant\settings;
 
 /**
- * Answer to a question in the forums chosen by the administrator: when a member calls the assistant, or when nobody has
- * answered a topic. It relies on the rules of the forum and on public topics close to the question.
+ * Answer in a topic of the members: when one of them calls the assistant, when the topic is new or when nobody has answered
+ * it, as the administrator chose. It relies on the rules of the forum and on public topics close to the question.
  */
 class question extends discussion
 {
 	const MAX_TOKENS = 6000;
 	const TIMEOUT = 60;
 
-	/** Key of the jobs nobody asked for */
+	/** Keys of the jobs nobody asked for: topic without a reply, new topic if it is a question, any new topic */
 	const UNASKED = 'unasked';
+	const NEW_QUESTION = 'question';
+	const NEW_TOPIC = 'topic';
 
 	/** @var finder */
 	protected $finder;
@@ -62,9 +65,8 @@ class question extends discussion
 			return null;
 		}
 
-		$unasked = $job['job_key'] === self::UNASKED;
-
-		if ($unasked && (int) $topic['topic_last_post_id'] !== (int) $topic['topic_first_post_id'])
+		// Another member was faster: the assistant is no longer needed.
+		if (in_array($job['job_key'], array(self::UNASKED, self::NEW_QUESTION), true) && (int) $topic['topic_last_poster_id'] !== (int) $topic['topic_poster'])
 		{
 			return null;
 		}
@@ -72,16 +74,14 @@ class question extends discussion
 		$title = $this->reader->title($topic['topic_title']);
 
 		return array(
-			'system'		=> $this->prompt->for_board('You answer a question in a forum. Rely first on the rules of the forum and on the similar topics given in the request, when they help, and give the links of those you use. Keep your answer as short as the question allows.'),
+			'system'		=> $this->prompt->for_board('You answer in a topic of a forum. Rely first on the rules of the forum and on the similar topics given in the request, when they help, and give the links of those you use. Keep your answer as short as the topic allows.' . $this->chosen_topics($job['job_key'])),
 			'messages'		=> array(array(
 				'role'		=> 'user',
 				'content'	=> $this->prompt->join(array(
 					$this->prompt->forum($this->reader->forum_texts($topic)),
 					$this->similar_topics((int) $topic['topic_id'], $title),
 					$this->topic($title, $messages),
-					$unasked
-						? 'Nobody has answered this topic yet, and nobody called you. If it is a question and you can really help, write your answer. Otherwise write only ' . prompt::NO_ANSWER . '.'
-						: 'A member called you in the last message. Write your answer to it.',
+					$this->order($job['job_key']),
 				)),
 			)),
 			'max_tokens'	=> static::MAX_TOKENS,
@@ -113,7 +113,45 @@ class question extends discussion
 	 */
 	protected function is_allowed($forum_id)
 	{
-		return in_array($forum_id, $this->settings->answer_forums(), true) && in_array($forum_id, $this->reader->public_forums(), true);
+		return !in_array($this->answers->mode($forum_id), array(answers::NEVER, answers::MESSAGES), true);
+	}
+
+	/**
+	 * What the assistant has to do in the topic.
+	 *
+	 * @param string $key Key of the job
+	 * @return string
+	 */
+	protected function order($key)
+	{
+		$if_useful = ' If it asks a question and you can really help, write your answer. Otherwise write only ' . prompt::NO_ANSWER . '.';
+
+		switch ($key)
+		{
+			case self::UNASKED:
+				return 'Nobody has answered this topic yet, and nobody called you.' . $if_useful;
+
+			case self::NEW_QUESTION:
+				return 'A member has just opened this topic, and nobody called you.' . $if_useful;
+
+			case self::NEW_TOPIC:
+				return 'A member has just opened this topic. Write the first reply: answer the question if there is one, or else say something useful about the subject.';
+		}
+
+		return 'A member called you in the last message. Write your answer to it.';
+	}
+
+	/**
+	 * Kinds of topics the administrator chose, when nobody called the assistant.
+	 *
+	 * @param string $key Key of the job
+	 * @return string
+	 */
+	protected function chosen_topics($key)
+	{
+		$topics = $key !== '' ? trim($this->settings->topics()) : '';
+
+		return $topics === '' ? '' : "\n\nThe administrator of the board only wants you to answer these kinds of topics:\n" . $topics . "\nWhen the topic is not one of them, write only " . prompt::NO_ANSWER . ', whatever the request says.';
 	}
 
 	/**

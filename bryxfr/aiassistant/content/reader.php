@@ -40,7 +40,7 @@ class reader
 	/** @var \phpbb\textformatter\utils_interface */
 	protected $text_utils;
 
-	/** @var int[]|null Forums everybody can read, found once per request */
+	/** @var public_forums */
 	protected $public_forums;
 
 	/**
@@ -57,6 +57,7 @@ class reader
 		$this->members = $members;
 		$this->db = $db;
 		$this->text_utils = $text_utils;
+		$this->public_forums = new public_forums($db);
 	}
 
 	/**
@@ -67,7 +68,7 @@ class reader
 	 */
 	public function topic($topic_id)
 	{
-		$sql = 'SELECT t.topic_id, t.topic_title, t.topic_poster, t.topic_status, t.topic_first_post_id, t.topic_last_post_id, f.*
+		$sql = 'SELECT t.topic_id, t.topic_title, t.topic_poster, t.topic_status, t.topic_first_post_id, t.topic_last_post_id, t.topic_last_poster_id, f.*
 			FROM ' . TOPICS_TABLE . ' t, ' . FORUMS_TABLE . ' f
 			WHERE t.topic_id = ' . (int) $topic_id . '
 				AND t.topic_visibility = ' . ITEM_APPROVED . '
@@ -176,35 +177,7 @@ class reader
 	 */
 	public function public_forums()
 	{
-		if ($this->public_forums === null)
-		{
-			$sql = 'SELECT *
-				FROM ' . USERS_TABLE . '
-				WHERE user_id = ' . ANONYMOUS;
-			$result = $this->db->sql_query($sql);
-			$guest = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
-
-			$auth = new \phpbb\auth\auth();
-			$auth->acl($guest);
-			$readable = array_keys($auth->acl_getf('f_read', true));
-
-			$this->public_forums = array();
-
-			if ($readable)
-			{
-				$sql = 'SELECT forum_id
-					FROM ' . FORUMS_TABLE . '
-					WHERE ' . $this->db->sql_in_set('forum_id', $readable) . "
-						AND forum_type = " . FORUM_POST . "
-						AND forum_password = ''";
-				$result = $this->db->sql_query($sql);
-				$this->public_forums = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'forum_id'));
-				$this->db->sql_freeresult($result);
-			}
-		}
-
-		return $this->public_forums;
+		return $this->public_forums->ids();
 	}
 
 	/**

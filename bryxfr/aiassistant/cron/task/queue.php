@@ -10,6 +10,7 @@
 
 namespace bryxfr\aiassistant\cron\task;
 
+use bryxfr\aiassistant\answers;
 use bryxfr\aiassistant\jobs;
 use bryxfr\aiassistant\settings;
 
@@ -113,9 +114,21 @@ class queue extends \phpbb\cron\task\base
 	protected function next_run($next_job, $next_publication)
 	{
 		$times = array_filter(array($next_job, $next_publication));
-		$times[] = time() + ($this->settings->get('answer_delay') && $this->settings->answer_forums() ? self::SEARCH_INTERVAL : self::INTERVAL);
+		$times[] = time() + ($this->searches_unanswered() ? self::SEARCH_INTERVAL : self::INTERVAL);
 
 		// At least one minute between two runs, and nothing during a pause
 		return max(min($times), time() + 60, $this->settings->paused_until());
+	}
+
+	/**
+	 * Whether the assistant answers the topics without a reply in a forum.
+	 *
+	 * @return bool
+	 */
+	protected function searches_unanswered()
+	{
+		$choices = $this->settings->answers();
+
+		return in_array(answers::UNANSWERED, array_merge(array($choices['all']), $choices['forums']), true);
 	}
 }
