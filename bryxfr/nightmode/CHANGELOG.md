@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.0.15
+
+- Feuille sombre de l’administration recalculée pour le code dans l’atelier de Theme Editor 1.0.27 (issue #97).
+- Corrigé : l’éditeur de code affichait des couleurs prévues pour un fond blanc, peu lisibles la nuit.
+
 ## 1.0.14
 
 - Feuille sombre de l’administration recalculée pour la page « Mes thèmes » de Theme Editor 1.0.26 (issue #97). Les vignettes gardent les couleurs de leur thème.

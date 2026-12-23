@@ -68,22 +68,6 @@
 	</div>
 
 	<div class="bryxfr-workshop-body">
-		<main class="bryxfr-workshop-preview" aria-label="{{ lang('ACP_BRYXFR_THEME_PREVIEW') }}">
-			<div class="bryxfr-workshop-pages">
-				<div class="bryxfr-workshop-modes" role="group" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_MODE') }}">
-					<button type="button" data-pick="1" title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PICK') }}"><i class="icon fa fa-mouse-pointer fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PICK') }}</span></button>
-					<button type="button" data-pick="0" title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BROWSE') }}"><i class="icon fa fa-link fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BROWSE') }}</span></button>
-				</div>
-				{% for page in bryxfr_theme_preview %}<button type="button" data-page="{{ page.KEY }}" data-url="{{ page.URL }}">{{ page.LABEL }}</button>{% endfor %}
-				<p data-hint role="status"></p>
-			</div>
-			<div class="bryxfr-workshop-stage" data-stage>
-				<div class="bryxfr-workshop-screen" data-screen>
-					<iframe id="bryxfr-theme-live-frame" src="{% for page in bryxfr_theme_preview %}{% if loop.first %}{{ page.URL }}{% endif %}{% endfor %}" sandbox="allow-same-origin allow-scripts" title="{{ lang('ACP_BRYXFR_THEME_PREVIEW') }}"></iframe>
-				</div>
-			</div>
-		</main>
-
 		<aside class="bryxfr-workshop-panel" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_SETTINGS') }}">
 			<button type="button" class="bryxfr-workshop-handle" data-handle aria-expanded="true"><i class="icon fa fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('ACP_BRYXFR_THEME_WORKSHOP_SETTINGS') }}</button>
 
@@ -95,11 +79,14 @@
 						<li><button type="button" data-open="{{ zone.KEY }}"><strong>{{ zone.LABEL }}</strong> <span>{{ zone.EXPLAIN }}</span> <i class="icon fa fa-chevron-right fa-fw" aria-hidden="true"></i></button></li>
 					{% endfor %}
 				</ul>
-				<h2>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_OTHER') }}</h2>
-				<p>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_OTHER_EXPLAIN') }}</p>
-				<ul class="bryxfr-workshop-links">
-					{% for link in bryxfr_links %}<li><a href="{{ link.U_PAGE }}"><i class="icon fa {{ link.ICON }} fa-fw" aria-hidden="true"></i> {{ link.LABEL }}</a></li>{% endfor %}
-				</ul>
+				{% if S_BRYXFR_THEME_CODE %}
+					<h2>{{ lang('ACP_BRYXFR_THEME_CODE') }}</h2>
+					<ul>
+						{% for kind in bryxfr_code %}
+							<li><button type="button" data-open="{{ kind.KEY }}"><strong>{{ kind.LABEL }}</strong> <span>{{ kind.SUMMARY }}</span> <i class="icon fa {{ kind.ICON }} fa-fw" aria-hidden="true"></i></button></li>
+						{% endfor %}
+					</ul>
+				{% endif %}
 				{% if S_COPYRIGHT_HTML %}<p class="bryxfr-workshop-credit">{{ CREDIT_LINE }}</p>{% endif %}
 			</nav>
 
@@ -151,6 +138,8 @@
 				</section>
 			{% endfor %}
 
+			{% if S_BRYXFR_THEME_CODE %}{% include 'acp_bryxfr_theme_code.html' %}{% endif %}
+
 			{% if S_BRYXFR_THEME_VERSIONS %}
 				<section data-zone="history" data-history aria-labelledby="bryxfr-zone-history" hidden>
 					<div class="bryxfr-workshop-title">
@@ -163,6 +152,26 @@
 				</section>
 			{% endif %}
 		</aside>
+
+		<main class="bryxfr-workshop-preview" aria-label="{{ lang('ACP_BRYXFR_THEME_PREVIEW') }}">
+			<div class="bryxfr-workshop-pages">
+				<div class="bryxfr-workshop-modes" role="group" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_MODE') }}">
+					<button type="button" data-pick="1" title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PICK') }}"><i class="icon fa fa-mouse-pointer fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PICK') }}</span></button>
+					<button type="button" data-pick="0" title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BROWSE') }}"><i class="icon fa fa-link fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BROWSE') }}</span></button>
+				</div>
+				{% for page in bryxfr_theme_preview %}<button type="button" data-page="{{ page.KEY }}" data-url="{{ page.URL }}">{{ page.LABEL }}</button>{% endfor %}
+				<p data-hint role="status"></p>
+			</div>
+			<div class="bryxfr-workshop-stage" data-stage>
+				<div class="bryxfr-workshop-paused" data-paused hidden>
+					<p>{{ lang('ACP_BRYXFR_THEME_PREVIEW_PAUSED') }}</p>
+					<button type="button" class="bryxfr-workshop-main">{{ lang('ACP_BRYXFR_THEME_PREVIEW_START') }}</button>
+				</div>
+				<div class="bryxfr-workshop-screen" data-screen>
+					<iframe id="bryxfr-theme-live-frame" data-src="{% for page in bryxfr_theme_preview %}{% if loop.first %}{{ page.URL }}{% endif %}{% endfor %}" sandbox="allow-same-origin allow-scripts" title="{{ lang('ACP_BRYXFR_THEME_PREVIEW') }}"></iframe>
+				</div>
+			</div>
+		</main>
 	</div>
 
 	<dialog class="bryxfr-workshop-dialog" data-dialog aria-labelledby="bryxfr-workshop-count">
@@ -180,6 +189,7 @@
 		{% endif %}
 		<ul class="bryxfr-workshop-changes" data-changes></ul>
 		<p class="bryxfr-workshop-warning" data-unreadable hidden></p>
+		<p class="bryxfr-workshop-warning" data-stopped hidden></p>
 		<p class="bryxfr-workshop-warning" role="alert" data-refused hidden></p>
 		<p data-publish-note>{% if S_BRYXFR_THEME_IN_USE %}{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_IN_USE') }}{% else %}{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_NOT_IN_USE') }}{% endif %}</p>
 		<button type="button" class="bryxfr-workshop-main" data-publish-now>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_PUBLISH_NOW') }}</button>
@@ -202,5 +212,6 @@
 {% INCLUDEJS '@bryxfr_theme/acp_theme_images.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_pick.js' %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_history.js' %}
+{% if S_BRYXFR_THEME_CODE %}{% INCLUDEJS '@bryxfr_theme/acp_theme_code.js' %}{% endif %}
 {% INCLUDEJS '@bryxfr_theme/acp_theme_workshop.js' %}
 {% include 'simple_footer.html' %}

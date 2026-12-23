@@ -12,7 +12,7 @@ namespace bryxfr\theme\acp;
 
 /**
  * ACP module: each mode is a page of the editor, handled by its service. The mode "colours" opens the workshop,
- * which took the place of its page and of the one of the images.
+ * which took the place of the pages of the colours, the images and the code.
  */
 class main_module
 {
@@ -36,13 +36,12 @@ class main_module
 	{
 		global $phpbb_container;
 
-		$pages = array('manage' => 'themes', 'colours' => 'workshop', 'images' => 'workshop');
-		$service = 'bryxfr.theme.admin.' . (isset($pages[$mode]) ? $pages[$mode] : $mode);
-		if (!$phpbb_container->has($service))
+		$pages = array_fill_keys(array('colours', 'images', 'stylesheets', 'scripts', 'templates'), 'workshop') + array_fill_keys(array('themes', 'manage'), 'themes');
+		if (!isset($pages[$mode]))
 		{
 			trigger_error('NO_MODE', E_USER_ERROR);
 		}
 
-		$phpbb_container->get($service)->run($this);
+		$phpbb_container->get('bryxfr.theme.admin.' . $pages[$mode])->run($this);
 	}
 }

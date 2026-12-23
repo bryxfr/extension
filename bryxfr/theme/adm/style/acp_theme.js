@@ -1,5 +1,5 @@
 /**
- * Theme Editor: live preview of the board and code editor.
+ * Theme Editor: live preview of the board.
  */
 (function () {
 	'use strict';
@@ -15,30 +15,17 @@
 		hidden: [],
 
 		start: function () {
-			var frame = document.getElementById('bryxfr-theme-live-frame');
-			var select = document.getElementById('bryxfr-theme-live-page');
-			var open = document.getElementById('bryxfr-theme-live-open');
-
-			if (!frame) {
-				return;
-			}
-
-			live.frame = frame;
-			frame.addEventListener('load', live.apply);
-
-			if (select) {
-				select.addEventListener('change', function () {
-					frame.src = select.value;
-					if (open) {
-						open.href = select.value;
-					}
-				});
+			live.frame = document.getElementById('bryxfr-theme-live-frame');
+			if (live.frame) {
+				live.frame.addEventListener('load', live.apply);
 			}
 		},
 
+		/** Page of the board in the frame, or null while there is none. */
 		document: function () {
 			try {
-				return live.frame && live.frame.contentDocument && live.frame.contentDocument.head ? live.frame.contentDocument : null;
+				var doc = live.frame.contentDocument;
+				return doc.head && doc.location.href !== 'about:blank' ? doc : null;
 			} catch (e) {
 				return null;
 			}
@@ -88,28 +75,6 @@
 
 	window.bryxfrThemeLive = live;
 
-	/** Code editor of style sheets, scripts and templates, with the live preview of a style sheet. */
-	function startCode() {
-		var textarea = document.getElementById('bryxfr-theme-code');
-		if (!textarea || !window.bryxfrThemeCode) {
-			return;
-		}
-
-		var file = textarea.getAttribute('data-file');
-		var stylesheet = textarea.getAttribute('data-kind') === 'stylesheets';
-
-		if (stylesheet) {
-			live.hide('link[data-bryxfr-theme-file="' + file + '"]');
-			live.css('file', textarea.value);
-		}
-
-		window.bryxfrThemeCode.attach(textarea, textarea.getAttribute('data-language'), function (code) {
-			if (stylesheet) {
-				live.css('file', code);
-			}
-		}, JSON.parse(textarea.getAttribute('data-phrases')));
-	}
-
 	/** Dialogs: close buttons. */
 	function startDialogs() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-dialog-close]'), function (button) {
@@ -124,7 +89,6 @@
 
 	function start() {
 		live.start();
-		startCode();
 		startDialogs();
 	}
 

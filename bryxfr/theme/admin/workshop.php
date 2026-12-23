@@ -16,10 +16,12 @@ use bryxfr\theme\code;
 use bryxfr\theme\drafts;
 use bryxfr\theme\files;
 use bryxfr\theme\prosilver;
+use bryxfr\theme\sources;
+use bryxfr\theme\store;
 
 /**
- * Workshop: the board on one side, the settings and the images on the other. They are saved in the draft as
- * they change, and everything that waits in the theme is published at once.
+ * Workshop: the board on one side, the settings, the images and the code on the other. They are saved in the draft
+ * as they change, and everything that waits in the theme is published at once.
  */
 class workshop extends base
 {
@@ -39,8 +41,18 @@ class workshop extends base
 		'posts'		=> array('images/no_avatar.gif', 'images/icons_contact.png'),
 	);
 
+	/** @var array Sections of the code, and the icon of each */
+	const CODE = array(
+		'stylesheets'	=> 'fa-css3',
+		'scripts'		=> 'fa-code',
+		'templates'		=> 'fa-file-code-o',
+	);
+
 	/** @var drafts */
 	protected $drafts;
+
+	/** @var sources|null Code of the theme; null until the cache is purged after an update from 1.0.26 */
+	protected $sources;
 
 	/**
 	 * Sets the drafts.
@@ -51,6 +63,17 @@ class workshop extends base
 	public function set_drafts(drafts $drafts)
 	{
 		$this->drafts = $drafts;
+	}
+
+	/**
+	 * Sets the code of the theme.
+	 *
+	 * @param sources $sources
+	 * @return void
+	 */
+	public function set_sources(sources $sources)
+	{
+		$this->sources = $sources;
 	}
 
 	/**
@@ -78,7 +101,7 @@ class workshop extends base
 		$this->assign_preview();
 		$this->assign_presets();
 		$this->assign_zones();
-		$this->assign_links();
+		$this->assign_code();
 
 		$this->template->assign_vars(array(
 			'BRYXFR_THEME_ID'			=> $this->theme['id'],
@@ -128,6 +151,55 @@ class workshop extends base
 	}
 
 	/**
+	 * Opens the code of a style sheet, a script or a template, or changes it in the draft.
+	 *
+	 * @param string $operation
+	 * @return array What was asked, or the new state of the theme
+	 * @throws \InvalidArgumentException|\RuntimeException
+	 */
+	protected function operate_code($operation)
+	{
+		$theme_id = $this->theme['id'];
+		$key = $this->request->variable('resource', '');
+		$name = $this->request->variable('name', '');
+		$version = $this->request->variable('version', '');
+
+		if ($operation === 'open')
+		{
+			return array('file' => $this->sources->read($theme_id, $key, $name));
+		}
+
+		if (!$this->is_founder())
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_FOUNDERS_ONLY');
+		}
+
+		switch ($operation)
+		{
+			case 'write':
+				$version = $this->sources->write($theme_id, $key, $name, $version, (string) $this->request->raw_variable('code', '', \phpbb\request\request_interface::POST), array(
+					'title'		=> self::text($this->request->variable('title', '', true)),
+					'roles'		=> $this->request->variable('roles', array('')),
+					'pages'		=> $this->request->variable('pages', array('')),
+					'disabled'	=> $this->request->variable('disabled', false),
+				));
+			break;
+
+			case 'create':
+				$name = $this->sources->create($theme_id, $key, $name);
+			break;
+
+			case 'remove':
+				$this->sources->remove($theme_id, $key, $name, $version);
+			break;
+		}
+
+		$this->builder->clean_previews();
+
+		return array('name' => $name, 'version' => $version, 'work' => $this->work());
+	}
+
+	/**
 	 * Saves the settings and the images in the draft, publishes what waits, now or at a date, or gives it up, and
 	 * brings a former version back.
 	 *
@@ -137,6 +209,11 @@ class workshop extends base
 	 */
 	protected function operate($operation)
 	{
+		if ($this->sources && in_array($operation, array('open', 'write', 'create', 'remove'), true))
+		{
+			return $this->operate_code($operation);
+		}
+
 		$stamp = $this->request->variable('stamp', '');
 		$used = $this->used_images();
 
@@ -159,13 +236,14 @@ class workshop extends base
 
 			case 'publish':
 				$plan = $this->seen_plan();
-				$this->drafts->publish($this->theme['id'], $this->drafts->pending($this->theme['id'], $stamp, $this->is_founder()));
+				$changes = $this->drafts->pending($this->theme['id'], $stamp, $this->is_founder());
+				$this->drafts->publish($this->theme['id'], $changes);
 
 				if ($plan && !$plan['locked'])
 				{
 					$this->versions->cancel($this->theme['id']);
 				}
-				$this->changed('publish', '');
+				$this->changed('publish', self::code_names($changes));
 			break;
 
 			case 'plan':
@@ -432,7 +510,50 @@ class workshop extends base
 			'pictures'	=> (object) $pictures,
 			'waiting'	=> array_map(array($this, 'describe'), $this->drafts->waiting($resources)),
 			'planned'	=> $this->planned(),
+			'code'		=> $this->sources ? $this->code($resources) : null,
 		);
+	}
+
+	/**
+	 * Style sheets, scripts and replaced templates, for the script of the page.
+	 *
+	 * @param array $resources
+	 * @return array Kind => list
+	 */
+	protected function code(array $resources)
+	{
+		$code = $this->sources->overview($resources);
+
+		foreach ($code['templates'] as &$template)
+		{
+			$template['error'] = $template['error'] === null ? null : array(
+				'text'	=> $this->language->lang('ACP_BRYXFR_THEME_TEMPLATE_ERROR', $template['error'][0], $template['error'][1]),
+				'line'	=> $template['error'][1],
+			);
+		}
+
+		return $code;
+	}
+
+	/**
+	 * Names of the style sheets, scripts and templates among published changes, for the log.
+	 *
+	 * @param array $changes As drafts::pending() gives them
+	 * @return string
+	 */
+	protected static function code_names(array $changes)
+	{
+		$names = array();
+
+		foreach ($changes as $key => $change)
+		{
+			if (drafts::is_code($key))
+			{
+				$names = array_merge($names, drafts::is_template($key) ? array(substr($key, strlen(store::TEMPLATE))) : array_keys($change['active']));
+			}
+		}
+
+		return implode(', ', $names);
 	}
 
 	/**
@@ -586,7 +707,29 @@ class workshop extends base
 			),
 			'parts'			=> $this->parts(),
 			'image_bytes'	=> files::IMAGE_MAX_BYTES,
+			'templates'		=> $this->templates(),
 		);
+	}
+
+	/**
+	 * Templates of prosilver, by name, with their group and what they are for.
+	 *
+	 * @return array
+	 */
+	protected function templates()
+	{
+		$descriptions = (array) $this->language->lang_raw('ACP_BRYXFR_THEME_TEMPLATE_DESCRIPTIONS');
+		$templates = array();
+
+		foreach (array_keys($this->prosilver->templates()) as $name)
+		{
+			$templates[$name] = array(
+				'group'	=> prosilver::template_group($name),
+				'label'	=> isset($descriptions[$name]) ? $descriptions[$name] : '',
+			);
+		}
+
+		return $templates;
 	}
 
 	/**
@@ -754,20 +897,79 @@ class workshop extends base
 	}
 
 	/**
-	 * Pages of the theme that are not in the workshop: the code.
+	 * Sections of the code: style sheets, scripts and templates, with the choices of their options.
 	 *
 	 * @return void
 	 */
-	protected function assign_links()
+	protected function assign_code()
 	{
-		foreach (array_merge(array_keys(code::KINDS), array('templates')) as $page)
+		if (!$this->sources)
 		{
-			$this->template->assign_block_vars('bryxfr_links', array(
-				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($page)),
-				'ICON'		=> self::TABS[$page],
-				'U_PAGE'	=> $this->mode_url($page, $this->theme['id']),
+			return;
+		}
+
+		foreach (self::CODE as $kind => $icon)
+		{
+			$is_file = isset(code::KINDS[$kind]);
+
+			$this->template->assign_block_vars('bryxfr_code', array(
+				'KEY'		=> $kind,
+				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($kind)),
+				'SUMMARY'	=> $this->language->lang('ACP_BRYXFR_THEME_' . strtoupper($kind) . '_SUMMARY'),
+				'EXPLAIN'	=> $this->language->lang('ACP_BRYXFR_THEME_' . strtoupper($kind) . '_EXPLAIN'),
+				'ICON'		=> $icon,
+				'EXTENSION'	=> $is_file ? code::KINDS[$kind] : '',
 			));
 		}
+
+		foreach (prosilver::template_groups() as $group)
+		{
+			$this->template->assign_block_vars('bryxfr_groups', array(
+				'KEY'	=> $group,
+				'LABEL'	=> $this->language->lang('ACP_BRYXFR_THEME_GROUP_' . strtoupper($group)),
+			));
+		}
+
+		foreach (code::ROLES as $role)
+		{
+			$this->template->assign_block_vars('bryxfr_roles', array(
+				'KEY'	=> $role,
+				'LABEL'	=> $this->language->lang('ACP_BRYXFR_THEME_ROLE_' . strtoupper($role)),
+			));
+		}
+
+		foreach (array_keys(code::PAGES) as $page)
+		{
+			$this->template->assign_block_vars('bryxfr_pages', array(
+				'KEY'	=> $page,
+				'LABEL'	=> $this->language->lang('ACP_BRYXFR_THEME_PAGE_' . strtoupper($page)),
+			));
+		}
+
+		$this->template->assign_vars(array(
+			'S_BRYXFR_THEME_CODE'			=> true,
+			'BRYXFR_THEME_CODE_PHRASES'		=> self::json($this->language->lang_raw('ACP_BRYXFR_THEME_CODE_PHRASES')),
+			'BRYXFR_THEME_FILES_MAX'		=> code::FILES_MAX,
+			'BRYXFR_THEME_TITLE_MAX'		=> code::TITLE_MAX,
+			'BRYXFR_THEME_START'			=> self::json($this->start()),
+			'U_BRYXFR_THEME_CODE_EDITOR'	=> $this->root_path . 'ext/bryxfr/theme/adm/style/editor/editor.min.js?assets_version=' . $this->config['assets_version'],
+		));
+	}
+
+	/**
+	 * Code that the address asks to open: the style sheets, scripts and templates had pages of their own before
+	 * version 1.0.27.
+	 *
+	 * @return array Section and name of the file
+	 */
+	protected function start()
+	{
+		$mode = $this->request->variable('mode', '');
+
+		return array(
+			'zone'	=> isset(self::CODE[$mode]) ? $mode : '',
+			'name'	=> $this->request->variable('file', ''),
+		);
 	}
 
 	/**

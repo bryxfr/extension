@@ -86,3 +86,27 @@ html:where(.bryxfr-night),
 	border-color: #9ec7fc;
 	box-shadow: 0 0 0 1px #9ec7fc;
 }
+
+/* Theme Editor: the code editor brings its own colours, made for a white background. It stays light, then the whole
+   of it is inverted, which keeps the hues and the contrast. */
+.bryxfr-night .bryxfr-workshop-code .cm-editor,
+.bryxfr-night .bryxfr-workshop-code textarea {
+	--bryxfr-page-text: #28313f;
+	background-color: #ffffff;
+	color: #28313f;
+	color-scheme: light;
+	filter: invert(0.88) hue-rotate(180deg);
+}
+
+.bryxfr-night .bryxfr-workshop-code .cm-panels,
+.bryxfr-night .bryxfr-workshop-code .cm-panels label {
+	background-color: #f5f5f5;
+	color: #28313f;
+}
+
+.bryxfr-night .bryxfr-workshop-code .cm-panels .cm-textfield,
+.bryxfr-night .bryxfr-workshop-code .cm-panels button {
+	border-color: #8a94a3 !important;
+	background: #ffffff !important;
+	color: #28313f !important;
+}

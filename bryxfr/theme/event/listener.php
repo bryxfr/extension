@@ -65,6 +65,9 @@ class listener implements EventSubscriberInterface
 	/** @var array Addresses of the replaced images, by path of the theme folder */
 	protected $references = array();
 
+	/** @var bool Whether the page shows the drafts of a theme */
+	protected $previewing = false;
+
 	/**
 	 * Constructor
 	 *
@@ -105,7 +108,7 @@ class listener implements EventSubscriberInterface
 		return array(
 			'core.permissions'								=> 'add_permission',
 			'core.page_header_after'						=> 'add_theme',
-			'core.twig_environment_render_template_after'	=> 'replace_images',
+			'core.twig_environment_render_template_after'	=> array(array('replace_images'), array('list_templates')),
 		);
 	}
 
@@ -140,7 +143,11 @@ class listener implements EventSubscriberInterface
 		if ($build['templates'] !== '')
 		{
 			$path = $this->files->templates_path($build['templates']);
-			if ($path !== null)
+			if ($path !== null && $preview !== null)
+			{
+				$this->prosilver->preview($path);
+			}
+			else if ($path !== null)
 			{
 				$this->prosilver->prepend($path);
 			}
@@ -177,6 +184,8 @@ class listener implements EventSubscriberInterface
 			header('X-Robots-Tag: noindex');
 
 			$this->language->add_lang('common', 'bryxfr/theme');
+			$this->previewing = true;
+			set_exception_handler(array($this, 'show_failure'));
 			$this->template->assign_vars(array(
 				'S_BRYXFR_THEME_PREVIEW'	=> true,
 				'BRYXFR_THEME_PREVIEW_ID'	=> $preview['id'],
@@ -217,6 +226,53 @@ class listener implements EventSubscriberInterface
 		}
 
 		$event['output'] = builder::replace_img($event['output'], $this->references[$theme_path]);
+	}
+
+	/**
+	 * Adds to a previewed page the names of its templates, which the workshop lists.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function list_templates($event)
+	{
+		$end = $this->previewing ? strripos($event['output'], '</body>') : false;
+		if ($end === false)
+		{
+			return;
+		}
+
+		$list = '<script type="application/json" id="bryxfr-theme-templates">' . json_encode($this->prosilver->shown(), JSON_HEX_TAG) . '</script>';
+		$event['output'] = substr_replace($event['output'], $list, $end, 0);
+	}
+
+	/**
+	 * Tells why a previewed page cannot be shown: a template of the draft that stops while the page is made.
+	 *
+	 * @param \Throwable $error
+	 * @return void
+	 */
+	public function show_failure($error)
+	{
+		$from_template = $error instanceof \Twig\Error\Error;
+		$source = $from_template ? $error->getSourceContext() : null;
+		$failure = array(
+			'name'	=> $source !== null ? $source->getName() : '',
+			'line'	=> $source !== null ? $error->getTemplateLine() : 0,
+			'text'	=> phpbb_filter_root_path(preg_replace('#\s*\(looked into: .*?\)#s', '', $from_template ? $error->getRawMessage() : $error->getMessage())),
+		);
+
+		$this->template->assign_vars(array(
+			'BRYXFR_THEME_FAILURE'		=> utf8_htmlspecialchars(json_encode($failure)),
+			'BRYXFR_THEME_FAILURE_TEXT'	=> utf8_htmlspecialchars($this->language->lang(
+				$source !== null ? 'BRYXFR_THEME_PREVIEW_FAILED_AT' : 'BRYXFR_THEME_PREVIEW_FAILED',
+				$failure['text'],
+				$failure['name'],
+				$failure['line']
+			)),
+		));
+		$this->template->set_filenames(array('bryxfr_theme_failure' => '@bryxfr_theme/theme_failure.html'));
+		$this->template->display('bryxfr_theme_failure');
 	}
 
 	/**

@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.27
+
+Quatrième étape de la nouvelle interface (issue #97) : le CSS, le JavaScript et les templates dans l’atelier.
+
+- **Le code à côté du forum** : trois nouvelles rubriques de l’atelier, CSS, JavaScript et Templates. Le code s’enregistre tout seul dans le brouillon, part avec le même bouton « Publier », et suit la publication à une date et les versions. Le CSS se voit à chaque touche.
+- **Un template s’essaie avant sa publication** : l’aperçu l’utilise dès qu’il est enregistré, sans que les visiteurs voient quoi que ce soit. Une erreur, ou l’inclusion d’un template absent, est signalée avec sa ligne ; si la page s’arrête, l’aperçu dit pourquoi et l’atelier le rappelle avant la publication.
+- **Trouver le bon template** : la liste montre d’abord ceux de la page affichée dans l’aperçu, et une recherche porte sur les noms et les descriptions.
+- **Supprimer sans surprise** : un fichier supprimé, ou un template rendu à prosilver, reste en place pour les visiteurs jusqu’à la prochaine publication.
+- Deux administrateurs peuvent travailler en même temps sur deux fichiers. Sur le même fichier, rien n’est écrasé.
+- Si un script bloque la page, l’aperçu attend à l’ouverture suivante de l’atelier, pour que le script puisse être corrigé.
+- Au clavier, la touche Tab passe par les paramètres avant l’aperçu. La liste des modifications ne signale plus les textes peu lisibles quand aucun paramètre n’a changé.
+- Retirés : les onglets « CSS », « JavaScript » et « Templates », que l’atelier remplace. Leurs anciennes adresses ouvrent la bonne rubrique. Le bouton « Dépublier » d’un fichier est remplacé par l’option « Désactivé ».
+- Les thèmes, leurs brouillons, leurs versions, leurs périodes et les fichiers exportés ne changent pas. Pas de migration.
+- À faire après la mise à jour : vider le cache de phpBB. D’ici là, le code des thèmes ne peut pas être modifié et l’atelier affiche les noms de deux textes manquants ; le forum n’est pas touché.
+
 ## 1.0.26
 
 Fin de la troisième étape de la nouvelle interface (issue #97) : la page « Mes thèmes ».

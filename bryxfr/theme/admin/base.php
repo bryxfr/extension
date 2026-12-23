@@ -26,13 +26,10 @@ abstract class base
 	/** @var string Key of the forms of the editor */
 	const FORM_KEY = 'bryxfr_theme';
 
-	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes, then the pages of a theme, "colours" being the workshop with the images */
+	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes, and "colours", the workshop */
 	const TABS = array(
-		'themes'		=> 'fa-th-large',
-		'colours'		=> 'fa-paint-brush',
-		'stylesheets'	=> 'fa-css3',
-		'scripts'		=> 'fa-code',
-		'templates'		=> 'fa-file-code-o',
+		'themes'	=> 'fa-th-large',
+		'colours'	=> 'fa-paint-brush',
 	);
 
 	/** @var \phpbb\auth\auth */
@@ -274,29 +271,7 @@ abstract class base
 			'S_BRYXFR_THEME_IN_USE'	=> $this->theme['id'] === $this->builder->in_use()['theme'],
 			'S_BRYXFR_THEME_FOUNDER'	=> $this->is_founder(),
 			'U_ACTION'				=> $this->u_action,
-			'S_BRYXFR_THEME_SAVED'	=> $this->request->variable('saved', '') !== '',
-			'BRYXFR_THEME_SAVED'	=> $this->saved_message($this->request->variable('saved', '')),
 		));
-	}
-
-	/**
-	 * Message shown after a change, from the operation done.
-	 *
-	 * @param string $operation
-	 * @return string
-	 */
-	protected function saved_message($operation)
-	{
-		$messages = array(
-			'draft'		=> 'ACP_BRYXFR_THEME_DRAFT_SAVED',
-			'publish'	=> 'ACP_BRYXFR_THEME_PUBLISHED',
-			'discard'	=> 'ACP_BRYXFR_THEME_DISCARDED',
-			'restore'	=> 'ACP_BRYXFR_THEME_RESTORED',
-			'unpublish'	=> 'ACP_BRYXFR_THEME_UNPUBLISHED',
-			'delete'	=> 'ACP_BRYXFR_THEME_FILE_DELETED',
-		);
-
-		return isset($messages[$operation]) ? $this->language->lang($messages[$operation]) : '';
 	}
 
 	/**
@@ -314,27 +289,6 @@ abstract class base
 	}
 
 	/**
-	 * Asks to confirm an operation that loses work, then lets it go on.
-	 *
-	 * @param string	$message	Language key
-	 * @param array		$fields		Fields sent again with the confirmation
-	 * @return bool Whether the operation is confirmed
-	 */
-	protected function confirmed($message, array $fields)
-	{
-		if (confirm_box(true))
-		{
-			return true;
-		}
-
-		confirm_box(false, $this->language->lang($message), build_hidden_fields($fields + array(
-			'theme_id'	=> $this->theme['id'],
-		)));
-
-		return false;
-	}
-
-	/**
 	 * After a change: the new version of the theme, the build of the theme in use when it is this theme, the
 	 * time of its last publication, the images nobody uses any more, and the log entry.
 	 *
@@ -344,7 +298,7 @@ abstract class base
 	 */
 	protected function changed($operation, $subject)
 	{
-		if (in_array($operation, array('publish', 'restore', 'unpublish', 'delete', 'revert'), true))
+		if ($operation === 'publish' || $operation === 'revert')
 		{
 			$this->record($this->theme['id']);
 			$this->store->touch($this->theme['id']);
@@ -407,18 +361,6 @@ abstract class base
 	protected function date($timestamp)
 	{
 		return $this->user->create_datetime('@' . $timestamp)->setTimezone($this->schedule->timezone())->format('', true);
-	}
-
-	/**
-	 * Back to the page after a change, so that a reload does not send the form again.
-	 *
-	 * @param string $operation
-	 * @param string $query		More of the address
-	 * @return void
-	 */
-	protected function done($operation, $query = '')
-	{
-		redirect($this->u_action . $query . '&amp;saved=' . $operation);
 	}
 
 	/**
@@ -499,16 +441,6 @@ abstract class base
 		}
 
 		$this->template->assign_var('S_BRYXFR_THEME_LIVE', true);
-	}
-
-	/**
-	 * Texts of the code editor in the language of the user, for an HTML attribute.
-	 *
-	 * @return string Escaped JSON
-	 */
-	protected function editor_phrases()
-	{
-		return utf8_htmlspecialchars(json_encode($this->language->lang_raw('ACP_BRYXFR_THEME_CODE_PHRASES')));
 	}
 
 	/**

@@ -1,6 +1,6 @@
 /**
- * Theme Editor: workshop. The settings and the images of a theme beside the board, saved in the draft as they
- * change, and one list of everything that waits to be published.
+ * Theme Editor: workshop. The settings, the images and the code of a theme beside the board, saved in the draft as
+ * they change, and one list of everything that waits to be published.
  */
 (function () {
 	'use strict';
@@ -9,6 +9,8 @@
 	var SAME_CHANGE = 900;
 	var UNDO_MAX = 100;
 	var AROUND_MAX = 4;
+	var KEEPALIVE_MAX = 60000;
+	var FROZEN_AFTER = 1500;
 	var WIDTHS = { desktop: 1000, tablet: 820, phone: 390 };
 
 	var root = document.getElementById('bryxfr-theme-workshop');
@@ -32,6 +34,7 @@
 	/** Settings of the former version shown by the preview, or null for those of the screen. */
 	var viewed = null;
 	var backup = 'bryxfr-theme-' + root.getAttribute('data-theme');
+	var loading = 'bryxfr-theme-loading-' + root.getAttribute('data-theme');
 
 	function copy(data) {
 		return JSON.parse(JSON.stringify(data));
@@ -44,6 +47,31 @@
 	function each(selector, callback, parent) {
 		Array.prototype.forEach.call((parent || root).querySelectorAll(selector), callback);
 	}
+
+	/** Style sheets, scripts and templates; nothing to do without them, until the cache is purged after an update. */
+	var code = {
+		draw: function () {},
+		follow: function () {},
+		forget: function () {},
+		isOpen: function () {
+			return false;
+		},
+		keep: function () {
+			return [];
+		},
+		leave: function () {},
+		refresh: function () {},
+		save: function () {
+			return Promise.resolve();
+		},
+		stopped: function () {
+			return '';
+		},
+		waits: function () {
+			return false;
+		},
+		watch: function () {}
+	};
 
 	function phrase(name, value) {
 		return String(phrases[name]).replace('%s', value);
@@ -310,9 +338,7 @@
 
 	function changed() {
 		saving.dirty = true;
-		saving.done = false;
-		window.clearTimeout(saving.timer);
-		saving.timer = window.setTimeout(save, SAVE_DELAY);
+		later(SAVE_DELAY);
 		if (viewed) {
 			versions.choose(0);
 		}
@@ -322,21 +348,32 @@
 	/** Exchanges with the server, one after the other. */
 	var saving = { queue: Promise.resolve(), timer: 0, dirty: false, busy: false, done: false, stale: false, failed: false };
 
+	/** Saves after a short time without any other change. */
+	function later(delay) {
+		saving.done = false;
+		window.clearTimeout(saving.timer);
+		saving.timer = window.setTimeout(save, delay);
+		status();
+	}
+
 	/** Resolved with the answer of the server. */
 	function send(operation, fields) {
 		var body = new FormData();
+		var size = 0;
 
 		body.append('operation', operation);
 		body.append('hash', root.getAttribute('data-hash'));
 		Object.keys(fields).forEach(function (key) {
 			body.append(key, fields[key]);
+			size += String(fields[key]).length;
 		});
 
 		return window.fetch(root.getAttribute('data-action'), {
 			method: 'POST',
 			body: body,
 			credentials: 'same-origin',
-			keepalive: operation === 'save'
+			// So that the last changes are saved while the page is left; browsers refuse it for much text
+			keepalive: (operation === 'save' || operation === 'write') && size < KEEPALIVE_MAX
 		}).then(function (response) {
 			return response.json().catch(function () {
 				// A page instead of an answer: the login form of the administration
@@ -351,54 +388,78 @@
 			if (answer.work) {
 				work = answer.work;
 				Object.assign(pictures, work.pictures);
+				code.draw();
 			}
 			return answer;
 		});
 	}
 
-	/** Saves the settings in the draft. Resolved with true once nothing waits any more. */
+	/** Exchange about the code: the settings on the screen must still be those of the server. */
+	function sendCode(operation, fields) {
+		var before = work.version;
+
+		return send(operation, fields).then(function (answer) {
+			if (work.version !== before) {
+				failed({ message: phrases.changed, stale: true });
+			}
+			return answer;
+		});
+	}
+
+	/** Saves the settings, then the code, in the draft. Resolved with true once nothing waits any more. */
 	function save() {
 		window.clearTimeout(saving.timer);
 
 		saving.queue = saving.queue.then(function () {
-			var fields = { version: work.version };
-
-			if (!saving.dirty || saving.stale) {
+			if (saving.stale || !(saving.dirty || code.waits())) {
 				return !saving.stale;
 			}
 
-			Object.keys(settings).forEach(function (key) {
-				fields[(catalogue.images[key] ? 'images[' : 'settings[') + key + ']'] = settings[key];
-			});
-			saving.dirty = false;
-			saving.busy = true;
-			status();
-
-			return send('save', fields).then(function () {
-				saving.busy = false;
-				message('');
+			var saved = (saving.dirty ? saveSettings() : Promise.resolve()).then(code.save).then(function () {
+				if (!saving.stale) {
+					message('');
+				}
 				draw();
-				return true;
+				return !saving.stale;
 			}, function (error) {
-				saving.busy = false;
-				saving.dirty = true;
 				failed(error);
 				return false;
 			});
+
+			status();
+			return saved;
 		});
 
 		return saving.queue;
 	}
 
-	/** Tells that nothing was saved. The settings are kept in the browser, to be saved after a new login. */
+	function saveSettings() {
+		var fields = { version: work.version };
+
+		Object.keys(settings).forEach(function (key) {
+			fields[(catalogue.images[key] ? 'images[' : 'settings[') + key + ']'] = settings[key];
+		});
+		saving.dirty = false;
+		saving.busy = true;
+
+		return send('save', fields).then(function () {
+			saving.busy = false;
+		}, function (error) {
+			saving.busy = false;
+			saving.dirty = true;
+			throw error;
+		});
+	}
+
+	/** Tells that nothing was saved. The changes are kept in the browser, to be saved after a new login. */
 	function failed(error) {
 		saving.stale = Boolean(error.stale);
 
 		if (error.expired) {
 			try {
-				window.sessionStorage.setItem(backup, JSON.stringify({ version: work.version, settings: settings, pictures: pictures }));
+				window.sessionStorage.setItem(backup, JSON.stringify({ version: work.version, settings: settings, pictures: pictures, files: code.keep() }));
 			} catch (e) {
-				// Without this storage, only the page keeps the settings
+				// Without this storage, only the page keeps the changes
 			}
 		}
 
@@ -422,6 +483,9 @@
 				settings = kept.settings;
 			});
 		}
+		if (kept && kept.files && kept.files.length) {
+			code.restore(kept.files);
+		}
 	}
 
 	function message(text, action) {
@@ -438,6 +502,7 @@
 					save();
 				} else {
 					saving.dirty = false;
+					code.forget();
 					window.location.reload();
 				}
 			};
@@ -501,12 +566,17 @@
 		drawHand();
 		status();
 
-		one('[data-undo]').disabled = !steps.past.length;
-		one('[data-redo]').disabled = !steps.future.length;
+		drawSteps();
 
 		if (one('[data-dialog]').open) {
 			drawChanges();
 		}
+	}
+
+	/** The open file has its own steps, which only its editor knows. */
+	function drawSteps() {
+		one('[data-undo]').disabled = !steps.past.length && !code.isOpen();
+		one('[data-redo]').disabled = !steps.future.length && !code.isOpen();
 	}
 
 	function note(key) {
@@ -594,7 +664,7 @@
 
 		if (saving.failed) {
 			state = 'unsaved';
-		} else if (saving.dirty || saving.busy) {
+		} else if (saving.dirty || saving.busy || code.waits()) {
 			state = 'saving';
 		}
 
@@ -612,7 +682,7 @@
 		var count = keys.length + publishable().length;
 		var now = complete(settings);
 		var before = complete(work.published);
-		var hard = unreadable(now);
+		var hard = keys.length ? unreadable(now) : [];
 
 		list.textContent = '';
 		keys.forEach(function (key) {
@@ -626,6 +696,8 @@
 		one('[data-publish-note]').hidden = !count;
 		one('[data-publish-now]').hidden = !count;
 		one('[data-discard]').hidden = !count;
+		one('[data-stopped]').hidden = !code.stopped();
+		one('[data-stopped]').textContent = code.stopped() ? phrase('stopped', code.stopped()) : '';
 		versions.drawPlan(count);
 
 		var warning = one('[data-unreadable]');
@@ -664,7 +736,7 @@
 		var row = make('li', '');
 		var text = make('div', '');
 
-		text.appendChild(make('strong', '', label));
+		text.appendChild(typeof label === 'string' ? make('strong', '', label) : label);
 		text.appendChild(detail);
 		row.appendChild(text);
 		if (button) {
@@ -708,7 +780,15 @@
 
 	/** Code: its former version cannot be brought back by "undo", so the cancellation asks twice. */
 	function elementChange(element) {
+		var opening = make('button', 'bryxfr-workshop-link', element.name);
+		var detail = element.kind + phrases['change_' + element.change] + (element.locked ? phrases.locked : '');
 		var cancel = null;
+
+		opening.type = 'button';
+		opening.addEventListener('click', function () {
+			one('[data-dialog]').close();
+			code.open(element.resource, element.name);
+		});
 
 		if (!element.locked) {
 			cancel = make('button', 'bryxfr-workshop-link', phrases.cancel);
@@ -717,13 +797,14 @@
 				act('discard', { resource: element.resource, name: element.name }).then(function (done) {
 					if (done) {
 						reload();
+						code.refresh();
 						afterCancel();
 					}
 				});
 			});
 		}
 
-		return changeRow(element.name, make('span', 'bryxfr-workshop-values', element.kind + (element.locked ? phrases.locked : '')), cancel);
+		return changeRow(opening, make('span', 'bryxfr-workshop-values', detail), cancel);
 	}
 
 	/** After a cancellation, the list stays open as long as there is something in it. */
@@ -757,9 +838,7 @@
 	 * told in the given place, or in the list of the changes.
 	 */
 	function act(operation, fields, place) {
-		var refused = one('[data-refused]', place || one('[data-dialog]'));
-
-		refused.hidden = true;
+		one('[data-refused]', place || one('[data-dialog]')).hidden = true;
 
 		return save().then(function (saved) {
 			if (!saved) {
@@ -773,16 +852,21 @@
 				draw();
 				return true;
 			}, function (error) {
-				if (!error.refused || error.stale) {
-					one('[data-dialog]').close();
-					failed(error);
-				} else {
-					refused.textContent = error.message;
-					refused.hidden = false;
-				}
+				refused(error, place || one('[data-dialog]'));
 				return false;
 			});
 		});
+	}
+
+	/** Tells a refusal in a place of the page, or at its top when nothing more can be done before it is solved. */
+	function refused(error, place) {
+		if (!error.refused || error.stale) {
+			one('[data-dialog]').close();
+			failed(error);
+		} else {
+			one('[data-refused]', place).textContent = error.message;
+			one('[data-refused]', place).hidden = false;
+		}
 	}
 
 	function publish() {
@@ -798,6 +882,7 @@
 				draw();
 				if (others) {
 					reload();
+					code.refresh();
 				}
 			}
 		});
@@ -818,6 +903,7 @@
 			settings = copy(work.settings);
 		});
 		reload();
+		code.refresh();
 	}
 
 	/** Sends new images, then puts them all in the draft as a single change. */
@@ -921,6 +1007,45 @@
 	/** Preview: real pages of the board, in a frame as wide as the chosen screen. */
 	var device = window.matchMedia('(max-width: 800px)').matches ? 'phone' : 'desktop';
 
+	/** Loads the first page. It waits for a click when the last one never ended: a script may have frozen the browser. */
+	function load() {
+		var frame = one('#bryxfr-theme-live-frame');
+		var box = one('[data-paused]');
+
+		function begin() {
+			unfinished(true);
+			frame.src = frame.getAttribute('data-src');
+		}
+
+		// Until the cache is purged after an update, the frame loads by itself
+		if (!box || !unfinished()) {
+			if (box) {
+				begin();
+			}
+			return;
+		}
+
+		box.hidden = false;
+		one('button', box).addEventListener('click', function () {
+			box.hidden = true;
+			begin();
+		});
+	}
+
+	/** Notes in the browser that a page of the preview is being loaded, or that it is done. */
+	function unfinished(now) {
+		try {
+			if (now) {
+				window.localStorage.setItem(loading, '1');
+			} else if (now === false) {
+				window.localStorage.removeItem(loading);
+			}
+			return window.localStorage.getItem(loading) !== null;
+		} catch (e) {
+			return false;
+		}
+	}
+
 	function reload() {
 		var doc = live.document();
 		if (doc) {
@@ -977,6 +1102,8 @@
 		return (catalogue.colours[key] || catalogue.images[key]).label;
 	}, picked);
 	var picking = true;
+	var beforeCode = true;
+	var leaving = false;
 	var hint = 0;
 
 	function pick(on) {
@@ -1020,6 +1147,31 @@
 			return box;
 		}
 	});
+
+	if (window.bryxfrThemeSources && one('[data-file]')) {
+		code = window.bryxfrThemeSources({
+			one: one,
+			each: each,
+			make: make,
+			phrase: phrase,
+			phrases: phrases,
+			templates: catalogue.templates,
+			live: live,
+			send: sendCode,
+			act: act,
+			refused: refused,
+			save: save,
+			later: later,
+			draw: draw,
+			open: open,
+			page: page,
+			reload: reload,
+			confirmed: confirmed,
+			work: function () {
+				return work;
+			}
+		});
+	}
 
 	/** Shows a message for a few seconds in the place of the usual one. */
 	function tell(text) {
@@ -1087,6 +1239,13 @@
 
 		replaceImages();
 		picker.watch(doc);
+		code.watch(doc);
+
+		var end = window.setTimeout(unfinished, FROZEN_AFTER, false);
+		doc.defaultView.addEventListener('pagehide', function () {
+			window.clearTimeout(end);
+			unfinished(!leaving);
+		});
 
 		// A form that writes on the board would really do it
 		doc.addEventListener('submit', function (event) {
@@ -1108,6 +1267,10 @@
 
 	/** Opens a section of the settings, or their list. The preview shows the page that suits it, unless told to stay. */
 	function open(zone, stay) {
+		if (zone !== 'file') {
+			code.leave();
+		}
+		widen(zone === 'file');
 		each('.is-picked', function (row) {
 			row.classList.remove('is-picked');
 		});
@@ -1127,6 +1290,21 @@
 		});
 		one('[data-zones]').hidden = zone !== '';
 		one('.bryxfr-workshop-panel').scrollTop = 0;
+	}
+
+	/** The code takes more room than the settings, and a click in the preview then follows the links. */
+	function widen(wide) {
+		if (wide === root.classList.contains('bryxfr-workshop-coding')) {
+			return;
+		}
+
+		root.classList.toggle('bryxfr-workshop-coding', wide);
+		if (wide) {
+			beforeCode = picking;
+		}
+		pick(!wide && beforeCode);
+		drawSteps();
+		fit();
 	}
 
 	function bindControls() {
@@ -1221,6 +1399,11 @@
 		each('[data-close]', function (button) {
 			button.addEventListener('click', function () {
 				var zone = button.closest('[data-zone]').getAttribute('data-zone');
+
+				if (zone === 'file') {
+					code.back();
+					return;
+				}
 				open('');
 				one('[data-open="' + zone + '"]').focus();
 			});
@@ -1247,15 +1430,25 @@
 			event.currentTarget.setAttribute('aria-expanded', closed ? 'false' : 'true');
 		});
 		one('[data-undo]').addEventListener('click', function () {
-			travel(steps.past, steps.future);
+			if (!code.isOpen()) {
+				travel(steps.past, steps.future);
+			} else {
+				code.travel(false);
+			}
 		});
 		one('[data-redo]').addEventListener('click', function () {
-			travel(steps.future, steps.past);
+			if (!code.isOpen()) {
+				travel(steps.future, steps.past);
+			} else {
+				code.travel(true);
+			}
 		});
 		one('[data-publish]').addEventListener('click', function () {
-			one('[data-refused]').hidden = true;
+			one('[data-refused]', dialog).hidden = true;
 			dialog.showModal();
 			drawChanges();
+			// The code just typed is in the list once it is saved
+			save();
 		});
 		one('[data-publish-now]').addEventListener('click', publish);
 		confirmed(one('[data-discard]'), one('[data-discard]').getAttribute('data-confirm'), discard);
@@ -1263,7 +1456,13 @@
 		document.addEventListener('keydown', function (event) {
 			var key = event.key.toLowerCase();
 
-			if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y') && !document.querySelector('dialog[open]') && !/^(text|search)$/.test(event.target.type || '')) {
+			// The habit of saving: the script is run too
+			if ((event.ctrlKey || event.metaKey) && !event.altKey && key === 's' && code.isOpen()) {
+				event.preventDefault();
+				code.run();
+			}
+
+			if (!code.isOpen() && (event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y') && !document.querySelector('dialog[open]') && !/^(text|search)$/.test(event.target.type || '')) {
 				event.preventDefault();
 				if (key === 'y' || event.shiftKey) {
 					travel(steps.future, steps.past);
@@ -1277,12 +1476,19 @@
 	/** Nothing is lost when the page is left. */
 	function bindPage() {
 		document.addEventListener('visibilitychange', function () {
-			if (document.visibilityState === 'hidden' && saving.dirty) {
+			if (document.visibilityState === 'hidden') {
 				save();
 			}
 		});
+		window.addEventListener('pagehide', function () {
+			leaving = true;
+			unfinished(false);
+		});
+		window.addEventListener('pageshow', function () {
+			leaving = false;
+		});
 		window.addEventListener('beforeunload', function (event) {
-			if (saving.dirty || saving.busy) {
+			if (saving.dirty || saving.busy || code.waits()) {
 				save();
 				event.preventDefault();
 				event.returnValue = '';
@@ -1308,9 +1514,12 @@
 		fit();
 		pick(true);
 		draw();
+		code.draw();
+		load();
 		watch();
-		restore();
 		follow();
+		code.follow();
+		restore();
 	}
 
 	/** The page of the themes has links to the versions of a theme and to its planned publication. */

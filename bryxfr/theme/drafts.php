@@ -130,7 +130,7 @@ class drafts
 	 * Style sheets, scripts and templates that wait to be published.
 	 *
 	 * @param array $resources
-	 * @return array List of resource and name
+	 * @return array List of resource, name and change: added, changed, removed or, for a template, original
 	 */
 	public function waiting(array $resources)
 	{
@@ -143,10 +143,23 @@ class drafts
 				continue;
 			}
 
-			$names = isset(code::KINDS[$key]) ? array_keys($resource['draft']) : array(substr($key, strlen(store::TEMPLATE)));
-			foreach ($names as $name)
+			if (self::is_template($key))
 			{
-				$waiting[] = array('resource' => $key, 'name' => (string) $name);
+				$waiting[] = array(
+					'resource'	=> $key,
+					'name'		=> substr($key, strlen(store::TEMPLATE)),
+					'change'	=> $resource['draft'] === '' ? 'original' : 'changed',
+				);
+				continue;
+			}
+
+			foreach ($resource['draft'] as $name => $code)
+			{
+				$waiting[] = array(
+					'resource'	=> $key,
+					'name'		=> (string) $name,
+					'change'	=> $code === null ? 'removed' : (isset($resource['active'][$name]) ? 'changed' : 'added'),
+				);
 			}
 		}
 
@@ -388,7 +401,7 @@ class drafts
 
 		if (isset(code::KINDS[$key]))
 		{
-			foreach (array_keys($resource['draft']) as $name)
+			foreach (array_keys(array_filter($resource['draft'], 'is_string')) as $name)
 			{
 				$changes['active_options'][$name] = isset($resource['draft_options'][$name]) ? $resource['draft_options'][$name] : code::defaults($name);
 			}
@@ -423,13 +436,14 @@ class drafts
 		}
 
 		$active = self::is_code($key) ? (array) $resource['active'] : self::look($key, $resource, 'active');
+		$merged = array_filter($changes['active'] + $active, function ($value)
+		{
+			return $value !== null;
+		});
 
 		return array(
-			'active'			=> array_filter($changes['active'] + $active, function ($value)
-			{
-				return $value !== null;
-			}) ?: null,
-			'active_options'	=> $changes['active_options'] + $resource['active_options'],
+			'active'			=> $merged ?: null,
+			'active_options'	=> array_intersect_key($changes['active_options'] + $resource['active_options'], $merged),
 		);
 	}
 
@@ -481,6 +495,16 @@ class drafts
 
 		foreach ((array) $resource['draft'] as $name => $code)
 		{
+			// A file to delete, gone or not
+			if ($code === null)
+			{
+				if (isset($moved['active'][$name]))
+				{
+					$kept[$name] = null;
+				}
+				continue;
+			}
+
 			$options = array($resource['draft_options'], $moved['active_options']);
 			foreach ($options as $i => $list)
 			{

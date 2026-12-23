@@ -72,6 +72,12 @@ services:
             - '@bryxfr.theme.prosilver'
             - '@bryxfr.theme.store'
 
+    bryxfr.theme.sources:
+        class: bryxfr\theme\sources
+        arguments:
+            - '@bryxfr.theme.prosilver'
+            - '@bryxfr.theme.store'
+
     bryxfr.theme.controller:
         class: bryxfr\theme\controller\main
         arguments:
@@ -139,19 +145,4 @@ services:
         parent: bryxfr.theme.admin.base
         calls:
             - [set_drafts, ['@bryxfr.theme.drafts']]
-
-    bryxfr.theme.admin.stylesheets:
-        class: bryxfr\theme\admin\code_files
-        parent: bryxfr.theme.admin.base
-        calls:
-            - [set_kind, ['stylesheets']]
-
-    bryxfr.theme.admin.scripts:
-        class: bryxfr\theme\admin\code_files
-        parent: bryxfr.theme.admin.base
-        calls:
-            - [set_kind, ['scripts']]
-
-    bryxfr.theme.admin.templates:
-        class: bryxfr\theme\admin\templates
-        parent: bryxfr.theme.admin.base
+            - [set_sources, ['@bryxfr.theme.sources']]

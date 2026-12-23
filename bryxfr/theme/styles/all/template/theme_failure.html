@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html dir="{{ S_CONTENT_DIRECTION }}" lang="{{ S_USER_LANG }}">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="bryxfr-theme-preview" content="{{ BRYXFR_THEME_PREVIEW_ID }}" />
+	<meta name="bryxfr-theme-failure" content="{{ BRYXFR_THEME_FAILURE }}" />
+	<title>{{ lang('BRYXFR_THEME_PREVIEW_STOPPED') }}</title>
+	{# Nothing from the board, which may be what stops the page #}
+	<style>
+		body { max-width: 640px; margin: 48px auto; padding: 0 20px; background: #ffffff; color: #28313f; font: 16px/1.5 system-ui, sans-serif; }
+		h1 { font-size: 22px; }
+		p:first-of-type { padding: 12px 14px; border-radius: 8px; background: #fdecef; color: #8c1d38; overflow-wrap: anywhere; }
+	</style>
+</head>
+<body class="bryxfr-theme-failure">
+	<h1>{{ lang('BRYXFR_THEME_PREVIEW_STOPPED') }}</h1>
+	<p>{{ BRYXFR_THEME_FAILURE_TEXT }}</p>
+	<p>{{ lang('BRYXFR_THEME_PREVIEW_STOPPED_EXPLAIN') }}</p>
+</body>
+</html>

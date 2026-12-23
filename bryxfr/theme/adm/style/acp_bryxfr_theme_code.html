@@ -1,0 +1,93 @@
+{# Workshop: lists of the style sheets, scripts and templates, and the editor of one of them #}
+{% for kind in bryxfr_code %}
+	<section data-zone="{{ kind.KEY }}" data-page-shown="" data-files="{{ kind.KEY }}" aria-labelledby="bryxfr-zone-{{ kind.KEY }}" hidden>
+		<div class="bryxfr-workshop-title">
+			<button type="button" data-close title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BACK') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_BACK') }}"><i class="icon fa fa-chevron-left fa-fw" aria-hidden="true"></i></button>
+			<h2 id="bryxfr-zone-{{ kind.KEY }}">{{ kind.LABEL }}</h2>
+		</div>
+		<p>{{ kind.EXPLAIN }}</p>
+		{% if not S_BRYXFR_THEME_FOUNDER %}<p><strong>{{ lang('ACP_BRYXFR_THEME_CODE_READ_ONLY') }}</strong></p>{% endif %}
+
+		{% if kind.EXTENSION %}
+			<ul class="bryxfr-workshop-files" data-list></ul>
+			<p data-none hidden>{{ lang('ACP_BRYXFR_THEME_FILES_NONE') }}</p>
+
+			{% if S_BRYXFR_THEME_FOUNDER %}
+				<form class="bryxfr-workshop-new" data-new>
+					<label for="bryxfr-new-{{ kind.KEY }}">{{ lang('ACP_BRYXFR_THEME_FILE_NEW') }}</label>
+					<input type="text" id="bryxfr-new-{{ kind.KEY }}" maxlength="64" placeholder="custom.{{ kind.EXTENSION }}" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="bryxfr-new-{{ kind.KEY }}-explain" required />
+					<button type="submit">{{ lang('ACP_BRYXFR_THEME_FILE_CREATE') }}</button>
+					<p id="bryxfr-new-{{ kind.KEY }}-explain">{{ lang('ACP_BRYXFR_THEME_FILE_NAME_EXPLAIN', kind.EXTENSION, BRYXFR_THEME_FILES_MAX) }}</p>
+				</form>
+			{% endif %}
+		{% else %}
+			<div class="bryxfr-workshop-search">
+				<label for="bryxfr-search">{{ lang('ACP_BRYXFR_THEME_TEMPLATE_SEARCH') }}</label>
+				<input type="search" id="bryxfr-search" spellcheck="false" autocomplete="off" data-search />
+			</div>
+			<p role="status" data-none hidden>{{ lang('ACP_BRYXFR_THEME_TEMPLATE_NONE') }}</p>
+			<ul class="bryxfr-workshop-files" data-found hidden></ul>
+			<div data-groups>
+				<details class="bryxfr-workshop-group" data-group="own" open>
+					<summary>{{ lang('ACP_BRYXFR_THEME_TEMPLATES_OWN') }} <span></span></summary>
+					<ul class="bryxfr-workshop-files" data-list></ul>
+				</details>
+				<details class="bryxfr-workshop-group" data-group="shown" open>
+					<summary>{{ lang('ACP_BRYXFR_THEME_TEMPLATES_SHOWN') }} <span></span></summary>
+					<ul class="bryxfr-workshop-files" data-list></ul>
+				</details>
+				<h3>{{ lang('ACP_BRYXFR_THEME_TEMPLATES_ALL') }}</h3>
+				{% for group in bryxfr_groups %}
+					<details class="bryxfr-workshop-group" data-group="{{ group.KEY }}">
+						<summary>{{ group.LABEL }} <span></span></summary>
+						<ul class="bryxfr-workshop-files" data-list></ul>
+					</details>
+				{% endfor %}
+			</div>
+		{% endif %}
+		<p class="bryxfr-workshop-warning" role="alert" data-refused hidden></p>
+	</section>
+{% endfor %}
+
+<section class="bryxfr-workshop-source" data-zone="file" data-page-shown="" data-file data-script="{{ U_BRYXFR_THEME_CODE_EDITOR }}" data-phrases="{{ BRYXFR_THEME_CODE_PHRASES }}" data-start="{{ BRYXFR_THEME_START }}"{% if not S_BRYXFR_THEME_FOUNDER %} data-read-only{% endif %} aria-labelledby="bryxfr-zone-file" hidden>
+	<div class="bryxfr-workshop-title">
+		<button type="button" data-close title="{{ lang('ACP_BRYXFR_THEME_FILE_BACK') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_FILE_BACK') }}"><i class="icon fa fa-chevron-left fa-fw" aria-hidden="true"></i></button>
+		<h2 id="bryxfr-zone-file"></h2>
+		<button type="button" data-run title="{{ lang('ACP_BRYXFR_THEME_FILE_RUN') }}" aria-label="{{ lang('ACP_BRYXFR_THEME_FILE_RUN') }}" hidden><i class="icon fa fa-play fa-fw" aria-hidden="true"></i></button>
+	</div>
+	<p data-file-state></p>
+	{% if not S_BRYXFR_THEME_FOUNDER %}<p><strong>{{ lang('ACP_BRYXFR_THEME_CODE_READ_ONLY') }}</strong></p>{% endif %}
+	<p class="bryxfr-workshop-warning" role="alert" data-refused hidden></p>
+	<div class="bryxfr-workshop-alert" role="status" data-file-error hidden>
+		<p></p>
+		<button type="button" class="bryxfr-workshop-link" data-line></button>
+	</div>
+	<p class="bryxfr-workshop-warning" data-file-missing hidden></p>
+	<p data-file-unused hidden></p>
+
+	<div class="bryxfr-workshop-code" data-code></div>
+	<p class="bryxfr-workshop-note" id="bryxfr-code-keys">{{ lang('ACP_BRYXFR_THEME_CODE_KEYS') }}</p>
+
+	<details class="bryxfr-workshop-options" data-options>
+		<summary>{{ lang('ACP_BRYXFR_THEME_OPTIONS') }}</summary>
+		<label for="bryxfr-file-title">{{ lang('ACP_BRYXFR_THEME_FILE_TITLE') }}</label>
+		<input type="text" id="bryxfr-file-title" maxlength="{{ BRYXFR_THEME_TITLE_MAX }}" data-option="title" />
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_FILE_ROLES') }}</legend>
+			{% for role in bryxfr_roles %}<label><input type="checkbox" value="{{ role.KEY }}" data-option="roles" /> {{ role.LABEL }}</label>{% endfor %}
+		</fieldset>
+		<fieldset>
+			<legend>{{ lang('ACP_BRYXFR_THEME_FILE_PAGES') }}</legend>
+			{% for page in bryxfr_pages %}<label><input type="checkbox" value="{{ page.KEY }}" data-option="pages" /> {{ page.LABEL }}</label>{% endfor %}
+			<p>{{ lang('ACP_BRYXFR_THEME_FILE_PAGES_EXPLAIN') }}</p>
+		</fieldset>
+		<label><input type="checkbox" data-option="disabled" aria-describedby="bryxfr-file-disabled" /> {{ lang('ACP_BRYXFR_THEME_FILE_DISABLED') }}</label>
+		<p id="bryxfr-file-disabled">{{ lang('ACP_BRYXFR_THEME_FILE_DISABLED_EXPLAIN') }}</p>
+	</details>
+
+	<div class="bryxfr-workshop-inline">
+		<button type="button" class="bryxfr-workshop-link" data-download>{{ lang('ACP_BRYXFR_THEME_DOWNLOAD') }}</button>
+		<button type="button" class="bryxfr-workshop-link" data-give-up>{{ lang('ACP_BRYXFR_THEME_DISCARD') }}</button>
+		<button type="button" class="bryxfr-workshop-link" data-remove></button>
+	</div>
+</section>

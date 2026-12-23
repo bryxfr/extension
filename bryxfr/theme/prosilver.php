@@ -307,7 +307,7 @@ class prosilver
 	}
 
 	/**
-	 * Parses a template without running it.
+	 * Parses a template without running it, and looks for the templates it includes.
 	 *
 	 * @param string $name
 	 * @param string $code
@@ -317,14 +317,76 @@ class prosilver
 	{
 		try
 		{
-			$this->environment->parse($this->environment->tokenize(new \Twig\Source($code, $name)));
+			return $this->missing_include($this->environment->parse($this->environment->tokenize(new \Twig\Source($code, $name))));
 		}
 		catch (\Twig\Error\Error $e)
 		{
 			return array($e->getRawMessage(), (int) $e->getTemplateLine());
 		}
+	}
+
+	/**
+	 * First include of a template that no style has: the page would stop there. Those of the extensions, which
+	 * begin with @, and those whose name is only known when the page is shown are not looked for.
+	 *
+	 * @param \Twig\Node\Node $node
+	 * @return array|null	Message and line, or null
+	 */
+	protected function missing_include(\Twig\Node\Node $node)
+	{
+		if ($node instanceof \Twig\Node\IncludeNode && !$node->getAttribute('ignore_missing') && $node->getNode('expr') instanceof \Twig\Node\Expression\ConstantExpression)
+		{
+			$name = (string) $node->getNode('expr')->getAttribute('value');
+
+			if (strpos($name, '@') !== 0 && !isset($this->templates()[$name]) && !glob($this->root_path . 'styles/*/template/' . addcslashes($name, '*?[]{}\\')))
+			{
+				return array('Unable to find template "' . $name . '".', $node->getTemplateLine());
+			}
+		}
+
+		foreach ($node as $child)
+		{
+			$missing = $this->missing_include($child);
+			if ($missing !== null)
+			{
+				return $missing;
+			}
+		}
 
 		return null;
+	}
+
+	/**
+	 * Names of the templates of prosilver that the page has shown so far.
+	 *
+	 * @return array
+	 */
+	public function shown()
+	{
+		$names = array();
+
+		foreach (get_declared_classes() as $class)
+		{
+			if (strpos($class, '__TwigTemplate_') === 0)
+			{
+				$template = new \ReflectionClass($class);
+				$names[] = $template->newInstanceWithoutConstructor()->getTemplateName();
+			}
+		}
+
+		return array_values(array_intersect(array_keys($this->templates()), $names));
+	}
+
+	/**
+	 * Puts a folder of templates of a draft first in the template path, without keeping them compiled.
+	 *
+	 * @param string $path
+	 * @return void
+	 */
+	public function preview($path)
+	{
+		$this->prepend($path);
+		$this->environment->setCache(new preview_cache($this->environment->getCache(false), $path));
 	}
 
 	/**

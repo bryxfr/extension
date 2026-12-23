@@ -18,7 +18,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 - **Une carte par thème** : une vignette, son état (actif, brouillons en attente, période ou publication programmée) et la date de sa dernière publication. La vignette est dessinée avec les couleurs, les formes, la police, le logo et l’image de fond publiés ; le CSS, le JavaScript et les templates n’y apparaissent pas.
 - **Modifier** ouvre le thème dans l’atelier, **Activer** en fait le thème habituel. Le bouton **…** donne les autres actions : versions publiées, exporter, programmer, dupliquer, supprimer, renommer.
 - **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, programmer, supprimer. Le thème principal garde son nom. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
-- Toutes les pages ont la même barre d’onglets : **Mes thèmes**, puis les quatre onglets d’un thème, **Atelier**, **CSS**, **JavaScript** et **Templates**. L’atelier s’ouvre en pleine fenêtre ; « Mes thèmes » ramène à cette page.
+- Deux onglets : **Mes thèmes** et **Atelier**, qui ouvre le thème actif en pleine fenêtre ; « Mes thèmes » ramène à cette page.
 
 ## Calendrier
 
@@ -50,9 +50,9 @@ Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit 
 - **Aperçu** : les vraies pages du forum, en largeur d’ordinateur, de tablette ou de téléphone.
 - **Modifier** : un clic sur une partie du forum (logo, titre, barre de navigation, ligne d’une liste, icône, message, citation, bouton, champ, fond, etc.) ouvre ses paramètres et les signale. La partie sous le curseur est entourée et porte son nom. « Au même endroit » propose les parties qui l’entourent, par exemple le fond derrière un message.
 - **Parcourir** : les liens de l’aperçu se suivent comme sur le forum. Ceux qui agissent (déconnexion, suppression, etc.) ne s’ouvrent pas, et les formulaires qui écrivent sur le forum ne partent pas.
-- **Cinq rubriques** : Général, En-tête, Listes des forums, Messages, Boutons et formulaires, avec leurs couleurs, leurs tailles et leurs images. En ouvrir une affiche la page du forum qui convient.
-- **Annuler et rétablir** : les deux boutons, ou Ctrl+Z et Ctrl+Y.
-- **Publier** : le bouton indique le nombre de modifications en attente et ouvre leur liste, avec l’ancienne et la nouvelle valeur. Chacune peut être annulée, ou tout abandonné. Les brouillons des feuilles de style, des scripts et des templates y sont aussi et partent avec le reste ; ils sont réservés aux fondateurs.
+- **Cinq rubriques de paramètres** : Général, En-tête, Listes des forums, Messages, Boutons et formulaires, avec leurs couleurs, leurs tailles et leurs images. En ouvrir une affiche la page du forum qui convient. **Trois rubriques de code** : CSS, JavaScript et Templates, décrites plus bas.
+- **Annuler et rétablir** : les deux boutons, ou Ctrl+Z et Ctrl+Y. Quand un fichier de code est ouvert, ils portent sur ce fichier.
+- **Publier** : le bouton indique le nombre de modifications en attente et ouvre leur liste, avec l’ancienne et la nouvelle valeur. Chacune peut être annulée, ou tout abandonné. Le code y est aussi et part avec le reste ; il est réservé aux fondateurs.
 - Une erreur dans un template bloque toute la publication et est signalée : rien n’est publié à moitié.
 - Si un autre administrateur a modifié le thème entre-temps, rien n’est écrasé : l’enregistrement ou la publication est refusé avec un message et un bouton pour rouvrir la page.
 - **Connexion coupée** : les changements restent dans l’atelier et sont envoyés dès que possible. **Session terminée** : ils sont repris à la prochaine ouverture de l’atelier, dans le même onglet du navigateur.
@@ -68,7 +68,7 @@ Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit 
 
 ### Versions publiées
 
-- Le bouton **Versions** donne les 20 dernières versions publiées du thème : la date, la personne, les deux couleurs et ce qui a changé. Chaque publication en garde une, d’où qu’elle vienne : atelier, onglets du code, importation, publication programmée.
+- Le bouton **Versions** donne les 20 dernières versions publiées du thème : la date, la personne, les deux couleurs et ce qui a changé. Chaque publication en garde une, d’où qu’elle vienne : atelier, importation, publication programmée.
 - **Choisir une version** la montre dans l’aperçu, sans rien changer pour les visiteurs ni pour le brouillon. L’aperçu ne montre pas le code ; il est alors nommé.
 - **Revenir à cette version** la publie, après une confirmation. Ce retour est lui-même une version : on peut donc l’annuler de la même façon. Le brouillon garde ses propres modifications.
 - Les administrateurs qui ne sont pas fondateurs reviennent aux couleurs, tailles, formes et images d’une version ; le code reste comme il est.
@@ -108,27 +108,32 @@ Le bouton « D’origine » rend la valeur de prosilver.
 - « D’origine » ou « Revenir à l’original » rend l’image de prosilver.
 - Le logo garde au plus 150 pixels de haut. Une image réglée par son adresse `https` avant la version 1.0.6 reste affichée jusqu’à son remplacement.
 
-## Brouillons du code
+## CSS, JavaScript et templates
 
-- Chaque feuille de style, chaque script et chaque template ont **leur propre brouillon** dans leur onglet : on peut publier une feuille de style seule.
-- Pour chacun : **enregistrer le brouillon**, **publier**, **abandonner le brouillon**, **revenir à prosilver** (ou à l’original). Les listes proposent aussi de publier ou d’abandonner tous les brouillons d’un coup, comme l’atelier.
-- Si un autre administrateur a enregistré la même ressource entre-temps, l’enregistrement est refusé avec un message, au lieu d’écraser son travail.
-- **Aperçu en direct** sous chaque formulaire : de vraies pages du forum (index, premier forum, dernier sujet) avec les brouillons du thème et les changements du formulaire appliqués pendant la saisie.
-- Seul l’administrateur qui regarde un aperçu, ici ou dans l’atelier, le voit (paramètre `bryxfr_theme_preview`, permission `a_bryxfr_theme` et session d’administration requises) ; il peut aussi s’ouvrir dans un nouvel onglet, avec un bandeau et un lien de retour à l’éditeur.
+Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’éditeur de code à côté du forum.
 
-## CSS et JavaScript
+- **Tout s’enregistre dans le brouillon** pendant la saisie, comme les paramètres, et part avec le même bouton « Publier », tout de suite ou à une date. La liste des modifications dit ce qui est nouveau, modifié ou à supprimer, et permet d’annuler un fichier à part.
+- **Le CSS** se voit dans l’aperçu à chaque touche. **Un template** est essayé dès qu’il est enregistré. **Un script** est exécuté quand l’aperçu charge une page, avec le bouton « Exécuter dans l’aperçu » ou avec Ctrl+S.
+- Un fichier ou un template supprimé reste en place pour les visiteurs jusqu’à la prochaine publication. « Abandonner le brouillon » rend la version publiée.
+- Si le fichier ouvert ne sert pas dans la page affichée, l’éditeur le dit.
+- **Deux administrateurs** peuvent travailler en même temps sur deux fichiers. Sur le même fichier, le second enregistrement est refusé avec un message, sans rien écraser.
+- **Fondateurs seulement** : créer, modifier, supprimer et publier du code. Les autres administrateurs le lisent.
+- Seul l’administrateur qui regarde l’aperçu voit les brouillons (paramètre `bryxfr_theme_preview`, permission `a_bryxfr_theme` et session d’administration requises).
 
-- Fichiers `.css` et `.js` nommés librement (minuscules, chiffres, points, tirets, soulignés), 50 au plus par liste, 256 Kio au plus par fichier, chargés dans l’ordre alphabétique des noms.
-- Éditeur de code avec coloration syntaxique (CodeMirror 6, intégré à l’extension, sans appel extérieur), dont le panneau de recherche suit la langue de l’administrateur.
-- **Options** de chaque fichier : titre, rôles qui le reçoivent (administrateurs, modérateurs, membres, invités), pages concernées (toutes, index, forums, sujets, autres), désactivé.
-- Filtres de la liste (tous, publiés, brouillons, non publiés), téléchargement, retrait de la publication et suppression avec confirmation.
-- **Fondateurs seulement** : créer, modifier et supprimer du code. Les autres administrateurs voient les fichiers en lecture seule.
+### Feuilles de style et scripts
 
-## Templates
+- Fichiers `.css` et `.js` nommés librement (minuscules, chiffres, points, tirets, tirets bas), 50 au plus par liste, 256 Kio au plus par fichier, chargés dans l’ordre alphabétique des noms.
+- **Options** de chaque fichier : titre, rôles qui le reçoivent (administrateurs, modérateurs, membres, invités), pages concernées (toutes, accueil, forums, sujets, autres), désactivé. Un fichier désactivé reste dans le thème sans être utilisé.
+- Éditeur avec coloration syntaxique et recherche (CodeMirror 6, intégré à l’extension, sans appel extérieur).
+- **Script qui bloque la page** : si une page de l’aperçu n’a pas fini de s’afficher, l’atelier s’ouvre la fois suivante sans la charger, pour que le script puisse être corrigé.
 
-- Les templates de prosilver sont rangés par groupe (général, forums, rédaction, messages privés, groupes, profils, compte, connexion, modération) avec une description.
-- Un template remplacé part d’une copie de l’original ; il est **analysé avant d’être publié** (syntaxe phpBB et Twig) et une erreur est signalée avec sa ligne sans rien publier. Les événements de template de l’original qui manquent dans la copie sont signalés.
-- Le template du thème est utilisé à la place de celui de prosilver, aussi dans les styles enfants. **Fondateurs seulement** pour modifier.
+### Templates
+
+- La liste commence par les templates remplacés dans ce thème, puis **ceux de la page affichée dans l’aperçu**. Les autres sont rangés par groupe (général, forums, rédaction, messages privés, groupes, profils, compte, connexion, modération), et une recherche porte sur les noms et les descriptions.
+- Un template remplacé part de l’original de prosilver. Un template identique à l’original n’est pas gardé.
+- Une erreur de syntaxe (phpBB ou Twig) ou l’inclusion d’un template qui n’existe pas est signalée avec sa ligne ; l’aperçu garde alors la version publiée, et rien ne peut être publié avant la correction. Les événements de template de l’original qui manquent sont signalés aussi.
+- **Un template qui arrête la page** : l’aperçu affiche l’erreur à la place de la page, et l’atelier la rappelle avant la publication.
+- Le template du thème est utilisé à la place de celui de prosilver, aussi dans les styles enfants.
 
 ## Fonctionnement
 
@@ -138,6 +143,8 @@ Le bouton « D’origine » rend la valeur de prosilver.
 - `catalogue::parts()` relie chaque partie du forum aux paramètres qu’un clic ouvre dans l’atelier, de la plus précise à la plus large ; les icônes des forums et des sujets s’y ajoutent toutes seules, d’après les feuilles de prosilver.
 - Les images envoyées sont vérifiées par le serveur puis enregistrées dans `files/bryxfr_theme/`, avant d’entrer dans le brouillon. Celles que plus aucun thème, ni aucune de leurs versions, n’utilise sont gardées un jour, pour que « Annuler » puisse les rendre, puis supprimées à la modification suivante.
 - `drafts.php` réunit les brouillons d’un thème pour l’atelier. Chaque enregistrement porte la version qu’il remplace et chaque publication l’état du thème entier : si l’un des deux a changé, rien n’est écrit. La publication se fait en une seule transaction.
+- `sources.php` lit et enregistre le code dans les mêmes brouillons. Chaque fichier a sa propre version, pour que deux administrateurs puissent travailler sur deux fichiers. Dans un brouillon, un fichier à supprimer vaut `null` et un template à rendre à prosilver est vide.
+- Les templates d’un brouillon sont compilés pour la page de l’aperçu seulement (`preview_cache.php`), sans rien laisser dans le cache de phpBB. Les fichiers construits pour les aperçus sont supprimés une heure plus tard, à l’ouverture de l’atelier.
 - `versions.php` garde les versions publiées et les publications programmées dans les mêmes tables. Une version contient tout ce qui était publié ; une publication programmée ne contient que ses modifications (`drafts::pending()`), appliquées à ce qui est publié le jour venu. `planner.php` publie ce qui est arrivé à sa date : une seule fois, même si plusieurs pages s’affichent en même temps.
 - `drafts::publish()` et `drafts::restore()` passent par la même fonction : quand la version publiée change, un brouillon garde ses propres modifications, et elles seulement.
 - `catalogue::colours()` relie chaque couleur à ses sélecteurs principaux, et `catalogue::rules()` au reste de prosilver qui a une couleur à lui. Une couleur s’y écrit `%clé%`. Les textes suivent les paires de `catalogue::contrasts()` et les traits sont d’un gris translucide, valable sur tous les fonds.
@@ -169,7 +176,7 @@ Le bouton « D’origine » rend la valeur de prosilver.
 ## Limites
 
 - Les règles visent le balisage de prosilver ; un style enfant qui le change beaucoup peut demander du CSS supplémentaire.
-- Un template remplacé est une copie figée : après une mise à jour de phpBB qui change le template de prosilver, le comparer au nouveau et le reprendre si besoin. Un template peut être valide et échouer à l’affichage (par exemple un `include` d’un fichier absent) : le vérifier dans l’aperçu avant de publier.
+- Un template remplacé est une copie figée : après une mise à jour de phpBB qui change le template de prosilver, le comparer au nouveau et le reprendre si besoin. Un template sans erreur de syntaxe peut échouer à l’affichage, parfois sur une seule page : ouvrir les pages qui l’utilisent dans l’aperçu avant de publier.
 - Le stockage partagé entre plusieurs forums, les variantes AVIF/WebP du logo et le bac à sable Twig ne font pas partie de l’extension.
 
 ## Licences

@@ -384,6 +384,13 @@ class package
 					throw new \InvalidArgumentException('ACP_BRYXFR_THEME_FILE_NAME_INVALID');
 				}
 
+				if ($state === 'draft' && $code === null && isset($resource['active'][$name]))
+				{
+					// A published file that the draft deletes
+					$files[$name] = null;
+					continue;
+				}
+
 				$files[$name] = code::clean($this->text($code));
 				$sent = code::stored_options(isset($resource[$state . '_options'][$name]) ? $resource[$state . '_options'][$name] : null, $name);
 				$options[$name] = code::options(

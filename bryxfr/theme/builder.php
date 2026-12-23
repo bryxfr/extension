@@ -128,11 +128,35 @@ class builder
 		$build['next'] = $dates ? min($dates) : 0;
 		$this->cache->put(self::CACHE, $build);
 
-		$keep = array_merge(array($build['colours'], $build['backgrounds']), array_column($build['stylesheets'], 'file'), array_column($build['scripts'], 'file'));
-		$this->files->clean_builds($keep);
-		$this->files->clean_templates(array($build['templates']));
+		$this->files->clean_builds(self::names($build));
+		$this->files->clean_templates(self::names($build));
 
 		return $build;
+	}
+
+	/**
+	 * Deletes what the previews of the drafts left, except the last ones.
+	 *
+	 * @return void
+	 */
+	public function clean_previews()
+	{
+		$this->files->clean_previews(self::names($this->published()));
+	}
+
+	/**
+	 * Compiled files and folder of templates of a build.
+	 *
+	 * @param array $build
+	 * @return array
+	 */
+	protected static function names(array $build)
+	{
+		return array_merge(
+			array($build['colours'], $build['backgrounds'], $build['templates']),
+			array_column($build['stylesheets'], 'file'),
+			array_column($build['scripts'], 'file')
+		);
 	}
 
 	/**
@@ -194,12 +218,21 @@ class builder
 		}
 
 		$templates = array();
-		foreach ($resources as $key => $resource)
+		foreach (array_filter(array_keys($resources), array('bryxfr\theme\drafts', 'is_template')) as $key)
 		{
-			$code = ($drafts && $resource['draft'] !== null) ? $resource['draft'] : $resource['active'];
-			if (drafts::is_template($key) && is_string($code) && $code !== '')
+			$name = substr($key, strlen(store::TEMPLATE));
+			$code = $resources[$key]['active'];
+			$draft = $resources[$key]['draft'];
+
+			// A draft with an error stays out of the preview: no page would show
+			if ($drafts && $draft !== null && ($draft === '' || $this->prosilver->check($name, $draft) === null))
 			{
-				$templates[substr($key, strlen(store::TEMPLATE))] = $code;
+				$code = $draft;
+			}
+
+			if (is_string($code) && $code !== '')
+			{
+				$templates[$name] = $code;
 			}
 		}
 		$build['templates'] = $this->files->write_templates(array_intersect_key($templates, $this->prosilver->templates()));
@@ -228,7 +261,8 @@ class builder
 		$files = array();
 		foreach ($names as $name)
 		{
-			$draft = $drafts && isset($resource['draft'][$name]);
+			// A file to delete is null in the draft
+			$draft = $drafts && array_key_exists($name, (array) $resource['draft']);
 			$code = $draft ? $resource['draft'][$name] : $active[$name];
 			$options = $draft ? (isset($resource['draft_options'][$name]) ? $resource['draft_options'][$name] : null) : (isset($resource['active_options'][$name]) ? $resource['active_options'][$name] : null);
 

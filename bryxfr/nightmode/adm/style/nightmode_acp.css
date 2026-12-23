@@ -1245,10 +1245,6 @@ html:where(.bryxfr-night) {
 
 /* bryxfr/theme/adm/style/acp_theme.css */
 
-.bryxfr-night .bryxfr-theme-version {
-	color: #abbee0;
-}
-
 .bryxfr-night .bryxfr-theme-card {
 	border-color: var(--bryxfr-page-border);
 	background-color: #242424;
@@ -1431,38 +1427,6 @@ html:where(.bryxfr-night) {
 	border-color: #707a86;
 }
 
-.bryxfr-night .bryxfr-theme-filter a {
-	border-color: var(--bryxfr-page-border);
-	background-color: #242424;
-	color: var(--bryxfr-page-muted);
-}
-
-.bryxfr-night .bryxfr-theme-filter a:hover {
-	background-color: #2c3238;
-	color: var(--bryxfr-page-accent);
-}
-
-.bryxfr-night .bryxfr-theme-filter a:focus-visible {
-	outline-color: var(--bryxfr-page-accent);
-}
-
-.bryxfr-night .bryxfr-theme-filter a[aria-current] {
-	border-color: var(--bryxfr-page-accent);
-	background-color: #2c3238;
-	color: var(--bryxfr-page-accent-dark);
-}
-
-.bryxfr-night .bryxfr-theme-live .cm-editor,
-.bryxfr-night fieldset .cm-editor {
-	border-color: #50555a;
-	background-color: #242424;
-}
-
-.bryxfr-night .bryxfr-theme-live-frame {
-	border-color: #50555a;
-	background-color: #242424;
-}
-
 /* bryxfr/theme/adm/style/acp_theme_workshop.css */
 
 .bryxfr-night .bryxfr-workshop {
@@ -1596,10 +1560,6 @@ html:where(.bryxfr-night) {
 	color: var(--bryxfr-page-accent);
 }
 
-.bryxfr-night .bryxfr-workshop-links a {
-	border-color: var(--bryxfr-page-border);
-}
-
 .bryxfr-night .bryxfr-workshop-hand {
 	background-color: var(--bryxfr-page-soft);
 }
@@ -1617,7 +1577,8 @@ html:where(.bryxfr-night) {
 	color: var(--bryxfr-page-error);
 }
 
-.bryxfr-night .bryxfr-workshop input[type="text"] {
+.bryxfr-night .bryxfr-workshop input[type="text"],
+.bryxfr-night .bryxfr-workshop input[type="search"] {
 	border-color: var(--bryxfr-page-border);
 	background-color: #242424;
 	color: var(--bryxfr-page-text);
@@ -1665,6 +1626,66 @@ html:where(.bryxfr-night) {
 
 .bryxfr-night .bryxfr-workshop .bryxfr-workshop-around {
 	border-bottom-color: var(--bryxfr-page-line);
+	background-color: #242424;
+}
+
+.bryxfr-night .bryxfr-workshop-file-state {
+	color: var(--bryxfr-page-success);
+}
+
+.bryxfr-night .bryxfr-workshop-file-state.is-waiting {
+	color: #f5ac6f;
+}
+
+.bryxfr-night .bryxfr-workshop-group summary,
+.bryxfr-night .bryxfr-workshop-options summary {
+	color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-group summary span {
+	color: var(--bryxfr-page-muted);
+}
+
+.bryxfr-night .bryxfr-workshop-new {
+	border-top-color: var(--bryxfr-page-line);
+}
+
+.bryxfr-night .bryxfr-workshop-code {
+	border-color: var(--bryxfr-page-border);
+	background-color: #242424;
+}
+
+.bryxfr-night .bryxfr-workshop-code:focus-within {
+	border-color: var(--bryxfr-page-accent);
+	box-shadow: 0 0 0 1px var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-code textarea,
+.bryxfr-night .bryxfr-workshop-code .cm-editor {
+	background-color: transparent;
+}
+
+.bryxfr-night .bryxfr-workshop-code textarea {
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop-alert {
+	background-color: #352b2d;
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-alert p {
+	color: var(--bryxfr-page-error);
+}
+
+.bryxfr-night .bryxfr-workshop-options fieldset {
+	background-color: transparent;
+}
+
+.bryxfr-night .bryxfr-workshop-options legend {
+	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop-paused {
 	background-color: #242424;
 }
 
@@ -1891,4 +1912,28 @@ html:where(.bryxfr-night),
 .bryxfr-night .bryxfr-theme-preset[aria-pressed="true"] {
 	border-color: #9ec7fc;
 	box-shadow: 0 0 0 1px #9ec7fc;
+}
+
+/* Theme Editor: the code editor brings its own colours, made for a white background. It stays light, then the whole
+   of it is inverted, which keeps the hues and the contrast. */
+.bryxfr-night .bryxfr-workshop-code .cm-editor,
+.bryxfr-night .bryxfr-workshop-code textarea {
+	--bryxfr-page-text: #28313f;
+	background-color: #ffffff;
+	color: #28313f;
+	color-scheme: light;
+	filter: invert(0.88) hue-rotate(180deg);
+}
+
+.bryxfr-night .bryxfr-workshop-code .cm-panels,
+.bryxfr-night .bryxfr-workshop-code .cm-panels label {
+	background-color: #f5f5f5;
+	color: #28313f;
+}
+
+.bryxfr-night .bryxfr-workshop-code .cm-panels .cm-textfield,
+.bryxfr-night .bryxfr-workshop-code .cm-panels button {
+	border-color: #8a94a3 !important;
+	background: #ffffff !important;
+	color: #28313f !important;
 }

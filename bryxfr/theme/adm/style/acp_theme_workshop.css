@@ -280,7 +280,6 @@
 .bryxfr-workshop-body {
 	display: flex;
 	flex: 1 1 auto;
-	flex-direction: row-reverse;
 	min-height: 0;
 }
 
@@ -412,25 +411,6 @@
 	font-size: 14px;
 }
 
-.bryxfr-workshop .bryxfr-workshop-links {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 6px;
-	margin-top: 10px;
-}
-
-.bryxfr-workshop .bryxfr-workshop-links li {
-	border: 0;
-}
-
-.bryxfr-workshop-links a {
-	display: block;
-	padding: 10px;
-	border: 1px solid var(--bryxfr-page-border);
-	border-radius: 8px;
-	font-weight: bold;
-}
-
 .bryxfr-workshop .bryxfr-workshop-credit {
 	margin-top: 22px;
 	font-size: 11px;
@@ -554,7 +534,8 @@
 	text-align: left;
 }
 
-.bryxfr-workshop input[type="text"] {
+.bryxfr-workshop input[type="text"],
+.bryxfr-workshop input[type="search"] {
 	box-sizing: border-box;
 	width: 84px;
 	height: 32px;
@@ -768,6 +749,214 @@
 	width: 100%;
 }
 
+/* Style sheets, scripts and templates: their lists */
+.bryxfr-workshop-files li + li {
+	margin-top: 6px;
+}
+
+.bryxfr-workshop-files button {
+	display: block;
+	width: 100%;
+	padding: 8px 10px;
+	text-align: left;
+}
+
+.rtl .bryxfr-workshop-files button {
+	text-align: right;
+}
+
+.bryxfr-workshop-files strong {
+	overflow-wrap: anywhere;
+}
+
+.bryxfr-workshop-file-state {
+	display: block;
+	color: var(--bryxfr-page-success);
+	font-size: 12px;
+}
+
+.bryxfr-workshop-file-state.is-waiting {
+	color: #8f4e00;
+	font-weight: bold;
+}
+
+.bryxfr-workshop-group summary,
+.bryxfr-workshop-options summary {
+	padding: 8px 0;
+	color: var(--bryxfr-page-accent);
+	cursor: pointer;
+	font-weight: bold;
+}
+
+.bryxfr-workshop-group summary span {
+	color: var(--bryxfr-page-muted);
+	font-weight: normal;
+}
+
+.bryxfr-workshop-new,
+.bryxfr-workshop-search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.bryxfr-workshop-new {
+	padding-top: 12px;
+	border-top: 1px solid var(--bryxfr-page-line);
+}
+
+.bryxfr-workshop-new label,
+.bryxfr-workshop-new p,
+.bryxfr-workshop-search label {
+	flex: 1 0 100%;
+}
+
+.bryxfr-workshop .bryxfr-workshop-new input,
+.bryxfr-workshop .bryxfr-workshop-search input {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 40px;
+}
+
+/* The code: more room for the panel, the editor in all the height that is left */
+.bryxfr-workshop-coding .bryxfr-workshop-panel {
+	width: clamp(440px, 46%, 860px);
+}
+
+.bryxfr-workshop-panel .bryxfr-workshop-source {
+	gap: 8px;
+	min-height: 100%;
+}
+
+.bryxfr-workshop-source h2 {
+	overflow-wrap: anywhere;
+}
+
+.bryxfr-workshop-code {
+	position: relative;
+	flex: 1 0 320px;
+	min-height: 320px;
+	border: 1px solid var(--bryxfr-page-border);
+	border-radius: 6px;
+	background-color: #ffffff;
+	direction: ltr;
+}
+
+.bryxfr-workshop-code:focus-within {
+	border-color: var(--bryxfr-page-accent);
+	box-shadow: 0 0 0 1px var(--bryxfr-page-accent);
+}
+
+.bryxfr-workshop-code textarea,
+.bryxfr-workshop-code .cm-editor {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	outline: 0;
+	background-color: transparent;
+	font-size: 13px;
+}
+
+.bryxfr-workshop-code textarea {
+	padding: 6px;
+	color: var(--bryxfr-page-text);
+	font-family: Consolas, "Courier New", monospace;
+	resize: none;
+}
+
+/* The code scrolls in its box: the name, the errors and the buttons stay in view. CodeMirror asks for its own
+   position with the same strength. */
+.bryxfr-workshop .bryxfr-workshop-code .cm-editor {
+	position: absolute !important;
+}
+
+.bryxfr-workshop-code .cm-scroller {
+	font-family: Consolas, "Courier New", monospace;
+	line-height: 1.5;
+}
+
+.bryxfr-workshop-code .cm-panel label {
+	font-size: 12px;
+	font-weight: normal;
+}
+
+.bryxfr-workshop-code .cm-panel button {
+	min-height: 28px;
+}
+
+.bryxfr-workshop-alert {
+	padding: 8px 10px;
+	border-radius: 8px;
+	background-color: #fdecef;
+	overflow-wrap: anywhere;
+}
+
+.bryxfr-workshop .bryxfr-workshop-alert p {
+	color: var(--bryxfr-page-error);
+	font-weight: bold;
+}
+
+.bryxfr-workshop-options label {
+	display: block;
+}
+
+.bryxfr-workshop-options > label:not(:first-of-type) {
+	margin-top: 10px;
+}
+
+.bryxfr-workshop-options fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin: 10px 0 0;
+	padding: 0;
+	border: 0;
+	background-color: transparent;
+}
+
+.bryxfr-workshop-options legend {
+	padding: 0 0 2px;
+	color: var(--bryxfr-page-text);
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.bryxfr-workshop-options fieldset label {
+	font-weight: normal;
+}
+
+.bryxfr-workshop-options fieldset p {
+	flex: 1 0 100%;
+}
+
+.bryxfr-workshop .bryxfr-workshop-options input[type="text"] {
+	width: 100%;
+	height: 36px;
+	font-family: inherit;
+}
+
+/* The preview waits, because its last page never ended */
+.bryxfr-workshop-paused {
+	max-width: 460px;
+	margin: 40px auto;
+	padding: 20px;
+	border-radius: 12px;
+	background-color: #ffffff;
+	text-align: center;
+}
+
+.bryxfr-workshop-paused button {
+	margin-top: 12px;
+}
+
+.bryxfr-workshop-paused:not([hidden]) + .bryxfr-workshop-screen {
+	display: none;
+}
+
 /* Editor of an image: the image stays in view above or beside the settings */
 .bryxfr-workshop-editor {
 	display: flex;
@@ -905,6 +1094,17 @@
 	display: block;
 }
 
+.bryxfr-workshop .bryxfr-workshop-changes li > div > .bryxfr-workshop-link {
+	display: block;
+	min-height: 24px;
+	padding: 0;
+	text-align: left;
+}
+
+.rtl .bryxfr-workshop .bryxfr-workshop-changes li > div > .bryxfr-workshop-link {
+	text-align: right;
+}
+
 .bryxfr-workshop-values {
 	color: var(--bryxfr-page-muted);
 	font-size: 13px;
@@ -969,6 +1169,10 @@
 		width: 310px;
 	}
 
+	.bryxfr-workshop-coding .bryxfr-workshop-panel {
+		width: 50%;
+	}
+
 	.bryxfr-workshop-pages p {
 		display: none;
 	}
@@ -1020,7 +1224,7 @@
 	}
 
 	.bryxfr-workshop-body {
-		flex-direction: column;
+		flex-direction: column-reverse;
 	}
 
 	.bryxfr-workshop-preview {
@@ -1039,6 +1243,20 @@
 		border-right: 0;
 		border-radius: 14px 14px 0 0;
 		box-shadow: 0 -4px 16px rgba(40, 49, 63, 0.14);
+	}
+
+	.bryxfr-workshop-coding .bryxfr-workshop-panel {
+		width: 100%;
+		height: 68%;
+	}
+
+	/* Room for the outline of the focus, under the handle that stays in place */
+	.bryxfr-workshop-title {
+		padding-top: 4px;
+	}
+
+	.bryxfr-workshop-source {
+		min-height: calc(100% - 44px);
 	}
 
 	.bryxfr-workshop-folded .bryxfr-workshop-panel {

@@ -35,6 +35,9 @@ class files
 	/** @var int How long an image that no theme uses any more is kept, for the workshop to undo, in seconds */
 	const IMAGE_LIFETIME = 86400;
 
+	/** @var int How long the compiled files of a preview are kept, in seconds */
+	const PREVIEW_LIFETIME = 3600;
+
 	/** @var int How long an imported theme waits for its confirmation, in seconds */
 	const IMPORT_LIFETIME = 3600;
 
@@ -365,6 +368,23 @@ class files
 				@unlink($this->root_path . self::FOLDER . $name);
 			}
 		}
+	}
+
+	/**
+	 * Deletes the compiled files that the previews left, an hour after they were written.
+	 *
+	 * @param array $keep Files and folder of the theme in use
+	 * @return void
+	 */
+	public function clean_previews(array $keep)
+	{
+		$recent = array_filter(array_merge($this->names(self::BUILD_PATTERN), $this->names(self::TEMPLATES_PATTERN)), function ($name)
+		{
+			return @filemtime($this->root_path . self::FOLDER . $name) > time() - self::PREVIEW_LIFETIME;
+		});
+
+		$this->clean_builds(array_merge($keep, $recent));
+		$this->clean_templates(array_merge($keep, $recent));
 	}
 
 	/**
