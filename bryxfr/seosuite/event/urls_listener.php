@@ -55,6 +55,9 @@ class urls_listener implements EventSubscriberInterface
 	/** @var \bryxfr\seosuite\urls\watcher */
 	protected $watcher;
 
+	/** @var \phpbb\user|null */
+	protected $user;
+
 	/**
 	 * Constructor
 	 *
@@ -65,6 +68,7 @@ class urls_listener implements EventSubscriberInterface
 	 * @param string							$root_path	phpBB root path
 	 * @param string							$php_ext	PHP file extension
 	 * @param \bryxfr\seosuite\urls\watcher		$watcher	Rules of the .htaccess file watched
+	 * @param \phpbb\user|null					$user		User; null until the cache is purged after an update from 1.0.14
 	 */
 	public function __construct(
 		\bryxfr\seosuite\urls\names $names,
@@ -73,7 +77,8 @@ class urls_listener implements EventSubscriberInterface
 		\phpbb\template\template $template,
 		string $root_path,
 		string $php_ext,
-		\bryxfr\seosuite\urls\watcher $watcher
+		\bryxfr\seosuite\urls\watcher $watcher,
+		?\phpbb\user $user = null
 	)
 	{
 		$this->names = $names;
@@ -83,6 +88,7 @@ class urls_listener implements EventSubscriberInterface
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
 		$this->watcher = $watcher;
+		$this->user = $user;
 	}
 
 	/**
@@ -135,6 +141,7 @@ class urls_listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.common'								=> 'common',
+			'core.user_setup'							=> 'page_name',
 			'core.append_sid'							=> 'append_sid',
 			'core.pagination_generate_page_link'		=> 'pagination',
 			'core.make_jumpbox_modify_tpl_ary'			=> 'jumpbox',
@@ -142,6 +149,8 @@ class urls_listener implements EventSubscriberInterface
 			'core.modify_username_string'				=> 'username_string',
 			'core.viewforum_modify_topics_data'			=> 'viewforum_topics',
 			'core.search_modify_rowset'					=> 'search_rowset',
+			'core.ucp_main_front_modify_topic_data'		=> 'search_rowset',
+			'core.ucp_main_topiclist_modify_topic_data'	=> 'search_rowset',
 			'core.viewtopic_modify_post_data'			=> 'viewtopic_posts',
 			'core.viewtopic_modify_post_row'			=> 'viewtopic_post_row',
 			'core.viewforum_get_topic_data'				=> 'viewforum_check',
@@ -414,7 +423,7 @@ class urls_listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Topics listed in search results.
+	 * Topics listed in search results, on the front page of the user control panel, in the bookmarks or the subscriptions.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -441,7 +450,7 @@ class urls_listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Posts of the topic page: links to them lead to this page.
+	 * Posts of the topic page: links to them lead to this page, unless another reader would find other posts on it.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
@@ -449,6 +458,15 @@ class urls_listener implements EventSubscriberInterface
 	public function viewtopic_posts($event): void
 	{
 		if (!$this->active())
+		{
+			return;
+		}
+		$topic_data = $event['topic_data'];
+
+		// Posts sorted or filtered by the reader, or some of them only shown to moderators: the link keeps the post
+		// number (/p45), whose page is worked out for each reader
+		if ($event['sort_days'] || $event['sort_key'] !== 't' || $event['sort_dir'] !== 'a'
+			|| $topic_data['topic_posts_unapproved'] || $topic_data['topic_posts_softdeleted'])
 		{
 			return;
 		}
@@ -491,6 +509,26 @@ class urls_listener implements EventSubscriberInterface
 			return;
 		}
 		$this->check($script, $get);
+	}
+
+	/**
+	 * Name of the page served: phpBB adds the readable address to it (viewtopic.php/t12-title), which its own checks
+	 * (ucp.php when the password must be changed), its templates (SCRIPT_NAME) and the other extensions do not expect.
+	 *
+	 * @return void
+	 */
+	public function page_name(): void
+	{
+		$script = $this->script();
+
+		if ($script === '' || !$this->active())
+		{
+			return;
+		}
+		$page = $this->user->page;
+		$page['page_name'] = $script;
+		$page['page'] = $script . ($page['query_string'] !== '' ? '?' . $page['query_string'] : '');
+		$this->user->page = $page;
 	}
 
 	/**
@@ -538,6 +576,9 @@ class urls_listener implements EventSubscriberInterface
 
 		// Topic title registered only after the permission checks (f_read) of viewtopic.php.
 		$this->viewtopic_topic($event);
+
+		// Start of the address of a post, for the links to the posts that are now on another page (post_link.js)
+		$this->template->assign_var('U_BRYXFR_SEOSUITE_POST', $this->base_path() . '/viewtopic.' . $this->php_ext . '?p=');
 
 		if (!$this->redirectable())
 		{
@@ -672,6 +713,9 @@ class urls_listener implements EventSubscriberInterface
 		{
 			garbage_collection();
 		}
+		// The page of a post or of the unread posts depends on the reader, a title changes: a browser that kept the
+		// redirection would go round in circles
+		header('Cache-Control: private, no-cache');
 		header('Location: ' . $this->base_path() . '/' . $pretty['path'] . ($query ? '?' . implode('&', $query) : '') . $anchor, true, 301);
 		exit_handler();
 	}

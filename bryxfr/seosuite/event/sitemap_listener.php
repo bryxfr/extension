@@ -51,7 +51,24 @@ class sitemap_listener implements EventSubscriberInterface
 			'core.delete_topics_after_query'			=> 'invalidate',
 			'core.move_topics_after'					=> 'invalidate',
 			'core.set_topic_visibility_after'			=> 'invalidate',
+			'core.submit_post_end'						=> 'edit_topic',
 		);
+	}
+
+	/**
+	 * A topic may get another title, which its readable address carries.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function edit_topic($event)
+	{
+		$post = $event['data'];
+
+		if ($event['mode'] === 'edit' && (int) $post['post_id'] === (int) $post['topic_first_post_id'])
+		{
+			$this->invalidate();
+		}
 	}
 
 	/**

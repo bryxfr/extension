@@ -74,6 +74,7 @@ services:
             - '%core.root_path%'
             - '%core.php_ext%'
             - '@bryxfr.seosuite.urls.watcher'
+            - '@user'
         tags:
             - { name: event.listener }
 
@@ -99,6 +100,7 @@ services:
             - '@dbal.conn'
             - '@dispatcher'
             - '%core.php_ext%'
+            - '@bryxfr.seosuite.urls.names'
 
     bryxfr.seosuite.sitemap.controller:
         class: bryxfr\seosuite\controller\sitemap

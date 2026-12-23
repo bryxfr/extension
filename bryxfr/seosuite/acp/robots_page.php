@@ -95,7 +95,7 @@ class robots_page
 		}
 		$texts = $this->config_text->get_array(array_values(self::TEXTS));
 		$texts = array_combine(array_keys(self::TEXTS), array_map(function ($name) use ($texts) {
-			return isset($texts[$name]) ? (string) $texts[$name] : '';
+			return isset($texts[$name]) ? utf8_decode_ncr($texts[$name]) : '';
 		}, self::TEXTS));
 		$errors = array();
 
@@ -242,7 +242,7 @@ class robots_page
 		foreach (self::TEXTS as $field => $name)
 		{
 			// Lines trimmed and without blank lines at both ends, as the file shows them
-			$values[$name] = trim(implode("\n", array_map('trim', preg_split('#\R#', $texts[$field]))));
+			$values[$name] = utf8_encode_ucr(trim(implode("\n", array_map('trim', preg_split('#\R#u', $texts[$field])))));
 		}
 		$this->config_text->set_array($values);
 
@@ -274,7 +274,7 @@ class robots_page
 		$lines = array_slice(array_values($lines), 0, 5);
 
 		return implode(', ', array_map(function ($line) {
-			return '"' . utf8_htmlspecialchars(truncate_string($line, 60, 255, false, '…')) . '"';
+			return '"' . truncate_string(utf8_htmlspecialchars($line), 60, 255, false, '…') . '"';
 		}, $lines));
 	}
 }

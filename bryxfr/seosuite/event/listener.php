@@ -36,6 +36,9 @@ class listener implements EventSubscriberInterface
 	/** BBCodes whose content never goes into a description: quotes, attachments, image addresses and content meant for some users. */
 	public const REMOVED_BBCODES = array('quote', 'attachment', 'img', 'spoiler', 'hidden');
 
+	/** Among them, the ones with content that everyone may see: the share image is not looked for in the others. */
+	public const OPEN_BBCODES = array('quote', 'attachment', 'img');
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -51,6 +54,8 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\textformatter\utils_interface */
 	protected $text_utils;
 
+	/** @var array|null BBCodes whose content stays out of the descriptions; null until they are read */
+	protected $removed_bbcodes;
 
 	/** @var array|null Page being described: type, title, description and more; null on other pages */
 	protected $page;
@@ -119,13 +124,8 @@ class listener implements EventSubscriberInterface
 		}
 
 		// A category, a link or a forum without visible topic is a thin page: kept out of the search results, its
-		// links still followed, and without a canonical address that would contradict it.
+		// links still followed.
 		$thin = (int) $forum_data['forum_type'] !== FORUM_POST || (int) $forum_data['forum_topics_approved'] === 0;
-
-		if ($thin)
-		{
-			$this->template->assign_var('U_CANONICAL', '');
-		}
 
 		$this->page = array(
 			'type'			=> 'forum',
@@ -158,18 +158,16 @@ class listener implements EventSubscriberInterface
 			$this->page = array('type' => 'topic', 'comments' => array(), 'image' => '');
 		}
 
-		// Share image: the first [img] of the posts of the page. Attachments go through download/file.php, which
-		// robots do not read: they are never taken.
-		if ($this->page['image'] === '' && preg_match('~<IMG\b[^>]*\ssrc="(https?://[^"]+)"~', (string) $row['post_text'], $match))
+		if ($this->page['image'] === '')
 		{
-			$this->page['image'] = htmlspecialchars_decode($match[1], ENT_QUOTES);
+			$this->page['image'] = $this->post_image((string) $row['post_text']);
 		}
 
 		$post = array(
 			'first'		=> $is_first_post,
 			'text'		=> $this->post_text((string) $row['post_text']),
 			'time'		=> (int) $row['post_time'],
-			'username'	=> ((int) $row['user_id'] === ANONYMOUS && $row['post_username'] !== '') ? $row['post_username'] : $row['username'],
+			'username'	=> get_username_string('username', (int) $row['user_id'], $row['username'], '', $row['post_username']),
 		);
 
 		if (!isset($this->page['post']) || $is_first_post)
@@ -220,6 +218,12 @@ class listener implements EventSubscriberInterface
 		if (empty($this->page['title']))
 		{
 			return;
+		}
+
+		if (!empty($this->page['noindex']))
+		{
+			// The canonical address, assigned by phpBB after describe_forum(), would contradict it
+			$this->template->assign_var('U_CANONICAL', '');
 		}
 
 		$url = htmlspecialchars_decode((string) $this->template->retrieve_var('U_CANONICAL'), ENT_COMPAT);
@@ -312,7 +316,7 @@ class listener implements EventSubscriberInterface
 			'mainEntityOfPage'		=> $url,
 			'url'					=> $url,
 			'headline'				=> $this->page['title'],
-			'text'					=> $this->shorten($post['text'], self::ARTICLE_LENGTH),
+			'text'					=> ($post['text'] !== '') ? $this->shorten($post['text'], self::ARTICLE_LENGTH) : $this->page['title'],
 			'datePublished'			=> gmdate('c', $post['time']),
 			'author'				=> $this->person($post['username']),
 			'commentCount'			=> $this->page['replies'],
@@ -329,6 +333,12 @@ class listener implements EventSubscriberInterface
 
 		foreach ($this->page['comments'] as $comment)
 		{
+			// Reply made only of a picture, a smiley or a quote
+			if ($comment['text'] === '')
+			{
+				continue;
+			}
+
 			$data['comment'][] = array(
 				'@type'			=> 'Comment',
 				'text'			=> $this->shorten($comment['text'], self::COMMENT_LENGTH),
@@ -371,6 +381,25 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Share image of a stored post: its first [img], out of the content meant for some users. Attachments go through
+	 * download/file.php, which robots do not read: they are never taken.
+	 *
+	 * @param string $text Post text as stored by phpBB
+	 * @return string Address, empty when there is none
+	 */
+	protected function post_image($text)
+	{
+		if (strpos($text, '<IMG ') === false)
+		{
+			return '';
+		}
+
+		$text = $this->remove_bbcodes($text, array_diff($this->removed_bbcodes(), self::OPEN_BBCODES));
+
+		return preg_match('~<IMG\b[^>]*\ssrc="(https?://[^"]+)"~', $text, $match) ? htmlspecialchars_decode($match[1], ENT_QUOTES) : '';
+	}
+
+	/**
 	 * Plain text of a stored post: quotes, attachments, smilies and restricted content removed, censored.
 	 *
 	 * @param string $text Post text as stored by phpBB
@@ -378,28 +407,65 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function post_text($text)
 	{
-		$removed_bbcodes = self::REMOVED_BBCODES;
+		if (preg_match('#^<[rt][ >]#', $text))
+		{
+			$text = $this->remove_bbcodes($text, $this->removed_bbcodes());
 
-		/**
-		 * Change the BBCodes whose content stays out of the descriptions
-		 *
-		 * @event bryxfr.seosuite.removed_bbcodes
-		 * @var array	removed_bbcodes		BBCode names
-		 * @since 1.0.0
-		 */
-		$vars = array('removed_bbcodes');
-		extract($this->dispatcher->trigger_event('bryxfr.seosuite.removed_bbcodes', compact($vars)));
+			// Smilies are kept in the stored text as <E> elements.
+			$text = preg_replace('#<E>.*?</E>#s', '', $text);
+			$text = utf8_htmlspecialchars($this->text_utils->clean_formatting($text));
+		}
+		else
+		{
+			// Post of a board older than phpBB 3.2, not converted yet: its text is not XML.
+			strip_bbcode($text);
+		}
 
-		foreach ($removed_bbcodes as $bbcode)
+		return $this->plain_text(censor_text($text), 0, true);
+	}
+
+	/**
+	 * Stored text without some BBCodes and their content.
+	 *
+	 * @param string	$text		Post text as stored by phpBB, in XML
+	 * @param array		$bbcodes	BBCode names
+	 * @return string
+	 */
+	protected function remove_bbcodes($text, array $bbcodes)
+	{
+		foreach ($bbcodes as $bbcode)
 		{
 			$text = $this->text_utils->remove_bbcode($text, $bbcode);
 		}
 
-		// Smilies are kept in the stored text as <E> elements.
-		$text = preg_replace('#<E>.*?</E>#s', '', $text);
-		$text = $this->text_utils->clean_formatting($text);
+		return $text;
+	}
 
-		return $this->plain_text(censor_text($text), 0, true);
+	/**
+	 * BBCodes whose content stays out of the descriptions, read once per page.
+	 *
+	 * @return array
+	 */
+	protected function removed_bbcodes()
+	{
+		if ($this->removed_bbcodes === null)
+		{
+			$removed_bbcodes = self::REMOVED_BBCODES;
+
+			/**
+			 * Change the BBCodes whose content stays out of the descriptions
+			 *
+			 * @event bryxfr.seosuite.removed_bbcodes
+			 * @var array	removed_bbcodes		BBCode names
+			 * @since 1.0.0
+			 */
+			$vars = array('removed_bbcodes');
+			extract($this->dispatcher->trigger_event('bryxfr.seosuite.removed_bbcodes', compact($vars)));
+
+			$this->removed_bbcodes = $removed_bbcodes;
+		}
+
+		return $this->removed_bbcodes;
 	}
 
 	/**
@@ -448,14 +514,17 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Open Graph locale of the user language: "en-gb" gives "en_GB".
+	 * Open Graph locale of the user language: "en-gb" gives "en_GB", "fr" gives "fr_FR" and "de-x-sie" gives "de_DE".
 	 *
 	 * @return string
 	 */
 	protected function locale()
 	{
-		$parts = explode('-', str_replace('_', '-', (string) $this->language->lang('USER_LANG')));
+		if (!preg_match('/^([a-z]{2,3})(?:[-_]([a-z]{2})(?![a-z]))?/i', (string) $this->language->lang('USER_LANG'), $match))
+		{
+			return '';
+		}
 
-		return strtolower($parts[0]) . (isset($parts[1]) ? '_' . strtoupper($parts[1]) : '');
+		return strtolower($match[1]) . '_' . strtoupper($match[2] ?? $match[1]);
 	}
 }

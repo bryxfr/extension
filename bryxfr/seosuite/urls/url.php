@@ -173,6 +173,20 @@ class url
 	}
 
 	/**
+	 * Text of a parameter of the list, empty when it is missing or is an array (mode[]=team).
+	 *
+	 * @param array $params		List of pairs
+	 * @param string $name		Parameter name
+	 * @return string
+	 */
+	public static function text(array $params, string $name): string
+	{
+		$value = self::param($params, $name);
+
+		return is_string($value) ? $value : '';
+	}
+
+	/**
 	 * List without the named parameters.
 	 *
 	 * @param array $params		List of pairs
@@ -273,7 +287,7 @@ class url
 					'rest' => self::without($params, array('f', 't', 'start')));
 
 			case 'memberlist.php':
-				$mode = (string) (self::param($params, 'mode') ?? '');
+				$mode = self::text($params, 'mode');
 
 				if ($mode === 'viewprofile')
 				{
@@ -299,8 +313,8 @@ class url
 				return array('path' => 'memberlist', 'rest' => $mode === '' ? self::without($params, array('mode')) : $params);
 
 			case 'ucp.php':
-				$module = (string) (self::param($params, 'i') ?? '');
-				$mode = (string) (self::param($params, 'mode') ?? '');
+				$module = self::text($params, 'i');
+				$mode = self::text($params, 'mode');
 
 				if ($module === 'pm' || $module === 'ucp_pm')
 				{

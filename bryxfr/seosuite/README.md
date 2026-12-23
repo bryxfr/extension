@@ -39,8 +39,8 @@ Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le se
   - forum : la description du forum, sinon celle du forum entier ;
   - sujet : un extrait du premier message (celui de la page quand le premier message n’y est pas), sans citations, pièces jointes, smileys ni BBCode, censuré, coupé sur un mot à 160 caractères.
 - Aperçus de partage (réglables) : `og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:locale`, `og:image` et carte Twitter (`summary`, ou `summary_large_image` avec une image).
-- Image de partage d’un sujet : la première image `[img]` (adresse `http(s)`) des messages de la page, sinon l’image réglée. Les pièces jointes ne sont jamais retenues : elles passent par `download/file.php`, que les robots ne lisent pas.
-- Données structurées (réglables) : `WebSite` sur l’index, `DiscussionForumPosting` sur la page qui affiche le premier message d’un sujet (titre, extrait, date, auteur, image, nombre de réponses et de vues, et les réponses qui suivent sur la page en `Comment`, extraits de 300 caractères). L’auteur n’est donné que par son nom : les profils ne sont pas destinés aux moteurs de recherche.
+- Image de partage d’un sujet : la première image `[img]` (adresse `http(s)`) des messages de la page, hors des contenus réservés à certains lecteurs, sinon l’image réglée. Les pièces jointes ne sont jamais retenues : elles passent par `download/file.php`, que les robots ne lisent pas.
+- Données structurées (réglables) : `WebSite` sur l’index, `DiscussionForumPosting` sur la page qui affiche le premier message d’un sujet (titre, extrait, date, auteur, image, nombre de réponses et de vues, et les réponses qui suivent sur la page en `Comment`, extraits de 300 caractères, sauf celles qui n’ont pas de texte). L’auteur n’est donné que par son nom : les profils ne sont pas destinés aux moteurs de recherche.
 - Pages minces : une catégorie, un lien ou un forum sans sujet visible reçoit `<meta name="robots" content="noindex, follow">` et perd son adresse canonique, qui contredirait la consigne ; ses liens restent suivis.
 - L’adresse de la page est l’adresse canonique de phpBB (`U_CANONICAL`), donc l’adresse lisible quand elles sont actives.
 - Aucune requête SQL n’est ajoutée : tout vient des données déjà chargées par phpBB pour la page.
@@ -64,15 +64,17 @@ Supprimer l’éventuel fichier `robots.txt` à la racine du forum : sinon le se
 
 ### Contenus jamais repris
 
-- Le contenu des BBCodes `quote`, `attachment`, `img`, `spoiler` et `hidden` ne va jamais dans une description. Une autre extension peut changer cette liste avec l’événement `bryxfr.seosuite.removed_bbcodes` (variable `removed_bbcodes`).
+- Le contenu des BBCodes `quote`, `attachment`, `img`, `spoiler` et `hidden` ne va jamais dans une description ni dans les données structurées. Une image placée dans `spoiler`, dans `hidden` ou dans un BBCode ajouté à cette liste ne devient jamais l’image de partage. Une autre extension peut changer la liste avec l’événement `bryxfr.seosuite.removed_bbcodes` (variable `removed_bbcodes`).
 
 ## Adresses lisibles
 
 L’activation écrit les règles de `contrib/htaccess.txt` dans le `.htaccess` du forum, juste après `RewriteEngine on`, entre `# BEGIN bryxfr/seosuite` et `# END bryxfr/seosuite`. Le fichier est modifié sous verrou, copié d’abord dans `.htaccess.bryxfr-seosuite.bak`, puis relu ; les autres règles sont gardées. Si le fichier ne peut pas être écrit, les liens lisibles restent désactivés et une entrée du journal critique le signale : coller les lignes à la main, puis « Régénérer les règles ».
 
-- C’est le numéro qui compte ; le titre ne sert qu’à la lecture. Un nom de forum ou un titre de sujet n’est écrit que pour les lecteurs autorisés à le voir (`f_list`, `f_read`, `m_approve` pour un sujet non approuvé) ; les groupes cachés ne donnent jamais leur nom.
+- C’est le numéro qui compte ; le titre ne sert qu’à la lecture. Un nom de forum ou un titre de sujet n’est écrit que pour les lecteurs autorisés à le voir (`f_list`, `f_read`, `m_approve` pour un sujet non approuvé, mot de passe du forum donné) ; un groupe ne donne le sien qu’aux lecteurs qui peuvent ouvrir sa page (`u_viewprofile`), et un groupe caché à personne.
 - Les anciennes adresses phpBB des pages publiques, les titres erronés, les majuscules et les barres obliques finales sont redirigés par une 301 vers l’adresse attendue (jamais pour les formulaires ni les requêtes AJAX).
-- Un lien vers un message mène à la page de son sujet avec son ancre (`#p45`) ; « afficher ce message » d’un membre ignoré garde `/p45`.
+- Un lien vers un message mène à la page de son sujet avec son ancre (`#p45`). Il garde `/p45`, dont la page est calculée pour chaque lecteur, quand les messages sont triés ou limités aux derniers jours, quand certains ne sont visibles que des modérateurs, et pour « afficher ce message » d’un membre ignoré.
+- Un lien copié il y a longtemps mène toujours à son message, même si des messages plus anciens ont été supprimés ou déplacés depuis : un petit script demande au forum la page où il se trouve maintenant. Sans JavaScript, c’est l’ancienne page qui s’affiche.
+- Les navigateurs ne gardent pas les redirections : un titre modifié ou un message déplacé ne les fait pas tourner en rond.
 - Les identifiants de session et les paramètres de tri et de recherche restent des paramètres de requête, y compris ceux que phpBB ajoute à un lien (version imprimable, favori, dossiers de messages privés).
 - Les pièces jointes gardent l’adresse `download/file.php` de phpBB.
 - Un bloc `bryxfr/seourls` laissé par l’ancienne extension SEO Urls est remplacé par le nouveau, jamais doublé. Tant que les adresses lisibles ne sont pas activées, le `.htaccess` n’est pas touché.
@@ -90,10 +92,10 @@ Le panneau de certains hébergeurs (LWS, o2switch…) écrit ses propres lignes 
 ## Plan du site
 
 - `/sitemap.xml` : index des fichiers du plan du site, chacun avec la date de sa plus récente entrée (`lastmod`).
-- `/sitemap-1.xml`, `/sitemap-2.xml`… : l’accueil, puis les forums et catégories, puis les sujets approuvés, avec la date de leur dernier message (`lastmod`).
-- Seul ce qu’un invité peut voir y figure : forums et catégories avec les permissions `f_list` et `f_read` du compte invité, sans mot de passe, sans liens ; sujets approuvés de ces forums, sans les sujets déplacés (traces).
+- `/sitemap-1.xml`, `/sitemap-2.xml`… : l’accueil, puis les forums qui ont des sujets, puis les sujets approuvés, avec la date de leur dernier message (`lastmod`).
+- Seul ce qu’un invité peut voir y figure : forums avec les permissions `f_list` et `f_read` du compte invité, sans mot de passe ; sujets approuvés de ces forums, sans les sujets déplacés (traces). Les catégories, les liens et les forums vides n’y sont pas : ce sont des pages minces, que les moteurs de recherche ne doivent pas retenir.
 - 10 000 adresses par fichier par défaut (100 à 50 000). Les sujets sont lus une seule fois par durée de cache pour connaître le nombre de fichiers, le sujet après lequel commence chaque fichier et la date de chacun : un fichier est ensuite lu à partir de sa place, sans parcourir les sujets des fichiers précédents, ce qui reste rapide sur un grand forum.
-- Les fichiers sont gardés en cache (60 minutes par défaut) : un nouveau sujet apparaît au plus tard après ce délai. Un changement de permissions, de forum, de déplacement, de suppression ou de visibilité de sujets renouvelle tout de suite le plan du site.
+- Les fichiers sont gardés en cache (60 minutes par défaut) : un nouveau sujet apparaît au plus tard après ce délai. Il est renouvelé tout de suite quand les permissions ou un forum changent, quand un sujet est supprimé, déplacé, masqué ou approuvé, quand son premier message est modifié (titre compris), et quand les adresses lisibles sont activées ou coupées.
 - Forum désactivé : phpBB affiche son message habituel à la place du plan du site.
 - Les réponses portent `X-Robots-Tag: noindex` (le plan du site n’est pas une page à montrer dans les résultats) et sont gardées une heure par celui qui les demande, jamais par un cache partagé ; un fichier absent répond 404 sans être gardé.
 - Les liens suivent les adresses lisibles quand elles sont actives.
@@ -108,15 +110,15 @@ Le panneau de certains hébergeurs (LWS, o2switch…) écrit ses propres lignes 
 Ordre du fichier :
 
 1. un groupe qui interdit tout le forum aux robots refusés (robots indésirables, puis robots d’IA s’ils sont refusés) ;
-2. le groupe `User-agent: *` avec les règles phpBB (ou `Disallow:` vide s’il n’y a aucune règle) ;
+2. le groupe `User-agent: *` avec les règles phpBB (ou `Disallow:` vide si elles sont désactivées) ;
 3. les règles personnalisées ;
 4. les lignes `Sitemap:`.
 
 ### Réglages
 
 - **Activer le fichier robots.txt** : oui ou non.
-- **Interdire les pages privées de phpBB** : interdit `adm/`, `bin/`, `cache/`, `config/`, `docs/`, `files/`, `includes/`, `install/`, `language/`, `phpbb/`, `store/`, `vendor/`, `cron.php`, `mcp.php`, `memberlist.php`, `posting.php`, `report.php`, `search.php`, `ucp.php`, `viewonline.php` et `download/file.php` (avatars autorisés), sous le chemin du forum.
-- **Règles personnalisées** : une par ligne, champs `User-agent`, `Allow`, `Disallow`, `Crawl-delay`, `Sitemap`, `Clean-param`, `Host` ou commentaire `#` ; 10 000 caractères au plus. Les lignes placées avant toute ligne `User-agent` s’appliquent à tous les robots.
+- **Interdire les pages privées de phpBB** : interdit `adm/`, `bin/`, `cache/`, `config/`, `docs/`, `files/`, `includes/`, `install/`, `language/`, `phpbb/`, `store/`, `vendor/`, `cron.php`, `mcp.php`, `memberlist.php`, `posting.php`, `report.php`, `search.php`, `ucp.php`, `viewonline.php` et `download/file.php` (avatars autorisés), sous le chemin du forum. Quand les adresses lisibles sont actives, celles des mêmes pages le sont aussi : `/memberlist`, `/staff`, `/contact`, `/viewonline`, `/search`, `/login`, `/register`, `/terms`, `/privacy`, `/profile`, `/privmsg`, `/post`, `/report`, `/modcp`, `/g5` et `/u5`. Seul le mot exact est interdit : `/contact` ne ferme pas une page `/contact-us` du site.
+- **Règles personnalisées** : une par ligne, champs `User-agent`, `Allow`, `Disallow`, `Crawl-delay`, `Sitemap`, `Clean-param` (paramètres, puis un chemin facultatif), `Host` ou commentaire `#` ; 10 000 caractères au plus. Les lignes placées avant toute ligne `User-agent` s’appliquent à tous les robots.
 - **Refuser les robots d’IA** : les robots du groupe « Robots d’IA » (ACP › Général › Robots) sont refusés, avec leur nom tel que phpBB le reconnaît (`GPTBot/` donne `GPTBot`). La liste suit celle de phpBB : elle comprend aussi `Applebot` et `facebookexternalhit` (aperçus de liens). Retirer un robot du groupe dans l’ACP de phpBB pour le laisser passer.
 - **Robots indésirables** : un nom par ligne (lettres, chiffres, point, tiret, tiret bas ; 200 lignes au plus). Préremplie à l’installation avec `AhrefsBot`, `SemrushBot`, `MJ12bot`, `DotBot`, `BLEXBot`, `DataForSeoBot`, `serpstatbot` et `SeekportBot`.
 - **Bloquer les robots refusés** (désactivé par défaut) : répond « 403 Forbidden » aux invités dont la signature de navigateur contient le nom d’un robot indésirable, et aux robots d’IA reconnus par phpBB quand ils sont refusés. Les membres inscrits ne sont jamais refusés et `robots.txt` reste lisible.

@@ -71,6 +71,10 @@ class urls_page
 			$user = $phpbb_container->get('user');
 			$written = $turn_off ? $switcher->turn_off() : $switcher->turn_on();
 
+			// Both files hold addresses of the board
+			$phpbb_container->get('bryxfr.seosuite.sitemap.generator')->invalidate();
+			$phpbb_container->get('bryxfr.seosuite.robots.generator')->clear();
+
 			if ($turn_off || $written)
 			{
 				$phpbb_container->get('log')->add('admin', (int) $user->data['user_id'], $user->ip,

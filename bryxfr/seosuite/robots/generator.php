@@ -11,6 +11,8 @@
 namespace bryxfr\seosuite\robots;
 
 use bryxfr\seosuite\sitemap\generator as sitemap;
+use bryxfr\seosuite\urls\switcher;
+use bryxfr\seosuite\urls\url;
 
 /**
  * Builds the robots.txt file of the board and tells which crawlers are refused.
@@ -43,6 +45,9 @@ class generator
 
 	/** @var array Scripts of phpBB with private, personal or endless pages */
 	const PRIVATE_SCRIPTS = array('cron.php', 'mcp.php', 'memberlist.php', 'posting.php', 'report.php', 'search.php', 'ucp.php', 'viewonline.php');
+
+	/** @var array Letters followed by a number in the readable addresses of the groups and the profiles */
+	const PRIVATE_LETTERS = array('g', 'u');
 
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
@@ -128,8 +133,8 @@ class generator
 		$rules = $this->config['bryxfr_seosuite_robots_phpbb_rules'] ? $this->phpbb_rules() : array();
 		$custom = self::lines($texts['bryxfr_seosuite_robots_custom']);
 
-		// An empty Disallow lets every other crawler read the whole board
-		$lines = array_merge($lines, ($rules || $custom) ? $rules : array('Disallow:'));
+		// An empty Disallow lets every other crawler read the whole board, and ends the group before the custom rules
+		$lines = array_merge($lines, $rules ?: array('Disallow:'));
 
 		if ($custom)
 		{
@@ -257,6 +262,25 @@ class generator
 			$rules[] = 'Disallow: ' . $path . $script;
 		}
 
+		// The same pages under their readable addresses. The word alone or with parameters: /contact must not close
+		// another page of the site such as /contact-us
+		if (!empty($this->config[switcher::ENABLED]))
+		{
+			foreach (array_keys(url::words()) as $word)
+			{
+				$rules[] = 'Disallow: ' . $path . $word . '$';
+				$rules[] = 'Disallow: ' . $path . $word . '?';
+			}
+
+			foreach (self::PRIVATE_LETTERS as $letter)
+			{
+				foreach (range(1, 9) as $digit)
+				{
+					$rules[] = 'Disallow: ' . $path . $letter . $digit;
+				}
+			}
+		}
+
 		// Attachments follow forum permissions; avatars stay readable
 		$rules[] = 'Disallow: ' . $path . 'download/file.php';
 		$rules[] = 'Allow: ' . $path . 'download/file.php?avatar=';
@@ -351,7 +375,7 @@ class generator
 			'bryxfr_seosuite_robots_blocked'	=> '',
 			'bryxfr_seosuite_robots_custom'		=> '',
 			'bryxfr_seosuite_robots_sitemaps'	=> '',
-		), array_map('strval', $this->config_text->get_array(array(
+		), array_map('utf8_decode_ncr', $this->config_text->get_array(array(
 			'bryxfr_seosuite_robots_blocked',
 			'bryxfr_seosuite_robots_custom',
 			'bryxfr_seosuite_robots_sitemaps',
@@ -366,7 +390,7 @@ class generator
 	 */
 	public static function lines($text)
 	{
-		return array_values(array_filter(array_map('trim', preg_split('#\R#', (string) $text)), 'strlen'));
+		return array_values(array_filter(array_map('trim', preg_split('#\R#u', (string) $text)), 'strlen'));
 	}
 
 	/**
@@ -395,7 +419,14 @@ class generator
 			return true;
 		}
 
-		return preg_match('#^([A-Za-z-]+)\s*:\s*[^\s\#]*\s*(\#.*)?$#', $line, $match) && in_array(strtolower($match[1]), self::FIELDS, true);
+		if (!preg_match('#^([A-Za-z-]+)\s*:\s*[^\s\#]*(\s+[^\s\#]+)?\s*(\#.*)?$#', $line, $match))
+		{
+			return false;
+		}
+		$field = strtolower($match[1]);
+
+		// Only Clean-param has a second value: the path after the parameters
+		return in_array($field, self::FIELDS, true) && (empty($match[2]) || $field === 'clean-param');
 	}
 
 	/**

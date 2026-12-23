@@ -25,6 +25,9 @@ class generator
 	/** Setting: sitemap served. Missing until the migration v103_settings has run. */
 	public const ENABLED = self::CONFIG_PREFIX . 'enabled';
 
+	/** Number raised to renew every cached part of the sitemap. */
+	public const GENERATION = self::CONFIG_PREFIX . 'generation';
+
 	/** Prefix of the cache entries. */
 	public const CACHE_PREFIX = '_bryxfr_seosuite_sitemap_';
 
@@ -51,6 +54,9 @@ class generator
 	/** @var string */
 	protected $php_ext;
 
+	/** @var \bryxfr\seosuite\urls\names|null */
+	protected $names;
+
 	/** @var array|null Outline of the current generation, read once */
 	protected $outline;
 
@@ -62,14 +68,17 @@ class generator
 	 * @param \phpbb\db\driver\driver_interface		$db
 	 * @param \phpbb\event\dispatcher_interface		$dispatcher
 	 * @param string								$php_ext
+	 * @param \bryxfr\seosuite\urls\names|null		$names		Titles of the readable addresses; null until the cache is
+	 *														purged after an update from 1.0.14
 	 */
-	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\event\dispatcher_interface $dispatcher, $php_ext)
+	public function __construct(\phpbb\cache\driver\driver_interface $cache, \phpbb\config\config $config, \phpbb\db\driver\driver_interface $db, \phpbb\event\dispatcher_interface $dispatcher, $php_ext, ?\bryxfr\seosuite\urls\names $names = null)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
 		$this->db = $db;
 		$this->dispatcher = $dispatcher;
 		$this->php_ext = $php_ext;
+		$this->names = $names;
 	}
 
 	/**
@@ -155,7 +164,7 @@ class generator
 	 */
 	public function invalidate()
 	{
-		$this->config->increment(self::CONFIG_PREFIX . 'generation', 1);
+		$this->config->increment(self::GENERATION, 1);
 		$this->outline = null;
 	}
 
@@ -187,7 +196,7 @@ class generator
 	 */
 	protected function cache_key($name)
 	{
-		return self::CACHE_PREFIX . (int) $this->config[self::CONFIG_PREFIX . 'generation'] . '_' . $name;
+		return self::CACHE_PREFIX . (int) $this->config[self::GENERATION] . '_' . $name;
 	}
 
 	/**
@@ -221,7 +230,8 @@ class generator
 	}
 
 	/**
-	 * Forums and categories a guest can list and read, without password, in board order.
+	 * Forums with topics that a guest can list and read, without password, in board order. The categories and the empty
+	 * forums are kept out of the search results (listener::describe_forum()): they are not offered to search engines.
 	 *
 	 * @return array Forum id => last post time
 	 */
@@ -251,7 +261,8 @@ class generator
 		$sql = 'SELECT forum_id, forum_last_post_time
 			FROM ' . FORUMS_TABLE . '
 			WHERE ' . $this->db->sql_in_set('forum_id', $readable) . '
-				AND forum_type <> ' . FORUM_LINK . "
+				AND forum_type = ' . FORUM_POST . "
+				AND forum_topics_approved > 0
 				AND forum_password = ''
 			ORDER BY left_id ASC";
 		$result = $this->db->sql_query($sql);
@@ -378,6 +389,12 @@ class generator
 
 			while ($row = $this->db->sql_fetchrow($result))
 			{
+				// The readable address has the title: a file with the number alone would only list redirections
+				if ($this->names !== null)
+				{
+					$this->names->register_topics(array($row));
+				}
+
 				$entries[] = array(
 					'type'		=> 'topic',
 					'id'		=> (int) $row['topic_id'],

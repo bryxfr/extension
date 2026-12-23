@@ -78,7 +78,7 @@ class names
 				return $this->auth->acl_get('f_list', $id) ? ($this->forums()[$id] ?? '') : '';
 
 			case 'group':
-				// Hidden group: number alone, its name is never written in an address.
+				// Group whose page is not shown to the reader: number alone, its name is never written in an address.
 				return $this->group_public($id) ? ($this->groups()[$id][0] ?? '') : '';
 
 			case 'topic':
@@ -92,7 +92,8 @@ class names
 	}
 
 	/**
-	 * Existing group visible to everyone (hidden groups keep the requested address).
+	 * Existing group whose page is shown to the reader: not a hidden one, nor any group without the permission that
+	 * phpBB asks for on the pages of the groups (otherwise the requested address is kept).
 	 *
 	 * @param int $id	Group id
 	 * @return bool
@@ -101,7 +102,7 @@ class names
 	{
 		$group = $this->groups()[$id] ?? null;
 
-		return $group !== null && (int) $group[1] !== GROUP_HIDDEN;
+		return $group !== null && (int) $group[1] !== GROUP_HIDDEN && $this->auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel');
 	}
 
 	/**
@@ -158,16 +159,19 @@ class names
 				return '';
 			}
 			$this->lookups++;
-			$result = $this->db->sql_query('SELECT topic_title, forum_id, topic_visibility
-				FROM ' . TOPICS_TABLE . '
-				WHERE topic_id = ' . (int) $id);
+			$result = $this->db->sql_query('SELECT t.topic_title, t.forum_id, t.topic_visibility, f.forum_password
+				FROM ' . TOPICS_TABLE . ' t
+				LEFT JOIN ' . FORUMS_TABLE . ' f ON (f.forum_id = t.forum_id)
+				WHERE t.topic_id = ' . (int) $id);
 			$row = $this->db->sql_fetchrow($result);
 			$this->db->sql_freeresult($result);
 			$this->topics[$id] = $row === false ? '' : (string) $row['topic_title'];
 			$this->topic_forums[$id] = $row === false ? 0 : (int) $row['forum_id'];
 
-			// Unapproved or soft deleted topic: title only for readers who can see it (m_approve).
-			if ($row !== false && (int) $row['topic_visibility'] !== ITEM_APPROVED && !$this->auth->acl_get('m_approve', (int) $row['forum_id']))
+			// Unapproved or soft deleted topic: title only for readers who can see it (m_approve). Forum with a password: its
+			// topics are registered by the pages that show them, once the password is given.
+			if ($row !== false && ((string) $row['forum_password'] !== ''
+				|| ((int) $row['topic_visibility'] !== ITEM_APPROVED && !$this->auth->acl_get('m_approve', (int) $row['forum_id']))))
 			{
 				$this->topics[$id] = '';
 			}

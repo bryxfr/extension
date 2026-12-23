@@ -10,6 +10,8 @@
 
 namespace bryxfr\seosuite\urls;
 
+use bryxfr\seosuite\sitemap\generator as sitemap;
+
 if (!defined('IN_PHPBB'))
 {
 	exit;
@@ -20,7 +22,8 @@ if (!defined('IN_PHPBB'))
  * the rules out (they would end in a 404 error) and switched on again once the rules are back.
  *
  * Each request only compares the modification time and size of the file with the ones kept in SIGNATURE (one stat
- * call); the file is read again only when it changed. A change of the result is written in the logs.
+ * call); the file is read again only when it changed. A change of the result is written in the logs, and renews the
+ * sitemap.
  */
 class watcher
 {
@@ -91,6 +94,9 @@ class watcher
 		{
 			$this->log->add($gone ? 'critical' : 'admin', (int) ($this->user->data['user_id'] ?? ANONYMOUS), (string) ($this->user->ip ?? ''),
 				$gone ? 'LOG_BRYXFR_SEOSUITE_URLS_LINKS_OFF' : 'LOG_BRYXFR_SEOSUITE_URLS_LINKS_ON');
+
+			// The files of the sitemap in cache hold the other addresses
+			$this->config->increment(sitemap::GENERATION, 1);
 		}
 
 		return $this->in_place = !$gone;

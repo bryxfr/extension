@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.15
+
+Corrections (issue #99).
+
+- **Contenu réservé** : les titres des sujets, les noms des groupes et les images placées dans `[hidden]` ou `[spoiler]` suivent partout les permissions du lecteur. Videz le cache dès la mise à jour.
+- **Redirections** : les navigateurs ne les gardent plus, ce qui les faisait tourner en rond ou finir en page introuvable après un changement de titre.
+- **Liens vers un message** : ils mènent au message pour tous les lecteurs, même copiés par un membre qui trie autrement ses messages ou par un modérateur, et même après la suppression de messages plus anciens.
+- **robots.txt** : « Interdire les pages privées de phpBB » ferme aussi les adresses lisibles de ces pages. Des règles personnelles qui commencent par `User-agent` ne ferment plus tout le forum quand les règles de phpBB sont désactivées. `Clean-param` accepte un chemin, et un émoji ou ✅ dans un commentaire est accepté au lieu d’une erreur SQL.
+- **Plan du site** : sans les catégories ni les forums vides, que les moteurs ne doivent pas retenir. Il est renouvelé aussitôt quand un sujet change de titre, quand les adresses lisibles sont activées ou coupées, et quand les règles du fichier `.htaccess` disparaissent.
+- **Données structurées et partage** : un message sans texte ne donne plus de commentaire vide, un invité sans nom s’appelle comme sur la page, une page `noindex` n’a plus d’adresse canonique, et `og:locale` est complet (`fr_FR`).
+- Le nom des pages de phpBB reste le même avec les adresses lisibles, ce qui rétablit une vérification de phpBB, des styles et d’autres extensions.
+- Un message enregistré avant phpBB 3.2 ne finit plus en page d’erreur.
+- Moins de requêtes dans les favoris, les abonnements et le panneau d’accueil.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB. Un navigateur qui a gardé une ancienne redirection la garde jusqu’à ce qu’elle sorte de son cache.
+
 ## 1.0.14
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).
