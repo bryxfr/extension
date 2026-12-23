@@ -12,6 +12,7 @@ namespace bryxfr\advertisements\controller;
 
 use bryxfr\advertisements\slots;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -56,16 +57,23 @@ class main
 			$this->count('views', $place);
 		}
 
+		// The page sends no cookie: the session that phpBB has just opened for this request would be one more guest online
+		if (!empty($this->user->data['session_created']) && (int) $this->user->data['user_id'] === ANONYMOUS)
+		{
+			$this->user->session_kill(false);
+		}
+
 		return new Response('', 204, array('Cache-Control' => 'no-store'));
 	}
 
 	/**
 	 * Counts one click on the image of a place, then goes to its link.
 	 *
-	 * @param string $place
+	 * @param string	$place
+	 * @param Request	$request
 	 * @return Response
 	 */
-	public function click($place)
+	public function click($place, Request $request)
 	{
 		$slot = $this->image($place);
 
@@ -74,9 +82,14 @@ class main
 			return new Response('', 404, array('Content-Type' => 'text/plain'));
 		}
 
-		$this->count('clicks', $place);
+		// Browsers that load the address without going there, as the image of a message, make no click
+		if (in_array($request->headers->get('Sec-Fetch-Mode', ''), array('', 'navigate'), true))
+		{
+			$this->count('clicks', $place);
+		}
 
-		return new RedirectResponse($slot['link'], 302, array('Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex'));
+		// The link is saved as the form gives it: the "&" of an address are escaped
+		return new RedirectResponse(htmlspecialchars_decode($slot['link'], ENT_COMPAT), 302, array('Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex'));
 	}
 
 	/**

@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 1.0.16
+
+Corrections (issue #99).
+
+- **Clics** : quand le comptage est activé, un clic ouvre exactement l’adresse du lien, même quand elle contient `&`. Il n’est compté que si un navigateur ouvre vraiment l’adresse, et plus quand une page la charge comme une image.
+- **Affichages** : une image n’est comptée qu’une fois chargée et visible à moitié. Le comptage n’ajoute plus d’invités à « Qui est en ligne », même quand le fichier de l’image manque sur le serveur.
+- Les accents du lien d’une image sont conservés : ils devenaient des points d’interrogation.
+- La description d’une image garde ses 150 caractères, même avec des guillemets ou un `&`.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.15
 
 - Nouvel onglet « Bloqueurs de publicité » (issue #95) : un bandeau en haut de chaque page du forum pour les visiteurs qui bloquent la publicité, à la place du petit message en bas de l’écran. Fermé, il ne revient pas avant 7 jours.

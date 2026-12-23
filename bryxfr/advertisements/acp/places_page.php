@@ -180,13 +180,16 @@ class places_page
 
 			foreach (array('unit', 'link') as $field)
 			{
-				$slot[$field] = trim($this->request->variable($place . '_' . $field, ''));
+				$slot[$field] = trim($this->request->variable($place . '_' . $field, '', true));
 			}
 			foreach (self::IMAGES as $image)
 			{
 				$slot[$image] = $this->request->variable($place . '_' . $image . '_delete', 0) ? '' : $current[$place][$image];
 			}
-			$slot['alt'] = utf8_substr(trim($this->request->variable($place . '_alt', '', true)), 0, 150);
+
+			// The limit is the one of the field: characters as they are typed, not as they are escaped
+			$alt = htmlspecialchars_decode(trim($this->request->variable($place . '_alt', '', true)), ENT_COMPAT);
+			$slot['alt'] = utf8_htmlspecialchars(utf8_substr($alt, 0, 150));
 
 			if ($slot['source'] === 'adsense')
 			{

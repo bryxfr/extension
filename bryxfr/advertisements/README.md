@@ -63,8 +63,8 @@ Avant tout accord, seul le message de consentement de Google (gestionnaire TCF d
 
 Avec **Compter les affichages et les clics des images** (non par défaut), chaque publicité image compte :
 
-- un affichage quand la moitié de l’image a été à l’écran (envoi sans cookie) ;
-- un clic quand son lien est suivi : le lien passe par le forum (`/advertisements/click/{emplacement}`), qui renvoie vers l’adresse réglée.
+- un affichage quand l’image est chargée et que la moitié en a été à l’écran (envoi sans cookie, qui n’ajoute pas d’invité à « Qui est en ligne ») ;
+- un clic quand son lien est suivi : le lien passe par le forum (`/advertisements/click/{emplacement}`), qui renvoie vers l’adresse réglée. Une page qui chargerait cette adresse sans l’ouvrir, comme l’image d’un message, ne compte pas de clic.
 
 Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, et les robots ne sont pas comptés. Le tableau de l’ACP donne affichages, clics et taux de clics, avec un bouton pour remettre les compteurs à zéro.
 

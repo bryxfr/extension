@@ -47,7 +47,8 @@
 				return;
 			}
 
-			fetch(url, { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).then(answered, function() {
+			// With the session of the visitor, like the image itself: phpBB opens a new one for a request without cookies.
+			fetch(url, { mode: 'no-cors', credentials: 'same-origin', cache: 'no-store' }).then(answered, function() {
 				if (!leaving && navigator.onLine !== false) {
 					refused();
 				}
@@ -134,7 +135,7 @@
 				observer.unobserve(entry.target);
 
 				try {
-					fetch(entry.target.getAttribute('data-view'), {
+					fetch(entry.target.closest('.bryxfr-ads').getAttribute('data-view'), {
 						method: 'POST',
 						credentials: 'omit',
 						cache: 'no-store',
@@ -147,7 +148,17 @@
 		}, { threshold: 0.5 });
 
 		Array.prototype.forEach.call(blocks, function(block) {
-			observer.observe(block);
+			var image = block.querySelector('.bryxfr-ads-image');
+
+			// Until its image is there, a place only shows its label
+			if (image.complete && image.naturalWidth) {
+				observer.observe(image);
+				return;
+			}
+
+			image.addEventListener('load', function() {
+				observer.observe(image);
+			}, { once: true });
 		});
 	}
 
