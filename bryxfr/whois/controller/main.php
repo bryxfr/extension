@@ -92,12 +92,25 @@ class main
 			'BRYXFR_WHOIS_QUERY'	=> $input,
 		));
 
-		if ($input !== '')
+		if ($input !== '' && $this->is_opened())
 		{
 			$this->show_result($input);
 		}
 
 		return $this->helper->render('@bryxfr_whois/whois_body.html', $this->language->lang('BRYXFR_WHOIS'));
+	}
+
+	/**
+	 * Whether the user opened the page, from the board or by typing its address. The address of a lookup can also be the
+	 * image of a message or a page opened by another site, which would use up the lookups of the reader: the form is then
+	 * only filled in. Old browsers do not say it.
+	 *
+	 * @return bool
+	 */
+	protected function is_opened()
+	{
+		return in_array($this->request->header('Sec-Fetch-Dest'), array('', 'document'), true)
+			&& in_array($this->request->header('Sec-Fetch-Site'), array('', 'none', 'same-origin'), true);
 	}
 
 	/**
@@ -135,7 +148,7 @@ class main
 			return;
 		}
 
-		$summary = $this->summary->read($result['record']);
+		$summary = $this->summary->read($result['record'], $this->language);
 
 		$this->template->assign_vars(array(
 			'S_BRYXFR_WHOIS_RESULT'		=> true,
@@ -143,7 +156,7 @@ class main
 			'BRYXFR_WHOIS_NAMESERVERS'	=> $this->escape(implode(', ', $summary['nameservers'])),
 			'BRYXFR_WHOIS_SOURCE'		=> $this->escape($result['source']),
 			'BRYXFR_WHOIS_CHECKED'		=> $this->user->format_date($result['time']),
-			'BRYXFR_WHOIS_TEXT'			=> $this->escape($this->summary->text_summary($query['value'], $summary, $result['source'])),
+			'BRYXFR_WHOIS_TEXT'			=> $this->escape($this->summary->text_summary($query['value'], $summary, $result['source'], $this->language)),
 		));
 
 		foreach ($summary['fields'] as $key => $value)

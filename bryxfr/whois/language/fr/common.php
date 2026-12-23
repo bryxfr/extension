@@ -51,5 +51,8 @@ $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS_COPY'				=> 'Copier',
 	'BRYXFR_WHOIS_COPIED'			=> 'Résumé copié.',
 	'BRYXFR_WHOIS_TEXT'				=> 'Résumé à copier',
+	'BRYXFR_WHOIS_TEXT_NAME'		=> 'Nom',
+	'BRYXFR_WHOIS_TEXT_QUERY'		=> 'Recherche',
+	'BRYXFR_WHOIS_TEXT_SOURCE'		=> 'Source',
 	'BRYXFR_WHOIS_SOURCE'			=> 'Source : %1$s, consultée le %2$s.',
 ));

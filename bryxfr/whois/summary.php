@@ -18,29 +18,18 @@ class summary
 	/** Most contacts kept. */
 	public const MAX_CONTACTS = 20;
 
-	/** Labels of the fields in the text summary. */
-	public const TEXT_LABELS = array(
-		'HANDLE'	=> 'Handle',
-		'RANGE'		=> 'Range',
-		'CIDR'		=> 'Networks',
-		'TYPE'		=> 'Type',
-		'COUNTRY'	=> 'Country',
-		'PARENT'	=> 'Parent',
-		'DNSSEC'	=> 'DNSSEC',
-		'STATUS'	=> 'Status',
-	);
-
 	/** Events shown, in this order. */
 	public const EVENTS = array('registration', 'expiration', 'last changed', 'transfer');
 
 	/**
 	 * Summary of a record.
 	 *
-	 * @param array $record RDAP object
+	 * @param array							$record		RDAP object
+	 * @param \phpbb\language\language	$language
 	 * @return array name, fields (key => value), events (action => date), nameservers, contacts (roles, name,
 	 *               organisation, email, phone)
 	 */
-	public function read(array $record)
+	public function read(array $record, \phpbb\language\language $language)
 	{
 		$fields = array();
 
@@ -61,7 +50,7 @@ class summary
 			$name = $this->text($record['unicodeName'] ?? $record['ldhName'] ?? $record['handle'] ?? '');
 			$fields = array(
 				'HANDLE'	=> $this->text($record['handle'] ?? ''),
-				'DNSSEC'	=> isset($record['secureDNS']['delegationSigned']) ? ($record['secureDNS']['delegationSigned'] ? 'yes' : 'no') : '',
+				'DNSSEC'	=> isset($record['secureDNS']['delegationSigned']) ? $language->lang($record['secureDNS']['delegationSigned'] ? 'YES' : 'NO') : '',
 			);
 		}
 
@@ -79,38 +68,47 @@ class summary
 	/**
 	 * Plain text summary, to be copied.
 	 *
-	 * @param string	$query		Query as looked up
-	 * @param array		$summary	Result of read()
-	 * @param string	$source		RDAP address of the record
+	 * @param string						$query		Query as looked up
+	 * @param array							$summary	Result of read()
+	 * @param string						$source		RDAP address of the record
+	 * @param \phpbb\language\language	$language
 	 * @return string
 	 */
-	public function text_summary($query, array $summary, $source)
+	public function text_summary($query, array $summary, $source, \phpbb\language\language $language)
 	{
-		$lines = array('Query: ' . $query, 'Name: ' . $summary['name']);
+		$lines = array(
+			array($language->lang('BRYXFR_WHOIS_TEXT_QUERY'), $query),
+			array($language->lang('BRYXFR_WHOIS_TEXT_NAME'), $summary['name']),
+		);
 
 		foreach ($summary['fields'] as $key => $value)
 		{
-			$lines[] = self::TEXT_LABELS[$key] . ': ' . $value;
+			$lines[] = array($language->lang('BRYXFR_WHOIS_FIELD_' . $key), $value);
 		}
 
 		foreach ($summary['events'] as $action => $date)
 		{
-			$lines[] = ucfirst($action) . ': ' . $date;
+			$lines[] = array($language->lang('BRYXFR_WHOIS_EVENT_' . strtoupper(str_replace(' ', '_', $action))), $date);
 		}
 
 		if ($summary['nameservers'])
 		{
-			$lines[] = 'Name servers: ' . implode(', ', $summary['nameservers']);
+			$lines[] = array($language->lang('BRYXFR_WHOIS_NAMESERVERS'), implode(', ', $summary['nameservers']));
 		}
 
 		foreach ($summary['contacts'] as $contact)
 		{
-			$lines[] = ucfirst(implode(', ', $contact['roles'])) . ': ' . implode(' / ', array_filter(array($contact['name'], $contact['organisation'], $contact['email'], $contact['phone']), 'strlen'));
+			$lines[] = array(
+				$contact['roles'] ? ucfirst(implode(', ', $contact['roles'])) : $language->lang('BRYXFR_WHOIS_CONTACT'),
+				implode(' / ', array_filter(array($contact['name'], $contact['organisation'], $contact['email'], $contact['phone']), 'strlen')),
+			);
 		}
 
-		$lines[] = 'Source: ' . $source;
+		$lines[] = array($language->lang('BRYXFR_WHOIS_TEXT_SOURCE'), $source);
 
-		return implode("\n", $lines);
+		return implode("\n", array_map(function (array $line) use ($language) {
+			return $line[0] . $language->lang('COLON') . ' ' . $line[1];
+		}, $lines));
 	}
 
 	/**

@@ -71,7 +71,8 @@ class client
 			throw new \RuntimeException($error !== '' ? $error : 'Request failed.');
 		}
 
-		if ($status === 404)
+		// Unknown name, or host name that the registry does not take (400 from .org, .info or .dev)
+		if ($status === 404 || $status === 400)
 		{
 			return null;
 		}

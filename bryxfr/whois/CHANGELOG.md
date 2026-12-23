@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.0.9
+
+Corrections (issue #99).
+
+- Une adresse web ou une adresse IP avec un port est acceptée.
+- Le domaine d’un nom d’hôte à plus de quatre parties est trouvé, et un nom refusé par le registre est cherché avec son domaine.
+- Le résumé à copier et la valeur de DNSSEC suivent la langue de l’utilisateur.
+- Une recherche ne part que d’une page ouverte depuis le forum ou en tapant son adresse.
+- Les adresses partagées, d’exemple, de test et multicast ne sont plus envoyées aux registres, comme les adresses privées.
+- La limite de recherches par heure tient aussi quand plusieurs demandes arrivent au même moment.
+- Le journal d’administration affiche le nom de la page à l’activation de l’extension, au lieu de sa clé.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.8
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

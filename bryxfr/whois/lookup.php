@@ -10,6 +10,8 @@
 
 namespace bryxfr\whois;
 
+use Symfony\Component\HttpFoundation\IpUtils;
+
 /**
  * RDAP lookup of a domain name or a public IP address: input check, RDAP server from the IANA bootstrap files,
  * cached results and lookup limits.
@@ -34,6 +36,12 @@ class lookup
 
 	/** Lifetime of a result in the cache, in seconds (six hours). */
 	public const RESULT_TTL = 21600;
+
+	/** Ranges without owner that the filters of PHP let through: shared by providers, examples, tests, multicast. */
+	public const SPECIAL_RANGES = array(
+		'ipv4'	=> array('100.64.0.0/10', '192.0.0.0/24', '192.0.2.0/24', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4'),
+		'ipv6'	=> array('64:ff9b::/96', '100::/64', 'ff00::/8'),
+	);
 
 	/** Parent domains tried when a registry does not know a host name (www.example.com, then example.com). */
 	public const MAX_PARENTS = 2;
@@ -81,7 +89,10 @@ class lookup
 	public function parse($input)
 	{
 		$input = strtolower(trim($input));
-		$input = rtrim(preg_replace('#^[a-z][a-z0-9+.-]*://|[/?\#].*$#', '', $input), '.');
+		$input = preg_replace('#^[a-z][a-z0-9+.-]*://|[/?\#].*$#', '', $input);
+
+		// Port of a web address; an IPv6 address without brackets has several colons
+		$input = rtrim(preg_replace('#^(\[[^\]]*\]|[^:]*):\d*$#', '$1', $input), '.');
 
 		if ($input === '')
 		{
@@ -91,14 +102,18 @@ class lookup
 		$ip = trim($input, '[]');
 		if (filter_var($ip, FILTER_VALIDATE_IP))
 		{
-			if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE))
+			// An IPv4 address can be written as an IPv6 one
+			$ip = preg_replace('/^::ffff:(?=[\d.]+$)/', '', inet_ntop(inet_pton($ip)));
+			$type = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) ? 'ipv4' : 'ipv6';
+
+			if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) || IpUtils::checkIp($ip, self::SPECIAL_RANGES[$type]))
 			{
 				return array('error' => 'BRYXFR_WHOIS_PRIVATE');
 			}
 
 			return array(
-				'type'	=> filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) ? 'ipv4' : 'ipv6',
-				'value'	=> inet_ntop(inet_pton($ip)),
+				'type'	=> $type,
+				'value'	=> $ip,
 			);
 		}
 
@@ -140,20 +155,35 @@ class lookup
 			'BRYXFR_WHOIS_BOARD_LIMIT'	=> array('rate_board_' . $hour, (int) $this->config[self::CONFIG_PREFIX . 'board_limit']),
 		);
 
+		// Lookups asked at the same moment are counted one after the other
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE_PREFIX . 'rate_count');
+
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		$reached = null;
+
 		foreach ($counters as $error => list($key, $limit))
 		{
-			if ((int) $this->cache->get(self::CACHE_PREFIX . $key) >= $limit)
+			if ($reached === null && (int) $this->cache->get(self::CACHE_PREFIX . $key) >= $limit)
 			{
-				return $error;
+				$reached = $error;
 			}
 		}
 
-		foreach ($counters as list($key))
+		if ($reached === null)
 		{
-			$this->cache->put(self::CACHE_PREFIX . $key, (int) $this->cache->get(self::CACHE_PREFIX . $key) + 1, 3600);
+			foreach ($counters as list($key))
+			{
+				$this->cache->put(self::CACHE_PREFIX . $key, (int) $this->cache->get(self::CACHE_PREFIX . $key) + 1, 3600);
+			}
 		}
 
-		return null;
+		$lock->release();
+
+		return $reached;
 	}
 
 	/**
@@ -196,7 +226,9 @@ class lookup
 		if ($query['type'] === 'domain')
 		{
 			$labels = explode('.', $query['value']);
-			for ($i = 1; $i <= self::MAX_PARENTS && count($labels) - $i >= 2; $i++)
+
+			// The shortest parents: the registered domain is one of them, however long the host name is
+			for ($i = max(1, count($labels) - 1 - self::MAX_PARENTS); count($labels) - $i >= 2; $i++)
 			{
 				$names[] = implode('.', array_slice($labels, $i));
 			}

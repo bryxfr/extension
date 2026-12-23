@@ -15,11 +15,11 @@ Recherche Whois moderne (RDAP) d’un nom de domaine ou d’une adresse IP, pour
 
 ## Fonctionnement
 
-- Page `/whois` (`app.php/whois` sans réécriture des adresses) : saisir un nom de domaine (`exemple.fr`, `www.exemple.fr`, une adresse web complète, un nom accentué) ou une adresse IPv4 / IPv6.
-- Le serveur RDAP du registre est trouvé dans les fichiers d’amorçage de l’IANA (gardés en cache un jour). Pour un nom d’hôte inconnu du registre (`www.exemple.fr`), le domaine parent est essayé.
+- Page `/whois` (`app.php/whois` sans réécriture des adresses) : saisir un nom de domaine (`exemple.fr`, `www.exemple.fr`, une adresse web complète avec ou sans port, un nom accentué) ou une adresse IPv4 / IPv6.
+- Le serveur RDAP du registre est trouvé dans les fichiers d’amorçage de l’IANA (gardés en cache un jour). Pour un nom d’hôte que le registre ne connaît pas ou n’accepte pas (`www.exemple.fr`), les deux domaines parents sont essayés.
 - Domaine : identifiant, état, DNSSEC, dates d’enregistrement, d’expiration et de modification, serveurs de noms, contacts publiés (bureau d’enregistrement, signalement d’abus…).
 - Adresse IP : nom et identifiant du réseau, plage, réseaux CIDR, type, pays, réseau parent, dates, contacts (propriétaire, signalement d’abus…).
-- Un résumé en texte brut, prêt à copier, accompagne chaque fiche, avec l’adresse RDAP d’origine.
+- Un résumé en texte brut, prêt à copier et dans la langue de l’utilisateur, accompagne chaque fiche, avec l’adresse RDAP d’origine.
 - Lien **Whois** dans les liens rapides de la barre de navigation, pour les utilisateurs qui ont accès à la page.
 - Les liens Whois de phpBB ouvrent cette page au lieu de la recherche Whois d’origine (port 43, souvent fermé chez les hébergeurs) : « Qui est en ligne », détail d’un message du MCP (adresse du message et autres adresses de l’auteur), fiche d’un membre dans l’ACP.
 - Dans les journaux de l’ACP et du MCP, l’adresse IP de chaque entrée devient un lien vers cette page.
@@ -28,7 +28,8 @@ Recherche Whois moderne (RDAP) d’un nom de domaine ou d’une adresse IP, pour
 ## Sécurité
 
 - Seul HTTPS est utilisé, y compris pour les redirections (trois au plus) ; délai de dix secondes ; réponse limitée à 1 Mio.
-- Les adresses privées, locales et réservées ne sont jamais envoyées aux registres.
+- Les adresses privées, locales et réservées (partagées par les opérateurs, d’exemple, de test, multicast) ne sont jamais envoyées aux registres, même écrites comme une adresse IPv6 (`::ffff:192.168.1.1`).
+- La recherche ne part que d’une page ouverte depuis le forum ou en tapant son adresse. Un lien posé sur un autre site ne fait que remplir le formulaire, et une image dans un message ne fait rien : ils ne peuvent pas épuiser les recherches d’un modérateur.
 - Les textes reçus des registres sont nettoyés et échappés avant affichage.
 - Limites par heure : 30 recherches par utilisateur et 300 pour tout le forum par défaut. Les résultats déjà en cache (six heures) ne sont pas comptés.
 
