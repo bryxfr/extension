@@ -49,9 +49,16 @@ class save
 		$mode = preference::mode($this->request->variable('mode', '', false, \phpbb\request\request_interface::POST));
 		$hash = $this->request->variable('hash', '', false, \phpbb\request\request_interface::POST);
 
-		if (!$mode || !$this->preference->is_member() || !check_link_hash($hash, self::LINK_HASH))
+		if (!$mode || !$this->preference->is_member())
 		{
 			return new JsonResponse(array('saved' => false), 403);
+		}
+
+		if (!check_link_hash($hash, self::LINK_HASH))
+		{
+			// phpBB changes the hashes of a member along with the session: a page left open gets the new one, which the
+			// pages of other sites cannot read
+			return new JsonResponse(array('saved' => false, 'hash' => generate_link_hash(self::LINK_HASH)), 403);
 		}
 
 		$this->preference->save($mode);

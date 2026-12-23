@@ -96,9 +96,10 @@
 	 * Keep a choice in the account of the member. The request goes on if the page is left.
 	 *
 	 * @param {string} mode
+	 * @param {boolean} [again] Whether the choice is sent for the second time
 	 * @return {void}
 	 */
-	function save(mode) {
+	function save(mode, again) {
 		if (!settings.save || !window.fetch) {
 			return;
 		}
@@ -113,6 +114,14 @@
 			credentials: 'same-origin',
 			keepalive: true,
 			headers: { 'X-Requested-With': 'XMLHttpRequest' }
+		}).then(function (response) {
+			return response.json();
+		}).then(function (answer) {
+			// The session of the member changed since the page was loaded
+			if (answer.hash && !again) {
+				settings.hash = answer.hash;
+				save(mode, true);
+			}
 		}).catch(function () {
 			// The device keeps the choice
 		});

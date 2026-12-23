@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 1.0.17
+
+Corrections (issue #99).
+
+- Le choix fait avec le bouton est enregistré, même dans un onglet resté ouvert plusieurs heures.
+- Le journal d’administration affiche le nom de la page à l’activation de l’extension, au lieu de sa clé.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.16
 
 - Feuille sombre de l’administration recalculée pour l’assistant de Theme Editor 1.0.28 (issue #97).

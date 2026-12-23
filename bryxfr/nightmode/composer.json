@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Night mode for prosilver, the ACP and the themes of Theme Editor: day or night switch at the top of the pages, choice of the members in the UCP, or the setting of the device.",
     "homepage": "https://github.com/bryxfr",
-    "version": "1.0.16",
-    "time": "2026-12-22",
+    "version": "1.0.17",
+    "time": "2026-12-23",
     "license": "GPL-2.0-only",
     "authors": [
         {
