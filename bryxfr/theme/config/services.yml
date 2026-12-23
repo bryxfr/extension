@@ -118,10 +118,6 @@ services:
         calls:
             - [set_drafts, ['@bryxfr.theme.drafts']]
 
-    bryxfr.theme.admin.images:
-        class: bryxfr\theme\admin\images
-        parent: bryxfr.theme.admin.base
-
     bryxfr.theme.admin.stylesheets:
         class: bryxfr\theme\admin\code_files
         parent: bryxfr.theme.admin.base

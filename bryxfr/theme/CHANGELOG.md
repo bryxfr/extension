@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.0.24
+
+Deuxième étape de la nouvelle interface (issue #97) : les paramètres s’ouvrent d’un clic sur le forum, et les images ont leur place dans l’atelier.
+
+- **Cliquer sur le forum pour le modifier** : dans l’aperçu, un clic sur le logo, un titre, une ligne, une icône, un message ou un bouton ouvre ses paramètres. La partie sous le curseur est entourée et porte son nom ; « Au même endroit » propose celles qui l’entourent.
+- **« Modifier » ou « Parcourir »** : deux boutons au-dessus de l’aperçu, pour choisir entre modifier et suivre les liens. Les formulaires qui écrivent sur le forum ne partent plus depuis l’aperçu.
+- **Le logo et les icônes sont dans l’atelier**, chacun dans sa rubrique, avec les mêmes possibilités qu’avant : importer, retoucher, recolorer toutes les icônes d’un groupe, revenir à l’original. Chaque image se voit aussitôt sur le forum, s’enregistre toute seule dans le brouillon, et suit « Annuler », « Rétablir » et la liste des modifications.
+- Une image trop lourde ou trop grande est réduite toute seule, et un fichier SVG est accepté : le navigateur le convertit en PNG.
+- L’éditeur d’image garde l’image visible pendant les retouches ; il s’utilise aussi au téléphone.
+- Une image qui n’est plus utilisée reste un jour sur le serveur, pour que « Annuler » puisse la rendre, puis elle est supprimée.
+- Retiré : l’onglet « Images », que l’atelier remplace. Son ancienne adresse ouvre l’atelier. Les images des thèmes existants, brouillons compris, ne changent pas.
+- À faire après la mise à jour : vider le cache de phpBB. D’ici là, l’onglet « Atelier » ne fonctionne pas ; le reste fonctionne. Il n’est pas nécessaire de publier de nouveau les thèmes.
+
 ## 1.0.23
 
 Première étape de la nouvelle interface, choisie par Bryx (issue #97) : l’**atelier** prend la place de l’onglet « Couleurs ».

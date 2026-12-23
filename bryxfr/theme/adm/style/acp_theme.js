@@ -13,7 +13,6 @@
 		frame: null,
 		styles: {},
 		hidden: [],
-		images: {},
 
 		start: function () {
 			var frame = document.getElementById('bryxfr-theme-live-frame');
@@ -59,12 +58,6 @@
 			live.apply();
 		},
 
-		/** Replaces the address of the img tags of an image of the theme. */
-		image: function (name, url) {
-			live.images[name] = url;
-			live.apply();
-		},
-
 		apply: function () {
 			var doc = live.document();
 			if (!doc) {
@@ -89,16 +82,6 @@
 					doc.head.appendChild(style);
 				}
 				style.textContent = live.styles[key];
-			});
-
-			Object.keys(live.images).forEach(function (name) {
-				Array.prototype.forEach.call(doc.querySelectorAll('img'), function (img) {
-					var source = img.getAttribute('data-bryxfr-theme-source') || img.getAttribute('src') || '';
-					if (source.split('?')[0].slice(-(name.length + 1)) === '/' + name) {
-						img.setAttribute('data-bryxfr-theme-source', source);
-						img.src = live.images[name];
-					}
-				});
 			});
 		}
 	};

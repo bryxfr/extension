@@ -10,14 +10,16 @@
 
 namespace bryxfr\theme\admin;
 
+use bryxfr\theme\builder;
 use bryxfr\theme\catalogue;
 use bryxfr\theme\code;
 use bryxfr\theme\drafts;
-use bryxfr\theme\store;
+use bryxfr\theme\files;
+use bryxfr\theme\prosilver;
 
 /**
- * Workshop: the board on one side, the settings on the other. The settings are saved in the draft as they
- * change, and everything that waits in the theme is published at once.
+ * Workshop: the board on one side, the settings and the images on the other. They are saved in the draft as
+ * they change, and everything that waits in the theme is published at once.
  */
 class workshop extends base
 {
@@ -28,6 +30,13 @@ class workshop extends base
 		'lists'		=> 'index',
 		'posts'		=> 'topic',
 		'forms'		=> 'topic',
+	);
+
+	/** @var array Images that are not icons of the forums or topics, by section; those left go with the forms */
+	const IMAGES = array(
+		'page'		=> array(builder::BACKGROUND, builder::ICON),
+		'header'	=> array(builder::LOGO),
+		'posts'		=> array('images/no_avatar.gif', 'images/icons_contact.png'),
 	);
 
 	/** @var drafts */
@@ -93,8 +102,13 @@ class workshop extends base
 
 		try
 		{
-			$this->operate($operation);
-			$response->send(array('work' => $this->work()));
+			// Not a form key, which expires: the page may stay open for hours
+			if (!check_link_hash($this->request->variable('hash', ''), self::FORM_KEY))
+			{
+				throw new \InvalidArgumentException('FORM_INVALID');
+			}
+
+			$response->send($operation === 'upload' ? array('pictures' => $this->received()) : $this->operate($operation));
 		}
 		catch (\phpbb\exception\runtime_exception $e)
 		{
@@ -112,26 +126,21 @@ class workshop extends base
 	}
 
 	/**
-	 * Saves the settings in the draft, publishes or gives up what waits.
+	 * Saves the settings and the images in the draft, publishes or gives up what waits.
 	 *
 	 * @param string $operation
-	 * @return void
+	 * @return array New state of the theme
 	 * @throws \InvalidArgumentException|\RuntimeException
 	 */
 	protected function operate($operation)
 	{
-		// Not a form key, which expires: the page may stay open for hours
-		if (!check_link_hash($this->request->variable('hash', ''), self::FORM_KEY))
-		{
-			throw new \InvalidArgumentException('FORM_INVALID');
-		}
-
 		$stamp = $this->request->variable('stamp', '');
+		$used = $this->store->used_image_files();
 
 		switch ($operation)
 		{
 			case 'save':
-				$this->drafts->save_settings($this->theme['id'], $this->request->variable('settings', array('' => ''), true), $this->request->variable('version', ''));
+				$this->drafts->save_look($this->theme['id'], $this->request->variable('settings', array('' => ''), true), $this->chosen_images(), $this->request->variable('version', ''));
 			break;
 
 			case 'publish':
@@ -150,44 +159,145 @@ class workshop extends base
 			default:
 				throw new \InvalidArgumentException('NO_ACTION');
 		}
+
+		$this->files->release_images(array_diff($used, $this->store->used_image_files()));
+
+		return array('work' => $this->work());
 	}
 
 	/**
-	 * State of the theme for the script of the page.
+	 * Saves the images just uploaded, or made by the image editor. They are in no theme yet: the script of the
+	 * page puts them in the draft, like any other change.
+	 *
+	 * @return array Name of the image in the theme => picture
+	 * @throws \InvalidArgumentException
+	 */
+	protected function received()
+	{
+		$images = $this->builder->images();
+		$upload = $this->request->file('image_file');
+		$name = $this->request->variable('image', '');
+		$pictures = array();
+
+		if (!empty($upload['name']) && isset($images[$name]))
+		{
+			$pictures[$name] = $this->picture($this->files->store_upload($upload, builder::image_max_side($name)));
+		}
+
+		foreach (array_intersect_key($this->request->variable('image_data', array('' => '')), $images) as $name => $data)
+		{
+			$pictures[$name] = $this->picture($this->files->store_data($data, builder::image_max_side($name)));
+		}
+
+		if (!$pictures)
+		{
+			throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_MISSING');
+		}
+
+		return $pictures;
+	}
+
+	/**
+	 * Images chosen in the page: those the theme has, or files saved before.
+	 *
+	 * @return array Name => image
+	 * @throws \InvalidArgumentException
+	 */
+	protected function chosen_images()
+	{
+		$images = $this->store->get($this->theme['id'], drafts::IMAGES);
+		$names = $this->builder->images() + (array) $images['active'] + (array) $images['draft'];
+		$known = $chosen = array();
+
+		foreach (array('active', 'draft') as $state)
+		{
+			foreach (drafts::images($images, $state) as $image)
+			{
+				$known[drafts::reference($image)] = $image;
+			}
+		}
+
+		foreach ($this->request->variable('images', array('' => ''), true) as $name => $reference)
+		{
+			$reference = html_entity_decode($reference, ENT_QUOTES, 'UTF-8');
+			$image = isset($known[$reference]) ? $known[$reference] : $this->files->image($reference);
+
+			if (!isset($names[$name]) || $image === null)
+			{
+				throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_GONE');
+			}
+
+			if (isset($image['width'], $image['height']) && max($image['width'], $image['height']) > builder::image_max_side($name))
+			{
+				throw new \InvalidArgumentException('ACP_BRYXFR_THEME_IMAGE_SIDE');
+			}
+
+			$chosen[$name] = $image;
+		}
+
+		return $chosen;
+	}
+
+	/**
+	 * Image as the script of the page needs it to show it.
+	 *
+	 * @param array $image
+	 * @return array
+	 */
+	protected function picture(array $image)
+	{
+		return array(
+			'reference'	=> drafts::reference($image),
+			'url'		=> $this->builder->image_url($image),
+			'width'		=> isset($image['width']) ? $image['width'] : 0,
+			'height'	=> isset($image['height']) ? $image['height'] : 0,
+		);
+	}
+
+	/**
+	 * State of the theme for the script of the page. The images are among the settings, by the name of their file.
 	 *
 	 * @return array
 	 */
 	protected function work()
 	{
 		$resources = $this->drafts->resources($this->theme['id']);
-		$settings = $resources[drafts::SETTINGS];
+		$look = $pictures = array();
+
+		foreach (array('active', 'draft') as $state)
+		{
+			$images = drafts::images($resources[drafts::IMAGES], $state);
+			$look[$state] = (object) (drafts::settings($resources[drafts::SETTINGS], $state) + array_map('bryxfr\theme\drafts::reference', $images));
+
+			foreach ($images as $image)
+			{
+				$pictures[drafts::reference($image)] = $this->picture($image);
+			}
+		}
 
 		return array(
-			'version'	=> drafts::version($settings),
+			'version'	=> drafts::look_version($resources),
 			'stamp'		=> drafts::stamp($resources),
-			'settings'	=> (object) drafts::settings($settings, 'draft'),
-			'published'	=> (object) drafts::settings($settings, 'active'),
+			'settings'	=> $look['draft'],
+			'published'	=> $look['active'],
+			'pictures'	=> (object) $pictures,
 			'waiting'	=> array_map(array($this, 'describe'), $this->drafts->waiting($resources)),
 		);
 	}
 
 	/**
-	 * Image or file that waits to be published, as the list of the changes shows it.
+	 * Style sheet, script or template that waits to be published, as the list of the changes shows it.
 	 *
 	 * @param array $element	Resource and name
 	 * @return array
 	 */
 	protected function describe(array $element)
 	{
-		$is_template = strpos($element['resource'], store::TEMPLATE) === 0;
-		$kind = $is_template ? 'templates' : $element['resource'];
-		$name = $element['name'];
-		$label = $name !== '' && $name[0] === '@' ? $this->language->lang('ACP_BRYXFR_THEME_IMAGE_' . strtoupper(substr($name, 1))) : $name;
+		$kind = isset(code::KINDS[$element['resource']]) ? $element['resource'] : 'templates';
 
 		return $element + array(
-			'label'		=> html_entity_decode($label, ENT_QUOTES, 'UTF-8'),
 			'kind'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($kind)),
-			'locked'	=> !$this->is_founder() && drafts::is_code($element['resource']),
+			'locked'	=> !$this->is_founder(),
 		);
 	}
 
@@ -254,7 +364,88 @@ class workshop extends base
 				return (object) $preset;
 			}, catalogue::presets()),
 			'contrast_min'	=> catalogue::CONTRAST_MIN,
+			'images'		=> $this->images(),
+			'logo'			=> array(
+				'image'			=> builder::LOGO,
+				'rule'			=> builder::LOGO_RULE,
+				'max_height'	=> builder::LOGO_MAX_HEIGHT,
+			),
+			'parts'			=> $this->parts(),
+			'image_bytes'	=> files::IMAGE_MAX_BYTES,
 		);
+	}
+
+	/**
+	 * Images that a theme can replace, by the section of the settings where they are.
+	 *
+	 * @return array Name => data for the script of the page
+	 */
+	protected function images()
+	{
+		$rules = $this->builder->image_rules();
+		$images = array();
+
+		foreach ($this->builder->images() as $name => $path)
+		{
+			$size = $path !== '' ? prosilver::image_size($path) : null;
+			$images[$name] = array(
+				'label'		=> $this->image_name($name),
+				'original'	=> $path !== '' ? $this->root_path . prosilver::THEME . $name : '',
+				'width'		=> $size ? $size[0] : 0,
+				'height'	=> $size ? $size[1] : 0,
+				'max_side'	=> builder::image_max_side($name),
+				'group'		=> self::image_group($name),
+				'rules'		=> isset($rules[$name]) ? $rules[$name] : '',
+			);
+		}
+
+		return $images;
+	}
+
+	/**
+	 * Group of an image: a section of the settings, or the icons of the forums or topics.
+	 *
+	 * @param string $name
+	 * @return string
+	 */
+	protected static function image_group($name)
+	{
+		foreach (self::IMAGES as $zone => $names)
+		{
+			if (in_array($name, $names, true))
+			{
+				return $zone;
+			}
+		}
+
+		$group = prosilver::image_group($name);
+
+		return $group === 'general' ? 'forms' : $group;
+	}
+
+	/**
+	 * Parts of the board that open their settings, those of the icons included.
+	 *
+	 * @return array List of selector, settings and whether only the icon of the element counts
+	 */
+	protected function parts()
+	{
+		$parts = array();
+
+		foreach ($this->prosilver->all_image_rules() as $rule)
+		{
+			if (prosilver::image_group($rule['image']) !== 'general')
+			{
+				$parts[] = array('selector' => $rule['selector'], 'keys' => array($rule['image']), 'icon' => true);
+			}
+		}
+
+		foreach (catalogue::parts() as $selector => $keys)
+		{
+			$parts[] = array('selector' => $selector, 'keys' => $keys, 'icon' => false);
+		}
+
+		return $parts;
 	}
 
 	/**
@@ -279,7 +470,7 @@ class workshop extends base
 	}
 
 	/**
-	 * Sections of the settings, with their colours, sizes and shapes.
+	 * Sections of the settings, with their colours, sizes, shapes and images.
 	 *
 	 * @return void
 	 */
@@ -319,6 +510,15 @@ class workshop extends base
 					));
 				}
 			}
+
+			foreach ($zone === 'lists' ? array('forums', 'topics') : array($zone) as $group)
+			{
+				$this->template->assign_block_vars('bryxfr_zones.groups', array(
+					'KEY'		=> $group,
+					'LABEL'		=> $group !== 'header' ? $this->language->lang('ACP_BRYXFR_THEME_IMAGES_' . strtoupper($group)) : '',
+					'S_ICONS'	=> $zone === 'lists',
+				));
+			}
 		}
 
 		foreach (catalogue::sources() as $key => $colour)
@@ -340,13 +540,13 @@ class workshop extends base
 	}
 
 	/**
-	 * Pages of the theme that are not in the workshop: images and code.
+	 * Pages of the theme that are not in the workshop: the code.
 	 *
 	 * @return void
 	 */
 	protected function assign_links()
 	{
-		foreach (array_merge(array('images'), array_keys(code::KINDS), array('templates')) as $page)
+		foreach (array_merge(array_keys(code::KINDS), array('templates')) as $page)
 		{
 			$this->template->assign_block_vars('bryxfr_links', array(
 				'LABEL'		=> $this->language->lang('ACP_BRYXFR_THEME_TAB_' . strtoupper($page)),

@@ -36,7 +36,7 @@ class main_module
 	{
 		global $phpbb_container;
 
-		$pages = array('manage' => 'themes', 'colours' => 'workshop');
+		$pages = array('manage' => 'themes', 'colours' => 'workshop', 'images' => 'workshop');
 		$page = isset($pages[$mode]) ? $pages[$mode] : $mode;
 		if ($page === 'themes' && $phpbb_container->get('request')->variable('tab', '') === 'schedule')
 		{

@@ -17,7 +17,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - La liste montre chaque thème, celui qui est actif, les brouillons en attente et la date de la dernière publication.
 - **Fondateurs seulement** : créer un thème (depuis prosilver ou par copie d’un autre thème), importer, renommer, dupliquer, activer, supprimer. Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés ; une suppression demande confirmation.
-- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), **Programmation**, puis les cinq onglets d’un thème, **Atelier**, **Images**, **CSS**, **JavaScript** et **Templates**. L’atelier s’ouvre en pleine fenêtre ; « Mes thèmes » ramène à la liste.
+- Toutes les pages ont la même barre d’onglets : **Thèmes** (la liste), **Programmation**, puis les quatre onglets d’un thème, **Atelier**, **CSS**, **JavaScript** et **Templates**. L’atelier s’ouvre en pleine fenêtre ; « Mes thèmes » ramène à la liste.
 
 ## Programmation
 
@@ -45,10 +45,12 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit aussitôt et s’enregistre tout seul dans le brouillon ; les visiteurs ne voient rien avant la publication.
 
-- **Aperçu** : les vraies pages du forum, où l’on navigue en suivant les liens, en largeur d’ordinateur, de tablette ou de téléphone. Les liens qui agissent (déconnexion, suppression, etc.) ne s’ouvrent pas.
-- **Cinq rubriques** : Général, En-tête, Listes des forums, Messages, Boutons et formulaires. En ouvrir une affiche la page du forum qui convient.
+- **Aperçu** : les vraies pages du forum, en largeur d’ordinateur, de tablette ou de téléphone.
+- **Modifier** : un clic sur une partie du forum (logo, titre, barre de navigation, ligne d’une liste, icône, message, citation, bouton, champ, fond, etc.) ouvre ses paramètres et les signale. La partie sous le curseur est entourée et porte son nom. « Au même endroit » propose les parties qui l’entourent, par exemple le fond derrière un message.
+- **Parcourir** : les liens de l’aperçu se suivent comme sur le forum. Ceux qui agissent (déconnexion, suppression, etc.) ne s’ouvrent pas, et les formulaires qui écrivent sur le forum ne partent pas.
+- **Cinq rubriques** : Général, En-tête, Listes des forums, Messages, Boutons et formulaires, avec leurs couleurs, leurs tailles et leurs images. En ouvrir une affiche la page du forum qui convient.
 - **Annuler et rétablir** : les deux boutons, ou Ctrl+Z et Ctrl+Y.
-- **Publier** : le bouton indique le nombre de modifications en attente et ouvre leur liste, avec l’ancienne et la nouvelle valeur. Chacune peut être annulée, ou tout abandonné. Les brouillons des images, des feuilles de style, des scripts et des templates y sont aussi et partent avec le reste ; ceux du code sont réservés aux fondateurs.
+- **Publier** : le bouton indique le nombre de modifications en attente et ouvre leur liste, avec l’ancienne et la nouvelle valeur. Chacune peut être annulée, ou tout abandonné. Les brouillons des feuilles de style, des scripts et des templates y sont aussi et partent avec le reste ; ils sont réservés aux fondateurs.
 - Une erreur dans un template bloque toute la publication et est signalée : rien n’est publié à moitié.
 - Si un autre administrateur a modifié le thème entre-temps, rien n’est écrasé : l’enregistrement ou la publication est refusé avec un message et un bouton pour rouvrir la page.
 - **Connexion coupée** : les changements restent dans l’atelier et sont envoyés dès que possible. **Session terminée** : ils sont repris à la prochaine ouverture de l’atelier, dans le même onglet du navigateur.
@@ -79,20 +81,22 @@ Le forum d’un côté, ses paramètres de l’autre. Chaque changement se voit 
 
 Le bouton « D’origine » rend la valeur de prosilver.
 
-## Brouillons des images et du code
+### Images
 
-- La liste des images, chaque feuille de style, chaque script et chaque template ont **leur propre brouillon** dans leur onglet : on peut publier une feuille de style seule.
+- **À leur place dans les rubriques** : le logo dans l’en-tête, les icônes des forums et des sujets dans les listes, l’avatar par défaut et les icônes de contact dans les messages, le **fond de la page** et l’**icône de l’onglet** du navigateur dans Général, les autres dans Boutons et formulaires. Ce sont toutes les images que prosilver utilise dans ses feuilles de style et ses templates.
+- **Importer une image** : PNG, JPEG, GIF ou WebP (2 Mio au plus, 4000 pixels par côté, 512 pour l’icône de l’onglet). Une image trop lourde ou trop grande est réduite et un fichier SVG est converti en PNG par le navigateur avant l’envoi.
+- **Retoucher l’image**, importée ou déjà en place : taille et cadrage, zoom, marge, coins arrondis, fond, couleur rendue transparente, teinte, saturation, luminosité, coloration.
+- **Recolorer toutes les icônes** d’un groupe : elles sont refaites depuis leur original avec les mêmes couleurs, en une seule modification.
+- « D’origine » ou « Revenir à l’original » rend l’image de prosilver.
+- Le logo garde au plus 150 pixels de haut. Une image réglée par son adresse `https` avant la version 1.0.6 reste affichée jusqu’à son remplacement.
+
+## Brouillons du code
+
+- Chaque feuille de style, chaque script et chaque template ont **leur propre brouillon** dans leur onglet : on peut publier une feuille de style seule.
 - Pour chacun : **enregistrer le brouillon**, **publier**, **abandonner le brouillon**, **revenir à prosilver** (ou à l’original). Les listes proposent aussi de publier ou d’abandonner tous les brouillons d’un coup, comme l’atelier.
 - Si un autre administrateur a enregistré la même ressource entre-temps, l’enregistrement est refusé avec un message, au lieu d’écraser son travail.
 - **Aperçu en direct** sous chaque formulaire : de vraies pages du forum (index, premier forum, dernier sujet) avec les brouillons du thème et les changements du formulaire appliqués pendant la saisie.
 - Seul l’administrateur qui regarde un aperçu, ici ou dans l’atelier, le voit (paramètre `bryxfr_theme_preview`, permission `a_bryxfr_theme` et session d’administration requises) ; il peut aussi s’ouvrir dans un nouvel onglet, avec un bandeau et un lien de retour à l’éditeur.
-
-## Images
-
-- Toutes les images de prosilver utilisées par ses feuilles de style et ses templates sont listées par groupe (général, icônes de forums, icônes de sujets, etc.), avec l’original et l’image du thème. S’y ajoutent le **fond de la page** et l’**icône de l’onglet**.
-- Chaque image peut être remplacée par un fichier PNG, JPEG, GIF ou WebP (2 Mio au plus, 4000 pixels par côté, 512 pour l’icône) ou par une image faite dans l’**éditeur d’image** du navigateur : taille et cadrage, zoom, marge, coins arrondis, fond, couleur rendue transparente, teinte, saturation, luminosité.
-- **Recolorer un groupe** : toutes les icônes d’un groupe sont refaites depuis leur original avec les mêmes réglages de couleur, puis enregistrées dans le brouillon.
-- Le logo garde au plus 150 pixels de haut. Les images envoyées sont vérifiées puis enregistrées dans `files/bryxfr_theme/` ; celles que plus aucun thème n’utilise sont supprimées. Une image réglée par son adresse `https` avant la version 1.0.6 reste affichée jusqu’à son remplacement.
 
 ## CSS et JavaScript
 
@@ -113,6 +117,8 @@ Le bouton « D’origine » rend la valeur de prosilver.
 - La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période : le thème à afficher est alors calculé à nouveau.
 - `catalogue::recipes()` dit comment chaque couleur se calcule à partir de la couleur principale et de la couleur d’accent ; seules les couleurs choisies sont enregistrées, `catalogue::complete()` ajoute les autres. `adm/style/acp_theme_workshop.js` applique les mêmes recettes dans l’aperçu : une nouvelle façon de calculer se change aux deux endroits. `catalogue::linked()` lit les thèmes faits avant la version 1.0.23, sans en changer une couleur.
 - `catalogue::measures()` décrit les tailles et les formes : rubrique, limites, valeur de prosilver, unité et règle CSS.
+- `catalogue::parts()` relie chaque partie du forum aux paramètres qu’un clic ouvre dans l’atelier, de la plus précise à la plus large ; les icônes des forums et des sujets s’y ajoutent toutes seules, d’après les feuilles de prosilver.
+- Les images envoyées sont vérifiées par le serveur puis enregistrées dans `files/bryxfr_theme/`, avant d’entrer dans le brouillon. Celles que plus aucun thème n’utilise sont gardées un jour, pour que « Annuler » puisse les rendre, puis supprimées à la modification suivante.
 - `drafts.php` réunit les brouillons d’un thème pour l’atelier. Chaque enregistrement porte la version qu’il remplace et chaque publication l’état du thème entier : si l’un des deux a changé, rien n’est écrit. La publication se fait en une seule transaction.
 - `catalogue::colours()` relie chaque couleur à ses sélecteurs principaux, et `catalogue::rules()` au reste de prosilver qui a une couleur à lui. Une couleur s’y écrit `%clé%`. Les textes suivent les paires de `catalogue::contrasts()` et les traits sont d’un gris translucide, valable sur tous les fonds.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs. Ils sont envoyés dès l’événement `core.common`, avant l’ouverture de la session : une page affichée à un visiteur refusé (forum désactivé, bannissement, mot de passe à changer) garde ainsi son thème.

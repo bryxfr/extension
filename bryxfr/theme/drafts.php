@@ -12,7 +12,8 @@ namespace bryxfr\theme;
 
 /**
  * The drafts of a theme seen as one: what waits to be published, publication or withdrawal of everything
- * at once. The settings of the appearance, the images and the code keep their own resource in the store.
+ * at once. The settings of the appearance, the images and the code keep their own resource in the store; the
+ * first two are the look of the theme, saved together by the workshop.
  */
 class drafts
 {
@@ -41,14 +42,14 @@ class drafts
 	}
 
 	/**
-	 * Every resource of a theme, the settings first even when they were never saved.
+	 * Every resource of a theme, the settings and the images first even when they were never saved.
 	 *
 	 * @param int $theme_id
 	 * @return array Key => resource
 	 */
 	public function resources($theme_id)
 	{
-		return array_merge(array(self::SETTINGS => store::blank()), $this->store->get_all($theme_id));
+		return array_merge(array(self::SETTINGS => store::blank(), self::IMAGES => store::blank()), $this->store->get_all($theme_id));
 	}
 
 	/**
@@ -66,6 +67,30 @@ class drafts
 	}
 
 	/**
+	 * Images of a resource.
+	 *
+	 * @param array		$resource
+	 * @param string	$state	draft, which falls back on the published version, or active
+	 * @return array Name => image
+	 */
+	public static function images(array $resource, $state)
+	{
+		return (array) ($resource[$state] !== null ? $resource[$state] : $resource['active']);
+	}
+
+	/**
+	 * Name of an image in the exchanges with the workshop: its file, or the address of those saved before
+	 * version 1.0.6.
+	 *
+	 * @param array $image
+	 * @return string
+	 */
+	public static function reference(array $image)
+	{
+		return isset($image['file']) ? $image['file'] : (isset($image['url']) ? $image['url'] : '');
+	}
+
+	/**
 	 * Mark of the state of a resource. It changes with each version, also when a resource deleted meanwhile
 	 * starts again from the first revision.
 	 *
@@ -75,6 +100,17 @@ class drafts
 	public static function version(array $resource)
 	{
 		return $resource['revision'] . '-' . hash('sha256', json_encode(array($resource['active'], $resource['draft'])));
+	}
+
+	/**
+	 * Mark of the state of the look of a theme: settings and images.
+	 *
+	 * @param array $resources
+	 * @return string
+	 */
+	public static function look_version(array $resources)
+	{
+		return self::version($resources[self::SETTINGS]) . '.' . self::version($resources[self::IMAGES]);
 	}
 
 	/**
@@ -91,7 +127,7 @@ class drafts
 	}
 
 	/**
-	 * Images, style sheets, scripts and templates that wait to be published.
+	 * Style sheets, scripts and templates that wait to be published.
 	 *
 	 * @param array $resources
 	 * @return array List of resource and name
@@ -102,20 +138,12 @@ class drafts
 
 		foreach ($resources as $key => $resource)
 		{
-			if ($key === self::SETTINGS || $resource['draft'] === null)
+			if (!self::is_code($key) || $resource['draft'] === null)
 			{
 				continue;
 			}
 
-			if ($key === self::IMAGES)
-			{
-				$names = self::changed_images($resource);
-			}
-			else
-			{
-				$names = isset(code::KINDS[$key]) ? array_keys($resource['draft']) : array(substr($key, strlen(store::TEMPLATE)));
-			}
-
+			$names = isset(code::KINDS[$key]) ? array_keys($resource['draft']) : array(substr($key, strlen(store::TEMPLATE)));
 			foreach ($names as $name)
 			{
 				$waiting[] = array('resource' => $key, 'name' => (string) $name);
@@ -137,26 +165,41 @@ class drafts
 	}
 
 	/**
-	 * Saves the settings in the draft. Settings equal to the published ones leave no draft.
+	 * Saves the look of a theme in its draft. What is equal to the published version leaves no draft.
 	 *
 	 * @param int		$theme_id
-	 * @param array		$submitted
+	 * @param array		$settings
+	 * @param array		$images		Name => image, already checked
 	 * @param string	$version	Version that was changed
 	 * @return void
-	 * @throws \InvalidArgumentException	When a value is wrong
-	 * @throws \RuntimeException			When the settings changed meanwhile
+	 * @throws \InvalidArgumentException	When a setting is wrong
+	 * @throws \RuntimeException			When the look changed meanwhile
 	 */
-	public function save_settings($theme_id, array $submitted, $version)
+	public function save_look($theme_id, array $settings, array $images, $version)
 	{
-		$resource = $this->store->get($theme_id, self::SETTINGS);
-		self::check($version, self::version($resource));
+		$resources = $this->resources($theme_id);
+		self::check($version, self::look_version($resources));
 
-		$settings = catalogue::clean_settings($submitted, true);
-		$draft = $settings == self::settings($resource, 'active') ? null : $settings;
+		$look = array(
+			self::SETTINGS	=> array(catalogue::clean_settings($settings, true), self::settings($resources[self::SETTINGS], 'active')),
+			self::IMAGES	=> array($images, self::images($resources[self::IMAGES], 'active')),
+		);
+		$changed = array();
 
-		if ($draft !== $resource['draft'])
+		foreach ($look as $key => $states)
 		{
-			$this->store->save($theme_id, self::SETTINGS, array('draft' => $draft) + $resource, $resource['revision']);
+			list($draft, $active) = $states;
+			$draft = $draft == $active ? null : $draft;
+
+			if ($draft !== $resources[$key]['draft'])
+			{
+				$changed[$key] = array('draft' => $draft) + $resources[$key];
+			}
+		}
+
+		if ($changed)
+		{
+			$this->store->save_many($theme_id, $changed);
 		}
 	}
 
@@ -194,7 +237,7 @@ class drafts
 	}
 
 	/**
-	 * Gives up every draft the user may change, or a single element of the images and the code.
+	 * Gives up every draft the user may change, or a single style sheet, script or template.
 	 *
 	 * @param int		$theme_id
 	 * @param string	$stamp		State of the theme that was shown
@@ -220,17 +263,6 @@ class drafts
 			if ($key !== $only)
 			{
 				return null;
-			}
-
-			if ($key === self::IMAGES)
-			{
-				unset($resource['draft'][$name]);
-				if (isset($resource['active'][$name]))
-				{
-					$resource['draft'][$name] = $resource['active'][$name];
-				}
-
-				return array('draft' => self::changed_images($resource) ? $resource['draft'] : null) + $resource;
 			}
 
 			if (isset(code::KINDS[$key]))
@@ -336,22 +368,5 @@ class drafts
 		$resource['draft_options'] = array();
 
 		return $resource;
-	}
-
-	/**
-	 * Images whose draft is not the published one.
-	 *
-	 * @param array $resource
-	 * @return array Names
-	 */
-	protected static function changed_images(array $resource)
-	{
-		$active = (array) $resource['active'];
-		$draft = (array) $resource['draft'];
-
-		return array_values(array_filter(array_keys($active + $draft), function ($name) use ($active, $draft)
-		{
-			return !isset($active[$name], $draft[$name]) || $active[$name] != $draft[$name];
-		}));
 	}
 }

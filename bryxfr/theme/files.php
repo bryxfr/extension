@@ -32,6 +32,9 @@ class files
 	/** @var int Largest file of an exported theme, in bytes */
 	const THEME_MAX_BYTES = 20971520;
 
+	/** @var int How long an image that no theme uses any more is kept, for the workshop to undo, in seconds */
+	const IMAGE_LIFETIME = 86400;
+
 	/** @var int How long an imported theme waits for its confirmation, in seconds */
 	const IMPORT_LIFETIME = 3600;
 
@@ -286,7 +289,37 @@ class files
 	}
 
 	/**
-	 * Deletes the images no theme uses any more.
+	 * A saved image as a theme records it, or null when it is not there.
+	 *
+	 * @param string $name
+	 * @return array|null File, width and height
+	 */
+	public function image($name)
+	{
+		$size = preg_match(self::IMAGE_PATTERN, $name) ? @getimagesize($this->root_path . self::FOLDER . $name) : false;
+
+		return $size ? array('file' => $name, 'width' => (int) $size[0], 'height' => (int) $size[1]) : null;
+	}
+
+	/**
+	 * Marks the images that a theme has just stopped using: clean_images() keeps them one more day.
+	 *
+	 * @param array $names
+	 * @return void
+	 */
+	public function release_images(array $names)
+	{
+		foreach (preg_grep(self::IMAGE_PATTERN, $names) as $name)
+		{
+			if (is_file($this->root_path . self::FOLDER . $name))
+			{
+				@touch($this->root_path . self::FOLDER . $name);
+			}
+		}
+	}
+
+	/**
+	 * Deletes the images no theme has used for a day.
 	 *
 	 * @param array $used
 	 * @return void
@@ -295,7 +328,7 @@ class files
 	{
 		foreach ($this->names(self::IMAGE_PATTERN) as $name)
 		{
-			if (!in_array($name, $used, true))
+			if (!in_array($name, $used, true) && @filemtime($this->root_path . self::FOLDER . $name) < time() - self::IMAGE_LIFETIME)
 			{
 				@unlink($this->root_path . self::FOLDER . $name);
 			}

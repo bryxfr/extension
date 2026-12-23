@@ -1,6 +1,6 @@
 /**
- * Theme Editor: workshop. The settings of a theme beside the board, saved in the draft as they change, and one
- * list of everything that waits to be published.
+ * Theme Editor: workshop. The settings and the images of a theme beside the board, saved in the draft as they
+ * change, and one list of everything that waits to be published.
  */
 (function () {
 	'use strict';
@@ -8,6 +8,7 @@
 	var SAVE_DELAY = 700;
 	var SAME_CHANGE = 900;
 	var UNDO_MAX = 100;
+	var AROUND_MAX = 4;
 	var WIDTHS = { desktop: 1000, tablet: 820, phone: 390 };
 
 	var root = document.getElementById('bryxfr-theme-workshop');
@@ -20,9 +21,13 @@
 	var catalogue = JSON.parse(root.getAttribute('data-catalogue'));
 	var phrases = JSON.parse(root.getAttribute('data-phrases'));
 
-	/** State of the theme on the server, and the settings on the screen: only those that are chosen. */
+	/** State of the theme on the server, and the settings on the screen: only those that are chosen, images included. */
 	var work = JSON.parse(root.getAttribute('data-work'));
 	var settings = copy(work.settings);
+
+	/** Address and size of each image known, by the name of its file, and the image of the theme each address is for. */
+	var pictures = copy(work.pictures);
+	var owners = {};
 	var backup = 'bryxfr-theme-' + root.getAttribute('data-theme');
 
 	function copy(data) {
@@ -185,6 +190,56 @@
 		return (variables ? ':root { ' + variables + ' }\n' : '') + css;
 	}
 
+	/** Images of the settings: their names in the theme. */
+	function images(chosen) {
+		return Object.keys(chosen).filter(function (key) {
+			return Boolean(catalogue.images[key]);
+		});
+	}
+
+	function pictureUrl(name, chosen) {
+		return chosen[name] ? pictures[chosen[name]].url : catalogue.images[name].original;
+	}
+
+	/** Rules of the images, as builder::images_css(). */
+	function imageRules(chosen) {
+		var css = images(chosen).map(function (name) {
+			return catalogue.images[name].rules.split('%url%').join(pictureUrl(name, chosen).replace(/["\\]/g, '\\$&'));
+		}).join('');
+		var logo = pictures[chosen[catalogue.logo.image]];
+
+		if (logo && logo.width) {
+			var height = Math.min(logo.height, catalogue.logo.max_height);
+			css += catalogue.logo.rule.replace('%width%', Math.round(logo.width * height / logo.height)).replace('%height%', height);
+		}
+		return css;
+	}
+
+	/** Shows the images in the img tags of the preview, whose addresses are those of the last saved draft. */
+	function replaceImages() {
+		var doc = live.document();
+
+		[work.settings, work.published, settings].forEach(function (chosen) {
+			images(chosen).forEach(function (name) {
+				owners[new URL(pictureUrl(name, chosen), window.location.href).pathname] = name;
+			});
+		});
+
+		each('img[src]', function (img) {
+			var path = new URL(img.src).pathname;
+			var name = owners[path] || Object.keys(catalogue.images).filter(function (name) {
+				return catalogue.images[name].original && path.slice(-(name.length + 7)) === '/theme/' + name;
+			})[0];
+
+			if (name) {
+				var url = new URL(pictureUrl(name, settings), window.location.href).href;
+				if (img.src !== url) {
+					img.src = url;
+				}
+			}
+		}, doc || document.createElement('div'));
+	}
+
 	/** Texts that do not read on their background. */
 	function unreadable(full) {
 		return Object.keys(catalogue.colours).filter(function (key) {
@@ -195,7 +250,7 @@
 
 	/** Settings that are not the published ones, in the order of the catalogue. */
 	function changedKeys() {
-		var order = Object.keys(catalogue.sources).concat(Object.keys(catalogue.colours), 'font', Object.keys(catalogue.measures));
+		var order = Object.keys(catalogue.sources).concat(Object.keys(catalogue.colours), 'font', Object.keys(catalogue.measures), Object.keys(catalogue.images));
 		return order.filter(function (key) {
 			return settings[key] !== work.published[key];
 		});
@@ -260,8 +315,9 @@
 	/** Exchanges with the server, one after the other. */
 	var saving = { queue: Promise.resolve(), timer: 0, dirty: false, busy: false, done: false, stale: false, failed: false };
 
+	/** Resolved with the answer of the server. */
 	function send(operation, fields) {
-		var body = new URLSearchParams();
+		var body = new FormData();
 
 		body.append('operation', operation);
 		body.append('hash', root.getAttribute('data-hash'));
@@ -273,7 +329,7 @@
 			method: 'POST',
 			body: body,
 			credentials: 'same-origin',
-			keepalive: true
+			keepalive: operation === 'save'
 		}).then(function (response) {
 			return response.json().catch(function () {
 				// A page instead of an answer: the login form of the administration
@@ -282,10 +338,14 @@
 		}, function () {
 			throw { message: phrases.offline };
 		}).then(function (answer) {
-			if (!answer.work) {
+			if (answer.error) {
 				throw { message: answer.error, stale: Boolean(answer.stale), refused: true };
 			}
-			work = answer.work;
+			if (answer.work) {
+				work = answer.work;
+				Object.assign(pictures, work.pictures);
+			}
+			return answer;
 		});
 	}
 
@@ -301,7 +361,7 @@
 			}
 
 			Object.keys(settings).forEach(function (key) {
-				fields['settings[' + key + ']'] = settings[key];
+				fields[(catalogue.images[key] ? 'images[' : 'settings[') + key + ']'] = settings[key];
 			});
 			saving.dirty = false;
 			saving.busy = true;
@@ -329,7 +389,7 @@
 
 		if (error.expired) {
 			try {
-				window.sessionStorage.setItem(backup, JSON.stringify({ version: work.version, settings: settings }));
+				window.sessionStorage.setItem(backup, JSON.stringify({ version: work.version, settings: settings, pictures: pictures }));
 			} catch (e) {
 				// Without this storage, only the page keeps the settings
 			}
@@ -350,6 +410,7 @@
 		}
 
 		if (kept && kept.version === work.version) {
+			Object.assign(pictures, kept.pictures);
 			change('', function () {
 				settings = kept.settings;
 			});
@@ -382,6 +443,8 @@
 		var hard = unreadable(full);
 
 		live.css('colours', rules(full));
+		live.css('images', imageRules(settings));
+		replaceImages();
 
 		each('[data-colour]', function (row) {
 			var key = row.getAttribute('data-colour');
@@ -412,6 +475,7 @@
 
 		one('#bryxfr-font').value = settings.font || '';
 
+		drawImages();
 		drawPresets();
 		drawHand();
 		status();
@@ -444,12 +508,50 @@
 		return phrase(field.unit === '%' ? 'percent' : 'pixels', value === undefined ? field.original : value);
 	}
 
+	function drawImages() {
+		each('[data-image]', function (row) {
+			var name = row.getAttribute('data-image');
+			var url = pictureUrl(name, settings);
+			var picture = one('img', row);
+
+			picture.hidden = !url;
+			if (url && picture.getAttribute('src') !== url) {
+				picture.src = url;
+			}
+			row.classList.toggle('is-chosen', Boolean(settings[name]));
+			if (one('[data-note]', row)) {
+				one('[data-note]', row).textContent = imageNote(name, settings);
+			}
+		});
+
+		each('[data-originals]', function (button) {
+			button.hidden = !iconsOf(button.getAttribute('data-originals')).some(function (name) {
+				return settings[name];
+			});
+		});
+	}
+
+	function imageNote(name, chosen) {
+		if (chosen[name]) {
+			return phrases.image_chosen;
+		}
+		return catalogue.images[name].original ? phrases.image_original : phrases.image_none;
+	}
+
+	/** Images of a group, by their names. */
+	function iconsOf(group) {
+		return Object.keys(catalogue.images).filter(function (name) {
+			return catalogue.images[name].group === group;
+		});
+	}
+
 	function drawPresets() {
 		var hand = byHand(settings).length;
+		var original = Object.keys(settings).length === images(settings).length;
 
 		each('[data-preset]', function (button) {
 			var preset = catalogue.presets[button.getAttribute('data-preset')];
-			var same = preset.main ? !hand && settings.main === preset.main && settings.accent === preset.accent : !Object.keys(settings).length;
+			var same = preset.main ? !hand && settings.main === preset.main && settings.accent === preset.accent : original;
 
 			button.setAttribute('aria-pressed', same ? 'true' : 'false');
 		});
@@ -523,6 +625,17 @@
 		return element;
 	}
 
+	function thumbnail(name, chosen) {
+		var url = pictureUrl(name, chosen);
+		var element = make(url ? 'img' : 'span', url ? 'bryxfr-workshop-thumb' : '', url ? '' : phrases.image_none);
+
+		if (url) {
+			element.src = url;
+			element.alt = imageNote(name, chosen);
+		}
+		return element;
+	}
+
 	function changeRow(label, detail, button) {
 		var row = make('li', '');
 		var text = make('div', '');
@@ -538,10 +651,14 @@
 
 	function settingChange(key, before, now) {
 		var detail = make('span', 'bryxfr-workshop-values');
-		var field = catalogue.sources[key] || catalogue.colours[key] || catalogue.measures[key];
+		var field = catalogue.sources[key] || catalogue.colours[key] || catalogue.measures[key] || catalogue.images[key];
 		var cancel = make('button', 'bryxfr-workshop-link', phrases.cancel);
 
-		if (field && !catalogue.measures[key]) {
+		if (catalogue.images[key]) {
+			detail.appendChild(thumbnail(key, work.published));
+			detail.appendChild(document.createTextNode(phrases.becomes));
+			detail.appendChild(thumbnail(key, settings));
+		} else if (field && !catalogue.measures[key]) {
 			detail.appendChild(swatch(shown(key, before)));
 			detail.appendChild(document.createTextNode(phrases.becomes));
 			detail.appendChild(swatch(shown(key, now)));
@@ -565,7 +682,7 @@
 		return key ? catalogue.fonts[key].label : phrases.font_original;
 	}
 
-	/** Image or file: its former version cannot be brought back by "undo", so the cancellation asks twice. */
+	/** Code: its former version cannot be brought back by "undo", so the cancellation asks twice. */
 	function elementChange(element) {
 		var cancel = null;
 
@@ -582,7 +699,7 @@
 			});
 		}
 
-		return changeRow(element.label, make('span', 'bryxfr-workshop-values', element.kind + (element.locked ? phrases.locked : '')), cancel);
+		return changeRow(element.name, make('span', 'bryxfr-workshop-values', element.kind + (element.locked ? phrases.locked : '')), cancel);
 	}
 
 	/** After a cancellation, the list stays open as long as there is something in it. */
@@ -670,6 +787,104 @@
 		});
 	}
 
+	/** Sends new images, then puts them all in the draft as a single change. */
+	function upload(fields) {
+		return send('upload', fields).then(function (answer) {
+			change('', function (chosen) {
+				Object.keys(answer.pictures).forEach(function (name) {
+					var picture = answer.pictures[name];
+					pictures[picture.reference] = picture;
+					chosen[name] = picture.reference;
+				});
+			});
+		});
+	}
+
+	function openImage(name) {
+		var image = catalogue.images[name];
+		var icon = image.group === 'forums' || image.group === 'topics';
+
+		window.bryxfrThemeImages.image({
+			name: name,
+			label: image.label,
+			current: pictureUrl(name, settings),
+			width: image.width,
+			height: image.height,
+			max_side: image.max_side,
+			free: !image.original || name === catalogue.logo.image,
+			exact: Boolean(image.original) && !icon && name !== catalogue.logo.image,
+			bytes: catalogue.image_bytes,
+			custom: Boolean(settings[name]),
+			use: upload,
+			restore: function () {
+				set(name, '');
+			}
+		});
+	}
+
+	function recolour(group) {
+		window.bryxfrThemeImages.recolour({
+			icons: iconsOf(group).map(function (name) {
+				return { name: name, original: catalogue.images[name].original };
+			}),
+			colour: shown('main', complete(settings)),
+			bytes: catalogue.image_bytes,
+			use: upload
+		});
+	}
+
+	/** Images of each group, as buttons that open the image. The icons, numerous, only show their picture. */
+	function makeImages() {
+		each('[data-images]', function (box) {
+			var icons = box.hasAttribute('data-icons');
+
+			iconsOf(box.getAttribute('data-images')).forEach(function (name) {
+				var button = make('button', '');
+				var label = catalogue.images[name].label;
+				var frame = make('span', 'bryxfr-workshop-picture');
+				var picture = make('img', '');
+
+				picture.alt = '';
+				frame.appendChild(picture);
+				button.appendChild(frame);
+				button.type = 'button';
+				button.setAttribute('data-image', name);
+				button.title = label;
+
+				if (icons) {
+					button.setAttribute('aria-label', label);
+				} else {
+					var text = make('span', 'bryxfr-workshop-colour-text');
+					var note = make('span', 'bryxfr-workshop-note');
+					note.setAttribute('data-note', '');
+					text.appendChild(make('strong', '', label));
+					text.appendChild(note);
+					button.appendChild(text);
+				}
+
+				button.addEventListener('click', function () {
+					openImage(name);
+				});
+				box.appendChild(button);
+			});
+		});
+
+		each('[data-recolour]', function (button) {
+			button.addEventListener('click', function () {
+				recolour(button.getAttribute('data-recolour'));
+			});
+		});
+		each('[data-originals]', function (button) {
+			button.addEventListener('click', function () {
+				change('', function (chosen) {
+					iconsOf(button.getAttribute('data-originals')).forEach(function (name) {
+						delete chosen[name];
+					});
+				});
+			});
+		});
+	}
+
 	/** Preview: real pages of the board, in a frame as wide as the chosen screen. */
 	var device = window.matchMedia('(max-width: 800px)').matches ? 'phone' : 'desktop';
 
@@ -724,16 +939,71 @@
 		return link.origin === window.location.origin && !/\/adm\//.test(link.pathname) && !/[?&](hash|mode=(logout|delete_cookies))\b/.test(link.search);
 	}
 
+	/** A click in the preview opens the settings of the part of the board, or follows the links. */
+	var picker = window.bryxfrThemePick(catalogue.parts, function (key) {
+		return (catalogue.colours[key] || catalogue.images[key]).label;
+	}, picked);
+	var picking = true;
 	var hint = 0;
 
+	function pick(on) {
+		picking = on;
+		picker.toggle(on);
+		each('[data-pick]', function (button) {
+			button.setAttribute('aria-pressed', (button.getAttribute('data-pick') === '1') === on ? 'true' : 'false');
+		});
+		tell('');
+	}
+
+	/** Shows a message for a few seconds in the place of the usual one. */
 	function tell(text) {
 		var box = one('[data-hint]');
 
-		box.textContent = text;
 		window.clearTimeout(hint);
-		hint = window.setTimeout(function () {
-			box.textContent = box.getAttribute('data-text');
-		}, 5000);
+		box.textContent = text || phrases[picking ? 'hint_pick' : 'hint_browse'];
+		if (text) {
+			hint = window.setTimeout(tell, 5000, '');
+		}
+	}
+
+	/** Opens the settings of the part that was clicked, and proposes the parts around it. */
+	function picked(found) {
+		var box = one('[data-around]');
+
+		showPart(found[0]);
+		one('span', box).textContent = '';
+		found.slice(0, AROUND_MAX).forEach(function (keys, i) {
+			var button = make('button', '', (catalogue.colours[keys[0]] || catalogue.images[keys[0]]).label);
+
+			button.type = 'button';
+			button.setAttribute('aria-pressed', i ? 'false' : 'true');
+			button.addEventListener('click', function () {
+				showPart(keys);
+				each('button', function (other) {
+					other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+				}, box);
+				box.hidden = false;
+			});
+			one('span', box).appendChild(button);
+		});
+		box.hidden = found.length < 2;
+	}
+
+	/** Opens the section of some settings, without leaving the page of the board, and points them out. */
+	function showPart(keys) {
+		var rows = keys.map(function (key) {
+			return one('[data-colour="' + key + '"], [data-measure="' + key + '"], [data-image="' + key + '"]');
+		});
+
+		open(rows[0].closest('[data-zone]').getAttribute('data-zone'), true);
+		root.classList.remove('bryxfr-workshop-folded');
+		one('[data-handle]').setAttribute('aria-expanded', 'true');
+
+		rows.forEach(function (row) {
+			row.classList.add('is-picked');
+		});
+		(one('input', rows[0]) || rows[0]).focus({ preventScroll: true });
+		rows[0].scrollIntoView({ block: 'center' });
 	}
 
 	/** Each new page of the frame. */
@@ -749,6 +1019,17 @@
 		doc.documentElement.classList.remove('bryxfr-night');
 		doc.documentElement.classList.add('bryxfr-day');
 
+		replaceImages();
+		picker.watch(doc);
+
+		// A form that writes on the board would really do it
+		doc.addEventListener('submit', function (event) {
+			if (event.target.method === 'post') {
+				event.preventDefault();
+				event.stopPropagation();
+				tell(phrases.not_followed);
+			}
+		}, true);
 		doc.addEventListener('click', function (event) {
 			var link = event.target.closest ? event.target.closest('a[href]') : null;
 			if (link && /^https?:$/.test(link.protocol) && !followed(link)) {
@@ -759,15 +1040,18 @@
 		}, true);
 	}
 
-	/** Sections of the settings. */
-	function open(zone, quiet) {
+	/** Opens a section of the settings, or their list. The preview shows the page that suits it, unless told to stay. */
+	function open(zone, stay) {
+		each('.is-picked', function (row) {
+			row.classList.remove('is-picked');
+		});
+		one('[data-around]').hidden = true;
+
 		each('[data-zone]', function (section) {
 			section.hidden = section.getAttribute('data-zone') !== zone;
-			if (!section.hidden) {
+			if (!section.hidden && !stay) {
 				show(section.getAttribute('data-page-shown'));
-				if (!quiet) {
-					one('[data-close]', section).focus();
-				}
+				one('[data-close]', section).focus();
 			}
 		});
 		one('[data-zones]').hidden = zone !== '';
@@ -824,7 +1108,9 @@
 				change('', function (chosen) {
 					// "prosilver" also puts back the font, the sizes and the shapes
 					(preset.main ? byHand(chosen) : Object.keys(chosen)).forEach(function (key) {
-						delete chosen[key];
+						if (!catalogue.images[key]) {
+							delete chosen[key];
+						}
 					});
 					Object.keys(preset).forEach(function (key) {
 						chosen[key] = preset[key];
@@ -879,6 +1165,11 @@
 				show(button.getAttribute('data-page'));
 			});
 		});
+		each('[data-pick]', function (button) {
+			button.addEventListener('click', function () {
+				pick(button.getAttribute('data-pick') === '1');
+			});
+		});
 
 		one('[data-handle]').addEventListener('click', function (event) {
 			var closed = root.classList.toggle('bryxfr-workshop-folded');
@@ -901,7 +1192,7 @@
 		document.addEventListener('keydown', function (event) {
 			var key = event.key.toLowerCase();
 
-			if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y') && !dialog.open && !/^(text|search)$/.test(event.target.type || '')) {
+			if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y') && !document.querySelector('dialog[open]') && !/^(text|search)$/.test(event.target.type || '')) {
 				event.preventDefault();
 				if (key === 'y' || event.shiftKey) {
 					travel(steps.future, steps.past);
@@ -935,13 +1226,16 @@
 	function start() {
 		// The saved settings of the page are replaced by those of the workshop
 		live.hide('#bryxfr-theme-colours');
+		live.hide('#bryxfr-theme-backgrounds');
 		live.css('workshop', '.bryxfr-theme-preview, .bryxfr-nightmode-switch { display: none !important; }');
 
 		one('#bryxfr-theme-live-frame').addEventListener('load', watch);
+		makeImages();
 		bindControls();
 		bindBars();
 		bindPage();
 		fit();
+		pick(true);
 		draw();
 		watch();
 		restore();

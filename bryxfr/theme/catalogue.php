@@ -318,6 +318,48 @@ class catalogue
 	}
 
 	/**
+	 * Parts of the board that open their settings when they are clicked in the workshop: selector => colours,
+	 * sizes and images of the part, the main one first. An element is only the first part that it matches, so
+	 * the most precise ones come before the others.
+	 *
+	 * The icons of the forums and topics are not here: builder::image_rules() gives their selectors.
+	 *
+	 * @return array
+	 */
+	public static function parts()
+	{
+		return array(
+			'.site_logo, .logo'		=> array(builder::LOGO),
+			'.site-description h1, .site-description p'	=> array('header_text', 'title_size'),
+			'.headerbar'			=> array('header', 'header_space'),
+
+			'.button, a.button1, input.button1, a.button2, input.button2, input.button3, .pagination a, .pagination li.active span'
+				=> array('button', 'button_text', 'button_radius'),
+			'.inputbox, select, textarea, input[type=number]'	=> array('input', 'input_text', 'button_radius'),
+
+			'.navbar, .tabs .tab a, .minitabs .tab a, #navigation a'	=> array('navbar'),
+
+			'li.header a, li.header dt, li.header dd, .forumbg th, .forumbg th a, .forabg th, .forabg th a'	=> array('category_text', 'category'),
+			'li.header, .forabg, .forumbg'	=> array('category', 'category_text'),
+			'li.row, table.table1 tbody tr'	=> array('row', 'row_space', 'row_hover', 'row_border'),
+
+			'blockquote'			=> array('quote', 'quote_border'),
+			'.codebox'				=> array('code'),
+			'.avatar img, .avatar, .notification_list img'	=> array('images/no_avatar.gif', 'avatar_radius'),
+			'.contact-icon'			=> array('images/icons_contact.png'),
+			'.postbody .content'	=> array('post_text', 'post_size'),
+			'.post.bg2'				=> array('post_two', 'post_one'),
+			'.post'					=> array('post_one', 'post_two'),
+
+			'.panel'				=> array('panel', 'panel_text'),
+
+			'a:not(.row-item-link):not(.username-coloured)'	=> array('link', 'link_hover'),
+			'.wrap'					=> array('wrap', 'text', 'radius', 'board_width'),
+			'html'					=> array('page', builder::BACKGROUND),
+		);
+	}
+
+	/**
 	 * Every setting of the appearance of a theme.
 	 *
 	 * @return array

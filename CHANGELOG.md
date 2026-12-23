@@ -4,6 +4,14 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.104] - 2026-12-23
+
+### Ajouté
+- Theme Editor 1.0.24 : dans l’atelier, un clic sur une partie du forum ouvre ses paramètres ; le logo et les icônes y prennent leur place et l’onglet « Images » disparaît (deuxième étape de l’issue #97).
+
+### Modifié
+- Night Mode 1.0.12 : couleurs de nuit de ces nouveautés (issue #97).
+
 ## [0.0.103] - 2026-12-23
 
 ### Ajouté

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 1.0.12
+
+- Feuille sombre de l’administration recalculée pour les images et les parties signalées de l’atelier de Theme Editor 1.0.24 (issue #97).
+
 ## 1.0.11
 
 - Feuille sombre de l’administration recalculée pour l’atelier de Theme Editor 1.0.23 (issue #97).

@@ -1270,35 +1270,6 @@ html:where(.bryxfr-night) {
 	color: var(--bryxfr-page-accent-dark);
 }
 
-.bryxfr-night .bryxfr-theme-status {
-	color: #abbee0;
-}
-
-.bryxfr-night .bryxfr-theme-thumb {
-	background: repeating-conic-gradient(#313336 0% 25%, #242424 0% 50%) 50% / 12px 12px;
-}
-
-.bryxfr-night .bryxfr-theme-sample {
-	background: repeating-conic-gradient(#313336 0% 25%, #242424 0% 50%) 50% / 12px 12px;
-}
-
-.bryxfr-night .bryxfr-theme-draftbar {
-	background-color: #342d0f;
-	border-color: #af641c;
-}
-
-.bryxfr-night .bryxfr-theme-dialog {
-	border-color: #50555a;
-}
-
-.bryxfr-night .bryxfr-theme-dialog::backdrop {
-	background-color: rgba(0, 0, 0, 0.4);
-}
-
-.bryxfr-night .bryxfr-theme-editor-canvas {
-	background: repeating-conic-gradient(#313336 0% 25%, #242424 0% 50%) 50% / 16px 16px;
-}
-
 .bryxfr-night .bryxfr-theme-live .cm-editor,
 .bryxfr-night fieldset .cm-editor {
 	border-color: #50555a;
@@ -1482,6 +1453,52 @@ html:where(.bryxfr-night) {
 	border-color: var(--bryxfr-page-border);
 	background-color: #242424;
 	color: var(--bryxfr-page-text);
+}
+
+.bryxfr-night .bryxfr-workshop-icons button.is-chosen {
+	border-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-picture {
+	background: repeating-conic-gradient(#43474d 0% 25%, #36383b 0% 50%) 50% / 12px 12px;
+}
+
+.bryxfr-night .bryxfr-workshop-icons .bryxfr-workshop-picture {
+	background-color: transparent;
+}
+
+.bryxfr-night .bryxfr-workshop-thumb {
+	background: repeating-conic-gradient(#43474d 0% 25%, #36383b 0% 50%) 50% / 10px 10px;
+}
+
+.bryxfr-night .bryxfr-workshop-panel .is-picked {
+	background-color: var(--bryxfr-page-soft);
+	box-shadow: 0 0 0 6px var(--bryxfr-page-soft), -9px 0 0 var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .rtl .bryxfr-workshop-panel .is-picked {
+	box-shadow: 0 0 0 6px var(--bryxfr-page-soft), 9px 0 0 var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-around {
+	border-bottom-color: var(--bryxfr-page-line);
+	background-color: #242424;
+}
+
+.bryxfr-night .bryxfr-workshop-canvas {
+	background: repeating-conic-gradient(#43474d 0% 25%, #36383b 0% 50%) 50% / 16px 16px;
+}
+
+.bryxfr-night .bryxfr-workshop .bryxfr-workshop-canvas p {
+	background-color: #242424;
+}
+
+.bryxfr-night .bryxfr-workshop-editing input[type="range"] {
+	accent-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-night .bryxfr-workshop-editing summary {
+	color: var(--bryxfr-page-accent);
 }
 
 .bryxfr-night .bryxfr-workshop-dialog {

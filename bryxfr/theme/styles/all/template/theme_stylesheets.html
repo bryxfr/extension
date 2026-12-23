@@ -1,6 +1,10 @@
 {% if U_BRYXFR_THEME_BACKGROUNDS %}
 	<link href="{{ U_BRYXFR_THEME_BACKGROUNDS }}" rel="stylesheet" media="screen" id="bryxfr-theme-backgrounds" />
 {% endif %}
+{% if S_BRYXFR_THEME_PREVIEW %}
+	{# Filled by the editor with the images being chosen #}
+	<style id="bryxfr-theme-live-images"></style>
+{% endif %}
 {% for stylesheet in bryxfr_theme_stylesheets %}
 	<link href="{{ stylesheet.URL }}" rel="stylesheet" media="screen" data-bryxfr-theme-file="{{ stylesheet.NAME }}" />
 {% endfor %}

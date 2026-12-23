@@ -33,6 +33,9 @@ class builder
 	/** @var int Highest logo, in pixels */
 	const LOGO_MAX_HEIGHT = 150;
 
+	/** @var string Rule of the size of the logo */
+	const LOGO_RULE = '.site_logo { width: %width%px; height: %height%px; background-size: contain; background-position: left center; }' . "\n";
+
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -294,8 +297,7 @@ class builder
 
 	/**
 	 * Rules of the replaced images: each background image of the style sheets of prosilver is
-	 * replaced in its own rule and its own @media conditions; then the logo size, the page
-	 * background.
+	 * replaced in its own rule and its own @media conditions; then the size of the logo.
 	 *
 	 * @param array $images
 	 * @return string
@@ -304,19 +306,9 @@ class builder
 	{
 		$css = '';
 
-		foreach ($this->prosilver->all_image_rules() as $rule)
+		foreach (array_intersect_key($this->image_rules(), $images) as $name => $rules)
 		{
-			if (!isset($images[$rule['image']]))
-			{
-				continue;
-			}
-
-			$css .= implode('', array_map(function ($prelude)
-			{
-				return $prelude . ' { ';
-			}, $rule['media']));
-			$css .= $rule['selector'] . ' { background-image: url("' . self::css_url($this->image_url($images[$rule['image']])) . '"); }';
-			$css .= str_repeat(' }', count($rule['media'])) . "\n";
+			$css .= str_replace('%url%', self::css_url($this->image_url($images[$name])), $rules);
 		}
 
 		if (isset($images[self::LOGO]['width'], $images[self::LOGO]['height']))
@@ -324,15 +316,35 @@ class builder
 			$logo = $images[self::LOGO];
 			$height = min((int) $logo['height'], self::LOGO_MAX_HEIGHT);
 			$width = (int) round($logo['width'] * $height / max(1, $logo['height']));
-			$css .= '.site_logo { width: ' . $width . 'px; height: ' . $height . 'px; background-size: contain; background-position: left center; }' . "\n";
-		}
-
-		if (isset($images[self::BACKGROUND]))
-		{
-			$css .= 'html, body { background-image: url("' . self::css_url($this->image_url($images[self::BACKGROUND])) . '"); background-size: cover; background-position: center; background-attachment: fixed; }' . "\n";
+			$css .= str_replace(array('%width%', '%height%'), array($width, $height), self::LOGO_RULE);
 		}
 
 		return $css;
+	}
+
+	/**
+	 * Rules that show each image, with %url% in the place of its address.
+	 *
+	 * @return array Name => CSS
+	 */
+	public function image_rules()
+	{
+		$rules = array(
+			self::BACKGROUND	=> 'html, body { background-image: url("%url%"); background-size: cover; background-position: center; background-attachment: fixed; }' . "\n",
+		);
+
+		foreach ($this->prosilver->all_image_rules() as $rule)
+		{
+			$css = implode('', array_map(function ($prelude)
+			{
+				return $prelude . ' { ';
+			}, $rule['media']));
+			$css .= $rule['selector'] . ' { background-image: url("%url%"); }' . str_repeat(' }', count($rule['media'])) . "\n";
+
+			$rules[$rule['image']] = (isset($rules[$rule['image']]) ? $rules[$rule['image']] : '') . $css;
+		}
+
+		return $rules;
 	}
 
 	/**

@@ -206,31 +206,36 @@
 }
 
 .bryxfr-workshop-devices,
-.bryxfr-workshop-history {
+.bryxfr-workshop-history,
+.bryxfr-workshop-modes {
 	display: flex;
 	flex: none;
 }
 
 .bryxfr-workshop-devices button,
-.bryxfr-workshop-history button {
+.bryxfr-workshop-history button,
+.bryxfr-workshop-modes button {
 	margin-left: -1px;
 	border-radius: 0;
 	white-space: nowrap;
 }
 
 .bryxfr-workshop-devices button:first-child,
-.bryxfr-workshop-history button:first-child {
+.bryxfr-workshop-history button:first-child,
+.bryxfr-workshop-modes button:first-child {
 	margin-left: 0;
 	border-radius: 8px 0 0 8px;
 }
 
 .bryxfr-workshop-devices button:last-child,
-.bryxfr-workshop-history button:last-child {
+.bryxfr-workshop-history button:last-child,
+.bryxfr-workshop-modes button:last-child {
 	border-radius: 0 8px 8px 0;
 }
 
 .rtl .bryxfr-workshop-devices,
-.rtl .bryxfr-workshop-history {
+.rtl .bryxfr-workshop-history,
+.rtl .bryxfr-workshop-modes {
 	direction: ltr;
 }
 
@@ -283,10 +288,22 @@
 	gap: 6px;
 }
 
+.bryxfr-workshop-modes {
+	margin-right: 8px;
+}
+
+.rtl .bryxfr-workshop-modes {
+	margin-right: 0;
+	margin-left: 8px;
+}
+
 .bryxfr-workshop-pages button {
 	min-height: 32px;
-	border-radius: 16px;
 	font-size: 13px;
+}
+
+.bryxfr-workshop-pages > button {
+	border-radius: 16px;
 }
 
 .bryxfr-workshop-pages p {
@@ -578,6 +595,196 @@
 	font-size: 14px;
 }
 
+/* Images: the icons only show their picture */
+.bryxfr-workshop-images {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.bryxfr-workshop-images button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 6px;
+	text-align: left;
+}
+
+.rtl .bryxfr-workshop-images button {
+	text-align: right;
+}
+
+.bryxfr-workshop-icons {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+	gap: 6px;
+}
+
+.bryxfr-workshop-icons button {
+	padding: 3px;
+}
+
+.bryxfr-workshop-icons button.is-chosen {
+	border-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-workshop-picture {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 72px;
+	height: 40px;
+	padding: 3px;
+	border-radius: 5px;
+	background: repeating-conic-gradient(#c3c9d1 0% 25%, #dde1e6 0% 50%) 50% / 12px 12px;
+}
+
+.bryxfr-workshop-icons .bryxfr-workshop-picture {
+	width: 100%;
+	background: transparent;
+}
+
+.bryxfr-workshop-picture img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+.bryxfr-workshop-thumb {
+	max-width: 90px;
+	max-height: 28px;
+	padding: 2px;
+	border-radius: 4px;
+	background: repeating-conic-gradient(#c3c9d1 0% 25%, #dde1e6 0% 50%) 50% / 10px 10px;
+	vertical-align: middle;
+}
+
+.bryxfr-workshop-inline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 10px;
+}
+
+/* Settings of the part of the board that was clicked */
+.bryxfr-workshop-panel .is-picked {
+	border-radius: 2px;
+	background-color: var(--bryxfr-page-soft);
+	box-shadow: 0 0 0 6px var(--bryxfr-page-soft), -9px 0 0 var(--bryxfr-page-accent);
+}
+
+.rtl .bryxfr-workshop-panel .is-picked {
+	box-shadow: 0 0 0 6px var(--bryxfr-page-soft), 9px 0 0 var(--bryxfr-page-accent);
+}
+
+.bryxfr-workshop .bryxfr-workshop-around {
+	position: sticky;
+	z-index: 1;
+	top: -16px;
+	margin: -16px -16px 14px;
+	padding: 14px 16px 10px;
+	border-bottom: 1px solid var(--bryxfr-page-line);
+	background-color: #ffffff;
+}
+
+.bryxfr-workshop-around span {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 4px;
+}
+
+.bryxfr-workshop-around button {
+	min-height: 32px;
+	border-radius: 16px;
+	font-size: 13px;
+}
+
+/* Editor of an image: the image stays in view above or beside the settings */
+.bryxfr-workshop-editor {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+.bryxfr-workshop-canvas {
+	position: sticky;
+	z-index: 1;
+	top: -16px;
+	display: flex;
+	flex: 1 1 300px;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	box-sizing: border-box;
+	min-height: 220px;
+	padding: 12px;
+	border-radius: 8px;
+	background: repeating-conic-gradient(#c3c9d1 0% 25%, #dde1e6 0% 50%) 50% / 16px 16px;
+}
+
+.bryxfr-workshop-canvas canvas {
+	max-width: 100%;
+	max-height: 380px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-canvas p {
+	padding: 4px 10px;
+	border-radius: 6px;
+	background-color: #ffffff;
+}
+
+.bryxfr-workshop-editing {
+	display: flex;
+	flex: 1 1 280px;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.bryxfr-workshop-editing label:not(.bryxfr-workshop-inline) {
+	display: block;
+}
+
+.bryxfr-workshop-editing details .bryxfr-workshop-inline,
+.bryxfr-workshop-editing details .bryxfr-workshop-inline + label {
+	margin-bottom: 8px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-editing h3 {
+	margin: 16px 0 8px;
+}
+
+.bryxfr-workshop-editing input[type="file"] {
+	max-width: 100%;
+	font-size: 13px;
+}
+
+.bryxfr-workshop-editing input[type="range"] {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 2px 0 6px;
+	accent-color: var(--bryxfr-page-accent);
+}
+
+.bryxfr-workshop-editing input[type="number"] {
+	width: 80px;
+	height: 32px;
+}
+
+.bryxfr-workshop-editing summary {
+	padding: 8px 0;
+	color: var(--bryxfr-page-accent);
+	cursor: pointer;
+	font-weight: bold;
+}
+
 /* What waits to be published */
 .bryxfr-workshop-dialog {
 	box-sizing: border-box;
@@ -595,6 +802,11 @@
 
 .rtl .bryxfr-workshop-dialog {
 	margin: 62px auto auto 14px;
+}
+
+.bryxfr-workshop .bryxfr-workshop-wide {
+	width: 760px;
+	margin: auto;
 }
 
 .bryxfr-workshop-dialog::backdrop {
@@ -678,7 +890,17 @@
 		padding: 6px 10px;
 	}
 
-	.bryxfr-workshop-back span {
+	.bryxfr-workshop-pages {
+		overflow-x: auto;
+		flex-wrap: nowrap;
+	}
+
+	.bryxfr-workshop-pages > button {
+		flex: none;
+	}
+
+	.bryxfr-workshop-back span,
+	.bryxfr-workshop-modes button span {
 		position: absolute;
 		overflow: hidden;
 		width: 1px;
@@ -744,8 +966,31 @@
 		font-weight: bold;
 	}
 
+	.bryxfr-workshop .bryxfr-workshop-around {
+		top: 44px;
+		margin: 0 -14px 14px;
+		padding: 0 14px 8px;
+	}
+
+	.bryxfr-workshop-around span {
+		overflow-x: auto;
+		flex-wrap: nowrap;
+	}
+
+	.bryxfr-workshop-around button {
+		flex: none;
+	}
+
 	.bryxfr-workshop-dialog,
 	.rtl .bryxfr-workshop-dialog {
 		margin: auto auto 10px;
+	}
+
+	.bryxfr-workshop-canvas {
+		min-height: 130px;
+	}
+
+	.bryxfr-workshop-canvas canvas {
+		max-height: 180px;
 	}
 }

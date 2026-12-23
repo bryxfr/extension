@@ -486,11 +486,9 @@ class themes extends base
 			'images'			=> 'ACP_BRYXFR_THEME_TAB_IMAGES',
 			'stylesheets'		=> 'ACP_BRYXFR_THEME_TAB_STYLESHEETS',
 			'scripts'			=> 'ACP_BRYXFR_THEME_TAB_SCRIPTS',
-			builder::BACKGROUND	=> 'ACP_BRYXFR_THEME_IMAGE_BACKGROUND',
-			builder::ICON		=> 'ACP_BRYXFR_THEME_IMAGE_ICON',
 		);
 
-		return isset($names[$element]) ? $this->language->lang($names[$element]) : utf8_htmlspecialchars($element);
+		return isset($names[$element]) ? $this->language->lang($names[$element]) : utf8_htmlspecialchars($this->image_name($element));
 	}
 
 	/**

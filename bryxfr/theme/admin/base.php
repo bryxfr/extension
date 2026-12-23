@@ -25,12 +25,11 @@ abstract class base
 	/** @var string Key of the forms of the editor */
 	const FORM_KEY = 'bryxfr_theme';
 
-	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes and their periods, then the pages of a theme, "colours" being the workshop */
+	/** @var array Tabs of the editor and their Font Awesome icon: the list of the themes and their periods, then the pages of a theme, "colours" being the workshop with the images */
 	const TABS = array(
 		'themes'		=> 'fa-list-ul',
 		'schedule'		=> 'fa-calendar',
 		'colours'		=> 'fa-paint-brush',
-		'images'		=> 'fa-picture-o',
 		'stylesheets'	=> 'fa-css3',
 		'scripts'		=> 'fa-code',
 		'templates'		=> 'fa-file-code-o',
@@ -364,6 +363,19 @@ abstract class base
 	protected function error_message(\Exception $e)
 	{
 		return $this->language->lang($e->getMessage());
+	}
+
+	/**
+	 * Name of an image for the user, or the one of its file when it has none.
+	 *
+	 * @param string $name
+	 * @return string
+	 */
+	protected function image_name($name)
+	{
+		$names = $this->language->lang_raw('ACP_BRYXFR_THEME_IMAGE_NAMES');
+
+		return isset($names[$name]) ? $names[$name] : $name;
 	}
 
 	/**
