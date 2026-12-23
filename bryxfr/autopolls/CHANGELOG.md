@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.0.29
+
+Corrections (issue #99).
+
+- Un nouveau sujet envoyé sans titre reçoit le message habituel de phpBB et son aperçu, au lieu de l’annonce d’un sondage refusé.
+- Un sujet qui a pour titre « 0 » est accepté avec son sondage.
+- Sondage refusé par phpBB : une entrée au plus par forum et par heure dans le journal d’administration.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.28
 
 - Menu « Bryxfr » de l’administration : Mode nuit (Night Mode) passe avant Publicités (Advertisements), au lieu d’être en dernier (issue #89).

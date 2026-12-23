@@ -32,6 +32,9 @@ class listener implements EventSubscriberInterface
 	/** Largest poll title phpBB accepts, in characters. */
 	public const TITLE_MAX_CHARS = 100;
 
+	/** Seconds before another refused poll of the same forum goes to the administration log. */
+	public const LOG_INTERVAL = 3600;
+
 	/** @var \phpbb\config\config */
 	protected $config;
 
@@ -59,6 +62,9 @@ class listener implements EventSubscriberInterface
 	/** @var string */
 	protected $php_ext;
 
+	/** @var \phpbb\cache\driver\driver_interface|null */
+	protected $cache;
+
 	/** @var int[]|null Forums with an automatic poll, read once per request */
 	protected $forum_ids;
 
@@ -74,10 +80,11 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\user                       $user
 	 * @param string                            $root_path
 	 * @param string                            $php_ext
+	 * @param \phpbb\cache\driver\driver_interface|null $cache null until the cache is purged after an update from 1.0.28
 	 */
 	public function __construct(\phpbb\config\config $config, \phpbb\config\db_text $config_text, \phpbb\db\driver\driver_interface $db,
 		\phpbb\language\language $language, \phpbb\log\log_interface $log, \phpbb\request\request_interface $request, \phpbb\user $user,
-		$root_path, $php_ext)
+		$root_path, $php_ext, ?\phpbb\cache\driver\driver_interface $cache = null)
 	{
 		$this->config = $config;
 		$this->config_text = $config_text;
@@ -88,6 +95,7 @@ class listener implements EventSubscriberInterface
 		$this->user = $user;
 		$this->root_path = $root_path;
 		$this->php_ext = $php_ext;
+		$this->cache = $cache;
 	}
 
 	public static function getSubscribedEvents()
@@ -202,7 +210,15 @@ class listener implements EventSubscriberInterface
 		}
 
 		$post_data = $event['post_data'];
-		[$poll, $warnings] = $this->build_poll((int) $event['forum_id'], (string) ($post_data['post_subject'] ?? ''), $post_data);
+		$subject = (string) ($post_data['post_subject'] ?? '');
+
+		// phpBB reports a missing title itself, when the topic is submitted only: the template is not at fault.
+		if (utf8_clean_string($subject) === '')
+		{
+			return;
+		}
+
+		[$poll, $warnings] = $this->build_poll((int) $event['forum_id'], $subject, $post_data);
 
 		if ($poll === null || !$warnings)
 		{
@@ -211,7 +227,7 @@ class listener implements EventSubscriberInterface
 
 		$this->language->add_lang('posting', 'bryxfr/autopolls');
 
-		if ($event['submit'])
+		if ($event['submit'] && $this->first_refusal((int) $event['forum_id']))
 		{
 			$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, 'LOG_BRYXFR_AUTOPOLLS_REFUSED', false, array(
 				(string) ($post_data['forum_name'] ?? $event['forum_id']),
@@ -257,6 +273,30 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Whether no refused poll of the forum went to the log lately: a member who tries again does not fill it.
+	 *
+	 * @param int $forum_id
+	 * @return bool
+	 */
+	protected function first_refusal(int $forum_id): bool
+	{
+		if ($this->cache === null)
+		{
+			return true;
+		}
+
+		$key = '_' . self::CONFIG_PREFIX . 'refused_' . $forum_id;
+		$first = $this->cache->get($key) === false;
+
+		if ($first)
+		{
+			$this->cache->put($key, time(), self::LOG_INTERVAL);
+		}
+
+		return $first;
+	}
+
+	/**
 	 * Poll question: the topic title, cut to phpBB's limits (100 characters, 255 bytes once compiled).
 	 *
 	 * @param string $subject Topic title, as escaped by phpBB
@@ -271,7 +311,8 @@ class listener implements EventSubscriberInterface
 			$title = truncate_string($subject, $max, 255, false, '');
 		}
 
-		return $title;
+		// phpBB takes "0" for an empty question.
+		return $title === '0' ? '0 ' : $title;
 	}
 
 	/**

@@ -11,5 +11,6 @@ services:
             - '@user'
             - '%core.root_path%'
             - '%core.php_ext%'
+            - '@cache.driver'
         tags:
             - { name: event.listener }

@@ -16,7 +16,7 @@ Sondage pré-rempli pour chaque nouveau sujet des forums choisis.
 
 - Chaque nouveau sujet d’un forum choisi reçoit le sondage ; le titre du sujet devient la question du sondage, coupée aux limites de phpBB (100 caractères, 255 octets).
 - L’ACP contrôle le modèle commun et le modèle de chaque forum avec les règles de sondage de phpBB (`parse_poll`) : nombre de choix (`max_poll_options`), votes par membre, longueur. Un modèle que phpBB refuserait ne peut pas être enregistré.
-- Si phpBB refuse malgré tout le sondage d’un nouveau sujet (par exemple après une baisse du nombre maximal d’options de sondage du forum sous la liste enregistrée), le sujet n’est pas publié : l’auteur voit un message explicite et une entrée est écrite dans le journal d’administration.
+- Si phpBB refuse malgré tout le sondage d’un nouveau sujet (par exemple après une baisse du nombre maximal d’options de sondage du forum sous la liste enregistrée), le sujet n’est pas publié : l’auteur voit un message explicite et une entrée est écrite dans le journal d’administration, une par forum et par heure au plus.
 
 ### Bon à savoir
 
