@@ -4,6 +4,25 @@ Les changements notables de l’environnement de test du dépôt
 `bryxfr/extension` sont notés ici.
 Format de version : `majeure.mineure.correctif`.
 
+## [0.0.113] - 2026-12-23
+
+### Corrigé
+- Suite de la recherche des défauts des 13 extensions : relecture des corrections de la version 0.0.112, demandes envoyées au même moment, droits de lecture, PostgreSQL, SQLite et MySQL 8 (issue #99). Le détail est dans le `CHANGELOG.md` de chacune.
+- Post Toolkit 1.1.21 : envoi au clavier, contenu masqué, saisie, collage, effacement et annulation dans l’éditeur visuel, BBCodes réservés, historique et notifications.
+- Recycle Bin 1.0.13 : restaurations partielles ou interrompues, grands forums, messages très longs, ordre des forums et messages privés.
+- Theme Editor 1.0.30 : périodes, publication, contrôle des templates, aperçu de l’atelier et fichiers du thème.
+- SEO Suite 1.0.16 : redirections du `.htaccess`, liens vers un message, extraits, plan du site et `robots.txt`.
+- AI Assistant 1.0.5 : appels de plusieurs membres, données envoyées, onglets Contenus et Publications.
+- Member Toolkit 1.0.10 : réactions envoyées ensemble, notifications, compteurs et avatars.
+- Home Panel 1.0.19, Site Menu 1.0.22 et Advertisements 1.0.17 : textes et période de l’accueil, menu et sous-menus, place des images.
+- Automatic Polls 1.0.30, Board Reset 1.0.11, Night Mode 1.0.18 et Whois 1.0.10 : corrections.
+- Les 13 extensions vident le cache de phpBB quand elles sont activées, désactivées ou supprimées en ligne de commande, et un bouton de l’administration fonctionne aussitôt après un retour en arrière du navigateur.
+- phpBB 3.3.2 au minimum pour les extensions qui ajoutent des permissions à un rôle.
+- Pages et panneaux des extensions : clavier, lecteurs d’écran, téléphone, réseau lent, contrastes élevés, impression et langues écrites de droite à gauche.
+
+### Modifié
+- Les fichiers `README.md` reprennent les mots du pack français de phpBB. Celui de la racine précise quoi faire sur le forum après un envoi en FTP.
+
 ## [0.0.112] - 2026-12-23
 
 ### Corrigé

@@ -63,7 +63,7 @@ pour que les extensions restent indépendantes les unes des autres :
 | `adm/style/bryxfr_page.css`     | présentation des pages, limitée à `.bryxfr-page`         |
 | `adm/style/bryxfr_header.html`, `bryxfr_footer.html` | titre, onglets, messages, introduction |
 | `adm/style/bryxfr_macros.html`  | choix oui/non et boutons d’envoi                         |
-| `adm/style/bryxfr_settings.html`, `acp/settings_page.php` | page faite seulement de réglages |
+| `adm/style/bryxfr_settings.html`, `acp/settings_page.php` | page faite seulement de paramètres |
 | `acp/tabs.php`                  | module à onglets                                         |
 | `acp/menu_order.php`            | ordre des extensions dans le menu                        |
 
@@ -134,7 +134,7 @@ L’envoi est incrémental : l’action garde un fichier d’état
 fichiers modifiés. Un fichier supprimé du dépôt est aussi supprimé du
 serveur. Le premier envoi transfère tout le dossier.
 
-Réglages dans *Settings → Secrets and variables → Actions* du dépôt :
+Paramètres dans *Settings → Secrets and variables → Actions* du dépôt :
 
 | Type     | Nom              | Valeur                                                      |
 |----------|------------------|-------------------------------------------------------------|
@@ -147,7 +147,11 @@ Réglages dans *Settings → Secrets and variables → Actions* du dépôt :
 | Variable | `FTP_SECURITY`   | contrôle du certificat `strict` ou `loose` (défaut : `strict`) |
 
 Tant qu’un secret manque, le workflow s’arrête avec un avertissement sans rien
-envoyer. Après un envoi, purger le cache de phpBB si besoin.
+envoyer.
+
+Après chaque envoi, vider le cache de phpBB : jusque-là, le forum garde ses
+anciens événements, services et templates. Si le `CHANGELOG.md` d’une extension
+annonce une migration, la désactiver puis l’activer, sans supprimer ses données.
 
 ## Environnement de test Docker
 
@@ -236,7 +240,11 @@ docker compose exec -u www-data phpbb php bin/phpbbcli.php cache:purge
 ```
 
 Une modification d’extension est visible tout de suite (lancer `cache:purge`
-si besoin). Les règles de travail sont dans `CLAUDE.md`.
+si besoin). En ligne de commande, phpBB ne vide pas le cache quand une extension
+est activée ou désactivée : celles du dépôt le font elles-mêmes. Sur un forum
+fréquenté, lancer quand même `cache:purge` ensuite : une page ouverte au même
+moment peut remettre l’ancien état en cache. Les règles de travail sont dans
+`CLAUDE.md`.
 
 Apache a `mod_rewrite` activé et lit les fichiers `.htaccess`, comme un
 hébergement mutualisé : les protections de phpBB (`config.php`, `store/`,
