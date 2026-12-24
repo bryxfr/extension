@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_RECYCLEBIN_EXPLAIN'		=> 'Tout ce qui est supprimé définitivement (sujets, messages, pièces jointes, messages privés, forums et catégories) est conservé ici pendant %d jours, puis effacé. Les membres supprimés ne passent pas par la corbeille.',
+	'ACP_BRYXFR_RECYCLEBIN_EXPLAIN'		=> 'Tout ce qui est supprimé définitivement (sujets, messages, pièces jointes, messages privés, forums et catégories) est conservé ici pendant %d jours, puis effacé. Les membres supprimés, et les messages supprimés avec leur compte, ne passent pas par la corbeille.',
 	'ACP_BRYXFR_RECYCLEBIN_CONTENT'		=> 'Éléments supprimés',
 	'ACP_BRYXFR_RECYCLEBIN_ITEM'			=> 'Élément',
 	'ACP_BRYXFR_RECYCLEBIN_DELETED_BY'		=> 'Supprimé par',
@@ -40,6 +40,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_RECYCLEBIN_RESTORE_MERGED'	=> 'Le sujet de ce message a été fusionné depuis : le message ira dans le sujet « %1$s » (forum « %2$s »).',
 	'ACP_BRYXFR_RECYCLEBIN_DELETE_CONFIRM'	=> 'Voulez-vous vraiment effacer définitivement cet élément : %s ? Cette action est irréversible.',
 	'ACP_BRYXFR_RECYCLEBIN_RESTORED'		=> 'L’élément a été restauré.',
+	'ACP_BRYXFR_RECYCLEBIN_LEFT'			=> array(1 => '%d élément n’a plus sa place sur le forum, car son sujet, son message ou son forum n’existe plus : il reste dans la corbeille.', 2 => '%d éléments n’ont plus leur place sur le forum, car leur sujet, leur message ou leur forum n’existe plus : ils restent dans la corbeille.'),
 	'ACP_BRYXFR_RECYCLEBIN_RESTORE_FAILED'	=> 'La restauration a échoué : rien n’a été remis en place, l’élément reste dans la corbeille.',
 	'ACP_BRYXFR_RECYCLEBIN_DELETED'		=> 'L’élément a été effacé définitivement.',
 	'ACP_BRYXFR_RECYCLEBIN_NOT_FOUND'		=> 'Cet élément n’est plus dans la corbeille.',

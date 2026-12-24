@@ -31,13 +31,18 @@ final class purge extends \phpbb\cron\task\base
 	private $store;
 	private $restorer;
 	private $table_prefix;
+	private $resync;
+	private $log;
 
+	/** $resync and $log: null until the cache is purged after an update. */
 	public function __construct(
 		\phpbb\config\config $config,
 		\phpbb\db\driver\driver_interface $db,
 		store $store,
 		\bryxfr\recyclebin\restorer $restorer,
-		string $table_prefix
+		string $table_prefix,
+		?\bryxfr\recyclebin\resync $resync = null,
+		?\phpbb\log\log_interface $log = null
 	)
 	{
 		$this->config = $config;
@@ -45,6 +50,8 @@ final class purge extends \phpbb\cron\task\base
 		$this->store = $store;
 		$this->restorer = $restorer;
 		$this->table_prefix = $table_prefix;
+		$this->resync = $resync;
+		$this->log = $log;
 	}
 
 	public function run()
@@ -74,7 +81,8 @@ final class purge extends \phpbb\cron\task\base
 
 	/**
 	 * Interrupted action (page stopped during a restore or an erasure): an item whose content is already back on the
-	 * board, or that has no rows left, is erased; otherwise it becomes restorable again.
+	 * board is closed, but for what had no place there; one that has no rows left is erased; otherwise it becomes
+	 * restorable again.
 	 */
 	private function recover(int $item): void
 	{
@@ -87,13 +95,45 @@ final class purge extends \phpbb\cron\task\base
 			$errors = array();
 		}
 
-		if (in_array(array('BRYXFR_RECYCLEBIN_ERROR_PRESENT'), $errors, true) || !$this->store->tables($item))
+		if (in_array(array('BRYXFR_RECYCLEBIN_ERROR_PRESENT'), $errors, true))
+		{
+			$this->finish($item);
+		}
+		else if (!$this->store->tables($item))
 		{
 			$this->store->delete($item);
 		}
 		else
 		{
 			$this->store->release($item);
+		}
+	}
+
+	/**
+	 * End of a restore that was stopped once its content was back on the board. Without their order and their permissions, its
+	 * forums could stay out of sight. The other recounts may be long: the log tells the administrators to start them.
+	 */
+	private function finish(int $item): void
+	{
+		$label = (string) $this->store->item($item)['item_label'];
+		$forums = in_array('forums', $this->store->tables($item), true);
+		$this->restorer->recover($item);
+
+		try
+		{
+			if ($forums && $this->resync)
+			{
+				$this->resync->forums();
+			}
+		}
+		catch (\RuntimeException $error)
+		{
+			// Order of the forums held by another page
+		}
+
+		if ($this->log)
+		{
+			$this->log->add('critical', ANONYMOUS, '', 'LOG_BRYXFR_RECYCLEBIN_RESTORE_INCOMPLETE', false, array($label !== '' ? $label : '#' . $item));
 		}
 	}
 

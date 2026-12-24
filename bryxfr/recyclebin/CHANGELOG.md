@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## 1.0.13
+
+Suite des corrections (issue #99).
+
+- **Restauration partielle** : un élément qui contient des messages de plusieurs sujets se restaure même quand l’un de ces sujets n’existe plus. Ce qui n’a plus sa place reste dans la corbeille.
+- **Forums** : la copie d’un forum est faite à un instant donné, ce qui permet de le restaurer même si un sujet y était ouvert pendant sa suppression. Il reprend sa place exacte, même quand plusieurs forums ont été supprimés ou sont restaurés ensemble, ou quand un administrateur les déplace au même moment. Un grand forum se restaure avec 128 Mo de mémoire.
+- **Messages très longs** : un forum ou des sujets dont les messages sont très longs peuvent de nouveau être supprimés, puis restaurés.
+- **Restauration interrompue** : ce qui n’avait pas sa place sur le forum reste dans la corbeille, l’ordre des forums est réparé, et le journal des erreurs le signale.
+- **Recherche** : les messages restaurés sont trouvés aussitôt, et une seule fois.
+- **Messages** : la marque de rapport disparaît quand le rapport ne peut pas revenir, les réactions des comptes supprimés aussi, et un message modifié par un compte supprimé n’affiche plus d’avertissements.
+- **Messages privés** : un message retiré de la boîte d’envoi n’y reste plus pour toujours quand son destinataire a déjà supprimé sa copie.
+- Avec une base PostgreSQL, la suppression d’un message ou d’un sujet ne s’arrête plus sur une erreur.
+- « Supprimer tous les messages » d’un membre : l’élément porte le nom de ses sujets.
+- La date de l’effacement définitif s’affiche dans le format de date de la langue, sans une heure qui n’avait pas de sens.
+- Vider le champ de la durée de conservation affiche une erreur, au lieu de la ramener à un jour.
+- `README.md` : ce qui n’est pas gardé quand un compte est supprimé avec ses messages ; mots du pack français de phpBB.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB. La migration `v1012_owners` de la version 1.0.12, corrigée ici, demande aussi de désactiver puis d’activer l’extension.
+
 ## 1.0.12
 
 Corrections (issue #99).

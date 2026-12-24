@@ -11,8 +11,9 @@
 namespace bryxfr\recyclebin\migrations;
 
 /**
- * Recycle Bin 1.0.12: the attachments of private messages already kept get their author as owner, and lose their name,
- * like those kept since this version: they are erased with the account.
+ * Recycle Bin 1.0.12: the attachments of private messages already kept get their author as owner, and lose their name and
+ * their forum, like those kept since this version: only the founders see them, and they are erased with the account. An
+ * item could then mix them with attachments of posts, under the forum of these.
  */
 class v1012_owners extends \phpbb\db\migration\migration
 {
@@ -40,8 +41,6 @@ class v1012_owners extends \phpbb\db\migration\migration
 		$sql = 'SELECT i.item_id, r.row_data
 			FROM ' . $items_table . ' i, ' . $this->table_prefix . "bryxfr_recyclebin_rows r
 			WHERE i.item_type = 'attachment'
-				AND i.item_forum = 0
-				AND i.item_owner = 0
 				AND r.item_id = i.item_id
 				AND r.row_table = 'attachments'";
 		$result = $this->db->sql_query($sql);
@@ -61,7 +60,7 @@ class v1012_owners extends \phpbb\db\migration\migration
 		foreach ($owners as $item_id => $owner)
 		{
 			$sql = 'UPDATE ' . $items_table . '
-				SET ' . $this->db->sql_build_array('UPDATE', array('item_owner' => $owner, 'item_label' => '')) . '
+				SET ' . $this->db->sql_build_array('UPDATE', array('item_owner' => $owner, 'item_forum' => 0, 'item_label' => '')) . '
 				WHERE item_id = ' . (int) $item_id;
 			$this->db->sql_query($sql);
 		}

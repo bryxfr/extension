@@ -22,6 +22,9 @@ if (!defined('IN_PHPBB'))
  */
 final class resync
 {
+	/** Name of phpBB's lock on the order of the forums. */
+	private const TREE_LOCK = 'phpbb_nestedset_lock';
+
 	private $db;
 	private $config;
 	private $cache;
@@ -62,20 +65,25 @@ final class resync
 	 */
 	public function run(array $done): void
 	{
-		if (!function_exists('sync'))
-		{
-			include_once $this->root_path . 'includes/functions_admin.' . $this->php_ext;
-		}
+		$this->load();
 
-		if ($done['forums'])
+		try
 		{
-			$lock = new \phpbb\lock\db('phpbb_nestedset_lock', $this->config, $this->db);
-			$tree = new \phpbb\tree\nestedset_forum($this->db, $lock, $this->prefix . 'forums');
-			$tree->regenerate_left_right_ids(1);
-			$this->cache->destroy('sql', $this->prefix . 'forums');
-			$this->auth->acl_clear_prefetch();
-			phpbb_cache_moderators($this->db, $this->cache, $this->auth);
+			if ($done['forums'])
+			{
+				$this->forums($done['forums'], $done['followers']);
+			}
 		}
+		finally
+		{
+			// Even when another page holds the order of the forums
+			$this->content($done);
+		}
+	}
+
+	/** Recounts of the content put back. */
+	private function content(array $done): void
+	{
 		$topics = array_values(array_unique(array_merge(array_column($done['topics'], 'topic_id'), array_column($done['posts'], 'topic_id'))));
 		$forums = array_values(array_unique(array_merge(array_column($done['forums'], 'forum_id'), array_column($done['topics'], 'forum_id'),
 			array_column($done['posts'], 'forum_id'))));
@@ -86,6 +94,17 @@ final class resync
 		if ($topics)
 		{
 			$topics = array_map('intval', $topics);
+
+			$reported = array_filter($done['posts'], function ($row)
+			{
+				return (bool) $row['post_reported'];
+			});
+
+			if ($reported)
+			{
+				// The report of a member deleted since is not put back, and phpBB trusts the mark of the post.
+				sync('post_reported', 'post_id', array_map('intval', array_column($reported, 'post_id')));
+			}
 			sync('topic', 'topic_id', $topics, false, true);
 			update_posted_info($topics);
 		}
@@ -111,6 +130,123 @@ final class resync
 			$vars = array('topic_ids');
 			extract($this->dispatcher->trigger_event('bryxfr.recyclebin.restored', compact($vars)));
 		}
+	}
+
+	private function load(): void
+	{
+		if (!function_exists('sync'))
+		{
+			include_once $this->root_path . 'includes/functions_admin.' . $this->php_ext;
+		}
+	}
+
+	/**
+	 * Order, permissions and moderators of the forums after the return of the forums $forums (see tree()); without them, only
+	 * a check of the current order.
+	 */
+	public function forums(array $forums = array(), array $followers = array()): void
+	{
+		$this->load();
+
+		try
+		{
+			$this->tree($forums, $followers);
+		}
+		finally
+		{
+			$this->cache->destroy('sql', $this->prefix . 'forums');
+			$this->auth->acl_clear_prefetch();
+			phpbb_cache_moderators($this->db, $this->cache, $this->auth);
+		}
+	}
+
+	/**
+	 * Order of the forums after the return of the forums $forums.
+	 *
+	 * @param array $forums		Restored rows
+	 * @param array $followers	Forums that followed each of them, by forum (none for an item kept before version 1.0.13)
+	 */
+	private function tree(array $forums, array $followers): void
+	{
+		if (!isset($this->config[self::TREE_LOCK]))
+		{
+			// First use: another restore may create it at the same moment
+			$this->db->sql_return_on_error(true);
+			$this->config->set(self::TREE_LOCK, '0', false);
+			$this->db->sql_return_on_error(false);
+		}
+
+		// Taken and given back in the transaction: another restore waits for its end, and a page that is stopped leaves
+		// nothing locked
+		$lock = new \phpbb\lock\db(self::TREE_LOCK, $this->config, $this->db);
+		$this->db->sql_transaction('begin');
+
+		if (!$lock->acquire())
+		{
+			$this->db->sql_transaction('rollback');
+
+			throw new \RuntimeException('recyclebin_lock');
+		}
+		$this->db->sql_query('UPDATE ' . $this->prefix . "forums SET forum_parents = ''");
+
+		foreach ($this->places($forums, $followers) as $forum_ids)
+		{
+			foreach ($forum_ids as $place => $forum_id)
+			{
+				$this->db->sql_query('UPDATE ' . $this->prefix . 'forums SET left_id = ' . ($place + 1) . ' WHERE forum_id = ' . (int) $forum_id);
+			}
+		}
+		// phpBB only compares the forums of a same parent.
+		$tree = new \phpbb\tree\nestedset_forum($this->db, $lock, $this->prefix . 'forums');
+		$tree->regenerate_left_right_ids(1);
+
+		$lock->release();
+		$this->db->sql_transaction('commit');
+	}
+
+	/**
+	 * Forums in their order, for each parent of a restored one. This one goes back before the first of its followers still
+	 * there. Without its followers: before the forum that has taken its place since, whose left_id is now its own.
+	 */
+	private function places(array $forums, array $followers): array
+	{
+		$restored = array_column($forums, null, 'forum_id');
+		$siblings = array_fill_keys(array_map('intval', array_column($forums, 'parent_id')), array());
+		$left_ids = array();
+		$result = $this->db->sql_query('SELECT forum_id, parent_id, left_id
+			FROM ' . $this->prefix . 'forums
+			ORDER BY left_id, forum_id');
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			if (!isset($restored[(int) $row['forum_id']]) && isset($siblings[(int) $row['parent_id']]))
+			{
+				$siblings[(int) $row['parent_id']][] = (int) $row['forum_id'];
+				$left_ids[(int) $row['forum_id']] = (int) $row['left_id'];
+			}
+		}
+		$this->db->sql_freeresult($result);
+
+		// The last one first: the others of the item go before it.
+		usort($forums, function ($first, $second)
+		{
+			return (int) $second['left_id'] - (int) $first['left_id'];
+		});
+
+		foreach ($forums as $row)
+		{
+			$forum_id = (int) $row['forum_id'];
+			$left_id = (int) $row['left_id'];
+			$next = $followers[$forum_id] ?? array_keys(array_filter($left_ids, function ($value) use ($left_id)
+			{
+				return $value >= $left_id;
+			}));
+			$siblings[(int) $row['parent_id']] = store::place($siblings[(int) $row['parent_id']], $forum_id, $next);
+			$left_ids[$forum_id] = $left_id;
+			asort($left_ids);
+		}
+
+		return $siblings;
 	}
 
 	/**
@@ -228,17 +364,6 @@ final class resync
 
 		try
 		{
-			$indexed = array();
-			$result = $this->db->sql_query('SELECT forum_id
-				FROM ' . $this->prefix . 'forums
-				WHERE enable_indexing = 1');
-
-			while ($row = $this->db->sql_fetchrow($result))
-			{
-				$indexed[(int) $row['forum_id']] = true;
-			}
-			$this->db->sql_freeresult($result);
-
 			$error = false;
 			$search = new $class($error, $this->root_path, $this->php_ext, $this->auth, $this->config, $this->db, $this->user, $this->dispatcher);
 
@@ -246,22 +371,69 @@ final class resync
 			{
 				return;
 			}
+			$native = $search instanceof \phpbb\search\fulltext_native;
 
-			foreach ($posts as $row)
+			if ($native)
 			{
-				if (!isset($indexed[(int) $row['forum_id']]))
+				$this->forget_searches();
+			}
+
+			// The texts are read again, by batches: those of a large forum would fill the memory of PHP.
+			foreach (array_chunk(array_map('intval', array_column($posts, 'post_id')), 100) as $post_ids)
+			{
+				$post_ids = $native ? array_diff($post_ids, $this->indexed($post_ids)) : $post_ids;
+
+				if (!$post_ids)
 				{
 					continue;
 				}
-				// Text and subject are passed by reference (fulltext_native::index()).
-				$text = (string) $row['post_text'];
-				$subject = (string) $row['post_subject'];
-				$search->index('post', (int) $row['post_id'], $text, $subject, (int) $row['poster_id'], (int) $row['forum_id']);
+				$result = $this->db->sql_query('SELECT p.post_id, p.forum_id, p.poster_id, p.post_subject, p.post_text
+					FROM ' . $this->prefix . 'posts p, ' . $this->prefix . 'forums f
+					WHERE ' . $this->db->sql_in_set('p.post_id', $post_ids) . '
+						AND f.forum_id = p.forum_id
+						AND f.enable_indexing = 1');
+				$rows = $this->db->sql_fetchrowset($result);
+				$this->db->sql_freeresult($result);
+
+				foreach ($rows as $row)
+				{
+					// Text and subject are passed by reference (fulltext_native::index()).
+					$text = (string) $row['post_text'];
+					$subject = (string) $row['post_subject'];
+					$search->index('post', (int) $row['post_id'], $text, $subject, (int) $row['poster_id'], (int) $row['forum_id']);
+				}
 			}
 		}
 		catch (\Throwable $error)
 		{
 			// The index can be rebuilt from the ACP (Maintenance > Search index) if needed.
 		}
+	}
+
+	/**
+	 * Posts of a list that are still in phpBB's own index: on MySQL, phpBB leaves there those of a deleted forum. Added
+	 * again, their words would count twice, and phpBB no longer finds the words that it takes for too common.
+	 */
+	private function indexed(array $post_ids): array
+	{
+		$result = $this->db->sql_query('SELECT DISTINCT post_id
+			FROM ' . $this->prefix . 'search_wordmatch
+			WHERE ' . $this->db->sql_in_set('post_id', $post_ids));
+		$indexed = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'post_id'));
+		$this->db->sql_freeresult($result);
+
+		return $indexed;
+	}
+
+	/** Forgets the searches kept in the cache, made without the restored posts. */
+	private function forget_searches(): void
+	{
+		$result = $this->db->sql_query('SELECT search_key FROM ' . $this->prefix . 'search_results');
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$this->cache->destroy('_search_results_' . $row['search_key']);
+		}
+		$this->db->sql_freeresult($result);
 	}
 }

@@ -1,11 +1,11 @@
 services:
     bryxfr.recyclebin.store:
         class: bryxfr\recyclebin\store
-        arguments: ['@dbal.conn', '%core.table_prefix%', '@config', '%core.root_path%']
+        arguments: ['@dbal.conn', '%core.table_prefix%', '@config', '%core.root_path%', '@dbal.tools']
 
     bryxfr.recyclebin.restorer:
         class: bryxfr\recyclebin\restorer
-        arguments: ['@dbal.conn', '@bryxfr.recyclebin.store', '%core.table_prefix%']
+        arguments: ['@dbal.conn', '@bryxfr.recyclebin.store']
 
     bryxfr.recyclebin.resync:
         class: bryxfr\recyclebin\resync
@@ -18,7 +18,7 @@ services:
 
     bryxfr.recyclebin.cron.purge:
         class: bryxfr\recyclebin\cron\task\purge
-        arguments: ['@config', '@dbal.conn', '@bryxfr.recyclebin.store', '@bryxfr.recyclebin.restorer', '%core.table_prefix%']
+        arguments: ['@config', '@dbal.conn', '@bryxfr.recyclebin.store', '@bryxfr.recyclebin.restorer', '%core.table_prefix%', '@bryxfr.recyclebin.resync', '@log']
         calls:
             - [set_name, [bryxfr.recyclebin.cron.purge]]
         tags: [{ name: cron.task }]

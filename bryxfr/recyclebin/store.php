@@ -38,11 +38,25 @@ final class store
 	public const PENDING = 0;
 	public const READY = 1;
 	public const BUSY = 2;
-	/** Work tables of an item: a post left in each topic of the deleted posts; mark of the posts that phpBB pruned. */
+	/**
+	 * Work tables of an item: a post left in each topic of the deleted posts; mark of the posts that phpBB pruned; forums
+	 * that followed each deleted one under the same parent.
+	 */
 	public const REMAINING_POSTS = '_topics';
 	public const NOT_COUNTED = '_no_recount';
-	/** Rows read or written per batch. */
+	public const FOLLOWERS = '_followers';
+	/** Key and name of the rows that give its label to an item. */
+	public const NAMED_ROWS = array('forums' => array('forum_id', 'forum_name'), 'topics' => array('topic_id', 'topic_title'),
+		'posts' => array('post_id', 'post_subject'), 'attachments' => array('attach_id', 'real_filename'));
+	/** Characters of a label, without the number of the names left out. */
+	private const LABEL_LENGTH = 240;
+	/**
+	 * Most rows read or written by a query, and usual size of their data: the memory of PHP and the length of a query are
+	 * limited. The first query on a table reads fewer rows, as their size is not known yet.
+	 */
 	private const BATCH = 500;
+	private const BATCH_SIZE = 250000;
+	private const FIRST_BATCH = 100;
 	/** Key of the copied phpBB tables that have one (batch order); other tables: all their columns. */
 	private const KEYS = array('forums' => array('forum_id'), 'forums_access' => array('forum_id', 'user_id', 'session_id'),
 		'topics' => array('topic_id'), 'posts' => array('post_id'), 'bookmarks' => array('topic_id', 'user_id'),
@@ -56,18 +70,24 @@ final class store
 	private $prefix;
 	private $config;
 	private $root_path;
+	private $tools;
+	/** Columns of the tables already asked for, by short name. */
+	private $columns = array();
 
+	/** $tools comes last and may be missing: the container kept in the cache by the previous version does not give it. */
 	public function __construct(
 		\phpbb\db\driver\driver_interface $db,
 		string $prefix,
 		\phpbb\config\config $config,
-		string $root_path
+		string $root_path,
+		?\phpbb\db\tools\tools_interface $tools = null
 	)
 	{
 		$this->db = $db;
 		$this->prefix = $prefix;
 		$this->config = $config;
 		$this->root_path = $root_path;
+		$this->tools = $tools;
 	}
 
 	/**
@@ -101,6 +121,19 @@ final class store
 		$short = substr($table, strlen($this->prefix));
 
 		return preg_match(self::TABLE_PATTERN, $short) ? $short : null;
+	}
+
+	/** Columns (lower case) of the table $short; empty when it no longer exists (data deleted, extension removed). */
+	public function columns(string $short): array
+	{
+		if (!isset($this->columns[$short]))
+		{
+			$table = $this->table($short);
+			$tools = $this->tools ?? (new \phpbb\db\tools\factory())->get($this->db);
+			$this->columns[$short] = $tools->sql_table_exists($table) ? array_values((array) $tools->sql_list_columns($table)) : array();
+		}
+
+		return $this->columns[$short];
 	}
 
 	/** New item; $user: user_id and username of the author of the deletion. */
@@ -140,6 +173,20 @@ final class store
 		return $row ?: null;
 	}
 
+	/** Label of an item: its first names $names, then the number of the others. */
+	public static function label(array $names): string
+	{
+		$names = array_values(array_diff(array_unique(array_map('strval', $names)), array('')));
+		$label = (string) array_shift($names);
+
+		while ($names && utf8_strlen($label . ', ' . $names[0]) <= self::LABEL_LENGTH)
+		{
+			$label .= ', ' . array_shift($names);
+		}
+
+		return $label . ($names ? ' (+' . count($names) . ')' : '');
+	}
+
 	/**
 	 * Copies into the item the rows of the table $short matching $where, by batches ordered on the table key (all its
 	 * columns when it has no known key); returns the number of rows copied.
@@ -147,120 +194,86 @@ final class store
 	public function snapshot(int $item, string $short, string $where): int
 	{
 		$table = $this->table($short);
-		$key = self::KEYS[$short] ?? array_values((array) (new \phpbb\db\tools\factory())->get($this->db)->sql_list_columns($table));
-		$copied = 0;
-
-		if (isset(self::KEYS[$short]) && count($key) === 1)
-		{
-			// Single numeric key: batches read from the last key, without OFFSET (constant cost per batch).
-			$column = $key[0];
-			$last = -1;
-
-			do
-			{
-				$result = $this->db->sql_query_limit('SELECT * FROM ' . $table . '
-					WHERE (' . $where . ') AND ' . $column . ' > ' . $last . '
-					ORDER BY ' . $column, self::BATCH);
-				$rows = $this->db->sql_fetchrowset($result);
-				$this->db->sql_freeresult($result);
-				$this->add($item, $short, $rows);
-				$copied += count($rows);
-				$last = $rows ? (int) end($rows)[$column] : $last;
-			}
-			while (count($rows) === self::BATCH);
-
-			return $copied;
-		}
+		$key = self::KEYS[$short] ?? $this->columns($short);
 		$order = $key ? ' ORDER BY ' . implode(', ', $key) : '';
-		$offset = 0;
+		// Single numeric key: batches read from the last key, without OFFSET (constant cost per batch).
+		$column = isset(self::KEYS[$short]) && count($key) === 1 ? $key[0] : '';
+		$last = -1;
+		$copied = 0;
+		$limit = self::FIRST_BATCH;
 
 		do
 		{
-			$result = $this->db->sql_query_limit('SELECT * FROM ' . $table . ' WHERE ' . $where . $order, self::BATCH, $offset);
+			$from = ($column !== '') ? '(' . $where . ') AND ' . $column . ' > ' . $last : $where;
+			$result = $this->db->sql_query_limit('SELECT * FROM ' . $table . ' WHERE ' . $from . $order, $limit, ($column !== '') ? 0 : $copied);
 			$rows = $this->db->sql_fetchrowset($result);
 			$this->db->sql_freeresult($result);
-			$this->add($item, $short, $rows);
+			$size = $this->add($item, $short, $rows);
+			$full = count($rows) === $limit;
+			$limit = self::limit(count($rows), $size);
 			$copied += count($rows);
-			$offset += self::BATCH;
+
+			if ($rows && $column !== '')
+			{
+				$last = (int) end($rows)[$column];
+			}
 		}
-		while (count($rows) === self::BATCH);
+		while ($full);
 
 		return $copied;
 	}
 
-	/**
-	 * Removes from the item the kept rows of the table $short whose column $column has one of the values $ids (rows
-	 * still on the board after a partial deletion). Returns the removed rows.
-	 */
-	public function discard(int $item, string $short, string $column, array $ids): array
+	/** Rows to read by the next query on a table, after $rows rows of $size bytes in all. */
+	private static function limit(int $rows, int $size): int
 	{
-		$ids = array_fill_keys(array_map('intval', $ids), true);
-		$removed = array();
-
-		if (!$ids)
-		{
-			return $removed;
-		}
-		$last = 0;
-
-		do
-		{
-			$result = $this->db->sql_query_limit('SELECT row_id, row_data FROM ' . $this->table(self::ROWS_TABLE) . '
-				WHERE item_id = ' . (int) $item . "
-					AND row_table = '" . $this->db->sql_escape($short) . "'
-					AND row_id > " . $last . '
-				ORDER BY row_id', self::BATCH);
-			$drop = array();
-			$read = 0;
-
-			while ($row = $this->db->sql_fetchrow($result))
-			{
-				$read++;
-				$last = (int) $row['row_id'];
-				$data = json_decode((string) $row['row_data'], true);
-
-				if (!is_array($data))
-				{
-					$this->db->sql_freeresult($result);
-
-					throw new \RuntimeException('recyclebin_json');
-				}
-
-				if (isset($data[$column]) && isset($ids[(int) $data[$column]]))
-				{
-					$drop[] = $last;
-					$removed[] = $data;
-				}
-			}
-			$this->db->sql_freeresult($result);
-
-			if ($drop)
-			{
-				$this->db->sql_query('DELETE FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE ' . $this->db->sql_in_set('row_id', $drop));
-			}
-		}
-		while ($read === self::BATCH);
-
-		return $removed;
+		return max(1, min(self::BATCH, intdiv($rows * self::BATCH_SIZE, max(1, $size))));
 	}
 
-	/** Erases from the item folder the kept files of the attachments $rows (still on the board). */
-	public function discard_files(int $item, array $rows): void
+	/**
+	 * Removes from the item the kept rows of the table $short whose column $column has one of the values $ids (rows
+	 * still on the board after a partial deletion).
+	 */
+	public function discard(int $item, string $short, string $column, array $ids): void
 	{
-		$directory = $this->files_dir($item);
+		$ids = array_fill_keys(array_map('intval', $ids), true);
 
-		if ($this->upload_dir() === '' || !is_dir($directory) || is_link($directory))
+		if ($ids)
 		{
-			return;
-		}
-
-		foreach ($this->file_names($rows) as $name)
-		{
-			if (is_file($directory . '/' . $name))
+			$this->remove($item, $short, function ($row) use ($column, $ids)
 			{
-				@unlink($directory . '/' . $name);
-			}
+				return isset($row[$column]) && isset($ids[(int) $row[$column]]);
+			});
 		}
+	}
+
+	/** Removes from the item the kept rows of the table $short for which $test is true. */
+	public function remove(int $item, string $short, callable $test): void
+	{
+		foreach ($this->rows($item, $short) as $batch)
+		{
+			$this->erase(array_keys(array_filter($batch, $test)));
+		}
+	}
+
+	/** Removes the kept rows $row_ids, the keys of the batches of rows(). */
+	public function erase(array $row_ids): void
+	{
+		if ($row_ids)
+		{
+			$this->db->sql_query('DELETE FROM ' . $this->table(self::ROWS_TABLE) . ' WHERE ' . $this->db->sql_in_set('row_id', $row_ids));
+		}
+	}
+
+	/** Erases from the item folder the files that the attachments left in the item do not use. */
+	public function discard_files(int $item): void
+	{
+		$names = array();
+
+		foreach ($this->rows($item, 'attachments') as $batch)
+		{
+			$names += array_flip($this->file_names($batch));
+		}
+		$this->delete_files($item, $names);
 	}
 
 	/** Items of the private messages of the members $user_ids (deleted accounts). */
@@ -285,24 +298,51 @@ final class store
 		return $items;
 	}
 
-	/** Adds rows of the table $short to the item. */
-	public function add(int $item, string $short, array $rows): void
+	/** Adds rows of the table $short to the item. Returns the size of their data. */
+	public function add(int $item, string $short, array $rows): int
 	{
 		$this->table($short);
 
-		foreach (array_chunk($rows, self::BATCH) as $chunk)
+		$rows = array_map(function ($row) use ($item, $short)
 		{
-			$insert = array();
+			return array(
+				'item_id' => $item,
+				'row_table' => $short,
+				'row_data' => json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
+			);
+		}, $rows);
 
-			foreach ($chunk as $row)
+		foreach (self::groups($rows) as $group)
+		{
+			$this->db->sql_multi_insert($this->table(self::ROWS_TABLE), $group);
+		}
+
+		return strlen(implode('', array_column($rows, 'row_data')));
+	}
+
+	/** The rows $rows by groups that a single query can write. */
+	public static function groups(array $rows): \Generator
+	{
+		$group = array();
+		$size = 0;
+
+		foreach ($rows as $row)
+		{
+			$length = strlen(implode('', $row));
+
+			if ($group && (count($group) === self::BATCH || $size + $length > self::BATCH_SIZE))
 			{
-				$insert[] = array(
-					'item_id' => $item,
-					'row_table' => $short,
-					'row_data' => json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE),
-				);
+				yield $group;
+				$group = array();
+				$size = 0;
 			}
-			$this->db->sql_multi_insert($this->table(self::ROWS_TABLE), $insert);
+			$group[] = $row;
+			$size += $length;
+		}
+
+		if ($group)
+		{
+			yield $group;
 		}
 	}
 
@@ -326,12 +366,13 @@ final class store
 	}
 
 	/**
-	 * Kept rows of the table $short, by batches, in copy order.
+	 * Kept rows of the table $short, by batches, in copy order, with their row id as key.
 	 * An unreadable JSON row stops the reading with an exception: nothing is restored from incomplete data.
 	 */
 	public function rows(int $item, string $short): \Generator
 	{
 		$last = 0;
+		$limit = self::FIRST_BATCH;
 
 		do
 		{
@@ -339,14 +380,14 @@ final class store
 				WHERE item_id = ' . (int) $item . "
 					AND row_table = '" . $this->db->sql_escape($short) . "'
 					AND row_id > " . $last . '
-				ORDER BY row_id', self::BATCH);
+				ORDER BY row_id', $limit);
 			$batch = array();
-			$read = 0;
+			$size = 0;
 
 			while ($row = $this->db->sql_fetchrow($result))
 			{
-				$read++;
 				$last = (int) $row['row_id'];
+				$size += strlen((string) $row['row_data']);
 				$data = json_decode((string) $row['row_data'], true);
 
 				if (!is_array($data))
@@ -355,22 +396,30 @@ final class store
 
 					throw new \RuntimeException('recyclebin_json');
 				}
-				$batch[] = $data;
+				$batch[$last] = $data;
 			}
 			$this->db->sql_freeresult($result);
+			$full = count($batch) === $limit;
+			$limit = self::limit(count($batch), $size);
 
 			if ($batch)
 			{
 				yield $batch;
 			}
 		}
-		while ($read === self::BATCH);
+		while ($full);
 	}
 
 	/** Values of a column of the kept rows of the table $short (integers, unique). */
 	public function column(int $item, string $short, string $column): array
 	{
-		$values = array();
+		return array_keys($this->pairs($item, $short, $column, $column));
+	}
+
+	/** Column $value of the kept rows of the table $short, by id (column $column). */
+	public function pairs(int $item, string $short, string $column, string $value): array
+	{
+		$pairs = array();
 
 		foreach ($this->rows($item, $short) as $batch)
 		{
@@ -378,12 +427,40 @@ final class store
 			{
 				if (isset($row[$column]))
 				{
-					$values[(int) $row[$column]] = true;
+					$pairs[(int) $row[$column]] = (int) ($row[$value] ?? 0);
 				}
 			}
 		}
 
-		return array_keys($values);
+		return $pairs;
+	}
+
+	/** Place of the forums that are in the bin: forum, parent and followers of each of them. */
+	public function followers(): array
+	{
+		$result = $this->db->sql_query('SELECT item_id FROM ' . $this->table(self::ITEMS_TABLE) . " WHERE item_type = 'forum'");
+		$items = array_column($this->db->sql_fetchrowset($result), 'item_id');
+		$this->db->sql_freeresult($result);
+		$followers = array();
+
+		foreach ($items as $item)
+		{
+			foreach ($this->rows((int) $item, self::FOLLOWERS) as $batch)
+			{
+				$followers = array_merge($followers, $batch);
+			}
+		}
+
+		return $followers;
+	}
+
+	/** The forums $siblings with $forum_id before the first of its followers, or at the end when none of them is there. */
+	public static function place(array $siblings, int $forum_id, array $followers): array
+	{
+		$next = array_values(array_intersect($followers, $siblings));
+		array_splice($siblings, $next ? array_search($next[0], $siblings, true) : count($siblings), 0, array($forum_id));
+
+		return $siblings;
 	}
 
 	/** Folder of the kept files of the item; empty when the attachments folder is unknown. */
@@ -508,8 +585,8 @@ final class store
 		return $complete;
 	}
 
-	/** Erases the kept files folder of the item; true if it no longer exists. */
-	public function delete_files(int $item): bool
+	/** Erases the kept files folder of the item, except the files $keep (names as keys); true if it no longer exists. */
+	private function delete_files(int $item, array $keep = array()): bool
 	{
 		$directory = $this->files_dir($item);
 
@@ -520,12 +597,16 @@ final class store
 
 		foreach ((array) @scandir($directory) as $name)
 		{
-			if (is_string($name) && preg_match(self::FILE_PATTERN, $name) && is_file($directory . '/' . $name))
+			if (is_string($name) && !isset($keep[$name]) && preg_match(self::FILE_PATTERN, $name) && is_file($directory . '/' . $name))
 			{
 				@unlink($directory . '/' . $name);
 			}
 		}
-		@rmdir($directory);
+
+		if (!$keep)
+		{
+			@rmdir($directory);
+		}
 
 		return !is_dir($directory);
 	}

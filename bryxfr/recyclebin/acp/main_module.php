@@ -55,8 +55,16 @@ class main_module
 			{
 				trigger_error($user->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
-			$days = min(max(1, $request->variable('recyclebin_days', store::DEFAULT_DAYS)), store::MAX_DAYS);
-			$config->set(store::DAYS_CONFIG, $days);
+			$setting = array(store::DAYS_CONFIG => array('lang' => 'ACP_BRYXFR_RECYCLEBIN_DAYS', 'validate' => 'int:1:' . store::MAX_DAYS));
+			$values = array(store::DAYS_CONFIG => $request->variable('recyclebin_days', 0));
+			$errors = array();
+			validate_config_vars($setting, $values, $errors);
+
+			if ($errors)
+			{
+				trigger_error(implode('<br />', $errors) . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+			$config->set(store::DAYS_CONFIG, $values[store::DAYS_CONFIG]);
 			trigger_error($user->lang('CONFIG_UPDATED') . adm_back_link($this->u_action));
 		}
 
@@ -153,16 +161,17 @@ class main_module
 				$warnings[] = $user->lang('ACP_BRYXFR_RECYCLEBIN_EXTENSION_ROWS_SKIPPED', $done['skipped']);
 			}
 
-			// Content back in the database and files in place: the backup is no longer needed.
-			$store->delete($item_id);
+			// Content back in the database and files in place: the backup is no longer needed, except for what had no place.
+			$left = $restorer->close($item_id);
+			$message = $user->lang('ACP_BRYXFR_RECYCLEBIN_RESTORED') . ($left ? '<br />' . $user->lang('ACP_BRYXFR_RECYCLEBIN_LEFT', $left) : '');
 			$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_RESTORED', false, array($label));
 
 			if ($warnings)
 			{
 				$phpbb_log->add('critical', $user->data['user_id'], $user->ip, 'LOG_BRYXFR_RECYCLEBIN_RESTORE_INCOMPLETE', false, array($label));
-				trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_RESTORED') . '<br />' . implode('<br />', $warnings) . $back, E_USER_WARNING);
+				trigger_error($message . '<br />' . implode('<br />', $warnings) . $back, E_USER_WARNING);
 			}
-			trigger_error($user->lang('ACP_BRYXFR_RECYCLEBIN_RESTORED') . $back);
+			trigger_error($message . $back);
 		}
 		[$rows, $total] = $store->items($start, self::PER_PAGE, $founder);
 
@@ -187,7 +196,7 @@ class main_module
 				'COUNT' => (int) $row['item_count'],
 				'DELETED_BY' => (int) $row['item_user'] ? (string) $row['item_username'] : $user->lang('ACP_BRYXFR_RECYCLEBIN_PRUNED'),
 				'DATE' => $user->format_date((int) $row['item_time']),
-				'EXPIRES' => $user->format_date((int) $row['item_time'] + $days * 86400, '|d/m/Y|'),
+				'EXPIRES' => $user->format_date((int) $row['item_time'] + $days * 86400, $user->lang('DATE_FORMAT')),
 				'U_RESTORE' => $this->u_action . '&amp;action=restore&amp;item=' . $item . '&amp;start=' . $start,
 				'U_DELETE' => $this->u_action . '&amp;action=delete&amp;item=' . $item . '&amp;start=' . $start,
 			));
@@ -196,7 +205,6 @@ class main_module
 		$template->assign_vars(array(
 			'RECYCLEBIN_DAYS' => $days,
 			'RECYCLEBIN_MAX_DAYS' => store::MAX_DAYS,
-			'RECYCLEBIN_TOTAL' => $total,
 			'U_ACTION' => $this->u_action,
 		));
 	}

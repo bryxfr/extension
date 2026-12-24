@@ -34,9 +34,10 @@ final class restorer
 		'poll_votes', 'topics_posted', 'topics_watch', 'bookmarks', 'reports', 'warnings', 'privmsgs', 'privmsgs_to', 'attachments');
 	/** Unique key of the tables where a row already present prevents the restore. */
 	private const UNIQUE = array('forums' => 'forum_id', 'topics' => 'topic_id', 'posts' => 'post_id', 'attachments' => 'attach_id');
-	/** Author columns set to guest when the account no longer exists. */
-	private const AUTHORS = array('topics' => array('topic_poster', 'topic_last_poster_id'), 'posts' => array('poster_id'),
-		'attachments' => array('poster_id'), 'privmsgs' => array('author_id'));
+	/** Author columns set to guest when the account no longer exists, as phpBB does for the content still online. */
+	private const AUTHORS = array('topics' => array('topic_poster', 'topic_last_poster_id', 'topic_delete_user'),
+		'posts' => array('poster_id', 'post_edit_user', 'post_delete_user'), 'attachments' => array('poster_id'),
+		'privmsgs' => array('author_id', 'message_edit_user'), 'privmsgs_to' => array('author_id'));
 	/** Rows dropped when the member (column) no longer exists. */
 	private const MEMBER_ROWS = array('acl_users' => 'user_id', 'forums_access' => 'user_id', 'forums_watch' => 'user_id', 'poll_votes' => 'vote_user_id',
 		'topics_posted' => 'user_id', 'topics_watch' => 'user_id', 'bookmarks' => 'user_id', 'reports' => 'user_id', 'warnings' => 'user_id');
@@ -51,82 +52,50 @@ final class restorer
 		'forums_access' => array('forum_id', 'user_id', 'session_id'), 'acl_groups' => array('group_id', 'forum_id', 'auth_option_id', 'auth_role_id'),
 		'acl_users' => array('user_id', 'forum_id', 'auth_option_id', 'auth_role_id'), 'privmsgs_to' => array('msg_id', 'user_id', 'folder_id'));
 
+	/** Columns read by the recounts (resync), for the tables where a large forum has the most rows. */
+	private const COUNTED = array('topics' => array('topic_id', 'forum_id', 'topic_visibility', 'topic_moved_id'),
+		'posts' => array('post_id', 'topic_id', 'forum_id', 'poster_id', 'post_visibility', 'post_postcount', 'post_reported'));
+
 	/** @var array Existing members (user_id => bool), read when needed. */
 	private $users = array();
+	/** @var array Content without a place on the board, by item (strays()). */
+	private $strays = array();
 
 	private $db;
 	private $store;
-	private $prefix;
 
-	public function __construct(
-		\phpbb\db\driver\driver_interface $db,
-		store $store,
-		string $prefix
-	)
+	public function __construct(\phpbb\db\driver\driver_interface $db, store $store)
 	{
 		$this->db = $db;
 		$this->store = $store;
-		$this->prefix = $prefix;
 	}
 
 	/**
 	 * Checks the item: list of refusals (language key and arguments), empty when the restore is possible.
+	 * An item may hold the content of many topics (all the posts of a member): it is only refused for a missing place when
+	 * nothing in it has kept its own; otherwise what has none stays in the bin (close()).
 	 */
 	public function check(int $item): array
 	{
 		$errors = array();
-		$own = array();
-
-		foreach (array('forums' => 'forum_id', 'topics' => 'topic_id', 'posts' => 'post_id', 'privmsgs' => 'msg_id') as $short => $column)
-		{
-			$own[$short] = array_flip($this->store->column($item, $short, $column));
-		}
+		$placed = count($this->store->column($item, 'privmsgs', 'msg_id'));
 
 		foreach (self::UNIQUE as $short => $column)
 		{
-			$ids = $short === 'attachments' ? $this->attachment_ids($item) : $this->store->column($item, $short, $column);
+			$ids = $this->store->column($item, $short, $column);
+			$placed += count($ids);
+			$ids = $short === 'attachments' ? $this->attachment_ids($item) : $ids;
 
-			if ($ids && $this->existing($short, $column, $ids))
+			if (!$errors && $ids && $this->existing($short, $column, $ids))
 			{
 				$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_PRESENT');
-				break;
 			}
 		}
+		$strays = array_filter($this->strays($item));
 
-		$forums = array_diff($this->store->column($item, 'topics', 'forum_id'), array_keys($own['forums']));
-
-		if (count($this->existing('forums', 'forum_id', $forums)) < count($forums))
+		if ($strays && array_sum(array_map('count', $strays)) === $placed)
 		{
-			$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_FORUM');
-		}
-
-		// phpBB does not list the topics of a category or of a link.
-		if (array_diff($this->values('forums', 'forum_id', 'forum_type', $forums), array(FORUM_POST)))
-		{
-			$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_FORUM_TYPE');
-		}
-
-		// The forum of a post is not checked: it is that of its topic, which may have been moved since (prepare()).
-		$topics = array_diff($this->store->column($item, 'posts', 'topic_id'), array_keys($own['topics']), array_keys($this->merged($item)));
-
-		if (count($this->existing('topics', 'topic_id', $topics)) < count($topics))
-		{
-			$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_TOPIC');
-		}
-
-		foreach ($this->store->rows($item, 'attachments') as $batch)
-		{
-			foreach ($batch as $row)
-			{
-				$parent = (int) $row['in_message'] ? 'privmsgs' : 'posts';
-				$id = (int) $row['post_msg_id'];
-
-				if (!isset($own[$parent][$id]) && !$this->existing($parent, $parent === 'posts' ? 'post_id' : 'msg_id', array($id)))
-				{
-					$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_PARENT');
-					break 2;
-				}
-			}
+			$errors[] = array($this->reason($strays));
 		}
 		$owners = $this->store->column($item, 'privmsgs_to', 'user_id');
 
@@ -135,17 +104,186 @@ final class restorer
 			$errors[] = array('BRYXFR_RECYCLEBIN_ERROR_RECIPIENT');
 		}
 
-		return array_values(array_unique($errors, SORT_REGULAR));
+		return $errors;
+	}
+
+	/** Refusal of an item where nothing has kept its place. */
+	private function reason(array $strays): string
+	{
+		if (isset($strays['topics']))
+		{
+			return $this->existing('forums', 'forum_id', $strays['topics']) ? 'BRYXFR_RECYCLEBIN_ERROR_FORUM_TYPE' : 'BRYXFR_RECYCLEBIN_ERROR_FORUM';
+		}
+
+		return isset($strays['posts']) ? 'BRYXFR_RECYCLEBIN_ERROR_TOPIC' : 'BRYXFR_RECYCLEBIN_ERROR_PARENT';
+	}
+
+	/**
+	 * Content of the item that has no place on the board: topics whose forum is gone, or has become a category or a link
+	 * (phpBB does not list their topics), posts whose topic is gone, attachments whose message is gone. Missing forum, topic
+	 * or message, by id, for each table.
+	 * The forum of a post is not checked: it is that of its topic, which may have been moved since (prepare()).
+	 */
+	private function strays(int $item): array
+	{
+		if (isset($this->strays[$item]))
+		{
+			return $this->strays[$item];
+		}
+		$topics = $this->store->pairs($item, 'topics', 'topic_id', 'forum_id');
+		$forums = array_fill_keys($this->store->column($item, 'forums', 'forum_id'), FORUM_POST)
+			+ $this->values('forums', 'forum_id', 'forum_type', $topics);
+		$strays = array('topics' => array_filter($topics, function ($forum_id) use ($forums)
+		{
+			return ($forums[$forum_id] ?? FORUM_LINK) !== FORUM_POST;
+		}));
+
+		$posts = $this->store->pairs($item, 'posts', 'post_id', 'topic_id');
+		$topics = array_diff_key($topics, $strays['topics']);
+		$topics += $this->merged($item) + $this->values('topics', 'topic_id', 'topic_id', array_diff($posts, array_keys($topics)));
+		$strays['posts'] = array_filter($posts, function ($topic_id) use ($topics)
+		{
+			return !isset($topics[$topic_id]);
+		});
+
+		$posts = array_diff_key($posts, $strays['posts']);
+		$letters = array_flip($this->store->column($item, 'privmsgs', 'msg_id'));
+		$strays['attachments'] = array();
+
+		foreach ($this->store->rows($item, 'attachments') as $batch)
+		{
+			$parents = array(array(), array());
+
+			foreach ($batch as $row)
+			{
+				$parents[(int) $row['in_message']][] = (int) $row['post_msg_id'];
+			}
+			$known = array(
+				$posts + array_flip($this->existing('posts', 'post_id', $parents[0])),
+				$letters + array_flip($this->existing('privmsgs', 'msg_id', $parents[1])),
+			);
+
+			foreach ($batch as $row)
+			{
+				if (!isset($known[(int) $row['in_message']][(int) $row['post_msg_id']]))
+				{
+					$strays['attachments'][(int) $row['attach_id']] = (int) $row['post_msg_id'];
+				}
+			}
+		}
+
+		return $this->strays[$item] = $strays;
+	}
+
+	/** Whether a kept row has no place on the board, by itself or with its post or its topic. */
+	private function is_stray(int $item, string $short, array $row): bool
+	{
+		$strays = $this->strays($item);
+
+		if ($short === 'attachments')
+		{
+			return isset($strays['attachments'][(int) $row['attach_id']]);
+		}
+
+		return isset($strays['posts'][(int) ($row['post_id'] ?? 0)]) || isset($strays['topics'][(int) ($row['topic_id'] ?? 0)]);
+	}
+
+	/** Rows of a batch of the table $short that have their place on the board, with their row id as key. */
+	private function placed(int $item, string $short, array $rows): array
+	{
+		return array_filter($rows, function ($row) use ($item, $short)
+		{
+			return !$this->is_stray($item, $short, $row);
+		});
+	}
+
+	/**
+	 * End of a restore: the item is erased. What had no place on the board stays in it, under its own name, to be restored
+	 * once its topic, its forum or its message is back. Returns the number of posts, or else of attachments, left.
+	 */
+	public function close(int $item): int
+	{
+		$strays = array_filter($this->strays($item));
+
+		if (!$strays)
+		{
+			$this->store->delete($item);
+
+			return 0;
+		}
+
+		foreach ($this->store->tables($item) as $short)
+		{
+			$this->store->remove($item, $short, function ($row) use ($item, $short)
+			{
+				return !$this->is_stray($item, $short, $row);
+			});
+		}
+		$this->store->discard_files($item);
+
+		$left = count($strays['posts'] ?? $strays['attachments'] ?? $strays['topics']);
+		$this->store->set($item, array('item_count' => $left) + $this->description($item, (string) key($strays)));
+		$this->store->release($item);
+
+		return $left;
+	}
+
+	/**
+	 * End of a restore that was stopped after its commit: the rows of the extensions that were not put back yet are, and
+	 * what is on the board leaves the item. The rest had no place then, and stays in the item even when its topic, its
+	 * forum or its message has come back since.
+	 */
+	public function recover(int $item): void
+	{
+		$this->strays[$item] = array();
+
+		foreach (array('topics' => 'forum_id', 'posts' => 'topic_id', 'attachments' => 'post_msg_id') as $short => $parent)
+		{
+			$column = self::UNIQUE[$short];
+			$rows = $this->store->pairs($item, $short, $column, $parent);
+			$this->strays[$item][$short] = array_diff_key($rows, array_flip($this->existing($short, $column, array_keys($rows))));
+		}
+		$this->restore_extensions($item);
+		$this->close($item);
+	}
+
+	/** Type, name and forum of an item where only strays are left, those of the table $short first. */
+	private function description(int $item, string $short): array
+	{
+		$types = array('topics' => 'topic', 'posts' => 'post', 'attachments' => 'attachment');
+		$names = $forums = array();
+
+		foreach ($this->store->rows($item, $short) as $batch)
+		{
+			$names = array_merge($names, array_column($batch, store::NAMED_ROWS[$short][1]));
+			$forums = array_merge($forums, array_column($batch, 'forum_id'));
+		}
+		$label = store::label($names);
+		$former = $this->store->item($item);
+		$fields = array('item_type' => $types[$short]);
+
+		// No name for the attachments of private messages, only that of their owner
+		if ($label !== '' && !store::is_private($former))
+		{
+			$fields['item_label'] = $label;
+		}
+
+		if ($forums)
+		{
+			$fields['item_forum'] = (int) $forums[0];
+		}
+
+		return $fields;
 	}
 
 	/**
 	 * Restores the item (after check()). Returns the restored rows by table (forums, topics, posts, private messages,
-	 * attachments, recipients, used for the counters and the search index), plus 'recount' (whether the posts count again
-	 * for the members and the board), 'files' and 'size' (number and size of the files put back) and 'skipped' (extension
-	 * table rows not put back).
+	 * attachments, recipients, used for the counters and the search index; see COUNTED), plus 'recount' (whether the posts count again
+	 * for the members and the board), 'followers' (forums that followed each restored one), 'files' and 'size' (number and
+	 * size of the files put back) and 'skipped' (extension table rows not put back).
 	 * phpBB tables are written in a transaction; the attachment files are put back before the commit: if a query, a
 	 * copy or the commit fails, the files put back are removed, the transaction is rolled back and the exception thrown.
-	 * Extension tables are written after the commit, on a best effort basis (extension_insert()), refused rows counted.
+	 * Extension tables are written after the commit, on a best effort basis (restore_extensions()), refused rows counted.
 	 */
 	public function restore(int $item): array
 	{
@@ -158,11 +296,9 @@ final class restorer
 				$names[(int) $row['user_id']] = (string) $row['username'];
 			}
 		}
-		$tables = $this->store->tables($item);
-		$order = array_values(array_intersect(self::ORDER, $tables));
+		$order = array_values(array_intersect(self::ORDER, $this->store->tables($item)));
 		// Before the transaction: sql_table_exists() switches to return_on_error, and an error there would cancel everything.
-		$columns = $this->columns($tables);
-		$extensions = array_diff_key($columns, array_flip(self::ORDER));
+		$columns = $this->columns($order);
 		$done = array('forums' => array(), 'topics' => array(), 'posts' => array(), 'privmsgs' => array(), 'attachments' => array(), 'privmsgs_to' => array());
 		$forums = array_flip($this->store->column($item, 'forums', 'forum_id'));
 		$merged = $this->merged($item);
@@ -177,20 +313,24 @@ final class restorer
 			{
 				foreach ($this->store->rows($item, $short) as $batch)
 				{
-					$rows = $this->prepare($short, $batch, $names, $forums, $merged);
+					$rows = $this->prepare($short, $this->placed($item, $short, $batch), $names, $forums, $merged);
 					$rows = isset($columns[$short]) ? $this->known($rows, $columns[$short]) : $rows;
 
 					if (!$rows)
 					{
 						continue;
 					}
-					$this->verify();
-					$this->db->sql_multi_insert($this->store->table($short), $rows);
-					$this->verify();
+
+					foreach (store::groups($rows) as $group)
+					{
+						$this->verify();
+						$this->db->sql_multi_insert($this->store->table($short), $group);
+						$this->verify();
+					}
 
 					if (isset($done[$short]))
 					{
-						array_push($done[$short], ...$rows);
+						array_push($done[$short], ...$this->counted($short, $rows));
 					}
 				}
 			}
@@ -221,19 +361,39 @@ final class restorer
 			$this->db->sql_return_on_error(false);
 		}
 		$done['recount'] = !$this->store->column($item, store::NOT_COUNTED, 'posts');
+		$done['followers'] = array();
+
+		foreach ($this->store->rows($item, store::FOLLOWERS) as $batch)
+		{
+			$done['followers'] += array_column($batch, 'followers', 'forum_id');
+		}
 		$done['files'] = $count;
 		$done['size'] = $size;
-		$done['skipped'] = 0;
+		$done['skipped'] = $this->restore_extensions($item);
 
-		foreach ($extensions as $short => $columns)
+		return $done;
+	}
+
+	/**
+	 * Puts back the rows of the extension tables, once the content of phpBB is on the board. They leave the item as they are
+	 * written: when the restore stops there, the next one goes on with the others (recover()). Returns the number of rows
+	 * refused.
+	 */
+	private function restore_extensions(int $item): int
+	{
+		$skipped = 0;
+
+		foreach ($this->columns(array_diff($this->store->tables($item), self::ORDER)) as $short => $columns)
 		{
 			foreach ($this->store->rows($item, $short) as $batch)
 			{
-				$done['skipped'] += $this->extension_insert($short, $batch, $columns);
+				$rows = $this->placed($item, $short, $batch);
+				$skipped += $this->extension_insert($short, $rows, $columns);
+				$this->store->erase(array_keys($rows));
 			}
 		}
 
-		return $done;
+		return $skipped;
 	}
 
 	/**
@@ -257,6 +417,21 @@ final class restorer
 		return $rows;
 	}
 
+	/** Restored rows with only what the recounts read: the texts of a large forum would fill the memory of PHP. */
+	private function counted(string $short, array $rows): array
+	{
+		if (!isset(self::COUNTED[$short]))
+		{
+			return $rows;
+		}
+		$columns = array_flip(self::COUNTED[$short]);
+
+		return array_map(function ($row) use ($columns)
+		{
+			return array_map('intval', array_intersect_key($row, $columns));
+		}, $rows);
+	}
+
 	/** Stops the restore after an SQL error: phpBB has already cancelled the transaction, any other query would be kept. */
 	private function verify(): void
 	{
@@ -277,38 +452,39 @@ final class restorer
 		}, $rows)));
 	}
 
-	/**
-	 * Columns (lower case) of the tables $tables still present, by short name; a missing table (data deleted, extension
-	 * removed) is left out.
-	 */
+	/** Columns (lower case) of the tables $tables still present, by short name. */
 	private function columns(array $tables): array
 	{
-		$tools = (new \phpbb\db\tools\factory())->get($this->db);
 		$columns = array();
 
 		foreach ($tables as $short)
 		{
-			$table = $this->store->table($short);
-
-			if ($tools->sql_table_exists($table))
-			{
-				$columns[$short] = array_values((array) $tools->sql_list_columns($table));
-			}
+			$columns[$short] = $this->store->columns($short);
 		}
 
-		return $columns;
+		return array_filter($columns);
 	}
 
 	/**
 	 * Writes a batch of an extension table, after the commit and outside the transaction, on a best effort basis:
-	 * columns missing from the table removed, rows refused by the database (already present) skipped, the rest
-	 * written. Returns the number of rows not written.
+	 * columns missing from the table removed, rows of a member deleted since dropped, as those of the tables of phpBB
+	 * (MEMBER_ROWS), rows refused by the database (already present) skipped, the rest written. Returns the number of rows
+	 * not written.
 	 */
 	private function extension_insert(string $short, array $rows, array $columns): int
 	{
 		$table = $this->store->table($short);
 		$ready = $this->known($rows, $columns);
 		$skipped = count($rows) - count($ready);
+
+		if (in_array('user_id', $columns, true))
+		{
+			$this->members(array_column($ready, 'user_id'));
+			$ready = array_values(array_filter($ready, function ($row)
+			{
+				return !(int) $row['user_id'] || $this->member((int) $row['user_id']);
+			}));
+		}
 
 		if (!$ready)
 		{
@@ -318,9 +494,14 @@ final class restorer
 
 		try
 		{
-			if (!$this->db->sql_multi_insert($table, $ready))
+			foreach (store::groups($ready) as $group)
 			{
-				foreach ($ready as $row)
+				if ($this->db->sql_multi_insert($table, $group))
+				{
+					continue;
+				}
+
+				foreach ($group as $row)
 				{
 					if (!$this->db->sql_query('INSERT INTO ' . $table . ' ' . $this->db->sql_build_array('INSERT', $row)))
 					{
@@ -391,11 +572,12 @@ final class restorer
 			{
 				$id = (int) ($row[$column] ?? ANONYMOUS);
 
-				if ($id !== ANONYMOUS && !$this->member($id))
+				// 0: message never edited or deleted
+				if ($id > ANONYMOUS && !$this->member($id))
 				{
 					$row[$column] = ANONYMOUS;
 
-					if ($short === 'posts' && (string) ($row['post_username'] ?? '') === '')
+					if ($column === 'poster_id' && $short === 'posts' && (string) ($row['post_username'] ?? '') === '')
 					{
 						$row['post_username'] = $names[$id] ?? '';
 					}
@@ -549,7 +731,8 @@ final class restorer
 	/**
 	 * Private messages withdrawn from the outbox (deleted before anyone read them): phpBB leaves them to the recipients,
 	 * emptied and marked as deleted. Their text is written again and the mark removed. The sent copy goes to the sent
-	 * messages when a recipient has received the message since, as phpBB does.
+	 * messages when a recipient has received the message since, as phpBB does, or when no recipient has kept it: it would
+	 * wait in the outbox for ever.
 	 */
 	private function republish(int $item, array $copies): void
 	{
@@ -586,18 +769,27 @@ final class restorer
 		$this->verify();
 		$this->db->sql_query('UPDATE ' . $table . ' SET pm_deleted = 0 WHERE ' . $in);
 		$this->verify();
-		$result = $this->db->sql_query('SELECT DISTINCT msg_id FROM ' . $table . '
+		$result = $this->db->sql_query('SELECT msg_id, MAX(folder_id) AS folder_id FROM ' . $table . '
 			WHERE ' . $in . '
-				AND folder_id >= ' . PRIVMSGS_INBOX);
-		$received = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'msg_id'));
+				AND folder_id <> ' . PRIVMSGS_OUTBOX . '
+			GROUP BY msg_id');
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			if ((int) $row['folder_id'] < PRIVMSGS_INBOX)
+			{
+				// Still waiting for its recipients
+				unset($ids[(int) $row['msg_id']]);
+			}
+		}
 		$this->db->sql_freeresult($result);
 
-		if ($received)
+		if ($ids)
 		{
 			$this->db->sql_query('UPDATE ' . $table . '
 				SET folder_id = ' . PRIVMSGS_SENTBOX . '
 				WHERE folder_id = ' . PRIVMSGS_OUTBOX . '
-					AND ' . $this->db->sql_in_set('msg_id', $received));
+					AND ' . $this->db->sql_in_set('msg_id', array_keys($ids)));
 		}
 	}
 

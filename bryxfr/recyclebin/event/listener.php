@@ -41,11 +41,6 @@ class listener implements EventSubscriberInterface
 	private const FORUM_TABLES = array('forums', 'acl_groups', 'acl_users', 'forums_access', 'forums_watch');
 	private const TOPIC_TABLES = array('topics', 'poll_options', 'poll_votes', 'bookmarks', 'topics_watch', 'topics_posted');
 	private const POST_TABLES = array('posts', 'reports', 'warnings');
-	/** Key and name of the rows that give its label to an item. */
-	private const NAMED_ROWS = array('forums' => array('forum_id', 'forum_name'), 'topics' => array('topic_id', 'topic_title'),
-		'posts' => array('post_id', 'post_subject'), 'attachments' => array('attach_id', 'real_filename'));
-	/** Characters of a label, without the number of the names left out. */
-	private const LABEL_LENGTH = 240;
 
 	/** @var int Member deletion in progress: nothing is kept. */
 	private $users = 0;
@@ -235,7 +230,12 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 		$in = $this->db->sql_in_set('topic_id', $topic_ids);
-		$this->store->set($item, array('item_type' => 'topic', 'item_label' => $this->label('topics', $in . ' AND topic_moved_id = 0')));
+
+		if (!array_diff(array_keys($this->topics, $item, true), $topic_ids))
+		{
+			// Otherwise the item also has posts of other topics, as all those of a member: it keeps their titles.
+			$this->store->set($item, array('item_type' => 'topic', 'item_label' => $this->label('topics', $in . ' AND topic_moved_id = 0')));
+		}
 
 		foreach ($this->tables((array) $event['table_ary'], array('topics'), array('topics_track')) as $short)
 		{
@@ -434,13 +434,13 @@ class listener implements EventSubscriberInterface
 		return $forum ?: null;
 	}
 
-	/** Ids of the sub-forums of a forum, at every level. */
+	/** Ids of the sub-forums of a forum, at every level: those that phpBB deletes with it, even when their order is damaged. */
 	private function children(array $forum): array
 	{
 		$result = $this->db->sql_query('SELECT forum_id
 			FROM ' . $this->table_prefix . 'forums
-			WHERE left_id > ' . (int) $forum['left_id'] . '
-				AND right_id < ' . (int) $forum['right_id'] . '
+			WHERE left_id BETWEEN ' . (int) $forum['left_id'] . ' AND ' . (int) $forum['right_id'] . '
+				AND forum_id <> ' . (int) $forum['forum_id'] . '
 			ORDER BY left_id');
 		$children = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'forum_id'));
 		$this->db->sql_freeresult($result);
@@ -466,11 +466,21 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Copies the forums $forums (rows, permissions, subscriptions) and the content of the forums $content (topics,
+	 * Copies the forums $forums (rows, permissions, subscriptions, place) and the content of the forums $content (topics,
 	 * posts, polls, bookmarks, subscriptions, reports, warnings, attachments and files).
 	 */
 	public function capture_forums(int $item, array $forums, array $content): void
 	{
+		$post_tables = $this->post_tables();
+
+		foreach (array_merge(self::FORUM_TABLES, self::TOPIC_TABLES, self::POST_TABLES, $post_tables) as $short)
+		{
+			// Before the transaction, which phpBB cancels for a table that does not exist.
+			$this->store->columns($short);
+		}
+		// The board as it is at one instant: a post moved or deleted by a moderator meanwhile would lose its topic.
+		$this->db->sql_transaction('begin');
+
 		if ($forums)
 		{
 			$in = $this->db->sql_in_set('forum_id', $forums);
@@ -479,30 +489,75 @@ class listener implements EventSubscriberInterface
 			{
 				$this->store->snapshot($item, $short, $in);
 			}
+			$this->store->add($item, store::FOLLOWERS, $this->followers($forums));
 		}
 
-		if (!$content)
+		if ($content)
 		{
-			return;
+			$this->capture_content($item, $content, $post_tables);
 		}
+		$this->db->sql_transaction('commit');
+	}
+
+	/** Copies the content of the forums $content, with the rows of its posts in the tables $post_tables of the extensions. */
+	private function capture_content(int $item, array $content, array $post_tables): void
+	{
 		$in = $this->db->sql_in_set('forum_id', $content);
-		$topics = 'topic_id IN (SELECT topic_id FROM ' . $this->table_prefix . 'topics WHERE ' . $in . ')';
-		$posts = 'post_id IN (SELECT post_id FROM ' . $this->table_prefix . 'posts WHERE ' . $in . ')';
-		$this->store->snapshot($item, 'topics', $in . ' AND topic_moved_id = 0');
-		$count = $this->store->snapshot($item, 'posts', $in);
+		// Nothing of what is written during the copy, for the databases that do not read it all at one instant.
+		$last_post = (int) $this->field('posts', 'MAX(post_id)', $in);
+		$in_topics = $in . ' AND topic_first_post_id <= ' . $last_post;
+		$in_posts = $in . ' AND post_id <= ' . $last_post;
+		$topics = 'topic_id IN (SELECT topic_id FROM ' . $this->table_prefix . 'topics WHERE ' . $in_topics . ')';
+		$posts = 'post_id IN (SELECT post_id FROM ' . $this->table_prefix . 'posts WHERE ' . $in_posts . ')';
+		$this->store->snapshot($item, 'topics', $in_topics . ' AND topic_moved_id = 0');
+		$count = $this->store->snapshot($item, 'posts', $in_posts);
 
 		foreach (array_diff(self::TOPIC_TABLES, array('topics')) as $short)
 		{
 			$this->store->snapshot($item, $short, $topics);
 		}
 
-		foreach (array_merge(array_diff(self::POST_TABLES, array('posts')), $this->post_tables()) as $short)
+		foreach (array_merge(array_diff(self::POST_TABLES, array('posts')), $post_tables) as $short)
 		{
 			$this->store->snapshot($item, $short, $posts);
 		}
-		$this->names($item, 'SELECT DISTINCT poster_id AS user_id FROM ' . $this->table_prefix . 'posts WHERE ' . $in);
+		$this->names($item, 'SELECT DISTINCT poster_id AS user_id FROM ' . $this->table_prefix . 'posts WHERE ' . $in_posts);
 		$this->attachments_where($item, 'in_message = 0 AND ' . $topics);
 		$this->store->set($item, array('item_count' => $count));
+	}
+
+	/**
+	 * Forums that follow each of the forums $forums under the same parent, in their order: a restore puts it back before
+	 * them. Those already in the bin have their place among the others, because they may come back first.
+	 */
+	private function followers(array $forums): array
+	{
+		$result = $this->db->sql_query('SELECT forum_id, parent_id
+			FROM ' . $this->table_prefix . 'forums
+			ORDER BY left_id');
+		$siblings = $rows = array();
+
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$siblings[(int) $row['parent_id']][] = (int) $row['forum_id'];
+		}
+		$this->db->sql_freeresult($result);
+
+		foreach ($this->store->followers() as $row)
+		{
+			$parent_id = (int) $row['parent_id'];
+			$siblings[$parent_id] = store::place($siblings[$parent_id] ?? array(), (int) $row['forum_id'], $row['followers']);
+		}
+
+		foreach ($siblings as $parent_id => $forum_ids)
+		{
+			foreach (array_intersect($forum_ids, $forums) as $place => $forum_id)
+			{
+				$rows[] = array('forum_id' => $forum_id, 'parent_id' => $parent_id, 'followers' => array_slice($forum_ids, $place + 1));
+			}
+		}
+
+		return $rows;
 	}
 
 	/** Short names of the tables of the extensions with rows of posts: phpBB does not list them when it deletes a forum. */
@@ -594,7 +649,7 @@ class listener implements EventSubscriberInterface
 		$topics = $present('topics', 'topic_id');
 		$posts = $present('posts', 'post_id');
 
-		foreach (self::FORUM_TABLES as $short)
+		foreach (array_merge(self::FORUM_TABLES, array(store::FOLLOWERS)) as $short)
 		{
 			$store->discard($item, $short, 'forum_id', $forums);
 		}
@@ -609,7 +664,8 @@ class listener implements EventSubscriberInterface
 		{
 			$store->discard($item, $short, 'post_id', $posts);
 		}
-		$store->discard_files($item, $store->discard($item, 'attachments', 'post_msg_id', $posts));
+		$store->discard($item, 'attachments', 'post_msg_id', $posts);
+		$store->discard_files($item);
 		$store->set($item, array('item_count' => count($store->column($item, 'posts', 'post_id'))));
 	}
 
@@ -701,30 +757,18 @@ class listener implements EventSubscriberInterface
 		$this->db->sql_freeresult($result);
 	}
 
-	/** Label of an item: names of its rows of the table $short, the first ones then the number of the others. */
+	/** Label of an item, after its rows of the table $short. */
 	private function label(string $short, string $where): string
 	{
-		[$key, $name] = self::NAMED_ROWS[$short];
+		[$key, $name] = store::NAMED_ROWS[$short];
 		$result = $this->db->sql_query('SELECT ' . $name . ' AS name
 			FROM ' . $this->table_prefix . $short . '
 			WHERE ' . $where . '
 			ORDER BY ' . $key);
-		$names = array();
-
-		while ($row = $this->db->sql_fetchrow($result))
-		{
-			$names[(string) $row['name']] = (string) $row['name'];
-		}
+		$names = array_column($this->db->sql_fetchrowset($result), 'name');
 		$this->db->sql_freeresult($result);
-		unset($names['']);
-		$label = (string) array_shift($names);
 
-		while ($names && utf8_strlen($label . ', ' . reset($names)) <= self::LABEL_LENGTH)
-		{
-			$label .= ', ' . array_shift($names);
-		}
-
-		return $label . ($names ? ' (+' . count($names) . ')' : '');
+		return store::label($names);
 	}
 
 	private function field(string $short, string $expression, string $where)

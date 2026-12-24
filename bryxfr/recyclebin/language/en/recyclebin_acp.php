@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_RECYCLEBIN_EXPLAIN'		=> 'Everything that is permanently deleted (topics, posts, attachments, private messages, forums and categories) is kept here for %d days, then erased. Deleted members do not go through the recycle bin.',
+	'ACP_BRYXFR_RECYCLEBIN_EXPLAIN'		=> 'Everything that is permanently deleted (topics, posts, attachments, private messages, forums and categories) is kept here for %d days, then erased. Deleted members, and the posts deleted with their account, do not go through the recycle bin.',
 	'ACP_BRYXFR_RECYCLEBIN_CONTENT'		=> 'Deleted items',
 	'ACP_BRYXFR_RECYCLEBIN_ITEM'			=> 'Item',
 	'ACP_BRYXFR_RECYCLEBIN_DELETED_BY'		=> 'Deleted by',
@@ -40,6 +40,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_RECYCLEBIN_RESTORE_MERGED'	=> 'The topic of this post has been merged since: the post will go into the topic “%1$s” (forum “%2$s”).',
 	'ACP_BRYXFR_RECYCLEBIN_DELETE_CONFIRM'	=> 'Are you sure you want to permanently erase this item: %s? This cannot be undone.',
 	'ACP_BRYXFR_RECYCLEBIN_RESTORED'		=> 'The item has been restored.',
+	'ACP_BRYXFR_RECYCLEBIN_LEFT'			=> array(1 => '%d item no longer has its place on the board, as its topic, its post or its forum no longer exists: it stays in the recycle bin.', 2 => '%d items no longer have their place on the board, as their topic, their post or their forum no longer exists: they stay in the recycle bin.'),
 	'ACP_BRYXFR_RECYCLEBIN_RESTORE_FAILED'	=> 'The restoration failed: nothing was put back, the item stays in the recycle bin.',
 	'ACP_BRYXFR_RECYCLEBIN_DELETED'		=> 'The item has been permanently erased.',
 	'ACP_BRYXFR_RECYCLEBIN_NOT_FOUND'		=> 'This item is no longer in the recycle bin.',

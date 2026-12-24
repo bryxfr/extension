@@ -49,6 +49,10 @@
 	list-style: none;
 }
 
+.rtl .bryxfr-page-tabs {
+	margin: 14px 0 12px;
+}
+
 .bryxfr-page-tabs a {
 	display: flex;
 	align-items: center;
@@ -106,8 +110,9 @@
 	color: var(--bryxfr-page-accent-dark);
 }
 
-/* Sections: white cards with their title inside */
+/* Sections: white cards with their title inside. Without the minimum width, a wide table widens the page instead of scrolling */
 .bryxfr-page fieldset {
+	min-width: 0;
 	margin: 16px 0;
 	padding: 14px 18px;
 	border: 1px solid var(--bryxfr-page-border);
@@ -291,7 +296,8 @@
 .bryxfr-page input[type="checkbox"] {
 	width: 15px;
 	height: 15px;
-	margin: 0 4px 0 0;
+	margin: 0;
+	margin-inline-end: 4px;
 	accent-color: var(--bryxfr-page-accent);
 }
 
@@ -318,15 +324,17 @@
 	}
 
 	.bryxfr-page dd label:has(input[type="radio"]):first-of-type {
-		border-radius: 4px 0 0 4px;
+		border-start-start-radius: 4px;
+		border-end-start-radius: 4px;
 	}
 
 	.bryxfr-page dd label:has(input[type="radio"]):last-of-type {
-		border-radius: 0 4px 4px 0;
+		border-start-end-radius: 4px;
+		border-end-end-radius: 4px;
 	}
 
 	.bryxfr-page dd label + label:has(input[type="radio"]) {
-		margin-left: -1px;
+		margin-inline-start: -1px;
 	}
 
 	.bryxfr-page dd label:has(input[type="radio"]:checked) {
@@ -477,21 +485,21 @@
 	margin: 14px 0;
 	padding: 10px 14px;
 	border: 1px solid #c9d3dd;
-	border-left: 4px solid var(--bryxfr-page-accent);
+	border-inline-start: 4px solid var(--bryxfr-page-accent);
 	border-radius: 4px;
 	background-color: #ffffff;
-	text-align: left;
+	text-align: start;
 }
 
 .bryxfr-page .errorbox {
 	border-color: #e3b9c3;
-	border-left-color: var(--bryxfr-page-error);
+	border-inline-start-color: var(--bryxfr-page-error);
 	background-color: #fdf3f5;
 }
 
 .bryxfr-page .successbox:not(.notice) {
 	border-color: #b9d8b9;
-	border-left-color: var(--bryxfr-page-success);
+	border-inline-start-color: var(--bryxfr-page-success);
 	background-color: #f2f9f2;
 }
 
