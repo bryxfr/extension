@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.0.10
+
+Suite des corrections (issue #99).
+
+- Les adresses IPv6 d’exemple ne sont plus envoyées au registre, quelle que soit la version de PHP. Les exemples de la page sont des adresses que les registres connaissent.
+- Une réponse du registre avec un contact inhabituel s’affiche sans erreur.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- `README.md` : mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.9
 
 Corrections (issue #99).

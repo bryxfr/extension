@@ -37,10 +37,13 @@ class lookup
 	/** Lifetime of a result in the cache, in seconds (six hours). */
 	public const RESULT_TTL = 21600;
 
-	/** Ranges without owner that the filters of PHP let through: shared by providers, examples, tests, multicast. */
+	/**
+	 * Ranges without owner that the filters of PHP let through: shared by providers, examples, tests, multicast. Some
+	 * versions of PHP refuse the examples of IPv6, others do not.
+	 */
 	public const SPECIAL_RANGES = array(
 		'ipv4'	=> array('100.64.0.0/10', '192.0.0.0/24', '192.0.2.0/24', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4'),
-		'ipv6'	=> array('64:ff9b::/96', '100::/64', 'ff00::/8'),
+		'ipv6'	=> array('64:ff9b::/96', '100::/64', '2001:10::/28', '2001:db8::/32', '3fff::/20', 'ff00::/8'),
 	);
 
 	/** Parent domains tried when a registry does not know a host name (www.example.com, then example.com). */

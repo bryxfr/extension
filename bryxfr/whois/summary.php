@@ -243,7 +243,7 @@ class summary
 
 		foreach ($vcard[1] as $property)
 		{
-			if (!is_array($property) || count($property) < 4 || !array_key_exists((string) $property[0], $card) || $card[$property[0]] !== '')
+			if (!is_array($property) || !isset($property[0], $property[3]) || !is_string($property[0]) || !isset($card[$property[0]]) || $card[$property[0]] !== '')
 			{
 				continue;
 			}

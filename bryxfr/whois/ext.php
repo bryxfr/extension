@@ -37,7 +37,18 @@ class ext extends \phpbb\extension\base
 	{
 		$this->load_page_names();
 
-		return parent::enable_step($old_state);
+		return $this->purge_cache(parent::enable_step($old_state));
+	}
+
+	/**
+	 * Disable: the cache of the board purged at the end.
+	 *
+	 * @param mixed $old_state
+	 * @return mixed
+	 */
+	public function disable_step($old_state)
+	{
+		return $this->purge_cache(parent::disable_step($old_state));
 	}
 
 	/**
@@ -49,8 +60,19 @@ class ext extends \phpbb\extension\base
 	public function purge_step($old_state)
 	{
 		$this->load_page_names();
-		$state = parent::purge_step($old_state);
 
+		return $this->purge_cache(parent::purge_step($old_state));
+	}
+
+	/**
+	 * Purges the cache of the board after the last step: what the extension kept there goes, with its services and its
+	 * templates. On the command line phpBB leaves them, and the pages of the board would stop.
+	 *
+	 * @param mixed $state State given by phpBB, false after the last step
+	 * @return mixed The same state
+	 */
+	protected function purge_cache($state)
+	{
 		if ($state === false)
 		{
 			$this->container->get('cache')->purge();

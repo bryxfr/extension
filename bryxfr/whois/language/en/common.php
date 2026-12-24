@@ -20,7 +20,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'BRYXFR_WHOIS'					=> 'Whois',
 	'BRYXFR_WHOIS_QUERY'			=> 'Domain name or IP address',
-	'BRYXFR_WHOIS_QUERY_EXPLAIN'	=> 'For example example.com, 192.0.2.1 or 2001:db8::1. The data comes from the registries, through the RDAP protocol.',
+	'BRYXFR_WHOIS_QUERY_EXPLAIN'	=> 'For example example.com, 8.8.8.8 or 2001:4860:4860::8888. The data comes from the registries, through the RDAP protocol.',
 	'BRYXFR_WHOIS_SUBMIT'			=> 'Look up',
 	'BRYXFR_WHOIS_NOT_ALLOWED'		=> 'You are not allowed to use the Whois lookup.',
 
