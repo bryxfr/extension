@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## 1.0.17
+
+Suite des corrections (issue #99).
+
+- **Images** : leur place est réservée pendant leur chargement, et la page ne bouge plus quand elles s’affichent. Une publicité déjà en place prend sa taille au prochain enregistrement de la page des publicités.
+- Une image avec un lien mais sans description est annoncée « Publicité » par les lecteurs d’écran.
+- Les publicités et le message aux visiteurs ne sont plus imprimés, comme le dit le `README.md`.
+- Deux enregistrements des publicités au même moment ne font plus disparaître l’image que l’un d’eux vient d’envoyer.
+- Un identifiant d’éditeur avec des accents est refusé tel qu’il a été écrit, au lieu d’être changé en points d’interrogation.
+- Une page ouverte pendant un enregistrement ne peut plus remettre les anciennes valeurs en place.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- `README.md` : un bloc AdSense s’affiche aussi dans les forums réservés, dont Google peut alors lire la page ; mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.16
 
 Corrections (issue #99).

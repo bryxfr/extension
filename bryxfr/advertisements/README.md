@@ -1,6 +1,6 @@
 # Advertisements (bryxfr/advertisements)
 
-Affiche des blocs d’annonces Google AdSense ou des publicités image à des emplacements de l’index, des forums et des sujets, avec des options pour les masquer aux membres ou à certains groupes, et un message aux visiteurs qui les bloquent.
+Affiche des blocs d’annonces Google AdSense ou des publicités image à des emplacements de l’accueil du forum, des forums et des sujets, avec des options pour les masquer aux membres ou à certains groupes, et un message aux visiteurs qui les bloquent.
 
 ## Prérequis
 
@@ -10,24 +10,24 @@ Affiche des blocs d’annonces Google AdSense ou des publicités image à des em
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/advertisements/`.
-2. ACP › Personnalisation › Gérer les extensions : activer **Advertisements**.
-3. ACP › Extensions › Bryxfr › Publicités. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
+2. Dans le panneau de contrôle d’administration, Personnalisation › Gérer les extensions : activer **Advertisements**.
+3. Extensions › Bryxfr › Publicités. Rien ne s’affiche tant qu’aucun emplacement n’est réglé.
 
 ## Emplacements
 
 | Emplacement | Pages |
 |---|---|
-| Haut de page | index, forums, sujets |
-| Bas de page | index, forums, sujets |
+| Haut de page | accueil du forum, forums, sujets |
+| Bas de page | accueil du forum, forums, sujets |
 | Après le premier message | sujets, après le premier message de chaque page quand un autre message suit |
 | Dans les listes de sujets | forums, tous les N sujets (de 1 à 50, 5 par défaut) |
 
 Chaque emplacement reçoit, au choix :
 
 - **un bloc AdSense** : identifiant du bloc (chiffres seulement), avec l’identifiant d’éditeur `ca-pub-` suivi de 16 chiffres. Le bloc a une taille fixe selon la largeur de l’écran (320 × 100, 468 × 60 ou 728 × 90), réservée dès l’affichage : la page ne bouge pas. Les blocs hors du haut de page ne sont demandés qu’à 300 pixels de l’écran. Un bloc que Google laisse vide reste invisible ;
-- **une image** : fichier PNG, JPEG, GIF ou WebP envoyé depuis l’ACP (2 Mio et 4000 pixels par côté au plus), image facultative pour les écrans de 700 pixels de large au plus, lien facultatif (ouvert dans un nouvel onglet, marqué `sponsored`) et description de l’image.
+- **une image** : fichier PNG, JPEG, GIF ou WebP envoyé depuis l’administration (2 Mio et 4000 pixels par côté au maximum), image facultative pour les écrans de 700 pixels de large au maximum, lien facultatif (ouvert dans un nouvel onglet, marqué `sponsored`) et description de l’image, lue par les lecteurs d’écran (« Publicité » si elle est vide et que l’image porte un lien). Sa place, 400 pixels de haut au maximum, est réservée pendant son chargement.
 
-Les publicités ne s’affichent jamais sur les pages de connexion (y compris le mot de passe d’un forum), dans l’ACP, dans les réponses AJAX ni dans la version imprimable d’un sujet ; elles sont masquées à l’impression.
+Les publicités ne s’affichent jamais sur les pages de connexion (y compris le mot de passe d’un forum), dans l’administration, dans les réponses AJAX ni dans la version imprimable d’un sujet ; elles sont masquées à l’impression.
 
 ## Public
 
@@ -66,7 +66,7 @@ Avec **Compter les affichages et les clics des images** (non par défaut), chaqu
 - un affichage quand l’image est chargée et que la moitié en a été à l’écran (envoi sans cookie, qui n’ajoute pas d’invité à « Qui est en ligne ») ;
 - un clic quand son lien est suivi : le lien passe par le forum (`/advertisements/click/{emplacement}`), qui renvoie vers l’adresse réglée. Une page qui chargerait cette adresse sans l’ouvrir, comme l’image d’un message, ne compte pas de clic.
 
-Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, et les robots ne sont pas comptés. Le tableau de l’ACP donne affichages, clics et taux de clics, avec un bouton pour remettre les compteurs à zéro.
+Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, et les robots ne sont pas comptés. Le tableau de l’administration donne affichages, clics et taux de clics, avec un bouton pour remettre les compteurs à zéro.
 
 ## Fichiers envoyés
 
@@ -76,15 +76,16 @@ Seul un nombre par emplacement augmente : rien n’est gardé sur le visiteur, e
 
 ## Noms
 
-- Réglages `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every`, `bryxfr_advertisements_adblock`, `bryxfr_advertisements_adblock_members`, `bryxfr_advertisements_privacy` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (réglages dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON) et `bryxfr_advertisements_message`, cache `_bryxfr_advertisements`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
+- Paramètres `bryxfr_advertisements_enabled`, `bryxfr_advertisements_client`, `bryxfr_advertisements_members`, `bryxfr_advertisements_hide_groups`, `bryxfr_advertisements_list_every`, `bryxfr_advertisements_adblock`, `bryxfr_advertisements_adblock_members`, `bryxfr_advertisements_privacy` et `bryxfr_advertisements_stats`, compteurs `bryxfr_advertisements_views_{emplacement}` et `bryxfr_advertisements_clicks_{emplacement}` (paramètres dynamiques), routes `/advertisements/view/{emplacement}` et `/advertisements/click/{emplacement}`, `config_text` `bryxfr_advertisements_slots` (JSON) et `bryxfr_advertisements_message`, cache `_bryxfr_advertisements`, pages d’administration dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire toutes les publicités et le module ACP. La suppression des données retire les réglages, les compteurs, les emplacements et les images envoyées.
+- La désactivation retire toutes les publicités et le module d’administration. La suppression des données retire les paramètres, les compteurs, les emplacements et les images envoyées.
 
 ## Limites
 
 - Les emplacements sont prévus pour prosilver et les styles qui en héritent.
 - Les statistiques des blocs AdSense restent dans le compte AdSense.
-- Un bloqueur qui refuse les adresses sans masquer d’éléments (réglage par défaut d’uBlock Origin Lite, blocage par le réseau) n’est reconnu que sur les pages qui ont un bloc AdSense.
+- Un bloc AdSense s’affiche dans tous les forums, y compris ceux qui sont réservés à certains groupes ou protégés par un mot de passe. Comme sur tout site, le script de Google peut lire la page qui le porte : adresse, titres, messages affichés, notifications. Pour l’éviter, masquer la publicité à ces groupes (option « Masquer pour ces groupes »), ou utiliser une image à la place du bloc AdSense.
+- Un bloqueur qui refuse les adresses sans masquer d’éléments (paramètre par défaut d’uBlock Origin Lite, blocage par le réseau) n’est reconnu que sur les pages qui ont un bloc AdSense.
 - Les images hébergées par le forum ne sont presque jamais bloquées : sur un forum sans AdSense, le message est donc rare.

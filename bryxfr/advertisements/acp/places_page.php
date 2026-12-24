@@ -67,6 +67,11 @@ class places_page
 		$this->tpl_name = 'acp_bryxfr_advertisements';
 		add_form_key(self::FORM_KEY);
 
+		if ($this->request->is_set_post('submit'))
+		{
+			$lock = $this->images->lock($phpbb_container->get('cache.driver'));
+		}
+
 		$prefix = slots::CONFIG_PREFIX;
 		$values = array(
 			'enabled'		=> (int) $this->config[$prefix . 'enabled'],
@@ -105,7 +110,7 @@ class places_page
 
 			$values = array(
 				'enabled'		=> $this->request->variable('enabled', 0) ? 1 : 0,
-				'client'		=> trim($this->request->variable('client', '')),
+				'client'		=> trim($this->request->variable('client', '', true)),
 				'members'		=> $this->request->variable('members', 0) ? 1 : 0,
 				'hide_groups'	=> array_filter(array_map('intval', $this->request->variable('hide_groups', array(0)))),
 				'list_every'	=> $this->request->variable('list_every', 5),
@@ -224,7 +229,7 @@ class places_page
 	}
 
 	/**
-	 * Saves the files of the sent images.
+	 * Saves the files of the sent images, and measures the images of the places.
 	 *
 	 * @param array $places
 	 * @param array $errors
@@ -238,23 +243,23 @@ class places_page
 
 			foreach (self::IMAGES as $image)
 			{
-				if (!$this->images->is_sent($place . '_' . $image))
+				if ($this->images->is_sent($place . '_' . $image))
 				{
-					continue;
+					$refused = array();
+					$file = $this->images->store($place . '_' . $image, $refused);
+
+					if ($file !== '')
+					{
+						$places[$place][$image] = $file;
+					}
+
+					foreach ($refused as $message)
+					{
+						$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_REFUSED', $name, $message);
+					}
 				}
 
-				$refused = array();
-				$file = $this->images->store($place . '_' . $image, $refused);
-
-				if ($file !== '')
-				{
-					$places[$place][$image] = $file;
-				}
-
-				foreach ($refused as $message)
-				{
-					$errors[] = $this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_REFUSED', $name, $message);
-				}
+				$places[$place][$image . '_size'] = $this->images->shown_size($places[$place][$image]);
 			}
 		}
 

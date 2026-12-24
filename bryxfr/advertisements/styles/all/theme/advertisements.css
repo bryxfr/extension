@@ -18,6 +18,7 @@
 	max-width: 100%;
 	max-height: 400px;
 	height: auto;
+	object-fit: contain;
 	vertical-align: middle;
 }
 
@@ -63,11 +64,4 @@
 /* Place of an advertisement refused by the browser of the visitor */
 .bryxfr-ads-blocked {
 	display: none !important;
-}
-
-@media print {
-	.bryxfr-ads,
-	.bryxfr-ads-row {
-		display: none !important;
-	}
 }

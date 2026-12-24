@@ -74,12 +74,14 @@ class slots
 	public static function blank()
 	{
 		return array(
-			'source'	=> 'none',
-			'unit'		=> '',
-			'desktop'	=> '',
-			'mobile'	=> '',
-			'link'		=> '',
-			'alt'		=> '',
+			'source'		=> 'none',
+			'unit'			=> '',
+			'desktop'		=> '',
+			'desktop_size'	=> '',
+			'mobile'		=> '',
+			'mobile_size'	=> '',
+			'link'			=> '',
+			'alt'			=> '',
 		);
 	}
 
@@ -230,20 +232,48 @@ class slots
 	{
 		if ($this->stored === null)
 		{
-			$this->stored = $this->cache ? $this->cache->get(self::CACHE_KEY) : false;
-
-			if (!is_array($this->stored))
-			{
-				$this->stored = $this->config_text->get_array(array(self::KEY, self::MESSAGE_KEY));
-
-				if ($this->cache)
-				{
-					$this->cache->put(self::CACHE_KEY, $this->stored);
-				}
-			}
+			$this->stored = $this->cache ? $this->cached() : $this->load();
 		}
 
 		return isset($this->stored[$key]) ? (string) $this->stored[$key] : '';
+	}
+
+	/**
+	 * Both entries as the cache keeps them.
+	 *
+	 * @return array [key => value]
+	 */
+	protected function cached()
+	{
+		$stored = $this->cache->get(self::CACHE_KEY);
+
+		if (!is_array($stored))
+		{
+			$lock = $this->lock();
+
+			// Another page may have read them in the meantime
+			$stored = $this->cache->get(self::CACHE_KEY);
+
+			if (!is_array($stored))
+			{
+				$stored = $this->load();
+				$this->cache->put(self::CACHE_KEY, $stored);
+			}
+
+			$lock->release();
+		}
+
+		return $stored;
+	}
+
+	/**
+	 * Both entries as they are in the config_text table.
+	 *
+	 * @return array [key => value]
+	 */
+	protected function load()
+	{
+		return $this->config_text->get_array(array(self::KEY, self::MESSAGE_KEY));
 	}
 
 	/**
@@ -260,7 +290,28 @@ class slots
 
 		if ($this->cache)
 		{
+			$lock = $this->lock();
 			$this->cache->destroy(self::CACHE_KEY);
+			$lock->release();
 		}
+	}
+
+	/**
+	 * Lock of the cached entries: a page that read them just before a change does not put them back after it. It has
+	 * a file of its own, as the cache already locks the one of its entry to write it.
+	 *
+	 * @return \phpbb\lock\flock To release once the cache is up to date
+	 */
+	protected function lock()
+	{
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE_KEY);
+
+		// The dummy cache of phpBB has no folder
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
 	}
 }

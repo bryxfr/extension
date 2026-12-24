@@ -25,6 +25,9 @@ class images
 	/** @var int Largest side of an image, in pixels */
 	const MAX_SIDE = 4000;
 
+	/** @var int Largest height of an image on the pages, in pixels, as in advertisements.css */
+	const MAX_HEIGHT = 400;
+
 	/** @var array Content type of each accepted extension */
 	const TYPES = array(
 		'png'	=> 'image/png',
@@ -101,6 +104,36 @@ class images
 	}
 
 	/**
+	 * Size of an image on the pages, which lets the browser keep its place while it loads.
+	 *
+	 * @param string $value File sent to the board, or an address
+	 * @return string Width and height, for example 970x250, empty when they are not known
+	 */
+	public function shown_size($value)
+	{
+		$path = $this->path($value);
+		$size = $path !== null ? @getimagesize($path) : false;
+
+		if (!$size || !$size[0] || !$size[1])
+		{
+			return '';
+		}
+
+		list($width, $height) = $size;
+		$exif = ($size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) ? @exif_read_data($path) : false;
+
+		// Browsers turn a photo by a quarter when it says so
+		if (!empty($exif['Orientation']) && $exif['Orientation'] > 4)
+		{
+			list($height, $width) = $size;
+		}
+
+		$shown = min($height, self::MAX_HEIGHT);
+
+		return max(1, (int) round($width * $shown / $height)) . 'x' . $shown;
+	}
+
+	/**
 	 * Whether a file was chosen in a field of the form.
 	 *
 	 * @param string $field
@@ -158,6 +191,25 @@ class images
 		$errors = array_merge($errors, $messages ?: array($this->language->lang('ACP_BRYXFR_ADVERTISEMENTS_IMAGE_UNREADABLE')));
 
 		return '';
+	}
+
+	/**
+	 * Makes the other saves of the page wait: two at the same moment would delete the files of each other.
+	 *
+	 * @param \phpbb\cache\driver\driver_interface $cache
+	 * @return \phpbb\lock\flock To keep from the reading of the places until everything is saved
+	 */
+	public function lock(\phpbb\cache\driver\driver_interface $cache)
+	{
+		$lock = new \phpbb\lock\flock($cache->cache_dir . 'data_bryxfr_advertisements_images');
+
+		// The dummy cache of phpBB has no folder
+		if ($cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
 	}
 
 	/**

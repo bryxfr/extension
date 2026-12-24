@@ -205,6 +205,7 @@ class listener implements EventSubscriberInterface
 					'SOURCE'	=> 'image',
 					'DESKTOP'	=> images::url($slot['desktop']),
 					'MOBILE'	=> images::url($slot['mobile']),
+					'SIZES'		=> $this->sizes($slot),
 					'LINK'		=> ($stats && $slot['link'] !== '') ? $this->helper->route('bryxfr_advertisements_click', array('place' => $place)) : $slot['link'],
 					'ALT'		=> $slot['alt'],
 					'VIEW'		=> $stats ? $this->helper->route('bryxfr_advertisements_view', array('place' => $place)) : '',
@@ -224,6 +225,32 @@ class listener implements EventSubscriberInterface
 			'BRYXFR_ADS_CLIENT'			=> $adsense ? $client : '',
 			'BRYXFR_ADS_LIST_EVERY'		=> max(1, (int) $this->config[slots::CONFIG_PREFIX . 'list_every']),
 		));
+	}
+
+	/**
+	 * Sizes of the images of a place. Without those of both, a browser would give one image the size of the other.
+	 *
+	 * @param array $slot Settings of the place
+	 * @return array Width and height of each image, by name; empty when one of them is not known
+	 */
+	protected function sizes(array $slot)
+	{
+		$sizes = array();
+
+		foreach (array('desktop', 'mobile') as $image)
+		{
+			if ($slot[$image] !== '')
+			{
+				$sizes[$image] = array_filter(array_map('intval', explode('x', $slot[$image . '_size'] ?? '')));
+
+				if (count($sizes[$image]) !== 2)
+				{
+					return array();
+				}
+			}
+		}
+
+		return $sizes;
 	}
 
 	/**

@@ -45,7 +45,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_ADVERTISEMENTS_STATS_RESET_DONE'	=> 'Les compteurs ont été remis à zéro.',
 
 	'ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_EXPLAIN'		=> 'Un test fait dans le navigateur du visiteur vérifie si vos publicités sont bloquées. Si c’est le cas, un bandeau s’affiche en haut de chaque page du forum et les emplacements bloqués sont masqués. Le forum reste entièrement utilisable. Le résultat du test n’est pas envoyé au serveur ; seule la fermeture du bandeau est conservée, pendant 7 jours, dans le navigateur.',
-	'ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_NONE'			=> 'Le message ne peut pas encore s’afficher : les publicités sont désactivées, ou aucun emplacement n’en contient. Réglez-les dans l’onglet « Affichage ».',
+	'ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_NONE'			=> 'Le message ne peut pas encore s’afficher : les publicités sont désactivées, ou aucun emplacement n’en contient. Configurez-les dans l’onglet « Affichage ».',
 	'ACP_BRYXFR_ADVERTISEMENTS_BLOCKERS_MESSAGE'		=> 'Message aux visiteurs',
 	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK'					=> 'Afficher un message aux visiteurs qui bloquent la publicité',
 	'ACP_BRYXFR_ADVERTISEMENTS_ADBLOCK_EXPLAIN'			=> 'Jamais aux robots, sur les pages de connexion, ni aux membres et aux groupes qui ne voient pas les publicités. Une image hébergée par le forum est rarement bloquée : quand elle s’affiche, il n’y a pas de message.',

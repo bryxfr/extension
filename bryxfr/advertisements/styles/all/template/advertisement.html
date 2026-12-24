@@ -3,6 +3,6 @@
 	{% if ad.SOURCE == 'adsense' %}
 		<ins class="bryxfr-ads-unit" data-ad-client="{{ BRYXFR_ADS_CLIENT }}" data-ad-slot="{{ ad.UNIT }}"></ins>
 	{% else %}
-		{% if ad.LINK %}<a href="{{ ad.LINK }}" rel="sponsored noopener" target="_blank">{% endif %}<picture>{% if ad.MOBILE %}<source media="(max-width: 700px)" srcset="{{ ad.MOBILE }}" />{% endif %}<img src="{{ ad.DESKTOP }}" alt="{{ ad.ALT }}" loading="lazy" class="bryxfr-ads-image" /></picture>{% if ad.LINK %}</a>{% endif %}
+		{% if ad.LINK %}<a href="{{ ad.LINK }}" rel="sponsored noopener" target="_blank">{% endif %}<picture>{% if ad.MOBILE %}<source media="(max-width: 700px)" srcset="{{ ad.MOBILE }}"{% if ad.SIZES.mobile %} width="{{ ad.SIZES.mobile[0] }}" height="{{ ad.SIZES.mobile[1] }}"{% endif %} />{% endif %}<img src="{{ ad.DESKTOP }}"{% if ad.SIZES.desktop %} width="{{ ad.SIZES.desktop[0] }}" height="{{ ad.SIZES.desktop[1] }}"{% endif %} alt="{{ ad.ALT ?: (ad.LINK ? lang('BRYXFR_ADS_LABEL')) }}" loading="lazy" class="bryxfr-ads-image" /></picture>{% if ad.LINK %}</a>{% endif %}
 	{% endif %}
 </div>

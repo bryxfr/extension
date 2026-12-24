@@ -1,2 +1,4 @@
 {% if BRYXFR_ADS %}{% INCLUDECSS '@bryxfr_advertisements/advertisements.css' %}{% endif %}
 {% if BRYXFR_SUPPORT %}{% INCLUDECSS '@bryxfr_advertisements/support.css' %}{% endif %}
+{# phpBB gives the style sheets above to the screen only #}
+{% if BRYXFR_ADS or BRYXFR_SUPPORT %}<style media="print">.bryxfr-ads, .bryxfr-ads-row, .bryxfr-support { display: none !important; }</style>{% endif %}
