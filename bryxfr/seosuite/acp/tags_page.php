@@ -30,6 +30,9 @@ class tags_page extends settings_page
 	/** @var images */
 	protected $images;
 
+	/** @var \phpbb\lock\flock Held until the end of the page while files are saved */
+	protected $lock;
+
 	/**
 	 * {@inheritdoc}
 	 */
@@ -111,6 +114,10 @@ class tags_page extends settings_page
 	 */
 	protected function receive(array &$values)
 	{
+		global $phpbb_container;
+
+		$this->lock = $this->images->lock($phpbb_container->get('cache.driver'), $phpbb_container->get('dbal.conn'));
+
 		foreach (array_keys(images::KINDS) as $kind)
 		{
 			$name = listener::CONFIG_PREFIX . $kind;

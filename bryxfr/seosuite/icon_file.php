@@ -27,6 +27,9 @@ class icon_file
 	/** @var string Addresses allowed in a drawing: its own elements and embedded images */
 	const DRAWING_ADDRESSES = '~^\s*(?:\#|data:image/(?:png|jpeg|gif|webp);)~i';
 
+	/** @var string Address of another file in the style of a drawing, which may hold its own images and fonts */
+	const STYLE_ADDRESSES = '~@import|\burl\(\s*["\']?\s*(?!["\'\s\#]|data:(?:image/(?:png|jpeg|gif|webp)|font/|application/(?:x-)?font-))~i';
+
 	/**
 	 * Whether a file with this extension is read here.
 	 *
@@ -117,7 +120,7 @@ class icon_file
 		}
 
 		$root = $document->documentElement;
-		$pattern = '#^\s*(\d*\.?\d+)([a-z]*)\s*\z#i';
+		$pattern = '#^\s*(\d++(?:\.\d++)?+|\.\d++)([a-z]*)\s*\z#i';
 
 		if (preg_match($pattern, $root->getAttribute('width'), $width) && preg_match($pattern, $root->getAttribute('height'), $height) && $width[2] === $height[2])
 		{
@@ -178,9 +181,17 @@ class icon_file
 				return false;
 			}
 
+			if ($element->localName === 'style' && preg_match(self::STYLE_ADDRESSES, $element->textContent))
+			{
+				return false;
+			}
+
 			foreach ($element->attributes as $attribute)
 			{
-				if (stripos($attribute->localName, 'on') === 0 || ($attribute->localName === 'href' && !preg_match(self::DRAWING_ADDRESSES, $attribute->value)))
+				$is_event = stripos($attribute->localName, 'on') === 0;
+				$is_link = $attribute->localName === 'href' && !preg_match(self::DRAWING_ADDRESSES, $attribute->value);
+
+				if ($is_event || $is_link || preg_match(self::STYLE_ADDRESSES, $attribute->value))
 				{
 					return false;
 				}

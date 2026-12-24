@@ -25,7 +25,7 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_SEOSUITE_URLS_EXPLAIN'				=> 'Readable addresses rely on rules placed in the .htaccess file of the board, between “# BEGIN bryxfr/seosuite” and “# END bryxfr/seosuite”. The panel of your host may rewrite this file and remove them, for example when you change the PHP version, the HTTPS redirection or the cache. Regenerating only replaces the rules of the extension: every other line is kept, and lines added between these two markers are moved above them.',
 	'ACP_BRYXFR_SEOSUITE_URLS_STATE_INTACT'			=> 'The rules of SEO Suite are in place in the .htaccess file.',
-	'ACP_BRYXFR_SEOSUITE_URLS_STATE_MISSING'		=> 'The rules of SEO Suite are gone from the .htaccess file. Until they are back, the board uses the usual phpBB addresses.',
+	'ACP_BRYXFR_SEOSUITE_URLS_STATE_MISSING'		=> 'The rules of SEO Suite are not in the .htaccess file. Until they are, the board uses the usual phpBB addresses.',
 	'ACP_BRYXFR_SEOSUITE_URLS_STATE_ALTERED'		=> 'The rules of SEO Suite were changed in the .htaccess file (lines changed or moved, or a marker missing): some readable addresses may no longer work.',
 	'ACP_BRYXFR_SEOSUITE_URLS_STATE_UNREADABLE'		=> 'The .htaccess file of the board cannot be read. The rules of SEO Suite cannot be checked and the board uses the usual phpBB addresses.',
 	'ACP_BRYXFR_SEOSUITE_URLS_LINKS_OFF'			=> 'Readable addresses are off because the rules could not be written. Regenerate the rules to turn them on.',

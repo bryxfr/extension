@@ -12,7 +12,6 @@ namespace bryxfr\seosuite\controller;
 
 use phpbb\exception\http_exception;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Sitemap index (/sitemap.xml) and sitemap files (/sitemap-1.xml, /sitemap-2.xml...).
@@ -51,7 +50,8 @@ class sitemap
 
 		for ($file = 1, $count = $this->generator->file_count(); $file <= $count; $file++)
 		{
-			$loc = $this->helper->route('bryxfr_seosuite_sitemap_page', array('page' => $file), false, '', UrlGeneratorInterface::ABSOLUTE_URL);
+			// Same address of the board as in the files, https of a proxy included: the absolute routes do not see it
+			$loc = generate_board_url(true) . $this->helper->route('bryxfr_seosuite_sitemap_page', array('page' => $file), false, '');
 			$xml .= "\t<sitemap>\n\t\t<loc>" . $this->escape($loc) . "</loc>\n" . $this->lastmod(isset($lastmods[$file]) ? $lastmods[$file] : 0, "\t\t") . "\t</sitemap>\n";
 		}
 

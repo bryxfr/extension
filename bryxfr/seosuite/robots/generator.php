@@ -84,15 +84,16 @@ class generator
 	 */
 	public function get()
 	{
-		$content = $this->cache->get(self::CACHE_KEY);
+		$parts = $this->cache->get(self::CACHE_KEY);
 
-		if ($content === false)
+		// An older version kept the whole file
+		if (!is_array($parts))
 		{
-			$content = $this->build();
-			$this->cache->put(self::CACHE_KEY, $content, self::CACHE_TTL);
+			$parts = $this->parts();
+			$this->cache->put(self::CACHE_KEY, $parts, self::CACHE_TTL);
 		}
 
-		return $content;
+		return $this->write($parts);
 	}
 
 	/**
@@ -113,36 +114,60 @@ class generator
 	 */
 	public function build()
 	{
+		return $this->write($this->parts());
+	}
+
+	/**
+	 * Parts of the file read in the database: refused crawlers, custom rules and sitemap addresses typed.
+	 *
+	 * @return array
+	 */
+	protected function parts()
+	{
 		$texts = $this->texts();
+
+		return array(
+			'refused'	=> $this->refused_tokens($texts['bryxfr_seosuite_robots_blocked']),
+			'custom'	=> self::lines($texts['bryxfr_seosuite_robots_custom']),
+			'sitemaps'	=> self::lines($texts['bryxfr_seosuite_robots_sitemaps']),
+		);
+	}
+
+	/**
+	 * Writes the file from its parts. The path and the address of the board depend on the request: they are never kept in
+	 * the cache.
+	 *
+	 * @param array $parts
+	 * @return string
+	 */
+	protected function write(array $parts)
+	{
 		$lines = array();
 
 		// Refused crawlers share one group, closed to the whole board
-		$refused = $this->refused_tokens($texts['bryxfr_seosuite_robots_blocked']);
-
-		if ($refused)
+		if ($parts['refused'])
 		{
-			foreach ($refused as $token)
+			foreach ($parts['refused'] as $token)
 			{
 				$lines[] = 'User-agent: ' . $token;
 			}
-			$lines[] = 'Disallow: /';
+			$lines[] = 'Disallow: ' . $this->board_path();
 			$lines[] = '';
 		}
 
 		$lines[] = 'User-agent: *';
 		$rules = $this->config['bryxfr_seosuite_robots_phpbb_rules'] ? $this->phpbb_rules() : array();
-		$custom = self::lines($texts['bryxfr_seosuite_robots_custom']);
 
 		// An empty Disallow lets every other crawler read the whole board, and ends the group before the custom rules
 		$lines = array_merge($lines, $rules ?: array('Disallow:'));
 
-		if ($custom)
+		if ($parts['custom'])
 		{
 			$lines[] = '';
-			$lines = array_merge($lines, $custom);
+			$lines = array_merge($lines, $parts['custom']);
 		}
 
-		$sitemaps = $this->sitemaps($texts['bryxfr_seosuite_robots_sitemaps']);
+		$sitemaps = $this->sitemaps($parts['sitemaps']);
 
 		if ($sitemaps)
 		{
@@ -295,9 +320,7 @@ class generator
 	 */
 	public function board_path()
 	{
-		$path = trim(str_replace('\\', '/', (string) $this->config['script_path']), '/');
-
-		return '/' . ($path !== '' ? $path . '/' : '');
+		return parse_url(generate_board_url(), PHP_URL_PATH) . '/';
 	}
 
 	/**
@@ -348,12 +371,11 @@ class generator
 	/**
 	 * Sitemap addresses: the typed ones, then the one of the board.
 	 *
-	 * @param string $text
+	 * @param array $urls Typed addresses
 	 * @return array
 	 */
-	protected function sitemaps($text)
+	protected function sitemaps(array $urls)
 	{
-		$urls = self::lines($text);
 		$board_sitemap = $this->sitemap_url();
 
 		if ($board_sitemap !== '' && !in_array($board_sitemap, $urls, true))
@@ -437,6 +459,6 @@ class generator
 	 */
 	public static function valid_url($url)
 	{
-		return strlen($url) <= 255 && preg_match('#^https?://[^\s/?\#]+[^\s]*$#i', $url) && filter_var($url, FILTER_VALIDATE_URL) !== false;
+		return strlen($url) <= 255 && preg_match('#^https?://[^\s/?\#]\S*$#i', $url) && filter_var($url, FILTER_VALIDATE_URL) !== false;
 	}
 }

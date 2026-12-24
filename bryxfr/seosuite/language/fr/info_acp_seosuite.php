@@ -25,7 +25,7 @@ $lang = array_merge($lang, array(
 
 	'ACP_BRYXFR_SEOSUITE_URLS_EXPLAIN'				=> 'Les adresses lisibles fonctionnent grâce à des règles placées dans le fichier .htaccess du forum, entre « # BEGIN bryxfr/seosuite » et « # END bryxfr/seosuite ». Le panneau de votre hébergeur peut réécrire ce fichier et les retirer, par exemple quand vous changez la version de PHP, la redirection HTTPS ou le cache. La régénération ne remplace que les règles de l’extension : toutes les autres lignes sont conservées, et celles ajoutées entre ces deux repères sont déplacées au-dessus.',
 	'ACP_BRYXFR_SEOSUITE_URLS_STATE_INTACT'			=> 'Les règles de SEO Suite sont en place dans le fichier .htaccess.',
-	'ACP_BRYXFR_SEOSUITE_URLS_STATE_MISSING'		=> 'Les règles de SEO Suite ont disparu du fichier .htaccess. En attendant leur retour, le forum utilise les adresses habituelles de phpBB.',
+	'ACP_BRYXFR_SEOSUITE_URLS_STATE_MISSING'		=> 'Les règles de SEO Suite ne sont pas dans le fichier .htaccess. Tant qu’elles n’y sont pas, le forum utilise les adresses habituelles de phpBB.',
 	'ACP_BRYXFR_SEOSUITE_URLS_STATE_ALTERED'		=> 'Les règles de SEO Suite ont été modifiées dans le fichier .htaccess (lignes changées ou déplacées, ou repère manquant) : certaines adresses lisibles peuvent ne plus fonctionner.',
 	'ACP_BRYXFR_SEOSUITE_URLS_STATE_UNREADABLE'		=> 'Le fichier .htaccess du forum ne peut pas être lu. Les règles de SEO Suite ne peuvent pas être vérifiées et le forum utilise les adresses habituelles de phpBB.',
 	'ACP_BRYXFR_SEOSUITE_URLS_LINKS_OFF'			=> 'Les adresses lisibles sont désactivées, car les règles n’ont pas pu être écrites. Régénérez les règles pour les activer.',

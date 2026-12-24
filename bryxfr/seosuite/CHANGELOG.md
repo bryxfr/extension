@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## 1.0.16
+
+Suite des corrections (issue #99).
+
+- **Fichier .htaccess** : les redirections écrites pour un ancien chemin du forum sont retirées quand les adresses lisibles sont activées de nouveau : elles rendaient tout le forum inaccessible. « Régénérer les règles » ne coupe plus une ligne qui contient ✅. Une modification du fichier n’écrit plus qu’une entrée dans le journal. Le message sur les règles absentes ne dit plus qu’elles ont disparu quand elles n’ont jamais été écrites.
+- **Liens vers un message** : celui d’un message déplacé vers un forum privé reste dans le sujet public, et celui d’un sujet fusionné mène au message. Quand un ancien lien est corrigé pendant qu’un membre écrit, la page n’est plus remplacée.
+- **Adresses** : un mot censuré n’apparaît plus dans celle d’un sujet. Un « Chemin du script » faux dans les paramètres de phpBB n’abîme plus les redirections ni `robots.txt`.
+- **Plan du site et robots.txt** : leurs adresses ne dépendent plus du visiteur qui les demande en premier (droits, mots censurés, nom du serveur), et suivent `https` derrière un proxy. Un sujet approuvé, masqué ou rétabli est aussitôt pris en compte, quelle que soit la page utilisée par le modérateur.
+- **Robots refusés** : pour un forum placé dans un sous-dossier, seul ce dossier leur est fermé, et non tout le domaine. Un fichier `robots.txt` déjà copié à la racine du domaine est à copier de nouveau.
+- **Icône du site** : un fichier SVG qui appelle un autre fichier depuis un style est refusé, comme le dit le `README.md`. Une police contenue dans le dessin est acceptée.
+- **Description et partage** : les notes des modérateurs et le contenu des spoilers restent hors des extraits, y compris dans la description d’un forum. Un caractère refusé par XML n’affiche plus d’avertissements.
+- Deux enregistrements de la page des balises au même moment ne font plus disparaître l’image envoyée.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- `README.md` : descriptions rendues conformes à ce que fait l’extension, et mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.15
 
 Corrections (issue #99).

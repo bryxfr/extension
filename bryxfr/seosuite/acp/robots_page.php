@@ -159,7 +159,6 @@ class robots_page
 			'BRYXFR_SEOSUITE_ROBOTS_MAX_BLOCKED'	=> generator::MAX_BLOCKED,
 			'BRYXFR_SEOSUITE_ROBOTS_MAX_SITEMAPS'	=> generator::MAX_SITEMAPS,
 			'BRYXFR_SEOSUITE_ROBOTS_AI_COUNT'		=> count($this->generator->ai_tokens()),
-			'BRYXFR_SEOSUITE_ROBOTS_SITEMAP_URL'	=> $this->generator->sitemap_url(),
 			'BRYXFR_SEOSUITE_ROBOTS_BOARD_PATH'		=> $board_path,
 			'S_BRYXFR_SEOSUITE_ROBOTS_SUBFOLDER'	=> $board_path !== '/',
 			'S_BRYXFR_SEOSUITE_ROBOTS_NO_REWRITE'	=> !$this->config['enable_mod_rewrite'],

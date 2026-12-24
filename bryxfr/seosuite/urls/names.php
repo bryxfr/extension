@@ -19,8 +19,8 @@ if (!defined('IN_PHPBB'))
  * Titles of the readable addresses during the request: forums and groups read at once, topics given by the lists
  * (forum, search, topic) or read one by one (TOPIC_LOOKUPS at most, then number alone, redirected to the title later),
  * posts of the topic page (topic and offset). A forum name or topic title read here is only given to a reader allowed
- * to see it (f_list, f_read, and m_approve for an unapproved topic), otherwise the number alone; the name of a hidden
- * group is never written.
+ * to see it (f_list, f_read, and m_approve for an unapproved topic), or when a guest is, otherwise the number alone; the
+ * name of a hidden group is never written. A title has the same words for every reader: the sitemap is written once for all.
  */
 class names
 {
@@ -45,22 +45,30 @@ class names
 	/** @var int */
 	private $lookups = 0;
 
+	/** @var array|null forum_id => permissions, of the forums that a guest can list */
+	private $guest_forums;
+
 	/** @var \phpbb\db\driver\driver_interface */
 	private $db;
 
 	/** @var \phpbb\auth\auth */
 	private $auth;
 
+	/** @var \phpbb\cache\service|null */
+	private $cache;
+
 	/**
 	 * Constructor
 	 *
 	 * @param \phpbb\db\driver\driver_interface	$db		Database
 	 * @param \phpbb\auth\auth					$auth	Permissions of the current user
+	 * @param \phpbb\cache\service|null			$cache	Censored words; null until the cache is purged after an update
 	 */
-	public function __construct(\phpbb\db\driver\driver_interface $db, \phpbb\auth\auth $auth)
+	public function __construct(\phpbb\db\driver\driver_interface $db, \phpbb\auth\auth $auth, ?\phpbb\cache\service $cache = null)
 	{
 		$this->db = $db;
 		$this->auth = $auth;
+		$this->cache = $cache;
 	}
 
 	/**
@@ -75,14 +83,14 @@ class names
 		switch ($type)
 		{
 			case 'forum':
-				return $this->auth->acl_get('f_list', $id) ? ($this->forums()[$id] ?? '') : '';
+				return $this->auth->acl_get('f_list', $id) || isset($this->guest_forums()[$id]) ? ($this->forums()[$id] ?? '') : '';
 
 			case 'group':
 				// Group whose page is not shown to the reader: number alone, its name is never written in an address.
 				return $this->group_public($id) ? ($this->groups()[$id][0] ?? '') : '';
 
 			case 'topic':
-				return $this->topic($id);
+				return $this->censored($this->topic($id));
 
 			case 'post':
 				return $this->posts[$id] ?? null;
@@ -183,6 +191,38 @@ class names
 		}
 
 		return $this->topics[$id];
+	}
+
+	/**
+	 * Title as a guest reads it on the page of the topic, even for a member who turned the word censor off.
+	 *
+	 * @param string $title	Topic title
+	 * @return string
+	 */
+	private function censored(string $title): string
+	{
+		if ($this->cache === null)
+		{
+			return function_exists('censor_text') ? censor_text($title) : $title;
+		}
+		$words = $title !== '' ? $this->cache->obtain_word_list() : array();
+
+		return $words ? (string) preg_replace($words['match'], $words['replace'], $title) : $title;
+	}
+
+	/**
+	 * Forums that a guest can list, read once: their names are no secret for a member who does not see them.
+	 *
+	 * @return array
+	 */
+	private function guest_forums(): array
+	{
+		if ($this->guest_forums === null)
+		{
+			$this->guest_forums = $this->auth->acl_get_list(ANONYMOUS, 'f_list');
+		}
+
+		return $this->guest_forums;
 	}
 
 	/**

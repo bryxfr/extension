@@ -34,7 +34,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_SEOSUITE_IMAGE'				=> 'Share image',
 	'ACP_BRYXFR_SEOSUITE_IMAGE_EXPLAIN'		=> 'Image shown in the share previews, for example a banner of 1200 × 630 pixels. PNG, JPEG, GIF or WebP file of %1$s at most, %2$d pixels per side at most.',
 	'ACP_BRYXFR_SEOSUITE_FAVICON'			=> 'Favicon',
-	'ACP_BRYXFR_SEOSUITE_FAVICON_EXPLAIN'	=> 'Icon of the board in browser tabs, bookmarks and search results. Square ICO, PNG, JPEG, GIF, WebP or SVG file of %1$s at most, %2$d pixels per side at most. The safest choice is a PNG file of 192 × 192 pixels: Google ignores WebP and SVG icons, and the home screen of Apple devices only takes PNG files. A Theme Editor theme that has its own tab icon keeps it.',
+	'ACP_BRYXFR_SEOSUITE_FAVICON_EXPLAIN'	=> 'Icon of the board in browser tabs, bookmarks and search results. Square ICO, PNG, JPEG, GIF, WebP or SVG file of %1$s at most, from 16 to %2$d pixels per side. The safest choice is a PNG file of 192 × 192 pixels: Google ignores WebP and SVG icons, and the home screen of Apple devices only takes PNG files. A Theme Editor theme that has its own tab icon keeps it.',
 
 	'ACP_BRYXFR_SEOSUITE_FILE_DELETE'		=> 'Delete this image',
 	'ACP_BRYXFR_SEOSUITE_FILE_UNREADABLE'	=> 'This file is not a readable image, or its content does not match its extension.',

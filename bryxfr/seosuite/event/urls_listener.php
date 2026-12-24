@@ -156,7 +156,7 @@ class urls_listener implements EventSubscriberInterface
 			'core.viewforum_get_topic_data'				=> 'viewforum_check',
 			'core.viewtopic_assign_template_vars_before'	=> 'viewtopic_check',
 			'core.page_header'							=> 'group_check',
-			'core.page_header_after'					=> 'plupload_url',
+			'core.page_header_after'					=> array(array('plupload_url'), array('post_url')),
 			'core.twig_environment_render_template_before'	=> 'template_urls',
 		);
 	}
@@ -281,6 +281,20 @@ class urls_listener implements EventSubscriberInterface
 			return;
 		}
 		$this->template->assign_var('S_PLUPLOAD_URL', $this->base_path() . '/' . substr($url, 2));
+	}
+
+	/**
+	 * Start of the address of a message, on the page of a topic or on the one that says that the topic no longer exists: a
+	 * link copied some time ago leads to the message where it is now (post_link.js).
+	 *
+	 * @return void
+	 */
+	public function post_url(): void
+	{
+		if ($this->active() && $this->script() === 'viewtopic.php')
+		{
+			$this->template->assign_var('U_BRYXFR_SEOSUITE_POST', $this->base_path() . '/viewtopic.' . $this->php_ext . '?p=');
+		}
 	}
 
 	/**
@@ -576,9 +590,6 @@ class urls_listener implements EventSubscriberInterface
 
 		// Topic title registered only after the permission checks (f_read) of viewtopic.php.
 		$this->viewtopic_topic($event);
-
-		// Start of the address of a post, for the links to the posts that are now on another page (post_link.js)
-		$this->template->assign_var('U_BRYXFR_SEOSUITE_POST', $this->base_path() . '/viewtopic.' . $this->php_ext . '?p=');
 
 		if (!$this->redirectable())
 		{

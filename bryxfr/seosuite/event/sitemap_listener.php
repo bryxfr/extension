@@ -50,9 +50,24 @@ class sitemap_listener implements EventSubscriberInterface
 			'core.approve_topics_after'					=> 'invalidate',
 			'core.delete_topics_after_query'			=> 'invalidate',
 			'core.move_topics_after'					=> 'invalidate',
+			'core.set_post_visibility_after'			=> 'change_posts',
 			'core.set_topic_visibility_after'			=> 'invalidate',
 			'core.submit_post_end'						=> 'edit_topic',
 		);
+	}
+
+	/**
+	 * A topic is approved, hidden or restored with its first post, whatever the page of the moderator.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function change_posts($event)
+	{
+		if ($event['is_starter'])
+		{
+			$this->invalidate();
+		}
 	}
 
 	/**

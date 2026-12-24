@@ -154,7 +154,12 @@ class generator
 			$this->cache->put($key, $entries, $this->cache_time());
 		}
 
-		return $entries;
+		// The address of the board depends on the request: it is not in the cache, only what follows it
+		$board_url = generate_board_url() . '/';
+
+		return array_map(function ($entry) use ($board_url) {
+			return array(preg_match('#^https?://#i', $entry[0]) ? $entry[0] : $board_url . $entry[0], $entry[1]);
+		}, $entries);
 	}
 
 	/**
@@ -339,7 +344,8 @@ class generator
 	}
 
 	/**
-	 * Entries of one file. Position 0 is the board home, then come the forums, then the topics by id.
+	 * Entries of one file, without the address of the board. Position 0 is the board home, then come the forums, then the
+	 * topics by id.
 	 *
 	 * @param int $file File number, from 1
 	 * @return array
@@ -425,7 +431,8 @@ class generator
 		{
 			if (!empty($entry['loc']))
 			{
-				$list[] = array((string) $entry['loc'], (int) $entry['lastmod']);
+				$loc = (string) $entry['loc'];
+				$list[] = array((strpos($loc, $board_url) === 0) ? (string) substr($loc, strlen($board_url)) : $loc, (int) $entry['lastmod']);
 			}
 		}
 

@@ -39,6 +39,7 @@ services:
         arguments:
             - '@dbal.conn'
             - '@auth'
+            - '@cache'
 
     bryxfr.seosuite.urls.htaccess:
         class: bryxfr\seosuite\urls\htaccess

@@ -79,7 +79,8 @@ class watcher
 		}
 		$stat = @stat($this->file);
 		$signature = $stat === false ? 'none' : $stat['mtime'] . '-' . $stat['size'];
-		$kept = explode('|', (string) $this->config[self::SIGNATURE]);
+		$known = (string) $this->config[self::SIGNATURE];
+		$kept = explode('|', $known);
 
 		if ($kept[0] === $signature && isset($kept[1]))
 		{
@@ -87,10 +88,9 @@ class watcher
 		}
 		$state = $this->rules->state();
 		$gone = $state === htaccess::STATE_MISSING || $state === htaccess::STATE_UNREADABLE;
-		$this->config->set(self::SIGNATURE, $signature . '|' . (int) $gone, false);
 
-		// Logged on change only; a first check logs only rules that are gone.
-		if ($gone !== (($kept[1] ?? '0') === '1'))
+		// Logged on change only, by the first page that sees it; a first check logs only rules that are gone.
+		if ($this->config->set_atomic(self::SIGNATURE, $known, $signature . '|' . (int) $gone, false) && $gone !== (($kept[1] ?? '0') === '1'))
 		{
 			$this->log->add($gone ? 'critical' : 'admin', (int) ($this->user->data['user_id'] ?? ANONYMOUS), (string) ($this->user->ip ?? ''),
 				$gone ? 'LOG_BRYXFR_SEOSUITE_URLS_LINKS_OFF' : 'LOG_BRYXFR_SEOSUITE_URLS_LINKS_ON');

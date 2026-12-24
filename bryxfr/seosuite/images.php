@@ -215,6 +215,45 @@ class images
 	}
 
 	/**
+	 * Makes the other saves of the page wait: two at the same moment would delete the files of each other. The names of
+	 * the files are read again, as the save that has just ended may have changed them.
+	 *
+	 * @param \phpbb\cache\driver\driver_interface	$cache
+	 * @param \phpbb\db\driver\driver_interface		$db
+	 * @return \phpbb\lock\flock To keep until everything is saved
+	 */
+	public function lock(\phpbb\cache\driver\driver_interface $cache, \phpbb\db\driver\driver_interface $db)
+	{
+		$lock = new \phpbb\lock\flock($cache->cache_dir . 'data_bryxfr_seosuite_images');
+
+		// The dummy cache of phpBB has no folder
+		if ($cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		$names = array();
+
+		foreach (array_keys(self::KINDS) as $kind)
+		{
+			$names[] = 'bryxfr_seosuite_' . $kind;
+		}
+
+		$sql = 'SELECT config_name, config_value
+			FROM ' . CONFIG_TABLE . '
+			WHERE ' . $db->sql_in_set('config_name', $names);
+		$result = $db->sql_query($sql);
+
+		while ($row = $db->sql_fetchrow($result))
+		{
+			$this->config[$row['config_name']] = $row['config_value'];
+		}
+		$db->sql_freeresult($result);
+
+		return $lock;
+	}
+
+	/**
 	 * Deletes the files that are not used any more.
 	 *
 	 * @return void

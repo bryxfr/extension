@@ -21,13 +21,14 @@ if (!defined('IN_PHPBB'))
  * by the host (HTTPS redirection, cache) is never used.
  *
  * Readable addresses on: the rules are between the BEGIN and END markers.
- * Readable addresses off, extension disabled or its data deleted: the same addresses are sent by a 301 redirection to their phpBB page, between the
- * KEPT_BEGIN and KEPT_END markers, so readable addresses already shared or indexed keep working. The phpBB address
- * carries KEPT_PARAM: browsers keep in cache the 301 of the extension from the plain phpBB address to the readable
- * one, which would bring them back here in a loop.
+ * Readable addresses off, extension disabled or its data deleted: the same addresses are sent by a 301 redirection to
+ * their phpBB page, between the KEPT_BEGIN and KEPT_END markers, so readable addresses already shared or indexed keep
+ * working. The phpBB address carries KEPT_PARAM: browsers keep in cache the 301 of the extension from the plain phpBB
+ * address to the readable one, which would bring them back here in a loop.
  *
- * Writing also takes out what is left of earlier rules: a marker alone, or lines of contrib/htaccess.txt pasted
- * by hand. Lines that the host panel added inside a block of the extension are kept, right above the new block.
+ * Writing also takes out what is left of earlier rules: a marker alone, lines of contrib/htaccess.txt pasted by hand,
+ * or redirections written for another path of the board. Lines that the host panel added inside a block of the extension
+ * are kept, right above the new block.
  * A block left by the former SEO Urls extension (FORMER markers) is replaced in the same way, so it is never doubled.
  * KEPT_PARAM keeps the name it had there: it is part of addresses that browsers may still have in cache.
  *
@@ -68,6 +69,9 @@ class htaccess
 	/** phpBB rule that sends the other requests to app.php: the rules of the extension must come before it. */
 	const PHPBB_RULE = '~^[ \t]*RewriteRule[ \t]+.*\bapp\.php\b~mi';
 
+	/** Redirections of the disabled extension, whatever the path of the board when they were written. */
+	const REDIRECTIONS = '~^[ \t]*RewriteRule[ \t]+\S+[ \t]+\S*[?&]' . self::KEPT_PARAM . '=0[ \t]+\[[^\]\r\n]*R=301\][ \t]*(?:\R|$)~m';
+
 	/** Place of the removed block in the cleaned content, while it is written. */
 	const PLACE = "\0bryxfr/seosuite\0\n";
 
@@ -80,7 +84,7 @@ class htaccess
 	/** @var string */
 	private $ext_path;
 
-	/** @var string */
+	/** @var string Path of the board in its address, with a slash at both ends; read when the file is written */
 	private $script_path;
 
 	/**
@@ -88,25 +92,23 @@ class htaccess
 	 *
 	 * @param string $root_path		phpBB root path
 	 * @param string $ext_path		Path of this extension
-	 * @param string $script_path	Path of the board in its address (config script_path)
 	 */
-	public function __construct(string $root_path, string $ext_path, string $script_path)
+	public function __construct(string $root_path, string $ext_path)
 	{
 		$this->root_path = $root_path;
 		$this->ext_path = $ext_path;
-		$this->script_path = rtrim($script_path, '/') . '/';
 	}
 
 	/**
-	 * Object for the board of the configuration.
+	 * Object for this board.
 	 *
-	 * @param \phpbb\config\config $config	Configuration
+	 * @param \phpbb\config\config $config	Not used any more; the services compiled before an update still give it
 	 * @param string $root_path				phpBB root path
 	 * @return self
 	 */
 	public static function create(\phpbb\config\config $config, string $root_path): self
 	{
-		return new self($root_path, dirname(__DIR__) . '/', (string) $config['script_path']);
+		return new self($root_path, dirname(__DIR__) . '/');
 	}
 
 	/**
@@ -148,6 +150,11 @@ class htaccess
 			return self::STATE_UNREADABLE;
 		}
 		$content = (string) @file_get_contents($file);
+
+		if (preg_match(self::REDIRECTIONS, $content))
+		{
+			return self::STATE_ALTERED;
+		}
 		$counts = array_map(function ($marker) use ($content)
 		{
 			return preg_match_all($this->marker($marker), $content);
@@ -163,7 +170,7 @@ class htaccess
 		{
 			return self::STATE_ALTERED;
 		}
-		$block = array_values(array_filter(array_map('trim', preg_split('~\R~', $match[1][0])), 'strlen'));
+		$block = array_values(array_filter(array_map('trim', preg_split('~[\r\n]+~', $match[1][0])), 'strlen'));
 		$at = $match[0][1];
 		$engine = preg_match(self::ENGINE, substr($content, 0, $at));
 		$phpbb = preg_match(self::PHPBB_RULE, $content, $rule, PREG_OFFSET_CAPTURE) ? $rule[0][1] : PHP_INT_MAX;
@@ -199,6 +206,9 @@ class htaccess
 		{
 			return self::FAILED;
 		}
+
+		// Path of the request: phpBB ignores a wrong "Script path" setting. On the command line, path of the setting.
+		$this->script_path = parse_url(generate_board_url(), PHP_URL_PATH) . '/';
 
 		// Spaces, quotes, backslashes, $ and % have a meaning in a rewrite rule: a broken rule would stop the whole board.
 		if ($redirect && preg_match('~[\s"\'\\\\$%]~', $this->script_path))
@@ -306,11 +316,12 @@ class htaccess
 	}
 
 	/**
-	 * Content without the rules: blocks between markers, markers left alone, and lines of contrib/htaccess.txt.
+	 * Content without the rules: redirections, blocks between markers, markers left alone, and lines of
+	 * contrib/htaccess.txt.
 	 *
 	 * The other lines found inside a block (added by the host panel or by hand) are taken out with the block and
-	 * given back in $host, so they are never lost. The first block of the enabled or disabled extension is replaced
-	 * by PLACE, so the new block can be written at the same place.
+	 * given back in $host, so they are never lost. The first block of the enabled or disabled extension is replaced by
+	 * PLACE, so the new block can be written at the same place.
 	 *
 	 * @param string $content	Content of the .htaccess file
 	 * @param array $lines		Lines of contrib/htaccess.txt
@@ -320,14 +331,16 @@ class htaccess
 	private function clean(string $content, array $lines, array &$host): string
 	{
 		$markers = self::markers();
-		$own = array_merge($lines, array_merge(...$markers), array_map(array($this, 'redirection'), $this->rules($lines)));
+		$own = array_merge($lines, array_merge(...$markers));
 		$place = self::PLACE;
+		$content = (string) preg_replace(self::REDIRECTIONS, '', $content);
 
 		foreach ($markers as $pair)
 		{
-			$content = (string) preg_replace_callback($this->block($pair[0], $pair[1]), static function ($match) use ($own, &$host, &$place)
+			$content = (string) preg_replace_callback($this->block($pair[0], $pair[1]), function ($match) use ($own, &$host, &$place)
 			{
-				foreach (preg_split('~\R~', $match[1]) as $line)
+				// Not \R: without the u modifier it also cuts the characters that hold the byte 85, such as a check mark
+				foreach (preg_split('~[\r\n]+~', $match[1]) as $line)
 				{
 					if (trim($line) !== '' && !in_array(trim($line), $own, true))
 					{

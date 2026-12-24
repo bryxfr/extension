@@ -33,8 +33,8 @@ class listener implements EventSubscriberInterface
 	/** Length of the text of a reply given in the structured data, in characters. */
 	public const COMMENT_LENGTH = 300;
 
-	/** BBCodes whose content never goes into a description: quotes, attachments, image addresses and content meant for some users. */
-	public const REMOVED_BBCODES = array('quote', 'attachment', 'img', 'spoiler', 'hidden');
+	/** BBCodes whose content never goes into a description: quotes, attachments, image addresses, content meant for some users and notes of moderators. */
+	public const REMOVED_BBCODES = array('quote', 'attachment', 'img', 'spoiler', 'hidden', 'mod');
 
 	/** Among them, the ones with content that everyone may see: the share image is not looked for in the others. */
 	public const OPEN_BBCODES = array('quote', 'attachment', 'img');
@@ -119,8 +119,7 @@ class listener implements EventSubscriberInterface
 
 		if (!empty($forum_data['forum_desc']))
 		{
-			$description = generate_text_for_display($forum_data['forum_desc'], $forum_data['forum_desc_uid'], $forum_data['forum_desc_bitfield'], $forum_data['forum_desc_options']);
-			$description = $this->plain_text(strip_tags($description), self::DESCRIPTION_LENGTH, true);
+			$description = $this->shorten($this->post_text((string) $forum_data['forum_desc']), self::DESCRIPTION_LENGTH);
 		}
 
 		// A category, a link or a forum without visible topic is a thin page: kept out of the search results, its
@@ -433,6 +432,9 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function remove_bbcodes($text, array $bbcodes)
 	{
+		// Not allowed in XML, although phpBB keeps them: text copied from some documents
+		$text = str_replace(array("\xEF\xBF\xBE", "\xEF\xBF\xBF"), '', $text);
+
 		foreach ($bbcodes as $bbcode)
 		{
 			$text = $this->text_utils->remove_bbcode($text, $bbcode);
