@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.0.30
+
+Suite des corrections (issue #99).
+
+- Le sondage et ses votes restent quand le message est modifié avec un formulaire ouvert avant que le forum quitte la sélection, ou avant que le sujet quitte le forum.
+- Un titre de sujet avec beaucoup d’émojis, des mentions de membres ou un exemple de BBCode est accepté, et la question du sondage le reprend sans le couper au milieu d’un émoji.
+- **Page de rédaction** : le triangle qui ouvre le sondage automatique est visible, et un choix avec un mot très long n’élargit plus la page sur un téléphone.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- `README.md` : descriptions rendues conformes à ce que fait l’extension, et mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.29
 
 Corrections (issue #99).

@@ -1,6 +1,7 @@
 {% if BRYXFR_AUTOPOLLS_CHOICES|length >= 2 %}
-<details>
-	<summary>{{ lang('BRYXFR_AUTOPOLLS_POSTING_PREVIEW') }}</summary>
+{# prosilver takes the triangle off a summary, and a long word would widen the form #}
+<details style="overflow-wrap: anywhere;">
+	<summary style="display: list-item; cursor: pointer;">{{ lang('BRYXFR_AUTOPOLLS_POSTING_PREVIEW') }}</summary>
 	<ul>{% for choice in BRYXFR_AUTOPOLLS_CHOICES %}<li>{{ choice|e }}</li>{% endfor %}</ul>
 </details>
 {% endif %}

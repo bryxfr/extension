@@ -102,7 +102,8 @@ class listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.posting_modify_post_data'				=> 'protect_poll_request',
-			'core.posting_modify_submission_errors'		=> 'validate_automatic_poll',
+			// After the other extensions, which check the message: phpBB parses the question of the poll here
+			'core.posting_modify_submission_errors'		=> array('validate_automatic_poll', -1),
 			'core.modify_submit_post_data'				=> 'protect_automatic_poll',
 			'core.posting_modify_template_vars'			=> 'hide_poll_editor',
 		);
@@ -173,7 +174,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function hide_poll_editor($event)
 	{
-		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_enabled_for_forum((int) $event['forum_id']))
+		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_protected($event['mode'], (int) $event['forum_id']))
 		{
 			return;
 		}
@@ -247,7 +248,7 @@ class listener implements EventSubscriberInterface
 	{
 		$data = $event['data'];
 
-		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_enabled_for_forum((int) $data['forum_id']))
+		if (!in_array($event['mode'], array('post', 'edit'), true) || !$this->is_protected($event['mode'], (int) $data['forum_id']))
 		{
 			return;
 		}
@@ -304,9 +305,15 @@ class listener implements EventSubscriberInterface
 	 */
 	public static function poll_title(string $subject): string
 	{
+		// An emoji counts as one character, and takes the bytes of its entity once compiled
+		$subject = utf8_decode_ncr($subject);
+
+		// The names of members stay plain text, as in the title of the topic: the link of a mention would lengthen the question.
+		// Post Toolkit leaves a name alone when a word joiner, which nobody sees, follows its @.
+		$subject = preg_replace('/(?<![\p{L}\p{N}_])@(?=\S)/u', "@\u{2060}", $subject) ?? $subject;
 		$title = $subject;
 
-		for ($max = self::TITLE_MAX_CHARS; $max > 0 && (utf8_strlen($title) > self::TITLE_MAX_CHARS || strlen($title) > self::TITLE_MAX_BYTES); $max--)
+		for ($max = self::TITLE_MAX_CHARS; $max > 0 && (utf8_strlen($title) > self::TITLE_MAX_CHARS || strlen(utf8_encode_ucr($title)) > self::TITLE_MAX_BYTES); $max--)
 		{
 			$title = truncate_string($subject, $max, 255, false, '');
 		}
@@ -453,6 +460,23 @@ class listener implements EventSubscriberInterface
 			'poll_vote_change'	=> !empty($topic['poll_vote_change']),
 			'poll_options'		=> $options,
 		);
+	}
+
+	/**
+	 * Whether the poll of the topic is not the one of the posting form.
+	 *
+	 * An edit form opened before the forum left the selection, or before the topic left the forum, has no poll field:
+	 * phpBB would take it for the removal of the poll, votes included.
+	 *
+	 * @param string $mode Posting mode
+	 * @param int    $forum_id
+	 * @return bool
+	 */
+	protected function is_protected(string $mode, int $forum_id): bool
+	{
+		$outdated = $mode === 'edit' && $this->request->is_set_post('message') && !$this->request->is_set_post('poll_title');
+
+		return $outdated || $this->is_enabled_for_forum($forum_id);
 	}
 
 	/**
