@@ -43,9 +43,6 @@ class cleaner
 		'mDCv' => array(24, 24), 'cLLi' => array(8, 8), 'acTL' => array(8, 8), 'fcTL' => null, 'fdAT' => null,
 	);
 
-	/** WebP chunks kept: image data, alpha, extended header, animation and colour profile. */
-	public const WEBP_KEPT = array('VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP');
-
 	/** GIF application extensions kept: the loop count of animations. */
 	public const GIF_APPLICATIONS = array('NETSCAPE2.0', 'ANIMEXTS1.0');
 
@@ -53,7 +50,7 @@ class cleaner
 	 * Image without its metadata.
 	 *
 	 * @param string	$bytes			Whole image file
-	 * @param int		$type			IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF or IMAGETYPE_WEBP
+	 * @param int		$type			IMAGETYPE_JPEG, IMAGETYPE_PNG or IMAGETYPE_GIF
 	 * @param int		$orientation	EXIF orientation written back alone (2 to 8), or 0
 	 * @param array		$found			Receives what was read: 'profile' (blocks of the colour profile, ready to be put
 	 *									back after a new encoding), 'animated', 'components' (of a JPEG), 'adobe' (Adobe
@@ -75,9 +72,6 @@ class cleaner
 
 			case IMAGETYPE_GIF:
 				return $this->clean_gif((string) $bytes, $found);
-
-			case IMAGETYPE_WEBP:
-				return $this->clean_webp((string) $bytes, $found);
 		}
 
 		return null;
@@ -182,57 +176,7 @@ class cleaner
 			return $output;
 		}
 
-		if ($type === IMAGETYPE_WEBP)
-		{
-			return $this->webp_attach_profile((string) $bytes, $profile[0]);
-		}
-
 		return ($type === IMAGETYPE_GIF) ? $bytes : null;
-	}
-
-	/**
-	 * ICC profile put into a WebP written by GD. A simple WebP (VP8 or VP8L alone) gets the extended header (VP8X)
-	 * that announces the profile.
-	 *
-	 * @param string	$bytes	WebP written by GD
-	 * @param string	$icc	ICCP chunk
-	 * @return string|null
-	 */
-	protected function webp_attach_profile($bytes, $icc)
-	{
-		$size = @getimagesizefromstring($bytes);
-
-		if ($size === false || strncmp($bytes, 'RIFF', 4) !== 0 || substr($bytes, 8, 4) !== 'WEBP')
-		{
-			return null;
-		}
-
-		$first = substr($bytes, 12, 4);
-		$chunks = (string) substr($bytes, 12);
-
-		if ($first === 'VP8X')
-		{
-			// Extended header already there: ICC flag set, profile right after it.
-			$header = substr($chunks, 0, 18);
-			$header[8] = chr(ord($header[8]) | 0x20);
-			$body = $header . $icc . substr($chunks, 18);
-		}
-		else if ($first === 'VP8 ' || $first === 'VP8L')
-		{
-			// Alpha used: last bit of the 32-bit header that follows the signature byte of a lossless image.
-			$alpha = $first === 'VP8L' && strlen($bytes) >= 25 && (unpack('V', substr($bytes, 21, 4))[1] >> 28) & 1;
-			$width = $size[0] - 1;
-			$height = $size[1] - 1;
-			$header = 'VP8X' . pack('V', 10) . chr(0x20 | ($alpha ? 0x10 : 0)) . "\0\0\0"
-				. substr(pack('V', $width), 0, 3) . substr(pack('V', $height), 0, 3);
-			$body = $header . $icc . $chunks;
-		}
-		else
-		{
-			return null;
-		}
-
-		return 'RIFF' . pack('V', strlen($body) + 4) . 'WEBP' . $body;
 	}
 
 	/**
@@ -666,77 +610,6 @@ class cleaner
 		}
 
 		return null;
-	}
-
-	/**
-	 * WebP without EXIF, XMP nor unknown chunks; flags of the extended header updated.
-	 *
-	 * @param string	$bytes	Whole WebP file
-	 * @param array		$found	See clean()
-	 * @return string|null
-	 */
-	protected function clean_webp($bytes, &$found)
-	{
-		$length = strlen($bytes);
-
-		if ($length < 20 || strncmp($bytes, 'RIFF', 4) !== 0 || substr($bytes, 8, 4) !== 'WEBP')
-		{
-			return null;
-		}
-
-		$length = min($length, 8 + unpack('V', substr($bytes, 4, 4))[1]);
-		$offset = 12;
-		$chunks = array();
-		$image = false;
-		$icc = false;
-
-		while ($offset + 8 <= $length)
-		{
-			$type = substr($bytes, $offset, 4);
-			$size = unpack('V', substr($bytes, $offset + 4, 4))[1];
-			$end = $offset + 8 + $size + ($size & 1);
-
-			if ($end > $length + ($size & 1))
-			{
-				return null;
-			}
-
-			if (in_array($type, self::WEBP_KEPT, true))
-			{
-				$chunk = substr($bytes, $offset, $end - $offset);
-
-				if ($type === 'ICCP' && $size > self::ICC_MAX)
-				{
-					$chunk = '';
-				}
-				$chunks[] = array($type, $chunk);
-				$image = $image || in_array($type, array('VP8 ', 'VP8L', 'ANMF'), true);
-				$icc = $icc || ($type === 'ICCP' && $chunk !== '');
-				$found['profile'] = ($type === 'ICCP' && $chunk !== '') ? array($chunk) : $found['profile'];
-				$found['animated'] = $found['animated'] || $type === 'ANMF';
-			}
-			$offset = $end;
-		}
-
-		if (!$image)
-		{
-			return null;
-		}
-
-		$body = '';
-
-		foreach ($chunks as list($type, $chunk))
-		{
-			// Extended header: EXIF (0x08) and XMP (0x04) flags cleared, ICC (0x20) only when the profile is kept.
-			if ($type === 'VP8X' && strlen($chunk) >= 9)
-			{
-				$flags = ord($chunk[8]) & ~0x0C & ($icc ? 0xFF : ~0x20);
-				$chunk[8] = chr($flags & 0xFF);
-			}
-			$body .= $chunk;
-		}
-
-		return 'RIFF' . pack('V', strlen($body) + 4) . 'WEBP' . $body;
 	}
 
 	/**

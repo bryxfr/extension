@@ -92,7 +92,7 @@ class optimize extends \phpbb\console\command\command
 			// Uploaded avatars of users ({salt}_{id}.{ext}) and groups ({salt}_g{id}.{ext}).
 			$name = $file->getFilename();
 
-			if (!$file->isFile() || strpos($name, $prefix) !== 0 || !preg_match('/\A[0-9a-f]+_g?[0-9]+\.(?:gif|jpe?g|png|webp)\z/i', $name))
+			if (!$file->isFile() || strpos($name, $prefix) !== 0 || !preg_match('/\A[0-9a-f]+_g?[0-9]+\.(?:gif|jpe?g|png)\z/i', $name))
 			{
 				continue;
 			}

@@ -114,19 +114,9 @@ class reactions_listener implements EventSubscriberInterface
 			return;
 		}
 
-		$rows = $this->manager->top((int) $event['topic_id']);
-		$foes = $this->manager->foes(array_column($rows, 'poster_id'));
-
-		foreach ($rows as $row)
+		foreach ($this->manager->top((int) $event['topic_id']) as $row)
 		{
-			// phpBB folds the posts of the members on the ignore list
-			if (in_array((int) $row['poster_id'], $foes, true))
-			{
-				continue;
-			}
-
 			$post_id = (int) $row['post_id'];
-
 			$excerpt = $this->bar->excerpt((string) $row['post_text'], (string) $row['bbcode_uid']);
 
 			$this->template->assign_block_vars('bryxfr_mtk_reactions_top', array(

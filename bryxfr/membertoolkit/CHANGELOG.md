@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## 1.0.10
+
+Suite des corrections (issue #99).
+
+- **Au même moment** : deux membres qui réagissent ensemble au même message n’ont plus de page d’erreur, et l’auteur n’est averti qu’une fois ; de même quand un niveau est atteint. Deux sujets ouverts ensemble par un membre ne donnent plus d’erreur SQL. Un double-clic sur une réaction ne la retire plus.
+- **Notifications** : elles fonctionnent avec Jabber, qui arrêtait la page. Un auteur qui n’a choisi que l’e-mail en reçoit un par jour au maximum pour un même message. Une notification suit les droits de lecture actuels de son auteur. Les émojis des titres sont justes dans les e-mails.
+- **Compteurs** : le nouveau premier auteur d’un sujet est recompté aussitôt quand des messages sont supprimés en nombre.
+- **Avatars** : une grande photo en hauteur n’arrête plus la page, un GIF plus petit que son cadre n’est plus étiré. Le format WebP est retiré : phpBB ne l’accepte pas pour les avatars. Une image dont le contenu est en WebP est refusée avant que l’avatar actuel soit supprimé. L’initiale d’un nom qui commence par `<`, `>` ou `&` est juste.
+- **Réactions** : la réponse du forum ne reprend plus la place du curseur, une coupure du réseau affiche un message au lieu de remplacer la page, et les panneaux restent dans l’écran. Au-delà de dix réactions, chacune donne de nouveau le nom de ses derniers membres.
+- **Messages les plus appréciés** : un caractère refusé par XML n’affiche plus d’avertissements, les notes des modérateurs restent hors de l’extrait, et la page demande une requête de moins.
+- **Lecteurs d’écran** : les barres de progression des niveaux et des badges ont un nom.
+- Une session expirée invite à se connecter, au lieu de dire que la réaction est interdite.
+- **Contrastes élevés de Windows** : les états qui n’étaient montrés que par une couleur de fond restent visibles.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- phpBB 3.3.2 au minimum : avec phpBB 3.3.0 et 3.3.1, l’activation s’arrêtait au milieu sur une erreur.
+- `README.md` : descriptions rendues conformes à ce que fait l’extension, et mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.9
 
 Corrections (issue #99).

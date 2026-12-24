@@ -137,6 +137,16 @@ class resize_listener implements EventSubscriberInterface
 			return;
 		}
 
+		$info = @getimagesize($path);
+
+		// phpBB has no WebP avatar, but only says so once the file has taken the place of the current avatar
+		if ($info && $info[2] === IMAGETYPE_WEBP)
+		{
+			$this->refuse($event, $this->language->lang('IMAGE_FILETYPE_MISMATCH', 'webp', $file->get('extension')));
+
+			return;
+		}
+
 		$result = resizer::from_config($this->config)->process(
 			$path,
 			(int) $this->config['avatar_max_width'],
@@ -146,17 +156,29 @@ class resize_listener implements EventSubscriberInterface
 
 		if ($result === resizer::REFUSED)
 		{
-			$this->restore_board_filesize();
 			$this->language->add_lang('avatars', 'bryxfr/membertoolkit');
-
-			$error = $event['error'];
-			$error[] = 'BRYXFR_MTK_RESIZE_REFUSED';
-			$event['error'] = $error;
+			$this->refuse($event, 'BRYXFR_MTK_RESIZE_REFUSED');
 
 			return;
 		}
 
 		$this->check_board_filesize($event, $path);
+	}
+
+	/**
+	 * Stops the upload: the current avatar stays.
+	 *
+	 * @param \phpbb\event\data	$event
+	 * @param string			$message	Text or language key
+	 * @return void
+	 */
+	protected function refuse($event, $message)
+	{
+		$this->restore_board_filesize();
+
+		$error = $event['error'];
+		$error[] = $message;
+		$event['error'] = $error;
 	}
 
 	/**

@@ -6,7 +6,11 @@
 (function() {
 	'use strict';
 
+	// Longest time between the two presses of a double click, in milliseconds
+	var DOUBLE_CLICK = 500;
+
 	var status = null;
+	var lastPress = {};
 
 	// Live region shared by all the bars, written after each change.
 	function announce(text) {
@@ -110,6 +114,13 @@
 
 		event.preventDefault();
 
+		if (form.action === lastPress.action && Date.now() - lastPress.time < DOUBLE_CLICK) {
+			// End of a double click, after a quick answer: it would withdraw the reaction, or press the button that
+			// has taken the place of the first one.
+			return;
+		}
+		lastPress = { action: form.action, time: Date.now() };
+
 		var data = new FormData(form);
 		data.append('type', submitter.value);
 		bar.classList.add('bryxfr-mtk-reactions-busy');
@@ -134,7 +145,10 @@
 				return;
 			}
 
-			replaceBar(bar, result.data.html, submitter);
+			// The member may be writing elsewhere since: the focus then stays where it is.
+			var active = document.activeElement;
+
+			replaceBar(bar, result.data.html, (!active || active === document.body || bar.contains(active)) ? submitter : null);
 			announce(result.data.message);
 		}).catch(function() {
 			if (answered) {
@@ -143,14 +157,14 @@
 				return;
 			}
 
-			// Server not reached: the form is sent as an ordinary page.
+			// Server not reached: the topic stays on the screen, with the message that phpBB gives for its own requests.
+			var words = document.getElementById('darkenwrapper');
+
 			bar.classList.remove('bryxfr-mtk-reactions-busy');
-			var input = document.createElement('input');
-			input.type = 'hidden';
-			input.name = 'type';
-			input.value = submitter.value;
-			form.appendChild(input);
-			form.submit();
+			showError(words && {
+				MESSAGE_TITLE: words.getAttribute('data-ajax-error-title'),
+				MESSAGE_TEXT: words.getAttribute('data-ajax-error-text')
+			});
 		});
 	});
 
@@ -171,6 +185,8 @@
 		}
 
 		var panel = details.querySelector('.bryxfr-mtk-reactions-who-panel');
+		var link = panel.innerHTML;
+
 		details.setAttribute('data-loaded', '1');
 		panel.setAttribute('aria-busy', 'true');
 		panel.textContent = details.getAttribute('data-loading') || '';
@@ -188,8 +204,10 @@
 			panel.innerHTML = json.html;
 			panel.removeAttribute('aria-busy');
 		}).catch(function() {
-			// The full list stays reachable as a page.
-			window.location.href = details.getAttribute('data-url');
+			// The full list stays reachable as a page, and the next opening asks again.
+			panel.innerHTML = link;
+			panel.removeAttribute('aria-busy');
+			details.removeAttribute('data-loaded');
 		});
 	}, true);
 

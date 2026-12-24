@@ -152,17 +152,46 @@ button.bryxfr-mtk-reactions-item:focus {
 	margin: 0;
 }
 
+.rtl .bryxfr-mtk-reactions-choices,
+.rtl .bryxfr-mtk-reactions-who-panel {
+	right: 0;
+	left: auto;
+}
+
+/* On a phone the panels start at the edge of the post: from their button, they would leave the screen */
+@media (max-width: 700px) {
+	.bryxfr-mtk-reactions {
+		position: relative;
+	}
+
+	.bryxfr-mtk-reactions-picker,
+	.bryxfr-mtk-reactions-who {
+		position: static;
+	}
+
+	.bryxfr-mtk-reactions-who-panel {
+		box-sizing: border-box;
+		max-width: 100%;
+	}
+}
+
 .bryxfr-mtk-reactions-busy {
 	opacity: 0.6;
 	pointer-events: none;
 }
 
 .bryxfr-mtk-reactions-top ol {
-	margin: 0.5em 0 0 1.5em;
+	margin: 0.5em 0 0;
+	margin-inline-start: 1.5em;
 }
 
 .bryxfr-mtk-reactions-top li {
 	margin-bottom: 0.3em;
+}
+
+/* phpBB makes the links inline blocks: the number of the list would sit beside the last line of a long excerpt */
+.bryxfr-mtk-reactions-top li > a {
+	display: inline;
 }
 
 .bryxfr-mtk-reactions-top-meta {
@@ -214,6 +243,7 @@ button.bryxfr-mtk-reactions-item:focus {
 }
 
 @media (forced-colors: active) {
+	.bryxfr-mtk-reactions-choice.bryxfr-mtk-reactions-own,
 	.bryxfr-mtk-reactions-tabs .bryxfr-mtk-reactions-active a {
 		outline: 2px solid Highlight;
 	}

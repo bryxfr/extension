@@ -195,18 +195,11 @@ class manager
 			return false;
 		}
 
-		$key = self::CACHE_PREFIX . 'rate_' . (int) $this->user->data['user_id'];
+		$name = 'rate_' . (int) $this->user->data['user_id'];
+		$key = self::CACHE_PREFIX . $name;
 		$now = time();
 
-		// Requests sent at the same moment are counted one after the other. The lock has a file of its own, as the cache
-		// already locks the one of its entry to write it
-		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . $key . '_count');
-
-		if ($this->cache->cache_dir !== '')
-		{
-			$lock->acquire();
-		}
-
+		$lock = $this->lock($name);
 		$window = $this->cache->get($key);
 
 		if (!is_array($window) || $window['start'] <= $now - 60)
@@ -225,6 +218,26 @@ class manager
 		$lock->release();
 
 		return $limited;
+	}
+
+	/**
+	 * Waits for the other requests that read and write the same data at the same moment.
+	 *
+	 * @param string $name
+	 * @return \phpbb\lock\flock To release once the data is written
+	 */
+	protected function lock($name)
+	{
+		// The lock has a file of its own, as the cache already locks the one of its entry to write it
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE_PREFIX . $name . '_count');
+
+		// The dummy cache of phpBB has no folder
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
 	}
 
 	/**
@@ -385,41 +398,15 @@ class manager
 	}
 
 	/**
-	 * Members of a list who are on the ignore list of the current user.
-	 *
-	 * @param array $user_ids
-	 * @return array
-	 */
-	public function foes(array $user_ids)
-	{
-		$user_ids = array_values(array_unique(array_map('intval', $user_ids)));
-		if (!$user_ids || empty($this->user->data['is_registered']))
-		{
-			return array();
-		}
-
-		$sql = 'SELECT zebra_id
-			FROM ' . ZEBRA_TABLE . '
-			WHERE user_id = ' . (int) $this->user->data['user_id'] . '
-				AND foe = 1
-				AND ' . $this->db->sql_in_set('zebra_id', $user_ids);
-		$result = $this->db->sql_query($sql);
-		$foes = array_map('intval', array_column($this->db->sql_fetchrowset($result), 'zebra_id'));
-		$this->db->sql_freeresult($result);
-
-		return $foes;
-	}
-
-	/**
 	 * Latest members who reacted to each of some posts, read with one query.
 	 *
 	 * @param array	$post_ids
-	 * @param int	$limit	Members kept for each post
+	 * @param int	$limit	Members kept for each reaction of a post
 	 * @return array [post_id => rows of latest()]
 	 */
 	public function latest_by_post(array $post_ids, $limit)
 	{
-		$latest = array();
+		$latest = $kept = array();
 		if (!$post_ids)
 		{
 			return $latest;
@@ -434,7 +421,10 @@ class manager
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$post_id = (int) $row['post_id'];
-			if (!isset($latest[$post_id]) || count($latest[$post_id]) < $limit)
+			$type = $row['reaction_type'];
+			$kept[$post_id][$type] = isset($kept[$post_id][$type]) ? $kept[$post_id][$type] + 1 : 1;
+
+			if ($kept[$post_id][$type] <= $limit)
 			{
 				$latest[$post_id][] = $row;
 			}
@@ -490,8 +480,9 @@ class manager
 	}
 
 	/**
-	 * Most appreciated approved posts of a topic (at least self::TOP_MIN_REACTIONS reactions). Only their numbers of
-	 * reactions are kept a few minutes in the cache: a post edited, deleted or moved since is never shown as it was.
+	 * Most appreciated approved posts of a topic (at least self::TOP_MIN_REACTIONS reactions), without those of the members
+	 * that the current user ignores, as phpBB folds their posts. Only the numbers of reactions are kept a few minutes in the
+	 * cache: a post edited, deleted or moved since is never shown as it was.
 	 *
 	 * @param int $topic_id
 	 * @return array Rows with post_id, total, poster_id, post_username, post_time, post_subject, post_text,
@@ -511,12 +502,26 @@ class manager
 			return array();
 		}
 
-		$sql = 'SELECT p.post_id, p.poster_id, p.post_username, p.post_time, p.post_subject, p.post_text, p.bbcode_uid, u.username, u.user_colour
-			FROM ' . POSTS_TABLE . ' p, ' . USERS_TABLE . ' u
-			WHERE ' . $this->db->sql_in_set('p.post_id', array_keys($totals)) . '
+		$sql = $this->db->sql_build_query('SELECT', array(
+			'SELECT'	=> 'p.post_id, p.poster_id, p.post_username, p.post_time, p.post_subject, p.post_text, p.bbcode_uid, u.username, u.user_colour',
+			'FROM'		=> array(
+				POSTS_TABLE	=> 'p',
+				USERS_TABLE	=> 'u',
+			),
+			'LEFT_JOIN'	=> array(
+				array(
+					'FROM'	=> array(ZEBRA_TABLE => 'z'),
+					'ON'	=> 'z.user_id = ' . (int) $this->user->data['user_id'] . '
+						AND z.zebra_id = p.poster_id
+						AND z.foe = 1',
+				),
+			),
+			'WHERE'		=> $this->db->sql_in_set('p.post_id', array_keys($totals)) . '
 				AND p.topic_id = ' . (int) $topic_id . '
 				AND p.post_visibility = ' . ITEM_APPROVED . '
-				AND u.user_id = p.poster_id';
+				AND u.user_id = p.poster_id
+				AND z.zebra_id IS NULL',
+		));
 		$result = $this->db->sql_query($sql);
 		$posts = array();
 		while ($row = $this->db->sql_fetchrow($result))
@@ -697,14 +702,30 @@ class manager
 	 */
 	protected function notify(array $post, $status)
 	{
-		$post_id = (int) $post['post_id'];
-		$poster_id = (int) $post['poster_id'];
-		$type = ext::REACTION_NOTIFICATION;
-
-		if ($poster_id === ANONYMOUS)
+		if ((int) $post['poster_id'] === ANONYMOUS)
 		{
 			return;
 		}
+
+		// Members who react at the same moment would each create the notification: the e-mail method of phpBB ends the
+		// page with an SQL error on the second one
+		$lock = $this->lock('notify_' . (int) $post['poster_id']);
+		$this->refresh_notification($post, $status);
+		$lock->release();
+	}
+
+	/**
+	 * Creates, updates or withdraws the notification about a post, after its reactions.
+	 *
+	 * @param array		$post
+	 * @param string	$status self::ADDED, self::CHANGED or self::REMOVED
+	 * @return void
+	 */
+	protected function refresh_notification(array $post, $status)
+	{
+		$post_id = (int) $post['post_id'];
+		$poster_id = (int) $post['poster_id'];
+		$type = ext::REACTION_NOTIFICATION;
 
 		$counts = $this->counts(array($post_id));
 		if (empty($counts[$post_id]))
@@ -735,6 +756,14 @@ class manager
 
 		if ($this->unread(array($post_id), $poster_id))
 		{
+			// phpBB only looks at this permission when it creates the notification: the topic may have moved since
+			if (!$this->auth->acl_get_list($poster_id, 'f_read', (int) $post['forum_id']))
+			{
+				$this->withdraw($post_id);
+
+				return;
+			}
+
 			$this->notifications->update_notifications($type, $data, array(
 				'item_id'	=> $post_id,
 				'user_id'	=> $poster_id,
@@ -754,7 +783,8 @@ class manager
 
 	/**
 	 * Sends the notification of a new reaction. A member who takes a reaction back and adds it again does not make phpBB
-	 * send an e-mail each time: the author is then told on the board only.
+	 * send an e-mail each time: the author is then told on the board only. An author who has chosen the e-mail alone has no
+	 * notification to read on the board, that would hold back the next ones: one e-mail for a post is enough.
 	 *
 	 * @param string	$type
 	 * @param array		$data
@@ -763,8 +793,9 @@ class manager
 	protected function tell($type, array $data)
 	{
 		$key = self::CACHE_PREFIX . 'told_' . $data['user_id'];
+		$mailed_key = self::CACHE_PREFIX . 'mailed_' . $data['post_id'];
 		$told = $this->cache->get($key) ?: array();
-		$data['board_only'] = isset($told[$data['post_id']]);
+		$data['board_only'] = isset($told[$data['post_id']]) || $this->cache->get($mailed_key) !== false;
 
 		$notified = $this->notifications->add_notifications($type, $data);
 
@@ -772,6 +803,11 @@ class manager
 		{
 			$told[$data['post_id']] = true;
 			$this->cache->put($key, array_slice($told, -self::TOLD_MAX, null, true), self::TOLD_TTL);
+
+			if (!in_array(ext::BOARD_METHOD, $notified[$data['poster_id']], true))
+			{
+				$this->cache->put($mailed_key, true, self::TOLD_TTL);
+			}
 		}
 	}
 

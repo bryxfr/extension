@@ -200,7 +200,7 @@ class thumbnail_listener implements EventSubscriberInterface
 	 */
 	protected function initial_badge(array $row)
 	{
-		$username = isset($row['username']) ? (string) $row['username'] : '';
+		$username = isset($row['username']) ? htmlspecialchars_decode((string) $row['username'], ENT_COMPAT) : '';
 		$initial = ($username !== '') ? utf8_strtoupper(utf8_substr($username, 0, 1)) : '?';
 		$colour = isset($row['user_colour']) ? (string) $row['user_colour'] : '';
 		$style = preg_match('/^[0-9a-fA-F]{6}$/', $colour) ? ' style="background-color: #' . $colour . '; color: ' . self::readable($colour) . ';"' : '';

@@ -191,9 +191,9 @@ class reaction extends \phpbb\notification\type\base
 		$post_id = (int) $this->item_id;
 
 		return array(
-			'REACTOR_NAME'	=> htmlspecialchars_decode($this->user_loader->get_username((int) $this->get_data('user_id'), 'username'), ENT_COMPAT),
+			'REACTOR_NAME'	=> html_entity_decode($this->user_loader->get_username((int) $this->get_data('user_id'), 'username'), ENT_COMPAT),
 			'REACTION'		=> isset(manager::TYPES[$type]) ? manager::TYPES[$type] : '',
-			'POST_SUBJECT'	=> htmlspecialchars_decode(censor_text($this->get_data('post_subject')), ENT_COMPAT),
+			'POST_SUBJECT'	=> html_entity_decode(censor_text($this->get_data('post_subject')), ENT_COMPAT),
 			'U_VIEW_POST'	=> generate_board_url() . '/viewtopic.' . $this->php_ext . '?p=' . $post_id . '#p' . $post_id,
 		);
 	}

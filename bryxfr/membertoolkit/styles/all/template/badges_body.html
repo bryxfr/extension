@@ -12,7 +12,7 @@
 			<strong>{{ BRYXFR_MTK_BADGES_POINTS }}</strong>
 			{% if BRYXFR_MTK_BADGES_NEXT %}<span>{{ BRYXFR_MTK_BADGES_NEXT }}</span>{% endif %}
 		</p>
-		<div class="bryxfr-mtk-badges-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ BRYXFR_MTK_BADGES_PERCENT }}"><span style="width: {{ BRYXFR_MTK_BADGES_PERCENT }}%;"></span></div>
+		<div class="bryxfr-mtk-badges-bar" role="progressbar" aria-label="{{ lang('BRYXFR_MTK_BADGES_STATUS') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ BRYXFR_MTK_BADGES_PERCENT }}"><span style="width: {{ BRYXFR_MTK_BADGES_PERCENT }}%;"></span></div>
 	</div>
 </div>
 {% endif %}
@@ -58,7 +58,7 @@
 						<span class="bryxfr-mtk-badges-state"><i class="icon fa-check fa-fw" aria-hidden="true"></i><span>{{ lang('BRYXFR_MTK_BADGES_EARNED') }}</span></span>
 					{% elseif badge.PROGRESS %}
 						<span class="bryxfr-mtk-badges-state">{{ badge.PROGRESS }}</span>
-						<span class="bryxfr-mtk-badges-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ badge.PERCENT }}"><span style="width: {{ badge.PERCENT }}%;"></span></span>
+						<span class="bryxfr-mtk-badges-bar" role="progressbar" aria-label="{{ badge.NAME }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ badge.PERCENT }}"><span style="width: {{ badge.PERCENT }}%;"></span></span>
 					{% endif %}
 				</li>
 			{% endfor %}

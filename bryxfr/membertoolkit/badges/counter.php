@@ -30,8 +30,8 @@ class counter
 	/** @var int Members recounted at once, and per cron run */
 	public const BATCH = 500;
 
-	/** @var int Members above which each counter is read with one query for all of them */
-	public const GROUPED = 20;
+	/** @var int Times a counter changed meanwhile is counted again */
+	public const TRIES = 5;
 
 	/** @var rules */
 	protected $rules;
@@ -81,81 +81,48 @@ class counter
 			return $user_id > 0 && $user_id !== ANONYMOUS;
 		})));
 
+		$columns = array_keys(array_filter(array(self::TOPICS => $topics, self::REACTIONS => $reactions)));
+
 		foreach (array_chunk($user_ids, self::BATCH) as $chunk)
 		{
-			if (count($chunk) > self::GROUPED)
-			{
-				$this->recount($chunk);
-			}
-			else
-			{
-				$this->update($chunk, $topics, $reactions);
-			}
-
+			$this->recount($chunk, $columns);
 			$this->check($chunk);
 		}
 	}
 
 	/**
-	 * Recounts the topics started and the reactions received by a few members, in the query that writes them.
+	 * Query of the visible topics started by some members, in forums that count posts (first post counted).
 	 *
-	 * @param array	$user_ids
-	 * @param bool	$topics		Whether to recount the topics started
-	 * @param bool	$reactions	Whether to recount the reactions received
-	 * @return void
-	 */
-	protected function update(array $user_ids, $topics, $reactions)
-	{
-		$sets = array();
-
-		if ($topics)
-		{
-			$sets[] = self::TOPICS . ' = (' . $this->topics_sql() . ')';
-		}
-
-		if ($reactions)
-		{
-			$sets[] = self::REACTIONS . ' = (' . $this->reactions_sql() . ')';
-		}
-
-		if ($sets)
-		{
-			$sql = 'UPDATE ' . USERS_TABLE . '
-				SET ' . implode(', ', $sets) . '
-				WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
-			$this->db->sql_query($sql);
-		}
-	}
-
-	/**
-	 * Sub-query: visible topics started by the member of the row, in forums that count posts (first post counted).
-	 *
+	 * @param array $user_ids
 	 * @return string
 	 */
-	protected function topics_sql()
+	protected function topics_sql(array $user_ids)
 	{
-		return 'SELECT COUNT(t.topic_id)
+		return 'SELECT t.topic_poster AS user_id, COUNT(t.topic_id) AS total
 			FROM ' . TOPICS_TABLE . ' t, ' . POSTS_TABLE . ' fp
-			WHERE t.topic_poster = ' . USERS_TABLE . '.user_id
+			WHERE ' . $this->db->sql_in_set('t.topic_poster', $user_ids) . '
 				AND fp.post_id = t.topic_first_post_id
 				AND t.topic_visibility = ' . ITEM_APPROVED . '
 				AND t.topic_status <> ' . ITEM_MOVED . '
-				AND fp.post_postcount = 1';
+				AND fp.post_postcount = 1
+			GROUP BY t.topic_poster';
 	}
 
 	/**
-	 * Sub-query: reactions of other members to the visible posts of the member of the row.
+	 * Query of the reactions of other members to the visible posts of some members.
 	 *
+	 * @param array $user_ids
 	 * @return string
 	 */
-	protected function reactions_sql()
+	protected function reactions_sql(array $user_ids)
 	{
-		return 'SELECT COUNT(r.post_id)
+		return 'SELECT p.poster_id AS user_id, COUNT(r.post_id) AS total
 			FROM ' . $this->reactions_table . ' r, ' . POSTS_TABLE . ' p
-			WHERE p.poster_id = ' . USERS_TABLE . '.user_id
+			WHERE ' . $this->db->sql_in_set('p.poster_id', $user_ids) . '
 				AND r.post_id = p.post_id
 				AND r.user_id <> p.poster_id
-				AND p.post_visibility = ' . ITEM_APPROVED;
+				AND p.post_visibility = ' . ITEM_APPROVED . '
+			GROUP BY p.poster_id';
 	}
 
 	/**
@@ -312,10 +279,12 @@ class counter
 
 			$sql = 'UPDATE ' . USERS_TABLE . '
 				SET ' . self::LEVEL . ' = ' . (int) $level['rank'] . '
-				WHERE user_id = ' . (int) $row['user_id'];
+				WHERE user_id = ' . (int) $row['user_id'] . '
+					AND ' . self::LEVEL . ' = ' . (int) $known;
 			$this->db->sql_query($sql);
 
-			if ($ready && $known >= 0 && $level['rank'] > $known)
+			// Among the requests that find the new level at the same moment, only the one that stores it tells the member
+			if ($this->db->sql_affectedrows() && $ready && $known >= 0 && $level['rank'] > $known)
 			{
 				$this->notifications->add_notifications(ext::LEVEL_NOTIFICATION, array(
 					'user_id'	=> (int) $row['user_id'],
@@ -328,62 +297,58 @@ class counter
 	}
 
 	/**
-	 * Recounts the topics started and the reactions received by many members with one query for each counter: update()
-	 * would read the whole table of the topics again for every member. Only the wrong counters are written, unless a
-	 * reaction received meanwhile has just changed them.
+	 * Recounts the topics started and the reactions received by some members. Each counter is read with one query for all
+	 * of them, then the wrong ones are written: a count inside the query that writes it would lock the topics of
+	 * everybody. A counter changed meanwhile, by another topic or by a reaction, is counted again.
 	 *
-	 * @param array $user_ids
+	 * @param array	$user_ids
+	 * @param array	$columns	Counters to recount
 	 * @return void
 	 */
-	protected function recount(array $user_ids)
+	protected function recount(array $user_ids, array $columns = array(self::TOPICS, self::REACTIONS))
 	{
-		$sql = 'SELECT user_id, ' . self::TOPICS . ', ' . self::REACTIONS . '
-			FROM ' . USERS_TABLE . '
-			WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
-		$result = $this->db->sql_query($sql);
-		$rows = $this->db->sql_fetchrowset($result);
-		$this->db->sql_freeresult($result);
-
-		$counters = array(
-			self::TOPICS	=> 'SELECT t.topic_poster AS user_id, COUNT(t.topic_id) AS total
-				FROM ' . TOPICS_TABLE . ' t, ' . POSTS_TABLE . ' fp
-				WHERE ' . $this->db->sql_in_set('t.topic_poster', $user_ids) . '
-					AND fp.post_id = t.topic_first_post_id
-					AND t.topic_visibility = ' . ITEM_APPROVED . '
-					AND t.topic_status <> ' . ITEM_MOVED . '
-					AND fp.post_postcount = 1
-				GROUP BY t.topic_poster',
-			self::REACTIONS	=> 'SELECT p.poster_id AS user_id, COUNT(r.post_id) AS total
-				FROM ' . $this->reactions_table . ' r, ' . POSTS_TABLE . ' p
-				WHERE ' . $this->db->sql_in_set('p.poster_id', $user_ids) . '
-					AND r.post_id = p.post_id
-					AND r.user_id <> p.poster_id
-					AND p.post_visibility = ' . ITEM_APPROVED . '
-				GROUP BY p.poster_id',
-		);
-		$real = array_fill_keys($user_ids, array(self::TOPICS => 0, self::REACTIONS => 0));
-
-		foreach ($counters as $column => $sql)
+		for ($try = 0; $user_ids && $columns && $try < self::TRIES; $try++)
 		{
+			$sql = 'SELECT user_id, ' . implode(', ', $columns) . '
+				FROM ' . USERS_TABLE . '
+				WHERE ' . $this->db->sql_in_set('user_id', $user_ids);
 			$result = $this->db->sql_query($sql);
-			while ($row = $this->db->sql_fetchrow($result))
-			{
-				$real[(int) $row['user_id']][$column] = (int) $row['total'];
-			}
+			$rows = $this->db->sql_fetchrowset($result);
 			$this->db->sql_freeresult($result);
-		}
 
-		foreach ($rows as $row)
-		{
-			$user_id = (int) $row['user_id'];
-			$known = array(self::TOPICS => (int) $row[self::TOPICS], self::REACTIONS => (int) $row[self::REACTIONS]);
+			$real = array_fill_keys($user_ids, array_fill_keys($columns, 0));
 
-			if ($real[$user_id] !== $known)
+			foreach ($columns as $column)
 			{
+				$result = $this->db->sql_query(($column === self::TOPICS) ? $this->topics_sql($user_ids) : $this->reactions_sql($user_ids));
+				while ($row = $this->db->sql_fetchrow($result))
+				{
+					$real[(int) $row['user_id']][$column] = (int) $row['total'];
+				}
+				$this->db->sql_freeresult($result);
+			}
+
+			$user_ids = array();
+
+			foreach ($rows as $row)
+			{
+				$user_id = (int) $row['user_id'];
+				$known = array_map('intval', array_intersect_key($row, $real[$user_id]));
+
+				if ($real[$user_id] === $known)
+				{
+					continue;
+				}
+
 				$sql = 'UPDATE ' . USERS_TABLE . '
 					SET ' . $this->db->sql_build_array('UPDATE', $real[$user_id]) . '
 					WHERE ' . $this->db->sql_build_array('SELECT', array_merge(array('user_id' => $user_id), $known));
 				$this->db->sql_query($sql);
+
+				if (!$this->db->sql_affectedrows())
+				{
+					$user_ids[] = $user_id;
+				}
 			}
 		}
 	}

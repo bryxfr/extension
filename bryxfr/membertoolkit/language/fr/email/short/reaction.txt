@@ -1,0 +1,13 @@
+Subject: {REACTOR_NAME} a réagi à votre message
+
+Bonjour {USERNAME},
+
+{REACTOR_NAME} a réagi avec {REACTION} à votre message « {POST_SUBJECT} » sur « {SITENAME} ».
+
+Pour consulter le message, cliquez sur le lien suivant :
+{U_VIEW_POST}
+
+Pour ne plus recevoir ces messages, configurez vos paramètres de notification depuis le lien suivant :
+{U_NOTIFICATION_SETTINGS}
+
+{EMAIL_SIG}

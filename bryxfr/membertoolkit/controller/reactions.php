@@ -106,7 +106,7 @@ class reactions
 				login_box($this->post_url($post_id), $this->language->lang('BRYXFR_MTK_REACTIONS_LOGIN'));
 			}
 
-			return $this->error('BRYXFR_MTK_REACTIONS_NOT_ALLOWED', 403);
+			return $this->error('BRYXFR_MTK_REACTIONS_LOGIN', 403);
 		}
 
 		if (!check_link_hash($this->request->variable('hash', '', false, \phpbb\request\request_interface::POST), 'bryxfr_mtk_reactions_' . $post_id))

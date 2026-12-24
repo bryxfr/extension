@@ -65,7 +65,10 @@ class bar
 		$counts = $this->manager->counts($post_ids);
 		$own = $this->manager->own(array_keys($counts), (int) $this->user->data['user_id']);
 
-		return array($counts, $own, $this->manager->latest_by_post(array_keys($counts), self::NAMES));
+		// An update sends the file of the manager after this one: the names wait for it, the topics do not
+		$latest = method_exists($this->manager, 'latest_by_post') ? $this->manager->latest_by_post(array_keys($counts), self::NAMES) : array();
+
+		return array($counts, $own, $latest);
 	}
 
 	/**
@@ -169,9 +172,12 @@ class bar
 	{
 		if (preg_match('#^<[rt][ >]#', $text))
 		{
-			// Quotes, file names and addresses of images, and content that the BBCodes of other extensions hide: the box is
-			// also shown to guests
-			foreach (array('quote', 'hidden', 'spoiler', 'attachment', 'img') as $bbcode)
+			// Not allowed in XML, although phpBB keeps them: text copied from some documents
+			$text = str_replace(array("\xEF\xBF\xBE", "\xEF\xBF\xBF"), '', $text);
+
+			// Quotes, file names and addresses of images, notes of moderators, and content that the BBCodes of other
+			// extensions hide: the box is also shown to guests
+			foreach (array('quote', 'hidden', 'spoiler', 'attachment', 'img', 'mod') as $bbcode)
 			{
 				$text = $this->utils->remove_bbcode($text, $bbcode);
 			}

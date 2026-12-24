@@ -35,8 +35,8 @@ class resizer
 	public const SKIPPED = 2;
 	public const REFUSED = 3;
 
-	/** Image types handled, as returned by getimagesize(). */
-	public const TYPES = array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP);
+	/** Image types handled, as returned by getimagesize(): those that phpBB accepts for an avatar. */
+	public const TYPES = array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF);
 
 	/** Bytes of memory used by GD per pixel of a true colour image, with a margin. */
 	public const BYTES_PER_PIXEL = 6;
@@ -47,7 +47,7 @@ class resizer
 	/** Largest image turned into a palette PNG, in pixels (the colours are counted one by one). */
 	public const PALETTE_MAX_PIXELS = 65536;
 
-	/** @var int JPEG and WebP quality, 1 to 100 */
+	/** @var int JPEG quality, 1 to 100 */
 	protected $quality;
 
 	/** @var int Largest source image handled, in pixels */
@@ -59,7 +59,7 @@ class resizer
 	/**
 	 * Constructor
 	 *
-	 * @param int $quality		JPEG and WebP quality, 1 to 100
+	 * @param int $quality		JPEG quality, 1 to 100
 	 * @param int $max_pixels	Largest source image handled, in pixels
 	 */
 	public function __construct($quality, $max_pixels)
@@ -252,16 +252,13 @@ class resizer
 
 			case IMAGETYPE_GIF:
 				return (bool) ($types & IMG_GIF);
-
-			case IMAGETYPE_WEBP:
-				return defined('IMG_WEBP') && ($types & IMG_WEBP);
 		}
 
 		return false;
 	}
 
 	/**
-	 * Whether a GIF has several frames or a WebP holds an animation.
+	 * Whether an image is a GIF with several frames.
 	 *
 	 * @param string	$bytes	Whole image file
 	 * @param int		$type	Image type
@@ -269,12 +266,6 @@ class resizer
 	 */
 	protected function is_animated($bytes, $type)
 	{
-		if ($type === IMAGETYPE_WEBP)
-		{
-			// Extended WebP header (VP8X): animation flag in the byte after the chunk size.
-			return substr($bytes, 12, 4) === 'VP8X' && (ord(substr($bytes, 20, 1)) & 0x02);
-		}
-
 		return $type === IMAGETYPE_GIF && $this->gif_frames($bytes) > 1;
 	}
 
@@ -395,10 +386,11 @@ class resizer
 				return @imagecreatefrompng($path);
 
 			case IMAGETYPE_GIF:
-				return @imagecreatefromgif($path);
+				$image = @imagecreatefromgif($path);
+				$size = @getimagesize($path);
 
-			case IMAGETYPE_WEBP:
-				return @imagecreatefromwebp($path);
+				// GD leaves out the empty border around a picture smaller than its canvas: scaled, it would be stretched
+				return ($image && $size && imagesx($image) === $size[0] && imagesy($image) === $size[1]) ? $image : false;
 		}
 
 		return false;
@@ -469,7 +461,8 @@ class resizer
 	}
 
 	/**
-	 * Image encoded again by GD: turned upright, scaled, written in its format with its colour profile put back.
+	 * Image encoded again by GD: scaled, turned upright, written in its format with its colour profile put back. Scaled
+	 * first, as turning a photo takes a second copy of it in the memory.
 	 *
 	 * @param string	$path			Image file
 	 * @param int		$type			Image type
@@ -488,11 +481,12 @@ class resizer
 			return null;
 		}
 
-		$image = $this->turn_upright($image, $orientation);
+		// Orientations 5 to 8 swap width and height.
+		list($scaled_width, $scaled_height) = ($orientation >= 5) ? array($height, $width) : array($width, $height);
 
-		if (imagesx($image) !== $width || imagesy($image) !== $height)
+		if (imagesx($image) !== $scaled_width || imagesy($image) !== $scaled_height)
 		{
-			$image = $this->scale($image, $width, $height, $type);
+			$image = $this->scale($image, $scaled_width, $scaled_height, $type);
 
 			if ($image === false)
 			{
@@ -500,11 +494,14 @@ class resizer
 			}
 		}
 
+		$image = $this->turn_upright($image, $orientation);
+
 		if ($type === IMAGETYPE_PNG)
 		{
 			$image = $this->palette($image);
 		}
 
+		$written = false;
 		ob_start();
 
 		switch ($type)
@@ -522,11 +519,6 @@ class resizer
 			case IMAGETYPE_GIF:
 				$image = $this->gif($image);
 				$written = imagegif($image);
-			break;
-
-			default:
-				imagesavealpha($image, true);
-				$written = imagewebp($image, null, $this->quality);
 			break;
 		}
 

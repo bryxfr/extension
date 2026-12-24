@@ -16,7 +16,7 @@ use bryxfr\membertoolkit\badges\rules;
 use bryxfr\membertoolkit\features;
 
 /**
- * Keeps the counters up to date, shows the level under the posts and the badges on the profiles.
+ * Keeps the counters up to date, shows the level under the name of the authors and the badges on the profiles.
  */
 class badges_listener implements EventSubscriberInterface
 {
@@ -46,6 +46,9 @@ class badges_listener implements EventSubscriberInterface
 
 	/** @var array Members to recount once phpBB has deleted accounts or forums */
 	protected $pending = array();
+
+	/** @var array Topics that lost posts: when the first one is gone, phpBB then gives the topic to another author */
+	protected $shortened = array();
 
 	/** @var array Author of a topic whose first post is about to be hidden or shown */
 	protected $starter = array();
@@ -89,6 +92,7 @@ class badges_listener implements EventSubscriberInterface
 			'core.delete_topics_after_query'		=> 'topics_deleted',
 			'core.delete_forum_content_before_query'	=> 'forum_deleting',
 			'core.adm_page_footer'					=> 'content_deleted',
+			'core.page_footer'						=> 'content_deleted',
 			'core.delete_user_before'				=> 'users_deleting',
 			'core.delete_user_after'				=> array('content_deleted', -10),
 			'core.set_post_visibility_before_sql'	=> 'post_visibility_changing',
@@ -140,6 +144,11 @@ class badges_listener implements EventSubscriberInterface
 	public function posts_deleted($event)
 	{
 		$this->counter->refresh((array) $event['poster_ids']);
+
+		if ($event['where_type'] !== 'topic_id')
+		{
+			$this->shortened = array_merge($this->shortened, (array) $event['topic_ids']);
+		}
 	}
 
 	/**
@@ -203,14 +212,15 @@ class badges_listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Forums deleted (phpBB then shows its message), or members deleted with their reactions: noted members recounted.
+	 * Posts or forums deleted (phpBB then shows its message), or members deleted with their reactions: noted members
+	 * recounted, with the current authors of the topics that lost posts.
 	 *
 	 * @return void
 	 */
 	public function content_deleted()
 	{
-		$posters = $this->pending;
-		$this->pending = array();
+		$posters = array_merge($this->pending, $this->counter->topic_posters($this->shortened));
+		$this->pending = $this->shortened = array();
 
 		$this->counter->refresh($posters);
 	}

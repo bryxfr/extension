@@ -1,0 +1,13 @@
+Subject: You reached the “{LEVEL}” level
+
+Hello {USERNAME},
+
+Congratulations: with {POINTS} points, you reached the “{LEVEL}” level on “{SITENAME}”.
+
+To view the levels and badges, follow this link:
+{U_BADGES}
+
+If you no longer wish to receive these messages, please update your notification settings here:
+{U_NOTIFICATION_SETTINGS}
+
+{EMAIL_SIG}

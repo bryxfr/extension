@@ -37,8 +37,8 @@ $lang = array_merge($lang, array(
 	'BRYXFR_MTK_BADGES_HOW'				=> 'How to earn points',
 	'BRYXFR_MTK_BADGES_RULE_POSTS'		=> '1 point per post, in the forums that count posts.',
 	'BRYXFR_MTK_BADGES_RULE_TOPICS'		=> array(
-		1	=> '%d point per topic started.',
-		2	=> '%d points per topic started.',
+		1	=> '%d point per topic started, in the forums that count posts.',
+		2	=> '%d points per topic started, in the forums that count posts.',
 	),
 	'BRYXFR_MTK_BADGES_RULE_REACTIONS'	=> array(
 		1	=> '%d point per reaction received from another member.',

@@ -3,7 +3,8 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
-	padding: 0 6px 0 2px;
+	padding: 0;
+	padding-inline: 2px 6px;
 	border-radius: 10px;
 	color: #ffffff;
 	background-color: #6b7280;
@@ -33,7 +34,8 @@ a.bryxfr-mtk-badges-level:focus {
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
-	margin: 0 6px 4px 0;
+	margin: 0 0 4px;
+	margin-inline-end: 6px;
 	white-space: nowrap;
 }
 
@@ -47,7 +49,8 @@ a.bryxfr-mtk-badges-level:focus {
 }
 
 .bryxfr-mtk-badges-rules {
-	margin: 0.5em 0 0.5em 1.5em;
+	margin: 0.5em 0;
+	margin-inline-start: 1.5em;
 	line-height: 1.6;
 }
 
@@ -111,4 +114,14 @@ a.bryxfr-mtk-badges-level:focus {
 	height: 10px;
 	margin: 0.8em 0 0.5em;
 	border-radius: 5px;
+}
+
+@media (forced-colors: active) {
+	.bryxfr-mtk-badges-bar {
+		border: 1px solid;
+	}
+
+	.bryxfr-mtk-badges-bar span {
+		background-color: Highlight;
+	}
 }
