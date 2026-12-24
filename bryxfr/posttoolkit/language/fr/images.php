@@ -51,7 +51,6 @@ $lang = array_merge($lang, array(
 
 	'BRYXFR_POSTTOOLKIT_IMAGES_PANEL_USAGE'		=> '%1$s utilisés sur %2$s, %3$d images sur %4$s au cours des dernières 24 heures.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_INSERT'			=> 'Insérer',
-	'BRYXFR_POSTTOOLKIT_IMAGES_INSERTED'		=> 'Image insérée.',
 	'BRYXFR_POSTTOOLKIT_IMAGES_DELETE_SURE'		=> 'Cliquez de nouveau pour supprimer',
 	'BRYXFR_POSTTOOLKIT_IMAGES_MORE'			=> 'Plus d’images',
 	'BRYXFR_POSTTOOLKIT_IMAGES_ALL_MINE'		=> 'Gérer toutes mes images',

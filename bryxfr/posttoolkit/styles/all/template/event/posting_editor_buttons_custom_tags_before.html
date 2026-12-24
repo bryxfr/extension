@@ -13,16 +13,18 @@
 			{% endif %}
 		{% endfor %}
 	</span>
-	{% if BRYXFR_POSTTOOLKIT_EDITOR %}
+	{% if BRYXFR_POSTTOOLKIT_EDITOR and not S_BBCODE_CHECKED %}
 		{% INCLUDECSS '@bryxfr_posttoolkit/sceditor/default.min.css' %}
 		{% INCLUDECSS '@bryxfr_posttoolkit/editor.css' %}
 		{% INCLUDEJS '@bryxfr_posttoolkit/sceditor/sceditor.min.js' %}
 		{% INCLUDEJS '@bryxfr_posttoolkit/sceditor/bbcode.min.js' %}
+		{% INCLUDEJS '@bryxfr_posttoolkit/sceditor/undo.min.js' %}
 		{% INCLUDEJS '@bryxfr_posttoolkit/editor.js' %}
 		<span id="ptk-editor" hidden
 			data-config="{{ BRYXFR_POSTTOOLKIT_EDITOR|e('html_attr') }}"
 			data-css="{{ ROOT_PATH ~ 'ext/bryxfr/posttoolkit/styles/all/theme/'|e('html_attr') }}"
 			data-version="{{ T_ASSETS_VERSION }}"
+			data-name="{{ lang('MESSAGE_BODY')|e('html_attr') }}"
 			data-img="{{ S_BBCODE_IMG ? 1 : 0 }}"
 			data-url="{{ S_LINKS_ALLOWED ? 1 : 0 }}"
 			data-quote="{{ S_BBCODE_QUOTE ? 1 : 0 }}"></span>

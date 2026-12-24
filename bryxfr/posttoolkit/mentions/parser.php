@@ -71,7 +71,8 @@ class parser
 			return $xml;
 		}
 
-		$users = $this->users($found);
+		// A stored text also keeps the mention of a member whose account is deactivated for now
+		$users = $this->users($found, $only === null ? array(USER_NORMAL, USER_FOUNDER) : array(USER_NORMAL, USER_FOUNDER, USER_INACTIVE));
 		$linked = array();
 		$changed = false;
 
@@ -196,9 +197,10 @@ class parser
 	 * Members whose name was written, keyed by clean name.
 	 *
 	 * @param array $found
+	 * @param array $types	Types of the accounts, USER_* constants
 	 * @return array
 	 */
-	protected function users(array $found)
+	protected function users(array $found, array $types)
 	{
 		$names = array();
 		foreach ($found as $matches)
@@ -220,7 +222,7 @@ class parser
 		$sql = 'SELECT user_id, username_clean
 			FROM ' . USERS_TABLE . '
 			WHERE ' . $this->db->sql_in_set('username_clean', array_map('strval', array_keys($names))) . '
-				AND ' . $this->db->sql_in_set('user_type', array(USER_NORMAL, USER_FOUNDER));
+				AND ' . $this->db->sql_in_set('user_type', $types);
 		$result = $this->db->sql_query($sql);
 		while ($row = $this->db->sql_fetchrow($result))
 		{

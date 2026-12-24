@@ -26,6 +26,9 @@ class settings
 	/** @var array|null */
 	protected $settings;
 
+	/** @var array BBCodes offered to everyone on this page */
+	protected $offered = array();
+
 	/**
 	 * Constructor
 	 *
@@ -65,6 +68,17 @@ class settings
 	}
 
 	/**
+	 * Offers some BBCodes on this page, whatever the settings.
+	 *
+	 * @param array $names
+	 * @return void
+	 */
+	public function offer(array $names)
+	{
+		$this->offered = $names;
+	}
+
+	/**
 	 * Whether a BBCode is offered to a member of these groups.
 	 *
 	 * @param string	$name
@@ -73,6 +87,11 @@ class settings
 	 */
 	public function allowed($name, array $group_ids)
 	{
+		if (in_array($name, $this->offered, true))
+		{
+			return true;
+		}
+
 		$settings = $this->get();
 		$name = definitions::owner($name);
 

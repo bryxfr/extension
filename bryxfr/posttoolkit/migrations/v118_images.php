@@ -28,6 +28,10 @@ class v118_images extends \phpbb\db\migration\migration
 		return array('\bryxfr\posttoolkit\migrations\v118_settings');
 	}
 
+	/**
+	 * phpBB drops the name of a long table from the names of its indexes on SQLite, where they are shared by the whole
+	 * database: each of them has a name of its own.
+	 */
 	public function update_schema()
 	{
 		return array(
@@ -46,7 +50,7 @@ class v118_images extends \phpbb\db\migration\migration
 					'PRIMARY_KEY'	=> 'image_id',
 					'KEYS'			=> array(
 						'image_key'		=> array('UNIQUE', 'image_key'),
-						'user_id'		=> array('INDEX', 'user_id'),
+						'image_user'	=> array('INDEX', 'user_id'),
 					),
 				),
 			),

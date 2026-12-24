@@ -19,7 +19,7 @@ if (empty($lang) || !is_array($lang))
 }
 
 $lang = array_merge($lang, array(
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN'	=> 'Templates are offered above the editor, in the order of this list, to the members allowed to use them. A template only fills in the message: the member can change it before sending it.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_MANAGE_EXPLAIN'	=> 'Templates are offered in the toolbar of the editor, and above the quick reply, to the members allowed to use them, in the order of this list. A template only fills in the message: the member can change it before sending it.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED'			=> 'Enable post templates',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_ENABLED_EXPLAIN'	=> 'Two permissions say who may use them: “Can insert post templates” in the forum permissions and “Can insert post templates in private messages” in the user permissions.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_NONE'			=> 'There are no templates yet.',
@@ -54,7 +54,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_DELETED'				=> 'The template has been deleted.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_DELETE_CONFIRM'		=> 'Are you sure you want to delete the template “%s”?',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_EMPTY'				=> 'Enter a title and a text.',
-	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE_TOO_LONG'		=> 'The title must not exceed %d characters.',
+	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE_TOO_LONG'		=> 'The title must not exceed %d characters. A straight quotation mark, an ampersand or an angle bracket takes 4 to 6 of them, an emoji 9.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_CONTENT_TOO_LONG'	=> 'The text must not exceed %d characters.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_TITLE_EXISTS'		=> 'Another template already has this title.',
 	'ACP_BRYXFR_POSTTOOLKIT_MODELS_FOUNDERS_ONLY'		=> 'Only a founder can manage the templates reserved for founders.',

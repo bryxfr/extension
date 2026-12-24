@@ -69,25 +69,23 @@
 				credentials: 'same-origin',
 				headers: { 'X-Requested-With': 'XMLHttpRequest' }
 			}).then(function (response) {
-				return response.json().then(function (answer) {
-					if (!response.ok || typeof answer.html !== 'string') {
-						throw new Error(answer.MESSAGE_TEXT || '');
-					}
-					return answer.html;
-				});
-			}).then(function (html) {
-				// Only the answer to the last request counts; the HTML comes from the renderer of phpBB
-				if (number === request) {
-					box.innerHTML = html;
+				return response.json();
+			}).catch(function () {
+				// No connection, or an answer that is not JSON: the message of the browser is technical and in its own language
+				return {};
+			}).then(function (answer) {
+				// Only the answer to the last request counts
+				if (number !== request) {
+					return;
 				}
-			}).catch(function (error) {
-				if (number === request) {
-					box.textContent = error.message || panel.getAttribute('data-failed');
+
+				if (typeof answer.html === 'string') {
+					// This HTML comes from the renderer of phpBB
+					box.innerHTML = answer.html;
+				} else {
+					box.textContent = answer.MESSAGE_TEXT || panel.getAttribute('data-failed');
 				}
-			}).then(function () {
-				if (number === request) {
-					panel.classList.remove('ptk-loading');
-				}
+				panel.classList.remove('ptk-loading');
 			});
 		}
 

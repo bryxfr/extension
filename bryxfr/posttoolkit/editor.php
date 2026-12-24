@@ -95,9 +95,10 @@ class editor
 	 *
 	 * @param array $codes	BBCodes of the box offered to the user: name => group, label, open and close texts
 	 * @param array $known	Names of the BBCodes of the box that the board renders
+	 * @param array $valued	Names of the BBCodes made by the board that take a value
 	 * @return array
 	 */
-	public function settings(array $codes, array $known)
+	public function settings(array $codes, array $known, array $valued = array())
 	{
 		$this->language->add_lang('editor', 'bryxfr/posttoolkit');
 
@@ -136,6 +137,7 @@ class editor
 			'codes'		=> $codes,
 			'choices'	=> $choices,
 			'known'		=> array_values($known),
+			'valued'	=> array_values($valued),
 			'groups'	=> $groups,
 			'sizes'		=> $sizes,
 			'schemes'	=> array_map('trim', explode(',', strtolower($this->config['allowed_schemes_links']))),

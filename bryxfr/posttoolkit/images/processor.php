@@ -24,6 +24,9 @@ class processor
 	/** @var int Longest side read */
 	const MAX_SIDE = 8000;
 
+	/** @var int Memory taken by a pixel while an image is read, made smaller and turned */
+	const BYTES_PER_PIXEL = 13;
+
 	/** @var int Quality of JPEG images */
 	const QUALITY = 85;
 
@@ -56,6 +59,21 @@ class processor
 	public static function webp_supported()
 	{
 		return function_exists('imagewebp') && defined('IMG_WEBP') && (imagetypes() & IMG_WEBP);
+	}
+
+	/**
+	 * Size given by a setting of PHP, such as 128M.
+	 *
+	 * @param string $name
+	 * @return int Bytes, zero or less when there is no limit
+	 */
+	public static function ini_bytes($name)
+	{
+		$value = trim((string) ini_get($name));
+		$units = array('k' => 1024, 'm' => 1048576, 'g' => 1073741824);
+		$unit = strtolower(substr($value, -1));
+
+		return (int) $value * (isset($units[$unit]) ? $units[$unit] : 1);
 	}
 
 	/**
@@ -102,6 +120,14 @@ class processor
 			return array('data' => $data, 'ext' => self::FORMATS[$type], 'width' => $width, 'height' => $height);
 		}
 
+		// GD shows a CMYK photo almost black when it does not bear the mark of Adobe
+		if ($type === IMAGETYPE_JPEG && isset($info['channels']) && $info['channels'] === 4 && strpos($bytes, "\xFF\xEE\x00\x0EAdobe") === false)
+		{
+			throw new \RuntimeException('BRYXFR_POSTTOOLKIT_IMAGES_INVALID');
+		}
+
+		self::make_room($width * $height);
+
 		$icc = profile::read($bytes, $type);
 		$image = self::decode($file, $bytes, $type);
 		unset($bytes);
@@ -111,17 +137,20 @@ class processor
 			throw new \RuntimeException('BRYXFR_POSTTOOLKIT_IMAGES_INVALID');
 		}
 
-		if ($type === IMAGETYPE_JPEG)
-		{
-			$image = self::upright($image, self::orientation($file));
-		}
-		else if ($type === IMAGETYPE_PNG && imagecolortransparent($image) >= 0)
+		if ($type === IMAGETYPE_PNG && imagecolortransparent($image) >= 0)
 		{
 			$image = self::clear($image);
 		}
 
 		$ext = ($webp && self::webp_supported()) ? 'webp' : self::FORMATS[$type];
 		$image = self::shrink($image, (int) $max_side, self::FORMATS[$type]);
+
+		// Turned once smaller: turning a photo takes a second copy of it in the memory
+		if ($type === IMAGETYPE_JPEG)
+		{
+			$image = self::upright($image, self::orientation($file));
+		}
+
 		$data = self::encode($image, $ext);
 		$result = array(
 			'data'		=> ($data !== '') ? profile::embed($data, $ext, $icc) : '',
@@ -140,6 +169,23 @@ class processor
 	}
 
 	/**
+	 * Raises the memory limit of this page when an image needs more: PHP would stop in the middle.
+	 *
+	 * @param int $pixels
+	 * @return void
+	 */
+	protected static function make_room($pixels)
+	{
+		$limit = self::ini_bytes('memory_limit');
+		$needed = memory_get_usage(true) + $pixels * self::BYTES_PER_PIXEL + 16777216;
+
+		if ($limit > 0 && $limit < $needed)
+		{
+			@ini_set('memory_limit', (string) $needed);
+		}
+	}
+
+	/**
 	 * Reads an image with GD. PHP 7.2 does not recognise WebP in imagecreatefromstring(), only in its own function.
 	 *
 	 * @param string	$file	Sent file
@@ -149,7 +195,15 @@ class processor
 	 */
 	protected static function decode($file, $bytes, $type)
 	{
-		return ($type === IMAGETYPE_WEBP) ? @imagecreatefromwebp($file) : @imagecreatefromstring($bytes);
+		if ($type !== IMAGETYPE_WEBP)
+		{
+			return @imagecreatefromstring($bytes);
+		}
+
+		// GD may stop PHP on a damaged WebP. One that was cut off is known beforehand: its length is in its header.
+		$length = unpack('V', substr($bytes, 4, 4));
+
+		return strlen($bytes) >= $length[1] + 8 ? @imagecreatefromwebp($file) : false;
 	}
 
 	/**

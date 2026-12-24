@@ -22,7 +22,6 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_MODELS'						=> 'Post templates',
 	'BRYXFR_POSTTOOLKIT_MODELS_CHOOSE'				=> 'Choose a template',
 	'BRYXFR_POSTTOOLKIT_MODELS_INSERT'				=> 'Insert',
-	'BRYXFR_POSTTOOLKIT_MODELS_INSERTED'			=> 'Template inserted.',
 	'BRYXFR_POSTTOOLKIT_MODELS_FAILED'				=> 'The template could not be loaded.',
 	'BRYXFR_POSTTOOLKIT_MODELS_FIELDS'				=> 'Fill in the template:',
 	'BRYXFR_POSTTOOLKIT_MODELS_NOT_FOUND'			=> 'This template does not exist or is not available here.',

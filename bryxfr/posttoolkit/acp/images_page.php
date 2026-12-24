@@ -25,12 +25,12 @@ class images_page
 	/** @var int Images per page of the list */
 	const PER_PAGE = 20;
 
-	/** @var array Limits of each setting */
+	/** @var array Limits of each setting; max_side may also be 0, to keep the size of the images */
 	const LIMITS = array(
 		'file_limit'	=> array(1, 100),
 		'user_limit'	=> array(1, 100000),
 		'board_limit'	=> array(1, 1000000),
-		'max_side'		=> array(0, 8000),
+		'max_side'		=> array(320, 8000),
 		'daily_limit'	=> array(0, 10000),
 	);
 
@@ -124,15 +124,12 @@ class images_page
 			foreach (self::LIMITS as $name => $limits)
 			{
 				$values[$name] = $request->variable($name, 0);
-				if ($values[$name] < $limits[0] || $values[$name] > $limits[1])
+				$is_off = $name === 'max_side' && $values[$name] === 0;
+
+				if (!$is_off && ($values[$name] < $limits[0] || $values[$name] > $limits[1]))
 				{
 					$errors[] = $language->lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_' . strtoupper($name) . '_INVALID', $limits[0], $limits[1]);
 				}
-			}
-
-			if ($values['max_side'] > 0 && $values['max_side'] < 320)
-			{
-				$errors[] = $language->lang('BRYXFR_POSTTOOLKIT_IMAGES_ACP_MAX_SIDE_INVALID', 320, self::LIMITS['max_side'][1]);
 			}
 
 			if (!$errors && ($values['file_limit'] > $values['user_limit'] || $values['user_limit'] > $values['board_limit']))
@@ -155,7 +152,7 @@ class images_page
 		$this->list_images($images, $phpbb_container->get('pagination'), $request, $template, $user, $language);
 
 		$usage = $images->usage();
-		$upload_max = min(self::ini_bytes(ini_get('upload_max_filesize')), self::ini_bytes(ini_get('post_max_size')));
+		$upload_max = min(processor::ini_bytes('upload_max_filesize'), processor::ini_bytes('post_max_size'));
 
 		$template->assign_vars(array(
 			'BRYXFR_POSTTOOLKIT_IMAGES_ERRORS'			=> implode('<br />', $errors),
@@ -235,31 +232,5 @@ class images_page
 			'BRYXFR_POSTTOOLKIT_IMAGES_MEMBER'		=> $username,
 			'S_BRYXFR_POSTTOOLKIT_IMAGES_HIDDEN'	=> build_hidden_fields($query),
 		));
-	}
-
-	/**
-	 * Bytes of a size written in php.ini, such as 8M.
-	 *
-	 * @param string $value
-	 * @return int
-	 */
-	protected static function ini_bytes($value)
-	{
-		$value = trim((string) $value);
-		$number = (int) $value;
-
-		switch (strtolower(substr($value, -1)))
-		{
-			case 'g':
-				$number *= 1024;
-			// no break
-			case 'm':
-				$number *= 1024;
-			// no break
-			case 'k':
-				$number *= 1024;
-		}
-
-		return $number;
 	}
 }

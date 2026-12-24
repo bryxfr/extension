@@ -81,25 +81,46 @@ class catalog
 
 		if ($models === false)
 		{
-			$models = array();
+			$lock = $this->lock();
 
-			$sql = 'SELECT model_id, model_title, model_level, model_pm
-				FROM ' . $this->table . '
-				ORDER BY model_order ASC, model_id ASC';
-			$result = $this->db->sql_query($sql);
-			while ($row = $this->db->sql_fetchrow($result))
+			// Another page may have read them in the meantime
+			$models = $this->cache->get(self::CACHE_KEY);
+
+			if ($models === false)
 			{
-				$models[(int) $row['model_id']] = array(
-					'id'		=> (int) $row['model_id'],
-					'title'		=> $row['model_title'],
-					'level'		=> (int) $row['model_level'],
-					'pm'		=> (bool) $row['model_pm'],
-				);
+				$models = $this->read();
+				$this->cache->put(self::CACHE_KEY, $models);
 			}
-			$this->db->sql_freeresult($result);
 
-			$this->cache->put(self::CACHE_KEY, $models);
+			$lock->release();
 		}
+
+		return $models;
+	}
+
+	/**
+	 * All templates as they are in the database, without their text.
+	 *
+	 * @return array
+	 */
+	protected function read()
+	{
+		$models = array();
+
+		$sql = 'SELECT model_id, model_title, model_level, model_pm
+			FROM ' . $this->table . '
+			ORDER BY model_order ASC, model_id ASC';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$models[(int) $row['model_id']] = array(
+				'id'		=> (int) $row['model_id'],
+				'title'		=> $row['model_title'],
+				'level'		=> (int) $row['model_level'],
+				'pm'		=> (bool) $row['model_pm'],
+			);
+		}
+		$this->db->sql_freeresult($result);
 
 		return $models;
 	}
@@ -275,6 +296,27 @@ class catalog
 	 */
 	public function purge()
 	{
+		$lock = $this->lock();
 		$this->cache->destroy(self::CACHE_KEY);
+		$lock->release();
+	}
+
+	/**
+	 * Lock of the cached catalogue: a page that read it just before a change does not put it back after it. It has
+	 * a file of its own, as the cache already locks the one of its entry to write it.
+	 *
+	 * @return \phpbb\lock\flock To release once the cache is up to date
+	 */
+	protected function lock()
+	{
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE_KEY);
+
+		// The dummy cache of phpBB has no folder
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
 	}
 }

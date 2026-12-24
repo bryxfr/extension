@@ -10,7 +10,7 @@
 
 namespace bryxfr\posttoolkit\controller;
 
-use bryxfr\posttoolkit\members;
+use bryxfr\posttoolkit\visitor;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
@@ -72,7 +72,7 @@ class mentions extends base
 
 		// The names of the members are only given to those who may see the member list, as phpBB does for its own search
 		if (!$this->config['bryxfr_posttoolkit_mentions_enabled'] || !$this->user->data['is_registered'] || !$this->auth->acl_get('u_bryxfr_posttoolkit_mentions')
-			|| !members::may_list($this->auth))
+			|| !visitor::may_list($this->auth))
 		{
 			return $this->error('NOT_AUTHORISED', 403);
 		}

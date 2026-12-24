@@ -18,6 +18,7 @@ services:
             - '@language'
             - '@request'
             - '@user'
+            - '@bryxfr.posttoolkit.settings'
 
     bryxfr.posttoolkit.listener:
         class: bryxfr\posttoolkit\event\listener

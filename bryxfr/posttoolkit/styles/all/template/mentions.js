@@ -33,14 +33,17 @@
 		list.className = 'bryxfr-posttoolkit-mentions-list';
 		list.setAttribute('role', 'listbox');
 		list.setAttribute('aria-label', config.getAttribute('data-label'));
+		list.id = 'ptk-mentions-' + document.querySelectorAll('.bryxfr-posttoolkit-mentions-list').length;
+		textarea.setAttribute('aria-autocomplete', 'list');
+		textarea.setAttribute('aria-controls', list.id);
 		list.hidden = true;
 		document.body.appendChild(list);
 
 		function close() {
 			list.hidden = true;
 			users = [];
-			active = -1;
 			token = null;
+			select(-1);
 		}
 
 		/** The @name being typed, with where it starts, or null */
@@ -61,14 +64,30 @@
 			return { start: before.length - query.length - (quoted ? 2 : 1), query: query };
 		}
 
+		/** Whether the name searched for is still the one before the caret: the search only follows a pause */
+		function isCurrent() {
+			var now = current();
+
+			return token !== null && now !== null && now.start === token.start && now.query === token.query;
+		}
+
 		function place() {
 			var rect = textarea.getBoundingClientRect();
-			list.style.top = (window.pageYOffset + rect.bottom + 2) + 'px';
-			list.style.left = (window.pageXOffset + rect.left) + 'px';
+			var left = window.getComputedStyle(textarea).direction === 'rtl' ? rect.right - list.offsetWidth : rect.left;
+			// Over the text area when the editor fills the screen: there is no room under it
+			var over = textarea.closest('.sceditor-maximize') ? list.offsetHeight + 4 : 0;
+			list.style.top = (window.pageYOffset + rect.bottom + 2 - over) + 'px';
+			list.style.left = (window.pageXOffset + left) + 'px';
 		}
 
 		function select(index) {
 			active = index;
+			// Said by a screen reader, while the focus stays in the text
+			if (index === -1) {
+				textarea.removeAttribute('aria-activedescendant');
+			} else {
+				textarea.setAttribute('aria-activedescendant', list.id + '-' + index);
+			}
 			Array.prototype.forEach.call(list.children, function (item, i) {
 				item.setAttribute('aria-selected', i === index ? 'true' : 'false');
 			});
@@ -88,6 +107,7 @@
 			users.forEach(function (user, index) {
 				var item = document.createElement('li');
 				item.setAttribute('role', 'option');
+				item.id = list.id + '-' + index;
 				if (user.avatar) {
 					var avatar = document.createElement('img');
 					avatar.className = 'bryxfr-posttoolkit-mentions-avatar';
@@ -108,14 +128,16 @@
 				list.appendChild(item);
 			});
 
-			place();
 			list.hidden = false;
+			place();
+			list.scrollIntoView({ block: 'nearest' });
 			select(users.length ? 0 : -1);
 		}
 
 		function choose(index) {
 			var user = users[index];
-			if (!user || !token) {
+			if (!user || !isCurrent()) {
+				close();
 				return;
 			}
 
@@ -127,6 +149,9 @@
 			textarea.selectionStart = textarea.selectionEnd = token.start + text.length;
 			textarea.focus();
 			close();
+
+			// The live preview follows the message typed
+			textarea.dispatchEvent(new Event('input'));
 		}
 
 		function search() {
@@ -146,7 +171,7 @@
 				return response.ok ? response.json() : null;
 			}).then(function (data) {
 				// Only the answer to the last search counts
-				if (number === request && data && token && token.query === query) {
+				if (number === request && data && isCurrent()) {
 					show(data.users || []);
 				}
 			}).catch(close);
@@ -158,8 +183,8 @@
 		});
 
 		textarea.addEventListener('keydown', function (event) {
-			if (list.hidden || !users.length) {
-				if (event.key === 'Escape') {
+			if (list.hidden || !users.length || !isCurrent()) {
+				if (event.key === 'Escape' || event.key === 'Enter' || event.key === 'Tab') {
 					close();
 				}
 				return;

@@ -479,21 +479,6 @@
 	}
 }
 
-@media print {
-	.ptk-fx-blur {
-		filter: none;
-	}
-
-	.ptk-box,
-	.ptk-mod,
-	.ptk-hidden,
-	.ptk-offtopic,
-	.ptk-spoiler {
-		background-color: transparent;
-		break-inside: avoid;
-	}
-}
-
 /* Mentions */
 .bryxfr-posttoolkit-mention {
 	font-weight: bold;
@@ -501,7 +486,7 @@
 
 .bryxfr-posttoolkit-mentions-list {
 	position: absolute;
-	z-index: 50;
+	z-index: 10001;
 	min-width: 180px;
 	max-width: 320px;
 	margin: 0;
@@ -525,7 +510,7 @@
 .bryxfr-posttoolkit-mentions-avatar {
 	width: 20px;
 	height: 20px;
-	margin-right: 6px;
+	margin-inline-end: 6px;
 	border-radius: 50%;
 	object-fit: cover;
 	vertical-align: middle;

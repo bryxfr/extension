@@ -96,7 +96,9 @@ class models_page
 					trigger_error($this->language->lang('FORM_INVALID') . adm_back_link($this->u_action), E_USER_WARNING);
 				}
 				$this->catalog->move($model_id, $action === 'move_up');
-				$this->overview();
+
+				// Loading the page again must not move the template again; the list comes back where it was
+				redirect($this->u_action . '#bryxfr-posttoolkit-model-' . $model_id);
 			break;
 
 			default:
@@ -132,6 +134,7 @@ class models_page
 			$editable = $founder || $model['level'] < catalog::FOUNDERS;
 
 			$this->template->assign_block_vars('bryxfr_posttoolkit_models', array(
+				'ID'		=> $model['id'],
 				'TITLE'		=> $model['title'],
 				'LEVEL'		=> $this->language->lang(catalog::LEVELS[$model['level']]),
 				'S_PM'		=> $model['pm'],
@@ -180,7 +183,8 @@ class models_page
 			if ($copy_id)
 			{
 				$title = $this->language->lang('ACP_BRYXFR_POSTTOOLKIT_MODELS_COPY_OF', utf8_decode_ncr($model['model_title']));
-				$model['model_title'] = utf8_encode_ucr(utf8_substr($title, 0, catalog::TITLE_LENGTH));
+				// Cut as it is saved, without the first half of an entity at the end
+				$model['model_title'] = preg_replace('/&[^;]*$/', '', utf8_substr(utf8_encode_ucr($title), 0, catalog::TITLE_LENGTH));
 			}
 		}
 		else
@@ -331,6 +335,9 @@ class models_page
 		$uid = $bitfield = '';
 		$flags = 0;
 		$links = (bool) $this->config['allow_post_links'];
+
+		// The length counts when a message is sent, with what its author adds
+		$this->config['min_post_chars'] = $this->config['max_post_chars'] = 0;
 
 		generate_text_for_storage($content, $uid, $bitfield, $flags, (bool) $this->config['allow_bbcode'], $links, (bool) $this->config['allow_smilies'], true, true, true, $links);
 

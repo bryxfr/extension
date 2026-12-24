@@ -188,6 +188,13 @@ div.sceditor-dropdown.sceditor-ptk-size {
 	}
 }
 
+@media (forced-colors: active) {
+	.sceditor-button.active {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+
 /* [img] of phpBB has no size: its form does not ask for one */
 .sceditor-insertimage > div > div:nth-child(2),
 .sceditor-insertimage > div > div:nth-child(3) {

@@ -106,7 +106,7 @@ class images extends base
 
 		if (!self::allowed($this->config, $this->auth, $this->user))
 		{
-			return $this->error('BRYXFR_POSTTOOLKIT_IMAGES_DENIED', 403);
+			return $this->denied($this->user, 'BRYXFR_POSTTOOLKIT_IMAGES_DENIED');
 		}
 
 		if (!check_link_hash($this->request->variable('hash', ''), self::HASH))
@@ -142,6 +142,7 @@ class images extends base
 		{
 			return $this->error('BRYXFR_POSTTOOLKIT_IMAGES_INVALID', 400);
 		}
+		$this->answer_for_gd();
 
 		try
 		{
@@ -152,9 +153,16 @@ class images extends base
 			return $this->error($e->getMessage(), 400, array($e->getCode()));
 		}
 
-		// Images sent at the same moment are stored one after the other: each one finds the room left by the others
+		// Images sent at the same moment are stored one by one: each one finds the number and the room left by the others
 		$size = strlen($image['data']);
 		$lock = counter_lock::acquire($this->cache, '_bryxfr_posttoolkit_images_store');
+
+		if ($daily && $this->images->sent_since($user_id, time() - 86400) >= $daily)
+		{
+			$lock->release();
+
+			return $this->error('BRYXFR_POSTTOOLKIT_IMAGES_DAILY', 429, array($daily));
+		}
 		$has_room = $this->images->usage($user_id)['bytes'] + $size <= self::bytes($this->config['bryxfr_posttoolkit_images_user_limit'])
 			&& $this->images->usage()['bytes'] + $size <= self::bytes($this->config['bryxfr_posttoolkit_images_board_limit']);
 		$row = $has_room ? $this->images->store($image, $user_id) : null;
@@ -178,6 +186,26 @@ class images extends base
 			'width'		=> $row['image_width'],
 			'height'	=> $row['image_height'],
 		));
+	}
+
+	/**
+	 * Before version 8.4 of PHP, GD stops the page on a damaged WebP, and nothing can catch this error: the image is then
+	 * refused at the end of the page, in place of the message of PHP.
+	 *
+	 * @return void
+	 */
+	protected function answer_for_gd()
+	{
+		@ini_set('display_errors', '0');
+
+		register_shutdown_function(function () {
+			$error = error_get_last();
+
+			if ($error !== null && $error['type'] === E_ERROR && strpos($error['message'], 'gd-webp') === 0)
+			{
+				$this->error('BRYXFR_POSTTOOLKIT_IMAGES_INVALID', 400)->send();
+			}
+		});
 	}
 
 	/**
@@ -283,7 +311,7 @@ class images extends base
 
 		if (!members::is_member($this->user))
 		{
-			return $this->error('NOT_AUTHORISED', 403);
+			return $this->denied($this->user);
 		}
 
 		$user_id = (int) $this->user->data['user_id'];
@@ -329,7 +357,7 @@ class images extends base
 
 		if (!members::is_member($this->user))
 		{
-			return $this->error('NOT_AUTHORISED', 403);
+			return $this->denied($this->user);
 		}
 
 		if (!check_link_hash($this->request->variable('hash', ''), self::HASH))

@@ -10,9 +10,9 @@
 
 namespace bryxfr\posttoolkit\event;
 
-use bryxfr\posttoolkit\members;
 use bryxfr\posttoolkit\mentions\notifier;
 use bryxfr\posttoolkit\mentions\parser;
+use bryxfr\posttoolkit\visitor;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -111,7 +111,19 @@ class mentions_listener implements EventSubscriberInterface
 			'core.approve_posts_after'						=> 'notify_approved_posts',
 			'core.approve_topics_after'						=> 'notify_approved_topics',
 			'core.delete_posts_after'						=> 'forget_posts',
+			'core.delete_forum_content_before_query'		=> 'forget_forum',
 		);
+	}
+
+	/**
+	 * A forum deleted with its posts: phpBB erases them without the event of the deleted posts.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function forget_forum($event)
+	{
+		$this->notifier->forget_forum((int) $event['forum_id']);
 	}
 
 	/**
@@ -150,7 +162,7 @@ class mentions_listener implements EventSubscriberInterface
 	 */
 	public function add_suggestions()
 	{
-		if (!$this->allowed() || !members::may_list($this->auth))
+		if (!$this->allowed() || !visitor::may_list($this->auth))
 		{
 			return;
 		}
@@ -230,7 +242,7 @@ class mentions_listener implements EventSubscriberInterface
 	 */
 	public function rename_mentions($event)
 	{
-		if ($this->user !== null && members::is_system($this->user))
+		if ($this->user !== null && visitor::is_system($this->user))
 		{
 			$this->stored = parser::ids($event['message_text']);
 		}

@@ -22,6 +22,7 @@ $lang = array_merge($lang, array(
 	'BRYXFR_POSTTOOLKIT_SPOILER'			=> 'Spoiler',
 	'BRYXFR_POSTTOOLKIT_HIDDEN'				=> 'Contenu masqué',
 	'BRYXFR_POSTTOOLKIT_HIDDEN_LOCKED'		=> 'Ce contenu est réservé aux membres inscrits.',
+	'BRYXFR_POSTTOOLKIT_HIDDEN_SHOWN'		=> 'Tout le monde lirait le contenu masqué de ce message : soit le BBCode est désactivé, soit [hidden] est mal fermé ou placé à un endroit où il ne fonctionne pas, par exemple entre les lignes d’un tableau. Activez le BBCode ou déplacez [hidden].',
 	'BRYXFR_POSTTOOLKIT_OFFTOPIC'			=> 'Hors sujet',
 	'BRYXFR_POSTTOOLKIT_MOD'				=> 'Message de la modération',
 

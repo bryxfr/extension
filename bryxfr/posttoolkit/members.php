@@ -25,27 +25,4 @@ class members
 	{
 		return !empty($user->data['is_registered']) && empty($user->data['is_bot']);
 	}
-
-	/**
-	 * Whether the current user may see the names of the members, by the rule of the member list of phpBB.
-	 *
-	 * @param \phpbb\auth\auth $auth
-	 * @return bool
-	 */
-	public static function may_list(\phpbb\auth\auth $auth)
-	{
-		return (bool) $auth->acl_gets('u_viewprofile', 'a_user', 'a_useradd', 'a_userdel');
-	}
-
-	/**
-	 * Whether phpBB works by itself, on the command line or in a scheduled task started by a page. The stored texts that
-	 * it then parses again must not depend on the visitor of this page.
-	 *
-	 * @param \phpbb\user $user
-	 * @return bool
-	 */
-	public static function is_system(\phpbb\user $user)
-	{
-		return PHP_SAPI === 'cli' || (isset($user->page['page_name']) && preg_match('#^app\.\w+/cron/#', $user->page['page_name']));
-	}
 }

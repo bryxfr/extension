@@ -71,7 +71,7 @@
 		</thead>
 		<tbody>
 			{% for model in bryxfr_posttoolkit_models %}
-				<tr>
+				<tr id="bryxfr-posttoolkit-model-{{ model.ID }}">
 					<td><strong>{{ model.TITLE }}</strong></td>
 					<td>{{ model.LEVEL }}</td>
 					<td>{% if model.S_PM %}{{ lang('YES') }}{% else %}{{ lang('NO') }}{% endif %}</td>

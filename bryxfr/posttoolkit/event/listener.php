@@ -15,6 +15,7 @@ use bryxfr\posttoolkit\definitions;
 use bryxfr\posttoolkit\editor;
 use bryxfr\posttoolkit\members;
 use bryxfr\posttoolkit\settings;
+use bryxfr\posttoolkit\visitor;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -69,14 +70,23 @@ class listener implements EventSubscriberInterface
 	/** @var bool Whether the texts read are those of other members, to quote */
 	protected $quotes = false;
 
-	/** @var string|null Stored text being edited */
-	protected $edited;
+	/** @var bool Whether the text read is written by the member of this page: a draft, or a message sent and shown again */
+	protected $own = false;
+
+	/** @var array Stored texts being edited: the message, then the title and the options of its poll */
+	protected $edited = array();
 
 	/** @var array|null By BBCode the current user may not use, its blocks in the text being edited */
 	protected $kept;
 
 	/** @var string Text being parsed */
 	protected $text = '';
+
+	/** @var bool Whether the text is parsed with the BBCodes turned on and off as they are */
+	protected $as_is = false;
+
+	/** @var bool Whether a [hidden] stayed as text in the message sent */
+	protected $shown_hidden = false;
 
 	/**
 	 * Constructor
@@ -121,8 +131,11 @@ class listener implements EventSubscriberInterface
 			'core.text_formatter_s9e_parser_setup'					=> 'apply_settings',
 			'core.posting_modify_row_data'							=> 'read_post',
 			'core.ucp_pm_compose_compose_pm_basic_info_query_after'	=> 'read_message',
+			'core.posting_modify_post_data'							=> 'read_poll',
+			'core.posting_modify_submission_errors'					=> 'check_message',
 			'core.text_formatter_s9e_parse_before'					=> 'keep_bbcodes',
 			'core.text_formatter_s9e_parse_after'					=> 'check_bbcodes',
+			'core.text_formatter_s9e_render_before'					=> 'clean_text',
 			'core.delete_group_after'								=> 'forget_group',
 			'core.posting_modify_template_vars'						=> 'show_toolbar',
 			'core.ucp_pm_compose_template'							=> 'show_toolbar',
@@ -222,6 +235,44 @@ class listener implements EventSubscriberInterface
 	public function read_post($event)
 	{
 		$this->read($event['mode'], $event['post_data'], 'post_text');
+
+		// Before the review of the topic, the only text read is the draft loaded in the reply
+		$this->own = $event['mode'] === 'reply';
+	}
+
+	/**
+	 * Poll of the topic whose first post is being edited: phpBB parses its texts again with the message.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function read_poll($event)
+	{
+		$post_data = $event['post_data'];
+
+		if ($this->edited && $post_data['poll_options'] && (int) $event['post_id'] === (int) $post_data['topic_first_post_id'])
+		{
+			$this->edited = array_merge($this->edited, array($post_data['poll_title']), $post_data['poll_options']);
+		}
+	}
+
+	/**
+	 * The message sent is refused when everybody would read what it hides: phpBB leaves [hidden] as text when BBCode is
+	 * disabled, or inside a BBCode that cannot hold it. It also comes back in the text area: preview, error or new posts in
+	 * the topic.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function check_message($event)
+	{
+		$this->own = true;
+
+		// phpBB already refuses a [hidden] that the member may not use
+		if ($this->shown_hidden && !$event['error'])
+		{
+			$event['error'] = array($this->user->lang('BRYXFR_POSTTOOLKIT_HIDDEN_SHOWN'));
+		}
 	}
 
 	/**
@@ -233,6 +284,7 @@ class listener implements EventSubscriberInterface
 	public function read_message($event)
 	{
 		$this->read($event['action'], $event['post'], 'message_text');
+		$this->own = $event['action'] === 'reply';
 	}
 
 	/**
@@ -246,7 +298,7 @@ class listener implements EventSubscriberInterface
 	protected function read($action, $row, $column)
 	{
 		$this->quotes = in_array($action, array('reply', 'quote', 'quotepost', 'forward'), true);
-		$this->edited = ($action === 'edit' && isset($row[$column])) ? $row[$column] : null;
+		$this->edited = ($action === 'edit' && isset($row[$column])) ? array($row[$column]) : array();
 		$this->kept = null;
 	}
 
@@ -259,47 +311,105 @@ class listener implements EventSubscriberInterface
 	 */
 	public function keep_bbcodes($event)
 	{
-		if (members::is_system($this->user))
+		$event['text'] = self::clean($event['text']);
+
+		if (visitor::is_system($this->user))
 		{
 			$this->allow_bbcodes_of((string) $this->stored, $event['parser']);
 			$this->stored = null;
 		}
-		else if ($this->edited !== null)
+		else if (!$this->as_is && $this->refused_bbcodes())
 		{
-			$names = $this->allow_bbcodes_of($this->edited, $event['parser']);
 			$this->text = $event['text'];
 
 			if ($this->kept === null)
 			{
-				$this->kept = $names ? $this->blocks_of($this->edited, $names, $event['parser']) : array();
+				$names = $this->allow_bbcodes_of(implode('', $this->edited), $event['parser']);
+				$this->kept = array_fill_keys($this->refused_bbcodes(), array());
+
+				foreach ($names ? $this->edited : array() as $xml)
+				{
+					$this->kept = array_merge_recursive($this->kept, $this->blocks_of($xml, $names, $event['parser']));
+				}
+			}
+
+			// phpBB refuses a BBCode turned off even when it is only shown in a [code]: check_bbcodes() turns off those really used
+			foreach (array_keys($this->kept) as $name)
+			{
+				$event['parser']->enable_bbcode($name);
 			}
 		}
 	}
 
 	/**
 	 * A member who edits a text leaves in it the blocks of the BBCodes kept for others as they are. When one of them is changed
-	 * or added, the text is parsed again without this BBCode, and phpBB refuses it.
+	 * or added, the text is parsed again without the BBCodes that this member may not use, and phpBB refuses it.
 	 *
 	 * @param \phpbb\event\data $event
 	 * @return void
 	 */
 	public function check_bbcodes($event)
 	{
-		$changed = false;
-
-		foreach ((array) $this->kept as $name => $blocks)
+		if ($this->as_is)
 		{
-			if (array_diff(blocks::find($event['xml'], $name), $blocks))
-			{
-				$event['parser']->disable_bbcode($name);
-				$changed = true;
-			}
+			return;
 		}
 
-		if ($changed)
+		// Again until nothing changes: what [noparse] shows as written is read once [noparse] is turned off
+		while ($changed = $this->changed_bbcodes($event['xml']))
 		{
+			foreach ($this->kept as $name => $blocks)
+			{
+				if (!$blocks || in_array($name, $changed, true))
+				{
+					$event['parser']->disable_bbcode($name);
+				}
+			}
+
 			$event['xml'] = $this->parse_as_is($this->text, $event['parser']);
 		}
+
+		// A BBCode of the board with this name is not ours to check
+		if (blocks::is_text($event['xml'], 'hidden') && !in_array('hidden', $this->board_bbcodes(), true))
+		{
+			$this->shown_hidden = true;
+		}
+	}
+
+	/**
+	 * BBCodes of a parsed text that the current user may not use, and that are not those of the text being edited.
+	 *
+	 * @param string $xml
+	 * @return array
+	 */
+	protected function changed_bbcodes($xml)
+	{
+		return array_filter($this->refused_in($xml), function ($name) use ($xml) {
+			return isset($this->kept[$name]) && array_diff(blocks::find($xml, $name), $this->kept[$name]);
+		});
+	}
+
+	/**
+	 * Stored text about to be shown.
+	 *
+	 * @param \phpbb\event\data $event
+	 * @return void
+	 */
+	public function clean_text($event)
+	{
+		$event['xml'] = self::clean($event['xml']);
+	}
+
+	/**
+	 * Text without two characters that XML does not allow, although phpBB keeps them: next to a mention or a hidden text, they
+	 * would stop the topic page.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	protected static function clean($text)
+	{
+		return str_replace(array("\xEF\xBF\xBE", "\xEF\xBF\xBF"), '', $text);
 	}
 
 	/**
@@ -311,14 +421,13 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function allow_bbcodes_of($xml, \phpbb\textformatter\parser_interface $parser)
 	{
-		$names = array();
+		$names = $this->refused_in($xml);
 
 		foreach ($this->refused_bbcodes() as $name)
 		{
-			if (preg_match('#<' . strtoupper($name) . '[ >]#', $xml))
+			if (in_array($name, $names, true))
 			{
 				$parser->enable_bbcode($name);
-				$names[] = $name;
 			}
 			else
 			{
@@ -327,6 +436,19 @@ class listener implements EventSubscriberInterface
 		}
 
 		return $names;
+	}
+
+	/**
+	 * BBCodes of a parsed text that the current user may not use.
+	 *
+	 * @param string $xml
+	 * @return array
+	 */
+	protected function refused_in($xml)
+	{
+		return array_filter($this->refused_bbcodes(), function ($name) use ($xml) {
+			return (bool) preg_match('#<' . strtoupper($name) . '[ >]#', $xml);
+		});
 	}
 
 	/**
@@ -361,12 +483,9 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function parse_as_is($text, \phpbb\textformatter\parser_interface $parser)
 	{
-		$state = array($this->edited, $this->kept);
-		$this->edited = $this->kept = null;
-
+		$this->as_is = true;
 		$xml = $parser->parse($text);
-
-		list($this->edited, $this->kept) = $state;
+		$this->as_is = false;
 
 		return $xml;
 	}
@@ -389,6 +508,9 @@ class listener implements EventSubscriberInterface
 	 */
 	public function show_toolbar()
 	{
+		// The text area is read: what follows are the messages of the others, shown under it
+		$this->own = false;
+
 		$taken = $this->board_bbcodes();
 		$group_ids = $this->group_ids();
 		$codes = array();
@@ -424,14 +546,20 @@ class listener implements EventSubscriberInterface
 		if ($this->config['bryxfr_posttoolkit_editor'])
 		{
 			$known = array_diff(array_keys(definitions::all()), $taken);
-			$editor = json_encode($this->editor->settings($codes, $known));
+			$editor = json_encode($this->editor->settings($codes, $known, $this->board_bbcodes(true)));
 		}
+
+		// The live preview also shows the BBCodes kept for others that the text being edited already has
+		$kept = implode(',', $this->refused_in(implode('', $this->edited)));
 
 		$this->template->assign_vars(array(
 			'S_BRYXFR_POSTTOOLKIT'			=> true,
 			'S_BRYXFR_POSTTOOLKIT_PREVIEW'	=> $this->config['bryxfr_posttoolkit_preview'] && members::is_member($this->user),
 			'BRYXFR_POSTTOOLKIT_EDITOR'		=> $editor,
-			'U_BRYXFR_POSTTOOLKIT_PREVIEW'	=> $this->helper->route('bryxfr_posttoolkit_preview', array('hash' => generate_link_hash('bryxfr_posttoolkit_preview'))),
+			'U_BRYXFR_POSTTOOLKIT_PREVIEW'	=> $this->helper->route('bryxfr_posttoolkit_preview', array_filter(array(
+				'kept'	=> $kept,
+				'hash'	=> generate_link_hash('bryxfr_posttoolkit_preview' . $kept),
+			))),
 		));
 	}
 
@@ -445,9 +573,14 @@ class listener implements EventSubscriberInterface
 	 */
 	public function strip_hidden_from_text($event)
 	{
-		if (members::is_system($this->user))
+		if (visitor::is_system($this->user))
 		{
 			$this->stored = $event['message_text'];
+			return;
+		}
+
+		if ($this->own)
+		{
 			return;
 		}
 
@@ -475,7 +608,7 @@ class listener implements EventSubscriberInterface
 		if (in_array('mod', $refused, true))
 		{
 			$xml = preg_replace_callback('#<MOD(?: mod="([^"]*)")?>#', function ($match) {
-				$name = isset($match[1]) ? ' – ' . $match[1] : '';
+				$name = isset($match[1]) ? ' – ' . blocks::plain($match[1]) : '';
 
 				return $this->user->lang('BRYXFR_POSTTOOLKIT_MOD') . $name . $this->user->lang('COLON') . ' ' . $match[0];
 			}, $xml);
@@ -566,6 +699,8 @@ class listener implements EventSubscriberInterface
 	 */
 	public function strip_hidden_attachments($event)
 	{
+		$this->own = false;
+
 		if ($this->sees_hidden() || !$event['attachments'])
 		{
 			return;
@@ -730,18 +865,24 @@ class listener implements EventSubscriberInterface
 	/**
 	 * Names of the custom BBCodes of the board, which take precedence over those of the box.
 	 *
+	 * @param bool $valued Only those that take a value, such as [table=...]
 	 * @return array
 	 */
-	protected function board_bbcodes()
+	protected function board_bbcodes($valued = false)
 	{
 		$names = array();
 
-		$sql = 'SELECT bbcode_tag
+		$sql = 'SELECT bbcode_tag, bbcode_match
 			FROM ' . BBCODES_TABLE;
 		$result = $this->db->sql_query($sql, 3600);
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			$names[] = strtolower(rtrim($row['bbcode_tag'], '='));
+			$name = strtolower(rtrim($row['bbcode_tag'], '='));
+
+			if (!$valued || stripos($row['bbcode_match'], '[' . $name . ']') === false)
+			{
+				$names[] = $name;
+			}
 		}
 		$this->db->sql_freeresult($result);
 

@@ -274,15 +274,16 @@ class variables
 	}
 
 	/**
-	 * Text that phpBB does not read as a BBCode, nor the editor as a field to fill in: a zero width space follows the
-	 * brackets that would open one, as in the fields filled in by the member (tools_models.js).
+	 * Text that phpBB does not read as a BBCode, nor the editor as a field to fill in: an invisible word joiner follows
+	 * the brackets that would open one, as in the fields filled in by the member (tools_models.js). SCEditor drops the zero
+	 * width spaces.
 	 *
 	 * @param string $text
 	 * @return string
 	 */
 	protected static function plain($text)
 	{
-		return preg_replace('#\[(?=/?[a-z*])|\{(?=\{)#i', "$0\u{200B}", $text);
+		return preg_replace('#\[(?=/?[a-z*])|\{(?=\{)#i', "$0\u{2060}", $text);
 	}
 
 	/**

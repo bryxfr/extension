@@ -80,7 +80,27 @@ class models extends base
 		}
 
 		$values = $this->variables->values($forum_id, $this->request->variable('t', 0), $this->request->variable('p', 0), $this->request->variable('u', 0));
-		$text = strtr($model['model_content'], $values);
+
+		$escaped = str_replace(array('\\', '&quot;'), array('\\\\', '\\&quot;'), $values);
+
+		// A title or a name in the attribute of a BBCode, as in [spoiler="About {TOPIC_TITLE}"] or [spoiler={TOPIC_TITLE}],
+		// cannot end it
+		$pattern = '#(=&quot;)((?:(?!&quot;).)*&quot;)(?=[\]\s])|(\[[a-z][a-z0-9_-]*=)([^\]\'"=&]*\{[A-Z_]+\}[^\]\'"=&]*)(?=\])|\{[A-Z_]+\}#is';
+		$text = preg_replace_callback($pattern, function ($match) use ($values, $escaped) {
+			if (!empty($match[1]))
+			{
+				return $match[1] . strtr($match[2], $escaped);
+			}
+
+			if (empty($match[3]))
+			{
+				return strtr($match[0], $values);
+			}
+
+			$value = strtr($match[4], $values);
+
+			return $match[3] . (preg_match('#[\]\s\\\\\']|&quot;#', $value) ? '&quot;' . strtr($match[4], $escaped) . '&quot;' : $value);
+		}, $model['model_content']);
 
 		return new JsonResponse(array(
 			'title'		=> self::typed($model['model_title']),

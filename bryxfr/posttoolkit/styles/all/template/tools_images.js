@@ -7,6 +7,9 @@
 
 	var TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
+	/** Time without a key after which an image goes into the message, in milliseconds */
+	var PAUSE = 700;
+
 	var tools = window.bryxfrPosttoolkit;
 
 	/**
@@ -30,6 +33,28 @@
 		var max = parseInt(panel.getAttribute('data-max'), 10) || 0;
 		var queue = Promise.resolve();
 		var inside = false;
+		var typed = 0;
+
+		/** Resolved once nothing is typed any more: the image would cut the word being written */
+		function pause() {
+			return new Promise(function (resolve) {
+				(function check() {
+					var left = typed + PAUSE - Date.now();
+
+					if (left > 0) {
+						setTimeout(check, left);
+					} else {
+						resolve();
+					}
+				})();
+			});
+		}
+
+		function type() {
+			typed = Date.now();
+		}
+
+		document.addEventListener('keydown', type);
 
 		/** Sends one image and inserts its BBCode */
 		function send(file) {
@@ -41,11 +66,22 @@
 			}
 
 			var data = new FormData();
+			var bbcode = '';
 
 			data.append('image', file, file.name || 'image');
 
 			return tools.request(panel.getAttribute('data-upload'), { method: 'POST', body: data }).then(function (answer) {
-				tools.insert(answer.bbcode + '\n');
+				bbcode = answer.bbcode;
+
+				return pause();
+			}).then(function () {
+				var field = document.activeElement;
+
+				tools.insert(bbcode + '\n');
+				// The member may be writing in another field, such as the subject
+				if (field && field.form && field !== document.activeElement && field.type !== 'file') {
+					field.focus();
+				}
 			});
 		}
 
@@ -102,6 +138,7 @@
 			page.addEventListener('dragstart', follow, true);
 			page.addEventListener('dragend', follow, true);
 
+			surface.addEventListener('keydown', type);
 			surface.addEventListener('paste', function (event) {
 				var types = Array.prototype.slice.call(event.clipboardData.types);
 				var files = Array.prototype.filter.call(event.clipboardData.files, accepted);
@@ -156,6 +193,8 @@
 		var more = panel.querySelector('.ptk-images-more');
 		var next = 0;
 		var loaded = false;
+		var asked = 0;
+		var pressed = 0;
 
 		function fail(error) {
 			tools.tell(panel, error.message || panel.getAttribute('data-error'));
@@ -163,10 +202,17 @@
 
 		/** Deletes an image at the second press, without a dialog box that would stop the page */
 		function remove(button, image) {
+			// The second press of a double click, or a key held down, does not answer the question
+			var soon = Date.now() - pressed < 600;
+
+			pressed = Date.now();
 			if (!button.classList.contains('ptk-images-sure')) {
 				button.classList.add('ptk-images-sure');
 				button.title = panel.getAttribute('data-confirm');
 				button.querySelector('span').textContent = button.title;
+				return;
+			}
+			if (soon) {
 				return;
 			}
 
@@ -214,31 +260,55 @@
 		 * Loads images, from the first one when the list starts again.
 		 *
 		 * @param {boolean} again
-		 * @return {Promise}
+		 * @return {Promise} Resolved with true once the list is up to date
 		 */
 		function load(again) {
 			var url = panel.getAttribute('data-list');
+			var number = ++asked;
 
 			return tools.request(url + (url.indexOf('?') === -1 ? '?' : '&') + 'start=' + (again ? 0 : next)).then(function (answer) {
+				// Only the answer to the last request counts
+				if (number !== asked) {
+					return false;
+				}
 				if (again) {
 					list.textContent = '';
 				}
 				answer.images.forEach(add);
 				usage.textContent = answer.usage;
 				next = answer.next;
+				if (!answer.more && document.activeElement === more) {
+					panel.focus({ preventScroll: true });
+				}
 				more.hidden = !answer.more;
 				none.hidden = list.children.length > 0;
 				loaded = true;
-			}).catch(fail);
+
+				return true;
+			}).catch(function (error) {
+				if (number === asked) {
+					fail(error);
+				}
+			});
+		}
+
+		/** Loads images that the member waits for, and says so */
+		function ask(again) {
+			tools.tell(panel, panel.getAttribute('data-loading'));
+			load(again).then(function (done) {
+				if (done) {
+					tools.tell(panel, '');
+				}
+			});
 		}
 
 		more.addEventListener('click', function () {
-			load(false);
+			ask(false);
 		});
 
 		tools.panel('images', panel, function () {
 			if (!loaded) {
-				load(true);
+				ask(true);
 			}
 		});
 

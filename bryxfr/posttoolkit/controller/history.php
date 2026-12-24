@@ -114,7 +114,7 @@ class history
 		foreach ($entries as $index => $entry)
 		{
 			$this->template->assign_block_vars('bryxfr_posttoolkit_history', array_merge(array(
-				'SUBJECT'	=> $entry['post_subject'],
+				'SUBJECT'	=> censor_text($entry['post_subject']),
 				'TEXT'		=> generate_text_for_display($entry['post_text'], $entry['bbcode_uid'], $entry['bbcode_bitfield'], (int) $entry['text_options']),
 				'TIME'		=> $this->user->format_date((int) $entry['version_time']),
 				'AUTHOR'	=> $this->username($entry['version_user_id']),
@@ -127,7 +127,7 @@ class history
 		add_form_key(self::FORM_KEY);
 
 		$this->template->assign_vars(array(
-			'BRYXFR_POSTTOOLKIT_HISTORY_TITLE'		=> $this->language->lang('BRYXFR_POSTTOOLKIT_HISTORY_TITLE', $post['post_subject']),
+			'BRYXFR_POSTTOOLKIT_HISTORY_TITLE'		=> $this->language->lang('BRYXFR_POSTTOOLKIT_HISTORY_TITLE', censor_text($post['post_subject'])),
 			'BRYXFR_POSTTOOLKIT_HISTORY_CHECKSUM'	=> $this->checksum($post),
 			'U_BRYXFR_POSTTOOLKIT_HISTORY_POST'		=> $this->post_url($post_id),
 			'U_BRYXFR_POSTTOOLKIT_HISTORY_RESTORE'	=> $this->helper->route('bryxfr_posttoolkit_history_restore', array('post_id' => (int) $post_id)),
@@ -180,6 +180,7 @@ class history
 		}
 
 		$post_url = $this->post_url($post_id);
+		$version['post_text'] = $this->renumber($version['post_text'], array_column($this->attachments($post_id), 'real_filename'));
 
 		// The version is already the current one (restored twice, or edited back): no new edit.
 		if (!versions::changed($post, array_merge($version, versions::option_columns($version))))
@@ -268,18 +269,19 @@ class history
 	}
 
 	/**
-	 * Subject of a version, as written by its author (not escaped), with its emojis, which phpBB saves as entities.
+	 * Subject of a version, as written by its author (not escaped) but for the censored words, with its emojis, which phpBB
+	 * saves as entities.
 	 *
 	 * @param array $entry
 	 * @return string
 	 */
 	protected function subject(array $entry)
 	{
-		return htmlspecialchars_decode(utf8_decode_ncr($entry['post_subject']), ENT_COMPAT);
+		return htmlspecialchars_decode(utf8_decode_ncr(censor_text($entry['post_subject'])), ENT_COMPAT);
 	}
 
 	/**
-	 * BBCode source of a version, as written by its author (not escaped).
+	 * BBCode source of a version, as written by its author (not escaped) but for the censored words.
 	 *
 	 * @param array $entry
 	 * @return string
@@ -288,7 +290,7 @@ class history
 	{
 		$text = generate_text_for_edit($entry['post_text'], $entry['bbcode_uid'], (int) $entry['text_options']);
 
-		return htmlspecialchars_decode($text['text'], ENT_COMPAT);
+		return htmlspecialchars_decode(censor_text($text['text']), ENT_COMPAT);
 	}
 
 	/**
@@ -354,12 +356,16 @@ class history
 		}
 
 		$options = versions::option_columns($version);
+		$first = (int) $post['topic_first_post_id'] === (int) $post['post_id'];
+
+		// A reply without a title that became the first post of a topic
+		$subject = ($first && $version['post_subject'] === '') ? $post['topic_title'] : $version['post_subject'];
 		$poll = $this->poll($post);
 		$data = array(
 			'forum_id'					=> (int) $post['forum_id'],
 			'forum_name'				=> $post['forum_name'],
 			'topic_id'					=> (int) $post['topic_id'],
-			'topic_title'				=> ((int) $post['topic_first_post_id'] === (int) $post['post_id']) ? $version['post_subject'] : $post['topic_title'],
+			'topic_title'				=> $first ? $subject : $post['topic_title'],
 			'topic_first_post_id'		=> (int) $post['topic_first_post_id'],
 			'topic_last_post_id'		=> (int) $post['topic_last_post_id'],
 			'topic_posts_approved'		=> (int) $post['topic_posts_approved'],
@@ -396,7 +402,7 @@ class history
 		// Name of the author, as posting.php gives it (also used by the moderator log entry).
 		$username = ((int) $post['poster_id'] === ANONYMOUS) ? $post['post_username'] : (string) $post['username'];
 
-		submit_post('edit', $version['post_subject'], $username, (int) $post['topic_type'], $poll, $data);
+		submit_post('edit', $subject, $username, (int) $post['topic_type'], $poll, $data);
 	}
 
 	/**
@@ -428,6 +434,41 @@ class history
 			'poll_vote_change'	=> (int) $post['poll_vote_change'],
 			'poll_options'		=> $options,
 		);
+	}
+
+	/**
+	 * Text of a version whose attachments placed inline have the numbers that phpBB gives now to the files of the post. A file
+	 * deleted since takes a number that no file has.
+	 *
+	 * @param string	$xml
+	 * @param array		$names	Names of the files, in the order of phpBB
+	 * @return string
+	 */
+	protected function renumber($xml, array $names)
+	{
+		// phpBB writes the & of a name one more time in the text than with the file
+		$plain = function ($name) {
+			return htmlspecialchars_decode(htmlspecialchars_decode($name, ENT_COMPAT), ENT_COMPAT);
+		};
+		$names = array_map($plain, $names);
+
+		return preg_replace_callback('#<ATTACHMENT filename="([^"]*)" index="(\d+)"><s>\[attachment=\d+\]</s>#', function ($match) use ($names, $plain) {
+			$index = (int) $match[2];
+			$name = $plain($match[1]);
+
+			if (!isset($names[$index]) || $names[$index] !== $name)
+			{
+				$found = array_search($name, $names, true);
+
+				// Without an extension, it is a text that the member wrote between the tags, not the name of a deleted file
+				if ($found !== false || preg_match('#\.\w+$#', $name))
+				{
+					$index = $found === false ? count($names) : $found;
+				}
+			}
+
+			return '<ATTACHMENT filename="' . $match[1] . '" index="' . $index . '"><s>[attachment=' . $index . ']</s>';
+		}, $xml);
 	}
 
 	/**

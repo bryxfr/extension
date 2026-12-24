@@ -1,5 +1,35 @@
 # Journal des modifications
 
+## 1.1.21
+
+Suite des corrections (issue #99).
+
+- **Envoi au clavier** : Ctrl+Entrée envoie le message sans toucher aux pièces jointes. La version 1.1.20 les supprimait ; elle n’a pas été mise en ligne.
+- **Contenu masqué** : un message dont le contenu masqué ne serait pas appliqué est refusé avec une explication. Dans l’éditeur visuel, le masquage de plusieurs éléments d’une liste ou de cellules d’un tableau est bien appliqué, et il reste après une citation, une modification ou une copie. Un exemple de la balise s’écrit dans `[code]`, `[icode]`, `[kbd]` ou `[noparse]`.
+- **Éditeur visuel, saisie** : ce qui est écrit pendant le chargement d’une page lente est gardé. Avec Firefox et Safari, le texte écrit après une pièce jointe placée dans le message n’est plus perdu, et un clic dans un autre champ juste après la saisie compte aussitôt. Ce qui est écrit après un lien n’en fait plus partie, et Entrée à la fin d’un titre commence un texte ordinaire sous ce titre. Une mise en forme choisie avant d’écrire reste choisie après une pause.
+- **Éditeur visuel, effacement** : effacer, couper ou remplacer le début d’un bloc ne lui retire plus sa mise en forme ni son rôle, et une liste reste une liste. Ctrl+Z remet le texte et le bloc.
+- **Éditeur visuel, collage** : couleurs écrites sous toutes leurs formes, alignements, liens de téléphone et d’e-mail, images et code en ligne sont repris sans BBCode brut dans le message, et une liste garde ses numéros. Les smileys et les émojis copiés d’un message redeviennent des caractères. Un texte mis en forme garde ses espaces, et la suite de la saisie se place après lui. Un BBCode que le membre n’a pas le droit d’utiliser n’est plus collé. Un texte glissé d’une autre page est traité comme un texte collé.
+- **Éditeur visuel, annulation** : Ctrl+Z retire bien le dernier collage, smiley, modèle ou image, et non le texte écrit avant.
+- **Éditeur visuel, BBCodes du forum** : un BBCode du forum nommé `font`, `table`, `td` ou `hr` reste tel quel quand le message est modifié. Les liens qui contiennent des crochets aussi. Les boutons fonctionnent sur plusieurs éléments d’une liste ou plusieurs cellules, et un bloc placé dans un titre en sort.
+- **Éditeur visuel, clavier et lecteurs d’écran** : les flèches parcourent la barre d’outils, Échap ferme une liste, et un format choisi au clavier dans un message vide s’applique. L’état des boutons, le nom des couleurs, le champ de texte et la liste des mentions sont annoncés. Le texte garde sa hauteur sur un téléphone, et s’écrit de droite à gauche dans les langues qui le demandent.
+- **Éditeur visuel, fenêtres « Image », « E-mail » et « Tableau »** : Entrée ajoute l’élément au message. Elle enregistrait le message comme brouillon et quittait la page.
+- L’éditeur visuel ne s’ouvre plus pour un membre qui a désactivé le BBCode, et le menu des mentions s’affiche au bon endroit en plein écran.
+- **BBCodes réservés** : un message annoté peut être modifié par son auteur dans tous les cas, avec ses pièces jointes, son sondage et ses brouillons. Un exemple dans `[code]` ou `[noparse]` n’est plus refusé. Une citation garde les mots d’un tableau séparés.
+- **Historique** : restaurer une version remet chaque pièce jointe à sa place, et garde le titre d’un sujet né d’une division. Une modification envoyée deux fois ne fait plus perdre la notification d’un membre mentionné.
+- **Mentions** : elles fonctionnent avec Jabber, qui arrêtait la page. Celles d’un forum supprimé disparaissent avec lui, et celle d’un compte désactivé reste. L’aperçu suit aussitôt le nom choisi dans la liste. La liste se ferme quand la recherche n’est plus la bonne : Entrée ou Tab remplaçait alors tout le texte écrit depuis.
+- **Modèles** : un titre de sujet avec des guillemets ou un crochet ne casse plus les BBCodes du modèle. Les longueurs sont comptées comme le fait phpBB, et la variable du destinataire ne donne que les destinataires visibles. Le dernier modèle choisi est le seul inséré, même sur un réseau lent. Dans l’administration, recharger la page ne déplace plus le modèle une deuxième fois.
+- **Images** : une grande photo en hauteur n’arrête plus la page, une image WebP coupée ou une photo CMJN illisible est refusée avec un message, et la limite par jour tient quand plusieurs images partent ensemble. Une image importée se place après le mot en cours d’écriture, et un double-clic ne supprime plus une image sans confirmation.
+- Une session expirée invite à se connecter, et une coupure du réseau affiche un message dans la langue du forum.
+- **Aperçus** : un message vide n’affiche plus d’erreur, et un texte plus court ou plus long que la limite garde sa mise en forme. Les mots censurés le sont aussi dans l’historique.
+- Un caractère refusé par XML n’arrête plus la page du sujet ni le flux.
+- **Contrastes élevés de Windows** : les états qui n’étaient montrés que par une couleur de fond restent visibles.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- phpBB 3.3.2 au minimum : avec phpBB 3.3.0 et 3.3.1, l’activation s’arrêtait au milieu sur une erreur.
+- `README.md` : descriptions rendues conformes à ce que fait l’extension, et mots du pack français de phpBB.
+- Fichiers retirés, remplacés depuis la version 1.1.20 : `images.js`, `models.js`, `models_panel.html` et `models.css`.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.1.20
 
 Corrections (issue #99).

@@ -26,6 +26,9 @@ class notifier
 	/** @var int Length of the quota window, in seconds */
 	const QUOTA_WINDOW = 3600;
 
+	/** @var string Name of the lock around the notifications of the mentions of an author */
+	const LOCK_KEY = '_bryxfr_posttoolkit_mentions_author_';
+
 	/** @var \phpbb\cache\driver\driver_interface */
 	protected $cache;
 
@@ -70,24 +73,33 @@ class notifier
 	public function submitted(array $post, $edit, array $mentioned = array())
 	{
 		$ids = array_slice(array_diff(parser::ids($post['post_text']), array((int) $post['poster_id'])), 0, max(1, (int) $this->config['bryxfr_posttoolkit_mentions_per_post']));
-		$old = $edit ? array_map('intval', array_keys($this->notification_manager->get_notified_users(self::TYPE, array('item_id' => (int) $post['post_id'])))) : array();
 
-		if (!$ids && !$old)
+		if (!$ids && !$edit)
 		{
 			return;
 		}
 
-		$new = $this->quota((int) $post['poster_id'], array_diff($ids, $old, $mentioned));
-		$post['bryxfr_posttoolkit_mentions_ids'] = array_values(array_intersect($ids, array_merge($old, $new)));
+		// An edit sent twice at the same moment, with a double click for example, would notify the same members twice, or
+		// withdraw the notifications that the other request is adding
+		$lock = counter_lock::acquire($this->cache, self::LOCK_KEY . (int) $post['poster_id']);
+		$old = $edit ? array_map('intval', array_keys($this->notification_manager->get_notified_users(self::TYPE, array('item_id' => (int) $post['post_id'])))) : array();
 
-		if ($edit)
+		if ($ids || $old)
 		{
-			$this->notification_manager->update_notifications(self::TYPE, $post);
+			$new = $this->quota((int) $post['poster_id'], array_diff($ids, $old, $mentioned));
+			$post['bryxfr_posttoolkit_mentions_ids'] = array_values(array_intersect($ids, array_merge($old, $new)));
+
+			if ($edit)
+			{
+				$this->notification_manager->update_notifications(self::TYPE, $post);
+			}
+			else if ($post['bryxfr_posttoolkit_mentions_ids'])
+			{
+				$this->notification_manager->add_notifications(self::TYPE, $post);
+			}
 		}
-		else if ($post['bryxfr_posttoolkit_mentions_ids'])
-		{
-			$this->notification_manager->add_notifications(self::TYPE, $post);
-		}
+
+		$lock->release();
 	}
 
 	/**
@@ -151,6 +163,29 @@ class notifier
 		if ($post_ids)
 		{
 			$this->notification_manager->delete_notifications(self::TYPE, array_map('intval', $post_ids));
+		}
+	}
+
+	/**
+	 * The posts of a forum are about to be deleted with it.
+	 *
+	 * @param int $forum_id
+	 * @return void
+	 */
+	public function forget_forum($forum_id)
+	{
+		$sql = 'SELECT DISTINCT n.item_id
+			FROM ' . NOTIFICATIONS_TABLE . ' n, ' . POSTS_TABLE . ' p
+			WHERE p.forum_id = ' . (int) $forum_id . '
+				AND n.item_id = p.post_id
+				AND n.notification_type_id = ' . (int) $this->notification_manager->get_notification_type_id(self::TYPE);
+		$result = $this->db->sql_query($sql);
+		$post_ids = array_column($this->db->sql_fetchrowset($result), 'item_id');
+		$this->db->sql_freeresult($result);
+
+		foreach (array_chunk($post_ids, 500) as $chunk)
+		{
+			$this->forget($chunk);
 		}
 	}
 

@@ -113,8 +113,8 @@
 		value = String(value).slice(0, MAX_VALUE);
 
 		if (!where.attribute) {
-			// A zero width space after the bracket keeps the text from being read as a tag
-			return value.replace(/\[(?=\/?[a-z*])/gi, '[\u200B');
+			// An invisible word joiner after the bracket keeps the text from being read as a tag; SCEditor drops a zero width space
+			return value.replace(/\[(?=\/?[a-z*])/gi, '[\u2060');
 		}
 
 		value = value.replace(/[\r\n]+/g, ' ');
@@ -202,9 +202,11 @@
 
 		var list = panel.querySelector('.ptk-options');
 		var form = panel.querySelector('.ptk-fields');
-		var loading = false;
+		var choice = 0;
 
 		function showList() {
+			// The template that was awaited is no longer wanted
+			choice++;
 			form.hidden = true;
 			list.hidden = false;
 		}
@@ -226,21 +228,19 @@
 
 		Array.prototype.forEach.call(list.querySelectorAll('.ptk-option'), function (option) {
 			option.addEventListener('click', function () {
-				if (loading) {
-					return;
-				}
+				var number = ++choice;
 
-				loading = true;
-				tools.tell(panel, '');
+				tools.tell(panel, panel.getAttribute('data-loading'));
 
 				load(option.getAttribute('data-url')).then(function (model) {
 					var names = fieldNames(model.content);
 
-					// The panel may have been closed while the template was loading
-					if (panel.hidden) {
+					// The panel may have been closed, or another template chosen, while this one was loading
+					if (panel.hidden || number !== choice) {
 						return;
 					}
 
+					tools.tell(panel, '');
 					if (names.length) {
 						list.hidden = true;
 						askFields(form, model, names, back);
@@ -249,9 +249,9 @@
 						tools.insert(model.content);
 					}
 				}).catch(function (error) {
-					tools.tell(panel, error.message || panel.getAttribute('data-failed'));
-				}).then(function () {
-					loading = false;
+					if (number === choice) {
+						tools.tell(panel, error.message || panel.getAttribute('data-failed'));
+					}
 				});
 			});
 		});

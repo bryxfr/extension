@@ -11,17 +11,18 @@
 namespace bryxfr\posttoolkit;
 
 /**
- * Lock around a counter: requests sent at the same moment are counted one after the other, so that its limit holds.
+ * Lock around a counter or a notification: requests sent at the same moment go through one after the other, so that a
+ * limit holds and nobody is told twice.
  */
 class counter_lock
 {
 	/**
-	 * Waits for the lock of a counter.
+	 * Waits for the lock.
 	 *
 	 * @param \phpbb\cache\driver\driver_interface	$cache
-	 * @param string								$name	Cache name of the counter. The lock has a file of its own, as the
-	 *														cache already locks the one of its entry to write it
-	 * @return \phpbb\lock\flock To release once the counter is written
+	 * @param string								$name	Cache name of what is read then written. The lock has a file of its
+	 *														own, as the cache already locks the one of its entry to write it
+	 * @return \phpbb\lock\flock To release once everything is written
 	 */
 	public static function acquire(\phpbb\cache\driver\driver_interface $cache, $name)
 	{

@@ -1,5 +1,5 @@
-/* Post Toolkit: edit history of a post */
-.bryxfr-posttoolkit-history-body {
+/* Post Toolkit: edit history of a post. On a right-to-left board, phpBB makes the text of a post float */
+.bryxfr-posttoolkit-history-version .bryxfr-posttoolkit-history-body {
 	float: none;
 	width: auto;
 }

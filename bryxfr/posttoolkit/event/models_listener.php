@@ -179,10 +179,17 @@ class models_listener implements EventSubscriberInterface
 	public function follow_recipients($event)
 	{
 		$recipients = isset($event['address_list']['u']) ? $event['address_list']['u'] : array();
+		$shown = array_keys($recipients, 'to');
 
-		if (!isset($recipients[$this->recipient]))
+		// The name goes into the message: that of a hidden recipient is only given when nobody else reads it
+		if (!$shown && count($recipients) === 1 && empty($event['address_list']['g']))
 		{
-			$this->recipient = $recipients ? (int) key($recipients) : 0;
+			$shown = array_keys($recipients);
+		}
+
+		if (!in_array($this->recipient, $shown, true))
+		{
+			$this->recipient = $shown ? (int) $shown[0] : 0;
 		}
 	}
 

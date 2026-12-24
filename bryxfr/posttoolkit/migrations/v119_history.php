@@ -25,6 +25,10 @@ class v119_history extends \phpbb\db\migration\migration
 		return array('\bryxfr\posttoolkit\migrations\v118_pages');
 	}
 
+	/**
+	 * phpBB drops the name of a long table from the names of its indexes on SQLite, where they are shared by the whole
+	 * database: each of them has a name of its own.
+	 */
 	public function update_schema()
 	{
 		return array(
@@ -46,7 +50,7 @@ class v119_history extends \phpbb\db\migration\migration
 					),
 					'PRIMARY_KEY'	=> 'version_id',
 					'KEYS'			=> array(
-						'post_id'		=> array('INDEX', 'post_id'),
+						'history_post'	=> array('INDEX', 'post_id'),
 						'replaced_time'	=> array('INDEX', 'replaced_time'),
 					),
 				),

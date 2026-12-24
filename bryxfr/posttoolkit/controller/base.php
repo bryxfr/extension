@@ -55,6 +55,18 @@ abstract class base
 	}
 
 	/**
+	 * Refusal of a request. Once the session has ended, the right is not what is missing: the member has to log in again.
+	 *
+	 * @param \phpbb\user	$user
+	 * @param string		$message	Language key, for a member who is still logged in
+	 * @return JsonResponse
+	 */
+	protected function denied(\phpbb\user $user, $message = 'NOT_AUTHORISED')
+	{
+		return $this->error($user->data['is_registered'] ? $message : 'LOGIN_REQUIRED', 403);
+	}
+
+	/**
 	 * Error answer, in the shape phpBB's AJAX scripts read.
 	 *
 	 * @param string	$message	Language key

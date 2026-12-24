@@ -90,11 +90,11 @@
 				<tbody>
 					{% for image in bryxfr_posttoolkit_images %}
 						<tr>
-							<td><a href="{{ image.URL }}" target="_blank" rel="noopener"><img src="{{ image.URL }}" alt="" style="max-width: 120px; max-height: 80px;" loading="lazy" /></a></td>
+							<td><a href="{{ image.URL }}" target="_blank" rel="noopener"><img src="{{ image.URL }}" alt="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_IMAGE_OF', image.TIME) }}" style="max-width: 120px; max-height: 80px;" loading="lazy" /></a></td>
 							<td>{{ image.AUTHOR }}</td>
 							<td>{{ image.TIME }}</td>
 							<td>{{ image.WIDTH }} × {{ image.HEIGHT }}, {{ image.SIZE }}</td>
-							<td class="centered-text"><input type="checkbox" class="radio" name="images[]" value="{{ image.ID }}" /></td>
+							<td class="centered-text"><input type="checkbox" class="radio" name="images[]" value="{{ image.ID }}" aria-label="{{ lang('BRYXFR_POSTTOOLKIT_IMAGES_IMAGE_OF', image.TIME) }}" /></td>
 						</tr>
 					{% endfor %}
 				</tbody>
