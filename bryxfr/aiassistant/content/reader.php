@@ -227,6 +227,8 @@ class reader
 	 */
 	public function message($text, $chars)
 	{
+		$text = $this->valid($text);
+
 		// A message that phpBB has not converted since version 3.1 is not XML
 		if (preg_match('#^<[rt][ >]#', $text))
 		{
@@ -293,7 +295,19 @@ class reader
 	 */
 	public function plain($text, $chars)
 	{
-		return $this->cut($this->read($text), $chars);
+		return $this->cut($this->read($this->valid($text)), $chars);
+	}
+
+	/**
+	 * Text that XML can hold. phpBB keeps two characters that XML refuses, which come with the texts copied from some
+	 * documents: because of one of them, the whole text would be lost.
+	 *
+	 * @param string $text As phpBB keeps it
+	 * @return string
+	 */
+	public function valid($text)
+	{
+		return str_replace(array("\xEF\xBF\xBE", "\xEF\xBF\xBF"), '', $text);
 	}
 
 	/**
@@ -304,10 +318,14 @@ class reader
 	 */
 	protected function read($text)
 	{
-		// Not with a regular expression: it fails on a long hidden block, and the whole text would be lost
-		if (strpos($text, '<HIDDEN') !== false)
+		// Hidden content, and the note that a moderator left in the message of a member. Not with a regular expression: it
+		// fails on a long block, and the whole text would be lost
+		foreach (array('hidden', 'mod') as $bbcode)
 		{
-			$text = $this->text_utils->remove_bbcode($text, 'hidden');
+			if (strpos($text, '<' . strtoupper($bbcode)) !== false)
+			{
+				$text = $this->text_utils->remove_bbcode($text, $bbcode);
+			}
 		}
 
 		$text = preg_replace('#<ATTACHMENT\b[^>]*>.*?</ATTACHMENT>#s', '', $text);

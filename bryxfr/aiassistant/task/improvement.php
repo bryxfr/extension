@@ -31,6 +31,17 @@ class improvement implements task_interface
 		'write'		=> 'Write the text again from the instructions of the administrator. The current text only gives the context.',
 	);
 
+	/**
+	 * Parts of the texts that stay on the board: hidden contents, notes of moderators and e-mail addresses.
+	 *
+	 * The first two end where phpBB ends them: at its exact closing tag, but for those that a code in it shows as text, or
+	 * at the end of the text. The number of a BBCode, as in [hidden:1], is also the one of its closing tag.
+	 */
+	const KEPT = array(
+		'hidden'	=> '~\[(hidden|mod)(:\d*+|)(?![\w-])[^\]]*+\](?:[^\[]++|\[(code|icode|kbd|noparse)(:\d*+|)(?![\w-])[^\]]*+\].*?(?:\[/\3\4\]|\z)|(?R)|\[(?!/\1\2\]))*+(?:\[/\1\2\]|\z)~is',
+		'address'	=> '/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/u',
+	);
+
 	/** @var prompt */
 	protected $prompt;
 
@@ -53,11 +64,11 @@ class improvement implements task_interface
 		$marks = $this->marks($data);
 
 		return array(
-			'system'		=> $this->prompt->for_administrator('The text keeps the BBCodes of phpBB it has, such as [b]...[/b], [list][*]...[/list] or [url=...]...[/url]. You may use these ones where they help. Never use Markdown or HTML. Write only the new text, between <new_text> and </new_text>, in the language of the current text, or in the language of the instructions when there is no text. Copy the marks such as {address-1} as they are.'),
+			'system'		=> $this->prompt->for_administrator('The text keeps the BBCodes of phpBB it has, such as [b]...[/b], [list][*]...[/list] or [url=...]...[/url]. You may use these ones where they help. Never use Markdown or HTML. Write only the new text, between <new_text> and </new_text>, in the language of the current text, or in the language of the instructions when there is no text. Copy the marks such as {address-1} or {hidden-1} as they are, where they are.'),
 			'messages'		=> array(array(
 				'role'		=> 'user',
 				'content'	=> $this->prompt->join(array(
-					$this->prompt->wrap('text_name', $data['group'] . ': ' . $data['label']),
+					$this->prompt->wrap('text_name', strtr($data['group'] . ': ' . $data['label'], $marks)),
 					$this->prompt->wrap('current_text', strtr($data['text'], $marks)),
 					$this->prompt->wrap('instructions', strtr($data['instructions'], $marks)),
 					self::GOALS[$data['goal']] . ' The new text has at most ' . (int) $data['limit'] . ' characters.',
@@ -77,7 +88,7 @@ class improvement implements task_interface
 	{
 		if (!preg_match('#<new_text>(.*)</new_text>#s', $reply->text(), $match) || trim($match[1]) === '')
 		{
-			throw new \RuntimeException('The answer holds no text.');
+			throw $this->prompt->unusable();
 		}
 
 		$marks = array_flip($this->marks(json_decode($job['job_data'], true)));
@@ -87,19 +98,30 @@ class improvement implements task_interface
 	}
 
 	/**
-	 * Marks that stand for the e-mail addresses of a request: the addresses stay on the board.
+	 * Marks that stand for the parts of a request that stay on the board.
 	 *
 	 * @param array $data Data of the job
-	 * @return string[] Mark of each address
+	 * @return string[] Mark of each part
 	 */
 	protected function marks(array $data)
 	{
-		preg_match_all('/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/u', $data['text'] . ' ' . $data['instructions'], $matches);
 		$marks = array();
 
-		foreach (array_values(array_unique($matches[0])) as $index => $address)
+		foreach (self::KEPT as $name => $pattern)
 		{
-			$marks[$address] = '{address-' . ($index + 1) . '}';
+			$parts = array();
+
+			// One text at a time: a hidden content that is not closed ends with its text
+			foreach (array($data['text'], $data['instructions'], $data['label']) as $text)
+			{
+				// Nothing leaves the board of a text too complex for the pattern
+				$parts = array_merge($parts, preg_match_all($pattern, $text, $matches) === false ? array($text) : $matches[0]);
+			}
+
+			foreach (array_values(array_unique($parts)) as $index => $part)
+			{
+				$marks[$part] = '{' . $name . '-' . ($index + 1) . '}';
+			}
 		}
 
 		return $marks;

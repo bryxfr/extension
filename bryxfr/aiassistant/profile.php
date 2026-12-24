@@ -18,6 +18,9 @@ class profile
 	/** Longest title of the rank, in characters */
 	const MAX_RANK = 100;
 
+	/** Characters that the column of this title holds */
+	const RANK_COLUMN = 255;
+
 	/** @var account */
 	protected $account;
 

@@ -66,6 +66,18 @@ class settings
 	}
 
 	/**
+	 * Whether a text typed in a form is too long. The request gives it escaped: a quote takes the place of six characters.
+	 *
+	 * @param string	$text
+	 * @param int		$max	In characters
+	 * @return bool
+	 */
+	public static function is_too_long($text, $max)
+	{
+		return utf8_strlen(html_entity_decode($text, ENT_QUOTES, 'UTF-8')) > $max;
+	}
+
+	/**
 	 * Value of a setting.
 	 *
 	 * @param string $name Name without its prefix

@@ -76,7 +76,7 @@ class client
 		// The options of the requests came with adaptive thinking: the models before Claude 4.6 refuse them.
 		if (isset($data->capabilities->thinking->types->adaptive->supported) && !$data->capabilities->thinking->types->adaptive->supported)
 		{
-			throw new failure(failure::OUTDATED, 'Claude 4.6 or later is needed.');
+			throw new failure(failure::OUTDATED, '');
 		}
 	}
 
@@ -152,7 +152,7 @@ class client
 
 		if (!($data instanceof \stdClass))
 		{
-			throw new failure(failure::ANSWER, 'The answer is not a JSON object.');
+			throw new failure(failure::ANSWER, 'HTTP ' . $status);
 		}
 
 		return $data;

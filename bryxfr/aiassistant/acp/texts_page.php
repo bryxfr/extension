@@ -10,7 +10,9 @@
 
 namespace bryxfr\aiassistant\acp;
 
+use bryxfr\aiassistant\content\board_texts;
 use bryxfr\aiassistant\jobs;
+use bryxfr\aiassistant\settings;
 use bryxfr\aiassistant\task\improvement;
 
 /**
@@ -27,14 +29,14 @@ class texts_page extends page
 	/** @var string */
 	public $tpl_name = 'acp_bryxfr_aiassistant_texts';
 
-	/** @var \bryxfr\aiassistant\content\board_texts */
+	/** @var board_texts */
 	protected $board_texts;
 
 	/** @var jobs */
 	protected $jobs;
 
-	/** @var array Texts this administrator cannot change, by key */
-	protected $out_of_reach;
+	/** @var array Texts of the board, by key */
+	protected $all;
 
 	/**
 	 * {@inheritdoc}
@@ -47,14 +49,13 @@ class texts_page extends page
 		// Messages of the text parser of phpBB
 		$this->language->add_lang('posting');
 
-		$all = $this->board_texts->all();
-		$texts = array_filter($all, array($this, 'can_change'));
-		$this->out_of_reach = array_diff_key($all, $texts);
+		$this->all = $this->board_texts->all();
+		$texts = array_filter($this->all, array($this, 'can_change'));
 		$job = $this->current_job(jobs::IMPROVEMENT);
 
 		if ($job)
 		{
-			if (isset($this->out_of_reach[$job['job_key']]))
+			if (!$this->can_see($job))
 			{
 				trigger_error($this->language->lang('NOT_AUTHORISED') . adm_back_link($this->u_action), E_USER_WARNING);
 			}
@@ -91,6 +92,25 @@ class texts_page extends page
 	}
 
 	/**
+	 * Whether this administrator can see a suggestion. When its text is gone, the permission of this text still holds.
+	 *
+	 * @param array $job
+	 * @return bool
+	 */
+	protected function can_see(array $job)
+	{
+		$text = $this->all[$job['job_key']] ?? (array) json_decode($job['job_data'], true);
+
+		// Suggestions older than version 1.0.4 do not have it.
+		if (!isset($text['auth']) && preg_match('/^(?:rules|desc)_\d+$/D', $job['job_key']))
+		{
+			$text['auth'] = board_texts::FORUM_AUTH;
+		}
+
+		return $this->can_change($text);
+	}
+
+	/**
 	 * Asks the assistant for a new version.
 	 *
 	 * @param array $form	key, goal and instructions, escaped
@@ -108,7 +128,7 @@ class texts_page extends page
 
 		$text = $texts[$form['key']];
 
-		if (utf8_strlen($form['instructions']) > self::MAX_INSTRUCTIONS)
+		if (settings::is_too_long($form['instructions'], self::MAX_INSTRUCTIONS))
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_INSTRUCTIONS_TOO_LONG', self::MAX_INSTRUCTIONS);
 		}
@@ -156,10 +176,12 @@ class texts_page extends page
 
 		if ($this->is_sent('apply'))
 		{
+			// What this suggestion has put on the board; version 1.0.3 and earlier did not keep it.
+			$applied = $data['applied'] ?? $proposal;
 			$proposal = html_entity_decode(trim($this->request->variable('proposal', '', true)), ENT_QUOTES, 'UTF-8');
 
 			// The text it takes the place of can be restored, unless it comes from this suggestion too.
-			if (!isset($data['applied']) || $current !== $data['applied'])
+			if (!in_array($current, array($applied, $proposal), true))
 			{
 				$data['text'] = $current;
 			}
@@ -169,7 +191,7 @@ class texts_page extends page
 		else if ($this->is_sent('restore'))
 		{
 			// It was on the board, whatever its length.
-			$this->apply($job, $data, $name, $data['text'], utf8_strlen($data['text']));
+			$this->apply($job, $data, $name, $data['text'], 0);
 		}
 
 		$this->show_state($job);
@@ -195,25 +217,25 @@ class texts_page extends page
 	 * @param array		$data	Data of the job, with the text to restore
 	 * @param string	$name	Escaped
 	 * @param string	$text
-	 * @param int		$limit
+	 * @param int		$limit	In characters, 0 for none
 	 * @return void
 	 */
 	protected function apply(array $job, array $data, $name, $text, $limit)
 	{
 		$key = $job['job_key'];
 
-		if (utf8_strlen($text) > $limit)
+		if ($limit && $this->board_texts->length($key, $text) > $limit)
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_TEXT_TOO_LONG', (int) $limit);
 		}
-		else if (!$this->board_texts->save($key, $text))
+		else if (!isset($this->all[$key]) || !$this->board_texts->save($key, $text))
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_TEXT_GONE');
 		}
 		else
 		{
 			// As the board gives it back: phpBB may write its BBCodes in another way.
-			$data['applied'] = $this->board_texts->all()[$key]['text'];
+			$data['applied'] = $this->board_texts->all()[$key]['text'] ?? $text;
 
 			$this->jobs->keep((int) $job['job_id'], json_encode($data));
 			$this->log('LOG_BRYXFR_AIASSISTANT_TEXT', array(utf8_encode_ucr($name)));
@@ -290,7 +312,7 @@ class texts_page extends page
 	{
 		foreach ($this->jobs->of_type(jobs::IMPROVEMENT, self::LIST_SIZE) as $job)
 		{
-			if (isset($this->out_of_reach[$job['job_key']]))
+			if (!$this->can_see($job))
 			{
 				continue;
 			}

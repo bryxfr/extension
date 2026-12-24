@@ -84,7 +84,11 @@ class usage_page extends page
 		catch (failure $failure)
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_OUTCOME_' . $failure->get_reason());
-			$this->errors[] = utf8_htmlspecialchars($failure->getMessage());
+
+			if ($failure->getMessage() !== '')
+			{
+				$this->errors[] = utf8_htmlspecialchars($failure->getMessage());
+			}
 		}
 	}
 

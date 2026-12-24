@@ -25,6 +25,10 @@ class v100 extends \phpbb\db\migration\migration
 		return array('\phpbb\db\migration\data\v330\v330');
 	}
 
+	/**
+	 * phpBB drops the name of a long table from the names of its indexes on SQLite, where they are shared by the whole
+	 * database: each of them has a name of its own.
+	 */
 	public function update_schema()
 	{
 		return array(
@@ -51,8 +55,8 @@ class v100 extends \phpbb\db\migration\migration
 					'PRIMARY_KEY'	=> 'job_id',
 					'KEYS'			=> array(
 						'state'			=> array('INDEX', array('job_status', 'job_next')),
-						'topic_id'		=> array('INDEX', 'topic_id'),
-						'user_id'		=> array('INDEX', array('user_id', 'job_created')),
+						'job_topic'		=> array('INDEX', 'topic_id'),
+						'job_user'		=> array('INDEX', array('user_id', 'job_created')),
 					),
 				),
 				$this->table_prefix . 'bryxfr_aiassistant_calls'	=> array(
@@ -71,7 +75,7 @@ class v100 extends \phpbb\db\migration\migration
 					'PRIMARY_KEY'	=> 'call_id',
 					'KEYS'			=> array(
 						'call_time'		=> array('INDEX', 'call_time'),
-						'user_id'		=> array('INDEX', 'user_id'),
+						'call_user'		=> array('INDEX', 'user_id'),
 					),
 				),
 				$this->table_prefix . 'bryxfr_aiassistant_members'	=> array(
@@ -86,8 +90,8 @@ class v100 extends \phpbb\db\migration\migration
 						'publication_id'			=> array('UINT', null, 'auto_increment'),
 						'forum_id'					=> array('UINT', 0),
 						'publication_enabled'		=> array('BOOL', 1),
-						'publication_themes'		=> array('TEXT_UNI', ''),
-						'publication_instructions'	=> array('TEXT_UNI', ''),
+						'publication_themes'		=> array('MTEXT_UNI', ''),
+						'publication_instructions'	=> array('MTEXT_UNI', ''),
 						'publication_days'			=> array('USINT', 7),
 						'publication_mode'			=> array('TINT:1', 0),
 						'publication_search'		=> array('BOOL', 0),

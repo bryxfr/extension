@@ -20,7 +20,8 @@ interface task_interface
 	/**
 	 * Request of a job, written with the board as it is now.
 	 *
-	 * @param array $job
+	 * @param array $job Row of the job, and other_answers: messages published by the other jobs of its topic, when its process
+	 *					was lost
 	 * @return array|null system, messages, max_tokens, effort, timeout and searches; null when there is nothing to write any more
 	 */
 	public function prepare(array $job);

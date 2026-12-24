@@ -142,12 +142,15 @@ class discussion implements task_interface
 			return array();
 		}
 
-		// Nobody called the assistant, or the process of the job was lost, maybe after its answer: one answer is enough.
+		// Nobody called the assistant, or the process of the job was lost, maybe after its answer: one answer is enough. For a
+		// member who called it, the answers to the others do not count.
 		if (!$is_called || $job['job_error'] === 'LOST')
 		{
+			$others = $is_called ? $job['other_answers'] : array();
+
 			foreach ($messages as $message)
 			{
-				if ($message['is_assistant'] && $message['post_id'] > (int) $job['post_id'])
+				if ($message['is_assistant'] && $message['post_id'] > (int) $job['post_id'] && !in_array($message['post_id'], $others, true))
 				{
 					return array();
 				}

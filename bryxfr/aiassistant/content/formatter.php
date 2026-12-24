@@ -26,8 +26,14 @@ class formatter
 	const CLOSE = "\x0f";
 	const ADDRESS = "\x04";
 
-	/** Sign that phpBB would read as the start of a mention */
-	const MENTION = '(?<![\p{L}\p{N}_])@(?=[\p{L}\p{N}_"])';
+	/** Marks of the characters that are not formatting between backticks */
+	const LITERALS = array('*' => "\x05", '_' => "\x06");
+
+	/** Links of Markdown, whose address and title may hold parentheses, and addresses alone */
+	const LINKS = '#\[([^\[\]\n]+)\]\(\s*<?(https?://(?:[^\s()<>\[\]]++|\([^\s()<>\[\]]*+\))++)>?(?:[^()\n]++|\([^()\n]*+\))*+\)|(https?://[^\s<>\[\]"]+)#u';
+
+	/** Sign that could be read as the start of a mention: the name of a member may start with any character */
+	const MENTION = '(?<![\p{L}\p{N}_])@(?=\S)';
 
 	/** BBCodes written by this class */
 	const BBCODES = 'b|i|code|list|quote|url|\*';
@@ -98,14 +104,29 @@ class formatter
 	}
 
 	/**
-	 * Text without the BBCodes written by this class.
+	 * Text whose codes show no BBCode that phpBB reads.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function break_codes($text)
+	{
+		return preg_replace_callback('#(?<=\[code\]).*?(?=\[/code\])#s', function ($match) {
+			return preg_replace('#\[(?=/?[a-z*])#i', '[' . self::BREAK, $match[0]);
+		}, $text);
+	}
+
+	/**
+	 * Text without the BBCodes written by this class. Without its code, a name would become a mention.
 	 *
 	 * @param string $text
 	 * @return string
 	 */
 	public static function strip($text)
 	{
-		return preg_replace('#\[/?(?:' . self::BBCODES . ')(?:=[^\]]*)?\]#', '', $text);
+		$text = preg_replace('#\[/?(?:' . self::BBCODES . ')(?:=[^\]]*)?\]#', '', $text);
+
+		return preg_replace('/' . self::MENTION . '/u', '@' . self::BREAK, $text);
 	}
 
 	/**
@@ -241,11 +262,12 @@ class formatter
 	 */
 	protected function write_line($line, $with_bbcodes = true)
 	{
-		$pattern = '#\[([^\[\]\n]+)\]\(\s*<?(https?://[^\s()<>\[\]]+)>?[^()\n]*\)|(https?://[^\s<>\[\]"]+)#u';
 		$this->addresses = array();
 
-		$line = preg_replace('/`([^`\n]+)`/u', '$1', $line);
-		$line = preg_replace_callback($pattern, array($this, 'write_link'), $line);
+		$line = preg_replace_callback('/`([^`\n]+)`/u', function ($match) {
+			return strpos($match[1], '://') === false ? strtr($match[1], self::LITERALS) : $match[1];
+		}, $line);
+		$line = preg_replace_callback(self::LINKS, array($this, 'write_link'), $line);
 		$line = preg_replace('/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/u', $this->tag('b') . '$2' . $this->tag('/b'), $line);
 		$line = preg_replace('/(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]+?)(?<=[^\s*])\*(?![\p{L}\p{N}*])/u', $this->tag('i') . '$1' . $this->tag('/i'), $line);
 
@@ -254,7 +276,8 @@ class formatter
 			$line = preg_replace('/' . self::OPEN . '[^' . self::CLOSE . ']*' . self::CLOSE . '/', '', $line);
 		}
 
-		$line = strtr($this->escape($line), array(self::OPEN => '[', self::CLOSE => ']'));
+		$line = $this->escape(strtr($line, array_flip(self::LITERALS)));
+		$line = strtr($line, array(self::OPEN => '[', self::CLOSE => ']'));
 
 		return preg_replace_callback('/' . self::ADDRESS . '(\d+)' . self::ADDRESS . '/', function ($match) {
 			return $this->addresses[(int) $match[1]];

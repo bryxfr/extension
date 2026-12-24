@@ -117,7 +117,7 @@ class account
 	}
 
 	/**
-	 * Text of the extension in the language of the board, for what is written in posts.
+	 * Text of the extension in the language of the board, for what is written in posts and in the administration log.
 	 *
 	 * @param string $key
 	 * @param mixed ...$arguments
@@ -176,7 +176,7 @@ class account
 	{
 		if (!$this->row())
 		{
-			throw new \RuntimeException('The account of the assistant no longer exists.');
+			throw new \RuntimeException($this->phrase('BRYXFR_AIASSISTANT_NO_ACCOUNT'));
 		}
 
 		$this->load_functions();
@@ -237,9 +237,13 @@ class account
 	protected function parse($text)
 	{
 		// The limits of the board are for the members: a short answer is an answer.
-		$limits = array('min_post_chars' => $this->config['min_post_chars'], 'max_post_chars' => $this->config['max_post_chars']);
-		$this->config['min_post_chars'] = 1;
-		$this->config['max_post_chars'] = 0;
+		$limits = array();
+
+		foreach (array('min_post_chars' => 1, 'max_post_chars' => 0, 'max_post_urls' => 0) as $name => $value)
+		{
+			$limits[$name] = $this->config[$name];
+			$this->config[$name] = $value;
+		}
 
 		try
 		{
@@ -263,17 +267,47 @@ class account
 	 */
 	protected function parse_text($text)
 	{
-		foreach (array(true, false) as $with_bbcodes)
-		{
-			$message = new \parse_message(utf8_htmlspecialchars($with_bbcodes ? $text : content\formatter::strip($text)));
+		$message = $this->read_text($text, true);
 
-			if (!$message->parse($with_bbcodes, false, false, false, false, true, true) && !$message->warn_msg)
-			{
-				return $message;
-			}
+		if ($message->warn_msg)
+		{
+			// phpBB refuses a BBCode that is turned off even when it is only shown in a [code]
+			$message = $this->read_text(content\formatter::break_codes($text), true);
 		}
 
-		throw new \RuntimeException(strip_tags(implode(' ', $message->warn_msg)));
+		if ($message->warn_msg)
+		{
+			$message = $this->read_text(content\formatter::strip($text), false);
+		}
+
+		if ($message->warn_msg)
+		{
+			throw new \RuntimeException(strip_tags(implode(' ', $message->warn_msg)));
+		}
+
+		return $message;
+	}
+
+	/**
+	 * Parses a text once.
+	 *
+	 * @param string	$text
+	 * @param bool		$with_bbcodes
+	 * @return \parse_message Its warn_msg says why the text is refused
+	 */
+	protected function read_text($text, $with_bbcodes)
+	{
+		$message = new \parse_message(utf8_htmlspecialchars($text));
+
+		// The images are allowed for the codes that show their BBCode: the assistant publishes none
+		$message->parse($with_bbcodes, false, false, $with_bbcodes, $with_bbcodes, true, true);
+
+		if (preg_match('/<(?:IMG|FLASH)\b/', $message->message))
+		{
+			$message->warn_msg[] = '[img]';
+		}
+
+		return $message;
 	}
 
 	/**

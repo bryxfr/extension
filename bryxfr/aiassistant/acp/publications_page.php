@@ -12,6 +12,7 @@ namespace bryxfr\aiassistant\acp;
 
 use bryxfr\aiassistant\jobs;
 use bryxfr\aiassistant\publications;
+use bryxfr\aiassistant\settings;
 use bryxfr\aiassistant\task\publication;
 
 /**
@@ -116,7 +117,7 @@ class publications_page extends page
 
 		foreach (array('publication_themes', 'publication_instructions') as $column)
 		{
-			if (utf8_strlen($values[$column]) > self::MAX_TEXT)
+			if (settings::is_too_long($values[$column], self::MAX_TEXT))
 			{
 				$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_INSTRUCTIONS_TOO_LONG', self::MAX_TEXT);
 				break;
@@ -239,18 +240,15 @@ class publications_page extends page
 	 */
 	protected function show_list()
 	{
-		$forums = array();
-
 		foreach ($this->publications->all() as $publication)
 		{
 			$publication_id = (int) $publication['publication_id'];
 			$themes = publication::themes($publication['publication_themes']);
-			$forums[$publication_id] = (string) $publication['forum_name'];
 
 			$this->template->assign_block_vars('publications', array(
 				'COUNT'			=> (int) $publication['publication_count'],
 				'DAYS'			=> $this->language->lang('ACP_BRYXFR_AIASSISTANT_EVERY_DAYS', (int) $publication['publication_days']),
-				'FORUM'			=> $forums[$publication_id],
+				'FORUM'			=> (string) $publication['forum_name'],
 				'ID'			=> $publication_id,
 				'MODE'			=> $this->language->lang((int) $publication['publication_mode'] === publications::AT_ONCE ? 'ACP_BRYXFR_AIASSISTANT_AT_ONCE' : 'ACP_BRYXFR_AIASSISTANT_TO_APPROVE'),
 				'NEXT'			=> $publication['publication_enabled'] ? $this->user->format_date((int) $publication['publication_next']) : '',
@@ -259,12 +257,23 @@ class publications_page extends page
 			));
 		}
 
+		/** @var \bryxfr\aiassistant\content\reader $reader */
+		$reader = $this->container->get('bryxfr.aiassistant.content.reader');
+		$forums = array();
+
 		foreach ($this->jobs->of_type(jobs::PUBLICATION, self::LIST_SIZE) as $job)
 		{
-			$publication_id = (int) $job['job_key'];
+			$forum_id = (int) $job['forum_id'];
+
+			// Forum of the topic itself: its schedule may have been deleted, or may use another forum by now
+			if (!isset($forums[$forum_id]))
+			{
+				$forum = $reader->forum($forum_id);
+				$forums[$forum_id] = $forum ? $forum['forum_name'] : '';
+			}
 
 			$this->template->assign_block_vars('jobs', array(
-				'FORUM'		=> isset($forums[$publication_id]) ? $forums[$publication_id] : '',
+				'FORUM'		=> $forums[$forum_id],
 				'STATE'		=> $this->state_text($job),
 				'TIME'		=> $this->user->format_date((int) $job['job_created']),
 				'U_TOPIC'	=> (int) $job['job_status'] === jobs::DONE && $job['job_result'] !== '' ? $this->post_url($job) : '',

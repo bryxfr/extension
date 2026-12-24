@@ -89,7 +89,15 @@ class runner
 			return;
 		}
 
+		// Read again now that it is taken: another message may have joined it.
 		$job_id = (int) $job['job_id'];
+		$job = $this->jobs->get($job_id);
+
+		if (!$job)
+		{
+			return;
+		}
+
 		$task = $this->tasks[$job['job_type']];
 
 		// The member may close the page: the answer is written all the same.
@@ -99,11 +107,16 @@ class runner
 			@set_time_limit(task\publication::TIMEOUT * self::MAX_TURNS + 60);
 		}
 
-		$request = $this->jobs->is_covered($job) ? null : $task->prepare($job);
+		// A lost process may have published its answer: the task tells it from those of the other jobs.
+		$job['other_answers'] = $job['job_error'] === 'LOST' ? $this->jobs->answers((int) $job['topic_id']) : array();
+
+		$answer = $this->jobs->covered_by($job);
+		$request = $answer ? null : $task->prepare($job);
 
 		if ($request === null)
 		{
-			$this->jobs->finish($job_id);
+			// The same request sent twice has the same result; in a topic, an answer belongs to one job only.
+			$this->jobs->finish($job_id, $answer && !$job['topic_id'] ? $answer['job_result'] : '');
 
 			return;
 		}

@@ -173,7 +173,11 @@ class members
 			'user_id'		=> (int) $user_id,
 			'accepted_time'	=> time(),
 		));
+
+		// The form sent twice by a double click: the second insert fails on the key without disturbing the page
+		$this->db->sql_return_on_error(true);
 		$this->db->sql_query($sql);
+		$this->db->sql_return_on_error(false);
 	}
 
 	/**

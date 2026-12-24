@@ -97,7 +97,7 @@ class forums_page extends settings_page
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_TOO_MANY_FORUMS');
 		}
 
-		if (utf8_strlen($this->topics) > settings::MAX_TOPICS)
+		if (settings::is_too_long($this->topics, settings::MAX_TOPICS))
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_INSTRUCTIONS_TOO_LONG', settings::MAX_TOPICS);
 		}

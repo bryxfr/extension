@@ -38,16 +38,26 @@
 	function open(url) {
 		if (!url && panel.hasAttribute('data-reload')) {
 			window.location.reload();
-		} else if (!url) {
+			return;
+		}
+
+		if (!url) {
 			// The assistant read the topic and has nothing to add.
 			panel.hidden = true;
-		} else if (link && (isWriting() || !panel.hasAttribute('data-own'))) {
-			// Only the member who waits for the answer is taken to it.
+			return;
+		}
+
+		if (link) {
+			// Also there for the member who comes back to this page with the browser.
 			show(panel.getAttribute('data-ready'));
 			link.href = url;
 			link.hidden = false;
-		} else {
-			window.location.assign(url);
+		}
+
+		// Only the member who waits for the answer is taken to it.
+		if (!link || (panel.hasAttribute('data-own') && !isWriting())) {
+			// The page that waits must not come back with the Back button: it would ask, and leave, again.
+			window.location.replace(url);
 		}
 	}
 

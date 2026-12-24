@@ -12,6 +12,7 @@ namespace bryxfr\aiassistant\acp;
 
 use bryxfr\aiassistant\pictures;
 use bryxfr\aiassistant\profile;
+use bryxfr\aiassistant\settings;
 
 /**
  * Profile of the assistant: name, colour, rank, avatar, signature and the profile fields of the board.
@@ -128,7 +129,8 @@ class profile_page extends page
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_COLOUR_INVALID');
 		}
 
-		if (utf8_strlen(html_entity_decode($values['rank'], ENT_QUOTES, 'UTF-8')) > profile::MAX_RANK)
+		// phpBB keeps the title escaped, with the codes of its emojis
+		if (settings::is_too_long($values['rank'], profile::MAX_RANK) || utf8_strlen(utf8_encode_ucr($values['rank'])) > profile::RANK_COLUMN)
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_RANK_TOO_LONG', profile::MAX_RANK);
 		}

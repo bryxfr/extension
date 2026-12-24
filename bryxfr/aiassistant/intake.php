@@ -90,7 +90,9 @@ class intake
 	 */
 	public function mode($forum_id)
 	{
-		return $this->settings->ready() && $this->account->row() ? $this->answers->mode((int) $forum_id) : answers::NEVER;
+		$mode = $this->settings->ready() ? $this->answers->mode((int) $forum_id) : answers::NEVER;
+
+		return $mode !== answers::NEVER && $this->account->row() ? $mode : answers::NEVER;
 	}
 
 	/**
@@ -317,6 +319,7 @@ class intake
 			return false;
 		}
 
+		$text = $this->reader->valid($text);
 		$outside = $this->text_utils->unparse($this->text_utils->remove_bbcode($text, 'quote'));
 
 		return preg_match('/(?<![\p{L}\p{N}_])@"?' . preg_quote($name, '/') . '(?![\p{L}\p{N}_])/iu', $outside)

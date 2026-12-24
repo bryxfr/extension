@@ -122,24 +122,27 @@ class general_page extends settings_page
 			$values[$prefix . $name] = str_replace(',', '.', trim($values[$prefix . $name]));
 		}
 
-		if ($model === models::CUSTOM)
-		{
-			if (!preg_match('/^[a-z0-9][a-z0-9.\-]*$/D', $values[$prefix . 'custom_model']))
-			{
-				$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_CUSTOM_MODEL_INVALID');
-			}
+		// Needed for the other model, checked anyway: all the fields are saved.
+		$custom = $model === models::CUSTOM;
+		$custom_model = $values[$prefix . 'custom_model'];
 
-			// Without its prices, the spending limit would not work.
-			foreach (array('custom_input', 'custom_output') as $name)
+		if (($custom || $custom_model !== '') && !preg_match('/^[a-z0-9][a-z0-9.\-]*$/D', $custom_model))
+		{
+			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_CUSTOM_MODEL_INVALID');
+		}
+
+		// Without its prices, the spending limit would not work.
+		foreach (array('custom_input', 'custom_output') as $name)
+		{
+			$price = $values[$prefix . $name];
+
+			if (($custom || $price !== '') && (!is_numeric($price) || $price <= 0))
 			{
-				if (!is_numeric($values[$prefix . $name]) || $values[$prefix . $name] <= 0)
-				{
-					$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_PRICE_INVALID', $this->language->lang('ACP_BRYXFR_AIASSISTANT_' . strtoupper($name)));
-				}
+				$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_PRICE_INVALID', $this->language->lang('ACP_BRYXFR_AIASSISTANT_' . strtoupper($name)));
 			}
 		}
 
-		if (utf8_strlen($this->instructions) > settings::MAX_INSTRUCTIONS)
+		if (settings::is_too_long($this->instructions, settings::MAX_INSTRUCTIONS))
 		{
 			$this->errors[] = $this->language->lang('ACP_BRYXFR_AIASSISTANT_INSTRUCTIONS_TOO_LONG', settings::MAX_INSTRUCTIONS);
 		}

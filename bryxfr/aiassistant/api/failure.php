@@ -37,7 +37,7 @@ class failure extends \RuntimeException
 	 * Constructor
 	 *
 	 * @param string	$reason		One of the constants above
-	 * @param string	$message	Message of the API or of cURL, in English
+	 * @param string	$message	Message of the API or of cURL, in English, empty when the reason says it all
 	 * @param int		$wait		Seconds to wait before another request, when the API says so
 	 */
 	public function __construct($reason, $message, $wait = 0)

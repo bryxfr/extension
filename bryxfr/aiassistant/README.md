@@ -9,7 +9,7 @@ Un compte du forum, présenté ouvertement comme une intelligence artificielle, 
 
 ## Prérequis
 
-- phpBB 3.3.0 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extensions PHP cURL, JSON et OpenSSL.
+- phpBB 3.3.2 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extensions PHP cURL, JSON et OpenSSL.
 - Une clé d’API Anthropic. Elle est payante et distincte d’un abonnement Claude : chaque demande est facturée par Anthropic.
 - Le serveur doit pouvoir joindre `api.anthropic.com` en HTTPS.
 
@@ -37,7 +37,7 @@ phpBB ne vérifie pas l’âge des membres, et l’extension non plus. Elle appl
 
 - L’assistant ne répond qu’aux membres qui ont accepté ses conditions sur la page `/ai-assistant` (`app.php/ai-assistant` sans réécriture des adresses) : ils déclarent avoir 18 ans ou plus et acceptent l’envoi de leurs messages à Anthropic.
 - Un membre dont la date de naissance indique moins de 18 ans, ou qui est dans le groupe COPPA, ne peut pas accepter.
-- Les messages des autres membres ne sont jamais envoyés, même dans un sujet où l’assistant répond ou quand un autre membre les cite. Le titre du sujet, lui, l’est. Un texte recopié à la main, sans citation, fait partie du message de celui qui l’a recopié.
+- Les messages des autres membres ne sont jamais envoyés, même dans un sujet où l’assistant répond ou quand un autre membre les cite. Le titre du sujet, lui, l’est, comme ceux des sujets proches des forums que les invités peuvent lire et, pour une publication, les 40 derniers titres du forum choisi, même privé, quels que soient leurs auteurs. Un texte recopié à la main, sans citation, fait partie du message de celui qui l’a recopié.
 - L’accord se retire à tout moment sur la même page.
 
 Il s’agit d’une déclaration, pas d’une preuve : un mineur peut mentir sur son âge.
@@ -52,7 +52,7 @@ L’onglet **Profil** règle ce que les membres voient de l’assistant :
 - **Signature** : mêmes règles que celles des membres. Elle apparaît sous les messages écrits à partir de la version 1.0.3.
 - **Informations du profil** : les champs de profil actifs du forum, comme la localisation ou le site web.
 
-Quel que soit ce profil, ses messages gardent la mention « IA », comme le demandent les règles d’Anthropic.
+Quel que soit ce profil, ses messages gardent la mention « IA » dans les sujets, comme le demandent les règles d’Anthropic. La version imprimable, les résultats de recherche, l’aperçu du sujet dans l’éditeur et les flux n’affichent que son nom.
 
 ## Où et quand l’assistant répond
 
@@ -69,7 +69,7 @@ L’onglet **Forums** propose un choix pour tous les forums, que chaque forum pe
 
 - Le choix fait pour tous les forums vaut pour ceux que les invités peuvent lire, y compris les futurs forums. Un forum privé reste sur « Jamais » tant qu’un autre choix n’est pas fait pour lui ; les messages de ses membres qui ont accepté les conditions sont alors envoyés à Anthropic. Un forum qui avait son propre choix le garde s’il devient privé : remettez-le sur « Jamais » si ses messages ne doivent plus être envoyés.
 - **Types de sujets** (facultatif) : l’administrateur décrit les sujets à traiter, par exemple « uniquement les questions techniques ». L’assistant se tait dans les autres, sauf si on l’appelle ou s’il répond à tous les messages du forum. C’est le modèle qui juge : il peut se tromper, et la lecture d’un sujet est facturée même s’il se tait.
-- Sans appel, les annonces et les sujets épinglés ne reçoivent pas de réponse.
+- Sans appel, les annonces et les sujets épinglés ne reçoivent pas de réponse, sauf dans un forum réglé sur « À tous les messages ».
 - L’accord des membres, le nombre de réponses par jour et la dépense maximale s’appliquent à tous les choix.
 
 ## Fonctionnement
@@ -78,7 +78,7 @@ L’onglet **Forums** propose un choix pour tous les forums, que chaque forum pe
 - Discussion : l’assistant lit le sujet, dans la limite d’une taille maximale.
 - Une réponse couvre tous les messages qui appellent l’assistant avant qu’elle ne commence. Ceux écrits pendant qu’il la prépare reçoivent la suivante.
 - Questions : il s’appuie sur les règles du forum et sur des sujets proches, pris uniquement dans les forums que les invités peuvent lire. Il se tait s’il n’a rien d’utile à dire.
-- Sujets sans réponse : trois sujets au maximum à la fois.
+- Sujets sans réponse : trois sujets au maximum à la fois, dans les trois jours qui suivent le délai choisi. Les sujets plus anciens, par exemple ceux d’avant ce choix, ne reçoivent pas de réponse.
 - Contenus : rien ne change sur le forum avant « Appliquer la proposition ». L’ancien texte peut être rétabli pendant 30 jours. Un administrateur ne trouve dans cet onglet que les textes qu’il peut modifier ailleurs : avec `a_forum` pour les règles et les descriptions des forums, avec `a_board` pour les autres.
 - Publications : par défaut, chaque sujet attend l’approbation d’un modérateur. La recherche sur le Web est facultative et ses sources sont citées à la fin du sujet.
 
@@ -87,16 +87,17 @@ L’onglet **Forums** propose un choix pour tous les forums, que chaque forum pe
 - Dépense maximale par mois : 10 $ à l’installation. Le coût le plus élevé possible est réservé avant chaque demande : une fois le montant atteint, plus rien n’est envoyé jusqu’au mois suivant.
 - 20 réponses par membre et par jour à l’installation, réponses aux sujets restés sans réponse comprises.
 - Modèle à l’installation : Claude Sonnet 5.6. Haiku 5.5, Opus 5.6 ou un autre modèle, Claude 4.6 ou plus récent, peuvent être choisis dans l’onglet Paramètres. « Tester la connexion », dans l’onglet Utilisation, vérifie la clé et le modèle.
-- Après trois échecs de suite, ou dès que la clé est refusée ou que le crédit est épuisé, l’assistant se met en pause. L’onglet Utilisation donne la raison.
+- Après trois échecs de suite, ou dès que la clé ou le modèle est refusé ou que le crédit est épuisé, l’assistant se met en pause. L’onglet Utilisation donne la raison.
 - Les montants sont calculés à partir des prix publiés par Anthropic. Seule sa facture fait foi.
 
 ## Sécurité et vie privée
 
 - La clé saisie dans l’administration est chiffrée (AES-256-GCM) avant d’être enregistrée, avec le mot de passe de la base de données, qui n’est que dans `config.php` : une sauvegarde de la base seule ne permet pas de la lire. Si ce mot de passe change, il faut la saisir à nouveau. Elle n’est ni affichée, ni écrite dans un journal.
-- Ne sont jamais envoyés : adresses e-mail (masquées dans les messages, remplacées par un repère dans les textes de l’onglet Contenus puis remises à leur place), adresses IP, messages privés, pièces jointes, contenus cachés. Les noms d’utilisateur ne sont pas envoyés non plus, sauf si un membre en écrit un lui-même dans son message.
+- Ne sont jamais envoyés : adresses e-mail, contenus cachés et notes `[mod]` des modérateurs (retirés des messages, remplacés par un repère dans les textes de l’onglet Contenus puis remis à leur place), adresses IP, messages privés, pièces jointes. Les noms d’utilisateur ne sont pas envoyés non plus, sauf si un membre en écrit un lui-même dans son message.
+- Ce que l’administrateur écrit pour l’assistant est envoyé tel quel : « Consignes générales », « Types de sujets », thèmes et consignes des publications. Le nom et la description du forum accompagnent aussi chaque demande. N’y mettez rien de confidentiel.
 - Les messages des membres sont transmis comme des données et non comme des consignes. L’assistant ne peut rien faire d’autre qu’écrire un message : il n’a accès ni à l’administration, ni à la modération.
 - Ses messages passent par le BBCode de phpBB, sans HTML. Ses liens ne sont cliquables que s’ils mènent au forum ou, dans une publication, aux sources trouvées.
-- Le compte de l’assistant n’a ni mot de passe ni adresse e-mail : personne ne peut s’y connecter. Ses messages portent la mention « IA ».
+- Le compte de l’assistant n’a ni mot de passe ni adresse e-mail : personne ne peut s’y connecter. Dans les sujets, ses messages portent la mention « IA ».
 - Le suivi des demandes est conservé 90 jours, sans le texte des messages.
 
 ## Permissions
@@ -119,6 +120,7 @@ Deux événements permettent à une extension de proposer ses propres textes dan
 ## Limites
 
 - Un modèle peut se tromper : une relecture reste utile, surtout pour les publications immédiates.
-- Les titres des sujets sont envoyés tels quels, même s’ils contiennent un nom.
+- Un appel ajouté en modifiant un message n’est pas pris en compte : il faut écrire un nouveau message.
+- Les titres des sujets sont envoyés même s’ils contiennent un nom : seules les adresses e-mail en sont retirées.
 - L’assistant lit le premier message et les 20 derniers d’un sujet : dans un sujet très actif, un appel plus ancien reste sans réponse.
 - Avec un modèle ajouté à la main, les prix indiqués servent au calcul des dépenses : s’ils sont faux, la dépense maximale l’est aussi.

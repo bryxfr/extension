@@ -59,7 +59,9 @@ class jobs
 	}
 
 	/**
-	 * Adds a job. A topic has one waiting job at most: a new message takes its place, the answer covers both (messages()).
+	 * Adds a job. A new message takes the place of the job that waits in its topic, whose answer covers both (messages()). A
+	 * job whose process was lost stays on its own: its answer may be published already. Outside the topics, a request sent
+	 * twice makes a single job.
 	 *
 	 * @param string	$type
 	 * @param array		$values	Columns of the job: forum_id, topic_id, post_id, user_id, job_key, job_data
@@ -71,14 +73,19 @@ class jobs
 
 		if ($values['topic_id'])
 		{
-			$job = $this->first('topic_id = ' . (int) $values['topic_id'] . ' AND job_status = ' . self::WAITING);
+			$job = $this->first('topic_id = ' . (int) $values['topic_id'] . ' AND job_status = ' . self::WAITING . " AND job_error <> 'LOST'", 'job_next ASC, job_id ASC');
+
+			if ($job && $this->replace($job, $type, $values))
+			{
+				return (int) $job['job_id'];
+			}
+		}
+		else
+		{
+			$job = $this->twin(array('job_type' => $type) + $values, 'job_status = ' . self::WAITING . ' AND job_attempts = 0');
 
 			if ($job)
 			{
-				// The answer to a job whose process was lost may be published already
-				$values['job_data'] = $job['job_error'] !== 'LOST' ? implode(',', self::messages($job)) : '';
-				$this->update($job['job_id'], array('job_type' => $type, 'job_created' => time(), 'job_error' => '') + $values);
-
 				return (int) $job['job_id'];
 			}
 		}
@@ -186,7 +193,7 @@ class jobs
 		}
 
 		// Counted once this one is taken: processes that start together all see each other.
-		$sql = 'SELECT job_id, topic_id
+		$sql = 'SELECT topic_id, job_type, job_key
 			FROM ' . $this->table . '
 			WHERE job_status = ' . self::RUNNING . '
 				AND job_id <> ' . (int) $job['job_id'];
@@ -194,9 +201,13 @@ class jobs
 		$others = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
-		$same_topic = $job['topic_id'] && in_array((int) $job['topic_id'], array_map('intval', array_column($others, 'topic_id')), true);
+		// One after the other in a topic, and for the same text or the same schedule: each one sees what the other has written.
+		$same = array_filter($others, function ($other) use ($job) {
+			return (int) $other['topic_id'] === (int) $job['topic_id']
+				&& ($job['topic_id'] || ($other['job_type'] === $job['job_type'] && $other['job_key'] === $job['job_key']));
+		});
 
-		if (count($others) < self::MAX_RUNNING && !$same_topic)
+		if (count($others) < self::MAX_RUNNING && !$same)
 		{
 			return true;
 		}
@@ -210,24 +221,48 @@ class jobs
 	}
 
 	/**
-	 * Whether an answer written since covers the message of a job: the assistant read it with the rest of the topic.
+	 * Finished job whose answer covers another job. In a conversation, the assistant read its message with the rest of the
+	 * topic. Outside the topics, the same request was sent twice. Elsewhere, a job only answers its own messages.
 	 *
 	 * @param array $job
-	 * @return bool
+	 * @return array|null
 	 */
-	public function is_covered(array $job)
+	public function covered_by(array $job)
 	{
+		$done = 'job_status = ' . self::DONE . " AND job_result <> ''";
+
 		if (!$job['topic_id'])
 		{
-			return false;
+			return $this->twin($job, $done . ' AND job_started >= ' . (int) $job['job_created']);
 		}
 
-		$answer = $this->first('topic_id = ' . (int) $job['topic_id'] . '
-			AND job_status = ' . self::DONE . '
-			AND job_started > ' . (int) $job['job_created'] . "
-			AND job_result <> ''");
+		if ($job['job_type'] !== self::DISCUSSION)
+		{
+			return null;
+		}
 
-		return $answer !== null;
+		return $this->first('topic_id = ' . (int) $job['topic_id'] . '
+			AND job_started > ' . (int) $job['job_created'] . '
+			AND ' . $done);
+	}
+
+	/**
+	 * Messages of the assistant that the finished jobs of a topic have published.
+	 *
+	 * @param int $topic_id
+	 * @return int[]
+	 */
+	public function answers($topic_id)
+	{
+		$sql = 'SELECT job_result
+			FROM ' . $this->table . '
+			WHERE topic_id = ' . (int) $topic_id . '
+				AND job_status = ' . self::DONE;
+		$result = $this->db->sql_query($sql);
+		$rows = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
+
+		return array_map('intval', array_column($rows, 'job_result'));
 	}
 
 	/**
@@ -274,6 +309,13 @@ class jobs
 	public function retry($job_id, $error, $wait = 0)
 	{
 		$job = $this->get($job_id);
+
+		// Deleted in the meantime
+		if (!$job)
+		{
+			return;
+		}
+
 		$attempts = (int) $job['job_attempts'];
 
 		if (!isset(self::DELAYS[$attempts - 1]))
@@ -397,16 +439,25 @@ class jobs
 	}
 
 	/**
-	 * Deletes the jobs of deleted members.
+	 * Deletes the jobs of deleted members. Those that still have to answer other members too only forget them.
 	 *
 	 * @param int[] $user_ids
 	 * @return void
 	 */
 	public function forget(array $user_ids)
 	{
-		$sql = 'DELETE FROM ' . $this->table . '
-			WHERE ' . $this->db->sql_in_set('user_id', $user_ids) . '
+		$where = $this->db->sql_in_set('user_id', $user_ids) . '
 				AND ' . $this->db->sql_in_set('job_type', array(self::DISCUSSION, self::QUESTION));
+
+		$sql = 'UPDATE ' . $this->table . '
+			SET user_id = 0
+			WHERE ' . $where . '
+				AND ' . $this->db->sql_in_set('job_status', array(self::WAITING, self::RUNNING)) . "
+				AND job_data <> ''";
+		$this->db->sql_query($sql);
+
+		$sql = 'DELETE FROM ' . $this->table . '
+			WHERE ' . $where;
 		$this->db->sql_query($sql);
 	}
 
@@ -439,6 +490,30 @@ class jobs
 	}
 
 	/**
+	 * Latest job of the same request, sent twice by a member outside the topics, as by a double click. The jobs of the
+	 * schedules have no member: each one counts.
+	 *
+	 * @param array		$job
+	 * @param string	$where	State of the other job
+	 * @return array|null
+	 */
+	protected function twin(array $job, $where)
+	{
+		if (!$job['user_id'])
+		{
+			return null;
+		}
+
+		$twin = $this->first('topic_id = 0
+			AND user_id = ' . (int) $job['user_id'] . "
+			AND job_type = '" . $this->db->sql_escape($job['job_type']) . "'
+			AND job_key = '" . $this->db->sql_escape($job['job_key']) . "'
+			AND " . $where, 'job_id DESC');
+
+		return $twin && $twin['job_data'] === $job['job_data'] ? $twin : null;
+	}
+
+	/**
 	 * First job of a query.
 	 *
 	 * @param string $where
@@ -456,6 +531,30 @@ class jobs
 		$this->db->sql_freeresult($result);
 
 		return $row ? $row : null;
+	}
+
+	/**
+	 * Gives the place of a waiting job to a new message.
+	 *
+	 * @param array		$job	As it was read
+	 * @param string	$type
+	 * @param array		$values
+	 * @return bool False when a process has just taken the job, or when another message has just taken its place
+	 */
+	protected function replace(array $job, $type, array $values)
+	{
+		$values['job_type'] = $type;
+		$values['job_created'] = time();
+		$values['job_data'] = implode(',', self::messages($job));
+
+		$sql = 'UPDATE ' . $this->table . '
+			SET ' . $this->db->sql_build_array('UPDATE', $values) . '
+			WHERE job_id = ' . (int) $job['job_id'] . '
+				AND post_id = ' . (int) $job['post_id'] . '
+				AND job_status = ' . self::WAITING;
+		$this->db->sql_query($sql);
+
+		return (bool) $this->db->sql_affectedrows();
 	}
 
 	/**

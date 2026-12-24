@@ -120,11 +120,14 @@ class publication implements task_interface
 		}
 
 		$parts = preg_split('/\R/u', $reply->text(), 2);
-		$title = trim(preg_replace('/^\s*(?:#{1,6}\s+)?([*_`]*)(.*?)\1\s*$/u', '$2', $parts[0]));
+
+		// Marks of Markdown around some words, then around the whole title
+		$title = preg_replace('/(\*\*|__|`)(?=\S)(.+?)(?<=\S)\1/u', '$2', $parts[0]);
+		$title = trim(preg_replace('/^\s*(?:#{1,6}\s+)?([*_`]*)(.*?)\1\s*$/u', '$2', $title));
 
 		if ($title === '' || !isset($parts[1]) || trim($parts[1]) === '')
 		{
-			throw new \RuntimeException('The answer holds no title or no text.');
+			throw $this->prompt->unusable();
 		}
 
 		$text = $this->formatter->format($parts[1])

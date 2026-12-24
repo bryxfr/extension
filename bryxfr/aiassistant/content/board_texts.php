@@ -136,30 +136,57 @@ class board_texts
 	}
 
 	/**
-	 * Replaces the rules or the description of a forum.
+	 * Length of a text, as the page where it is usually changed counts it: phpBB counts the rules and the description of a
+	 * forum as it stores them, with the marks of their BBCodes.
 	 *
-	 * @param string	$column
-	 * @param int		$forum_id
-	 * @param string	$text
-	 * @return bool
+	 * @param string	$key
+	 * @param string	$text	Source with its BBCodes, not escaped
+	 * @return int In characters
 	 */
-	protected function save_forum_text($column, $forum_id, $text)
+	public function length($key, $text)
+	{
+		return utf8_strlen(preg_match('/^(?:rules|desc)_\d+$/D', $key) ? $this->parse($text)['text'] : $text);
+	}
+
+	/**
+	 * Text of a forum, as phpBB stores it.
+	 *
+	 * @param string $text Source with its BBCodes, not escaped
+	 * @return array text, uid, bitfield and options
+	 */
+	protected function parse($text)
 	{
 		$text = utf8_htmlspecialchars($text);
 		$uid = $bitfield = '';
 		$options = OPTION_FLAG_BBCODE + OPTION_FLAG_SMILIES + OPTION_FLAG_LINKS;
 
+		// The last argument keeps the limits of the messages of the members out: phpBB would show the BBCodes of a short text
 		if ($text !== '')
 		{
-			generate_text_for_storage($text, $uid, $bitfield, $options, true, true, true);
+			generate_text_for_storage($text, $uid, $bitfield, $options, true, true, true, true, true, true, true, 'forum');
 		}
+
+		return array('text' => $text, 'uid' => $uid, 'bitfield' => $bitfield, 'options' => $options);
+	}
+
+	/**
+	 * Replaces the rules or the description of a forum.
+	 *
+	 * @param string	$column
+	 * @param int		$forum_id
+	 * @param string	$text		Source with its BBCodes, not escaped
+	 * @return bool
+	 */
+	protected function save_forum_text($column, $forum_id, $text)
+	{
+		$parsed = $this->parse($text);
 
 		$sql = 'UPDATE ' . FORUMS_TABLE . '
 			SET ' . $this->db->sql_build_array('UPDATE', array(
-				$column					=> $text,
-				$column . '_uid'		=> $uid,
-				$column . '_bitfield'	=> $bitfield,
-				$column . '_options'	=> $options,
+				$column					=> $parsed['text'],
+				$column . '_uid'		=> $parsed['uid'],
+				$column . '_bitfield'	=> $parsed['bitfield'],
+				$column . '_options'	=> $parsed['options'],
 			)) . '
 			WHERE forum_id = ' . (int) $forum_id;
 		$this->db->sql_query($sql);

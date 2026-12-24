@@ -45,6 +45,16 @@ class prompt
 	}
 
 	/**
+	 * Refusal of an answer that does not have the form asked for, with the reason that the administrator reads.
+	 *
+	 * @return \RuntimeException
+	 */
+	public function unusable()
+	{
+		return new \RuntimeException($this->account->phrase('BRYXFR_AIASSISTANT_UNUSABLE'));
+	}
+
+	/**
 	 * Instructions for what the assistant publishes on the board.
 	 *
 	 * @param string $task What it has to do this time
@@ -111,7 +121,7 @@ class prompt
 			$start .= ' ' . $name . '="' . str_replace(array('"', '<', '>', "\n"), array("'", '(', ')', ' '), $value) . '"';
 		}
 
-		return "<$start>\n" . preg_replace('#<(?=/?[a-z_]+[^<>]*>)#i', '‹', $text) . "\n</$tag>";
+		return "<$start>\n" . preg_replace('#<(?=/?[a-z_][^<>]*+>)#i', '‹', $text) . "\n</$tag>";
 	}
 
 	/**

@@ -250,7 +250,8 @@ class pictures
 		$ratio = $angle % 180 ? min($max_width / $height, $max_height / $width) : min($max_width / $width, $max_height / $height);
 		$source = $ratio < 1 && $this->has_memory($width * $height) ? @call_user_func('imagecreatefrom' . $formats[$type], $path) : false;
 
-		if (!$source)
+		// GD only reads the frame of a GIF: smaller than its canvas, it would be stretched.
+		if (!$source || imagesx($source) !== $width || imagesy($source) !== $height)
 		{
 			return;
 		}
@@ -258,22 +259,23 @@ class pictures
 		$new_width = max(1, (int) round($width * $ratio));
 		$new_height = max(1, (int) round($height * $ratio));
 
-		$picture = imagecreatetruecolor($new_width, $new_height);
-		imagealphablending($picture, false);
-		imagesavealpha($picture, true);
 		$transparent = $type === IMAGETYPE_GIF ? imagecolortransparent($source) : -1;
 
-		if ($transparent >= 0)
+		// GD forgets the last colours of a GIF when no pixel uses them, the transparent one included.
+		if ($transparent >= 0 && $transparent < imagecolorstotal($source))
 		{
-			// GIF has no partial transparency: one exact colour stands for it, so the pixels are not mixed.
-			$parts = imagecolorsforindex($source, $transparent);
-			$colour = imagecolorallocate($picture, $parts['red'], $parts['green'], $parts['blue']);
-			imagefill($picture, 0, 0, $colour);
-			imagecolortransparent($picture, $colour);
+			// GIF has no partial transparency: the picture keeps the same colours, so the pixels are not mixed.
+			$picture = imagecreate($new_width, $new_height);
+			imagepalettecopy($picture, $source);
+			imagecolortransparent($picture, $transparent);
+			imagefill($picture, 0, 0, $transparent);
 			imagecopyresized($picture, $source, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
 		}
 		else
 		{
+			$picture = imagecreatetruecolor($new_width, $new_height);
+			imagealphablending($picture, false);
+			imagesavealpha($picture, true);
 			imagecopyresampled($picture, $source, 0, 0, 0, 0, $new_width, $new_height, $width, $height);
 		}
 
