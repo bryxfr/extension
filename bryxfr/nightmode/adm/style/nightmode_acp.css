@@ -1208,19 +1208,19 @@ html:where(.bryxfr-night) {
 .bryxfr-night .bryxfr-page .errorbox,
 .bryxfr-night .bryxfr-page .successbox {
 	border-color: #4b5259;
-	border-left-color: var(--bryxfr-page-accent);
+	border-inline-start-color: var(--bryxfr-page-accent);
 	background-color: #242424;
 }
 
 .bryxfr-night .bryxfr-page .errorbox {
 	border-color: #6d5057;
-	border-left-color: var(--bryxfr-page-error);
+	border-inline-start-color: var(--bryxfr-page-error);
 	background-color: #2f292a;
 }
 
 .bryxfr-night .bryxfr-page .successbox:not(.notice) {
 	border-color: #455a45;
-	border-left-color: var(--bryxfr-page-success);
+	border-inline-start-color: var(--bryxfr-page-success);
 	background-color: #272b27;
 }
 

@@ -22,5 +22,5 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_NIGHTMODE_EXPLAIN'			=> 'L’icône lune ou soleil, en haut des pages, passe du mode jour au mode nuit. Les membres peuvent aussi choisir leur apparence dans le panneau de contrôle utilisateur, onglet Préférences du forum. Le panneau de contrôle d’administration suit le choix fait sur le forum.',
 	'ACP_BRYXFR_NIGHTMODE_APPEARANCE'		=> 'Apparence',
 	'ACP_BRYXFR_NIGHTMODE_DEFAULT'			=> 'Apparence par défaut',
-	'ACP_BRYXFR_NIGHTMODE_DEFAULT_EXPLAIN'	=> 'Pour les invités et les membres qui n’en ont pas choisi. « Suivre l’appareil » utilise le réglage clair ou sombre de leur ordinateur ou de leur téléphone.',
+	'ACP_BRYXFR_NIGHTMODE_DEFAULT_EXPLAIN'	=> 'Pour les invités et les membres qui n’en ont pas choisi. « Suivre l’appareil » utilise le mode clair ou sombre de leur ordinateur ou de leur téléphone.',
 ));

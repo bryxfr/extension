@@ -11,12 +11,12 @@ Mode nuit du forum (prosilver), de l’administration et des thèmes de Theme Ed
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/nightmode/`.
-2. ACP › Personnalisation › Gérer les extensions : activer **Night Mode**.
-3. ACP › Extensions › Bryxfr › **Mode nuit** : apparence par défaut (**Suivre l’appareil** à l’installation).
+2. Dans le panneau de contrôle d’administration, Personnalisation › Gérer les extensions : activer **Night Mode**.
+3. Extensions › Bryxfr › **Mode nuit** : apparence par défaut (**Suivre l’appareil** à l’installation).
 
 ## Fonctionnement
 
-- Trois apparences : **Mode jour**, **Mode nuit** et **Suivre l’appareil** (réglage clair ou sombre de l’ordinateur ou du téléphone, suivi aussitôt quand il change).
+- Trois apparences : **Mode jour**, **Mode nuit** et **Suivre l’appareil** (paramètre clair ou sombre de l’ordinateur ou du téléphone, suivi aussitôt quand il change).
 - Bouton lune ou soleil à droite du fil d’Ariane : il change l’apparence tout de suite, sans recharger la page, puis enregistre le choix. Les autres onglets ouverts sur le forum suivent.
 - Panneau de contrôle utilisateur › Préférences du forum › Modifier les paramètres généraux : liste **Apparence**.
 - Le choix d’un membre est gardé dans son compte et le suit sur tous ses appareils. L’appareil le garde aussi, dans un cookie d’un an : c’est le choix des invités, et celui que reprend le compte d’un membre qui n’a encore rien choisi. Les robots n’ont pas de bouton.
@@ -46,11 +46,11 @@ Mode nuit du forum (prosilver), de l’administration et des thèmes de Theme Ed
 
 ## Noms
 
-- Colonne `user_bryxfr_nightmode` de la table des utilisateurs (0 = aucun choix, 1 = jour, 2 = nuit, 3 = appareil), réglage `bryxfr_nightmode_default`, cookie `{préfixe des cookies}_bryxfr_nightmode` (`light` ou `dark`), route `bryxfr_nightmode_save` (`/nightmode/save`, en POST, protégée par un jeton lié à la session), classes CSS `bryxfr-nightmode-*`, événement écouté `bryxfr.theme.settings_css`.
+- Colonne `user_bryxfr_nightmode` de la table des utilisateurs (0 = aucun choix, 1 = jour, 2 = nuit, 3 = appareil), paramètre `bryxfr_nightmode_default`, cookie `{préfixe des cookies}_bryxfr_nightmode` (`light` ou `dark`), route `bryxfr_nightmode_save` (`/nightmode/save`, en POST, protégée par un jeton lié à la session), classes CSS `bryxfr-nightmode-*`, événement écouté `bryxfr.theme.settings_css`.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire les feuilles sombres, le bouton, la page d’administration et le choix du panneau de contrôle utilisateur ; les choix restent en base. La suppression des données retire la colonne des utilisateurs, le réglage et le module ; le cookie des appareils expire seul.
+- La désactivation retire les feuilles sombres, le bouton, la page d’administration et le choix du panneau de contrôle utilisateur ; les choix restent en base. La suppression des données retire la colonne des utilisateurs, le paramètre et le module ; le cookie des appareils expire seul.
 
 ## Limites
 
