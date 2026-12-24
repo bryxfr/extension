@@ -31,8 +31,8 @@ class pages
 	 */
 	const PAGES = array(
 		'BOARD'		=> array(
-			'home'			=> array('label' => 'HOME', 'url' => 'U_SITE_HOME', 'icon' => 'solid/house'),
 			'index'			=> array('label' => 'FORUM_INDEX', 'url' => 'U_INDEX', 'icon' => 'solid/comments'),
+			'home'			=> array('label' => 'HOME', 'url' => 'U_SITE_HOME', 'icon' => 'solid/house'),
 			'faq'			=> array('label' => 'FAQ', 'url' => 'U_FAQ', 'icon' => 'solid/circle-question'),
 			'contact'		=> array('label' => 'CONTACT_US', 'url' => 'U_CONTACT_US', 'icon' => 'solid/envelope'),
 			'terms'			=> array('label' => 'TERMS_LINK', 'url' => 'U_TERMS_USE', 'icon' => 'solid/scale-balanced'),

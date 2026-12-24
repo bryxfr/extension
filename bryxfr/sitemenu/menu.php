@@ -73,8 +73,7 @@ class menu
 	}
 
 	/**
-	 * All links, by ID, in their order. Icons saved under a name of Font Awesome 4 get their name of today.
-	 * A sub-link is in the zone of the link of the bar that holds it, whatever was saved for it.
+	 * All links, by ID, in their order.
 	 *
 	 * @return array
 	 */
@@ -84,42 +83,104 @@ class menu
 
 		if ($items === false)
 		{
-			$items = array();
+			$lock = $this->lock();
 
-			$sql = 'SELECT *
-				FROM ' . $this->table . '
-				ORDER BY parent_id ASC, item_order ASC, item_id ASC';
-			$result = $this->db->sql_query($sql);
-			while ($row = $this->db->sql_fetchrow($result))
+			// Another page may have read them in the meantime
+			$items = $this->cache->get(self::CACHE_KEY);
+
+			if ($items === false)
 			{
-				$icon = icons::name($row['item_icon']);
-
-				$items[(int) $row['item_id']] = array(
-					'id'			=> (int) $row['item_id'],
-					'parent_id'		=> (int) $row['parent_id'],
-					'order'			=> (int) $row['item_order'],
-					'label'			=> utf8_decode_ncr($row['item_label']),
-					'url'			=> $row['item_url'],
-					'icon'			=> $icon,
-					'svg'			=> icons::svg($icon),
-					'audience'		=> (int) $row['item_audience'],
-					'visible'		=> (bool) $row['item_visible'],
-					'new_window'	=> (bool) $row['item_new_window'],
-					'zone'			=> (int) $row['item_zone'],
-					'style'			=> (int) $row['item_style'],
-				);
-			}
-			$this->db->sql_freeresult($result);
-
-			foreach ($items as $id => $item)
-			{
-				$items[$id]['zone'] = $items[self::root($items, $id)]['zone'];
+				$items = $this->read();
+				$this->cache->put(self::CACHE_KEY, $items);
 			}
 
-			$this->cache->put(self::CACHE_KEY, $items);
+			$lock->release();
 		}
 
 		return $items;
+	}
+
+	/**
+	 * All links, as they are in the database. Icons saved under a name of Font Awesome 4 get their name of today.
+	 * A sub-link is in the zone of the link of the bar that holds it, whatever was saved for it. Two changes saved at the
+	 * same moment can leave a link in a deleted one, or two links one inside the other: such a link is back in the bar.
+	 *
+	 * @return array
+	 */
+	protected function read()
+	{
+		$items = array();
+
+		$sql = 'SELECT *
+			FROM ' . $this->table . '
+			ORDER BY parent_id ASC, item_order ASC, item_id ASC';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$icon = icons::name($row['item_icon']);
+
+			$items[(int) $row['item_id']] = array(
+				'id'			=> (int) $row['item_id'],
+				'parent_id'		=> (int) $row['parent_id'],
+				'order'			=> (int) $row['item_order'],
+				'label'			=> utf8_decode_ncr($row['item_label']),
+				'url'			=> $row['item_url'],
+				'icon'			=> $icon,
+				'svg'			=> icons::svg($icon),
+				'audience'		=> (int) $row['item_audience'],
+				'visible'		=> (bool) $row['item_visible'],
+				'new_window'	=> (bool) $row['item_new_window'],
+				'zone'			=> (int) $row['item_zone'],
+				'style'			=> (int) $row['item_style'],
+			);
+		}
+		$this->db->sql_freeresult($result);
+
+		foreach ($items as $id => $item)
+		{
+			if (!isset($items[$item['parent_id']]) || self::depth($items, $id) > self::MAX_DEPTH)
+			{
+				$items[$id]['parent_id'] = 0;
+			}
+		}
+
+		foreach ($items as $id => $item)
+		{
+			$items[$id]['zone'] = $items[self::root($items, $id)]['zone'];
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Drops the cached links, after a change.
+	 *
+	 * @return void
+	 */
+	protected function forget()
+	{
+		$lock = $this->lock();
+		$this->cache->destroy(self::CACHE_KEY);
+		$lock->release();
+	}
+
+	/**
+	 * Lock of the cached links: a page that read the links just before a change does not put them back after it. It has a
+	 * file of its own, as the cache already locks the one of its entry to write it.
+	 *
+	 * @return \phpbb\lock\flock To release once the cache is up to date
+	 */
+	protected function lock()
+	{
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE_KEY);
+
+		// The dummy cache of phpBB has no folder
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
 	}
 
 	/**
@@ -325,7 +386,7 @@ class menu
 			$item_id = (int) $this->db->sql_nextid();
 		}
 
-		$this->cache->destroy(self::CACHE_KEY);
+		$this->forget();
 
 		return (int) $item_id;
 	}
@@ -342,7 +403,7 @@ class menu
 			WHERE ' . $this->db->sql_in_set('item_id', $item_ids);
 		$this->db->sql_query($sql);
 
-		$this->cache->destroy(self::CACHE_KEY);
+		$this->forget();
 	}
 
 	/**
@@ -386,7 +447,7 @@ class menu
 		}
 		$this->db->sql_transaction('commit');
 
-		$this->cache->destroy(self::CACHE_KEY);
+		$this->forget();
 	}
 
 	/**

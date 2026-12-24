@@ -1,4 +1,6 @@
 {% if S_BRYXFR_SITEMENU %}
 	{% INCLUDECSS '@bryxfr_sitemenu/sitemenu.css' %}
+	{# phpBB gives its own style sheets, and this one, to the screen only #}
+	<style media="print">.bryxfr-sitemenu { display: none; }</style>
 	{% INCLUDEJS '@bryxfr_sitemenu/sitemenu.js' %}
 {% endif %}

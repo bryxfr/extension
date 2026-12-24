@@ -39,7 +39,7 @@
 					<td class="row3" colspan="6"><strong>{{ zone.NAME }}</strong></td>
 				</tr>
 				{% for item in zone.links %}
-					<tr{% if not item.S_VISIBLE %} class="bryxfr-sitemenu-hidden"{% endif %}>
+					<tr id="bryxfr-sitemenu-{{ item.ID }}"{% if not item.S_VISIBLE %} class="bryxfr-sitemenu-hidden"{% endif %}>
 						<td class="bryxfr-sitemenu-depth-{{ item.DEPTH }}">
 							{% if item.DEPTH > 1 %}<span aria-hidden="true">&#8627;</span>{% endif %}
 							{{ item.SVG }}

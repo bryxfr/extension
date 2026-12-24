@@ -20,9 +20,16 @@
 		return item.querySelector('.bryxfr-sitemenu-toggle');
 	}
 
+	/** Tells whether a sub-menu shows: over the page, it also opens when it is pointed at or focused. */
+	function tell(item) {
+		var display = window.getComputedStyle(item.querySelector('.bryxfr-sitemenu-sub')).display;
+
+		toggleOf(item).setAttribute('aria-expanded', display !== 'none' ? 'true' : 'false');
+	}
+
 	function setOpen(item, open) {
 		item.classList.toggle(OPEN, open);
-		toggleOf(item).setAttribute('aria-expanded', open ? 'true' : 'false');
+		tell(item);
 	}
 
 	/** Closes the sub-menus inside an element, and tells whether there was one to close. */
@@ -64,6 +71,7 @@
 
 			item.classList.remove(CLOSED);
 			place(item);
+			tell(item);
 		}
 
 		// A sub-menu closed on purpose stays closed until the pointer and the focus are both gone
@@ -71,6 +79,8 @@
 			if (!item.contains(event.relatedTarget) && !item.matches(':hover') && !item.contains(document.activeElement)) {
 				item.classList.remove(CLOSED);
 			}
+
+			tell(item);
 		}
 
 		item.addEventListener('mouseenter', enter);
@@ -85,6 +95,7 @@
 			setOpen(item, open);
 			item.classList.toggle(CLOSED, !open);
 			place(item);
+			tell(item);
 		});
 	}
 
@@ -138,6 +149,7 @@
 			each(items, function (other) {
 				if (other !== item && (inBar ? isInBar(other) : other.parentNode === item.parentNode)) {
 					other.classList.add(CLOSED);
+					tell(other);
 				}
 			});
 
@@ -174,6 +186,7 @@
 					}
 
 					item.classList.add(CLOSED);
+					tell(item);
 				}
 			});
 

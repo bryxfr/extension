@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 1.0.22
+
+Suite des corrections (issue #99).
+
+- Le menu ne reste plus incomplet quand des visiteurs ouvrent une page pendant l’enregistrement des liens.
+- Deux liens déplacés l’un dans l’autre au même moment reviennent dans la barre, au lieu de disparaître et de bloquer la page. De même pour un lien ajouté dans un lien supprimé au même instant.
+- **Lecteurs d’écran** : un sous-menu ouvert par la souris ou le clavier est annoncé comme ouvert.
+- **Administration** : après un déplacement, la liste revient au lien déplacé. La page proposée d’abord pour un nouveau lien est l’accueil du forum, et l’explication dit quand la page Accueil s’affiche : son adresse doit être indiquée dans les paramètres du forum.
+- Le menu n’est plus imprimé.
+- **Contrastes élevés de Windows** : les états qui n’étaient montrés que par une couleur de fond restent visibles.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- phpBB 3.3.2 au minimum : avec phpBB 3.3.0 et 3.3.1, l’activation s’arrêtait au milieu sur une erreur.
+- `README.md` : mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.21
 
 Corrections (issue #99).

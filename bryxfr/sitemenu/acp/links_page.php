@@ -518,7 +518,7 @@ class links_page
 			$this->menu->save(array('item_visible' => (int) ($action === 'show')), $item_id);
 		}
 
-		$this->saved(self::LIST_ACTIONS[$action], $this->label($items[$item_id]));
+		$this->saved(self::LIST_ACTIONS[$action], $this->label($items[$item_id]), $action !== 'delete' ? $item_id : 0);
 	}
 
 	/**
@@ -656,14 +656,15 @@ class links_page
 	/**
 	 * Adds an entry to the administration log, and goes back to the list with a confirmation.
 	 *
-	 * @param string $operation
-	 * @param string $label Empty when the entry names no link
+	 * @param string	$operation
+	 * @param string	$label		Empty when the entry names no link
+	 * @param int		$item_id	Link of the list to go back to, 0 for the top of the page
 	 * @return void
 	 */
-	protected function saved($operation, $label = '')
+	protected function saved($operation, $label = '', $item_id = 0)
 	{
 		$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $operation, false, $label !== '' ? array(utf8_encode_ucr(utf8_htmlspecialchars($label))) : array());
 
-		redirect($this->u_action . '&amp;saved=1');
+		redirect($this->u_action . '&amp;saved=1' . ($item_id ? '#bryxfr-sitemenu-' . $item_id : ''));
 	}
 }
