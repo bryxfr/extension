@@ -276,7 +276,10 @@ class main_module
 	{
 		foreach ($items as $item)
 		{
-			$this->template->assign_block_vars($block, array('NAME' => utf8_htmlspecialchars($item)));
+			// A name that is not in UTF-8, as those of old archives, would be shown empty
+			$name = preg_match('//u', $item) ? $item : mb_convert_encoding($item, 'UTF-8', 'ISO-8859-1');
+
+			$this->template->assign_block_vars($block, array('NAME' => utf8_htmlspecialchars($name)));
 		}
 	}
 
