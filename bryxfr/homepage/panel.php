@@ -171,9 +171,10 @@ class panel
 			{
 				foreach ($settings['links']['items'] as $item)
 				{
+					// An address that starts with ./ is a page of the board, whatever the address of the page that shows it
 					$this->template->assign_block_vars('bryxfr_homepage_blocks.links', array(
 						'LABEL'	=> $item['label'],
-						'URL'	=> $item['url'],
+						'URL'	=> strpos($item['url'], './') === 0 ? generate_board_url() . substr($item['url'], 1) : $item['url'],
 					));
 				}
 			}

@@ -77,9 +77,12 @@ class main_module
 
 		// The activity block waits for its tables, added when the extension is enabled.
 		$this->blocks = empty($config[settings::ACTIVITY_READY]) ? array_diff(settings::BLOCKS, array('activity')) : settings::BLOCKS;
+
+		// The period in use: a longer one, saved by an earlier version, would stop every other change of the page
+		$current = $phpbb_container->get('bryxfr.homepage.activity.counter')->period();
 		$period = array(
-			'period'	=> (int) $config[counter::CONFIG_PREFIX . 'period'],
-			'unit'		=> (string) $config[counter::CONFIG_PREFIX . 'unit'],
+			'period'	=> $current['value'],
+			'unit'		=> $current['unit'],
 		);
 
 		if ($this->request->is_set_post('submit'))
@@ -208,15 +211,17 @@ class main_module
 	protected function read_period(array &$errors)
 	{
 		$period = $this->request->variable('activity_period', 0);
+		$unit = $this->read_choice('activity_unit', array_keys(counter::UNITS));
+		$limit = counter::max_period($unit);
 
-		if ($period < 1 || $period > self::MAX_PERIOD)
+		if ($period < 1 || $period > $limit)
 		{
-			$errors[] = $this->language->lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PERIOD_INVALID', self::MAX_PERIOD);
+			$errors[] = $this->language->lang('ACP_BRYXFR_HOMEPAGE_ACTIVITY_PERIOD_INVALID', $limit);
 		}
 
 		return array(
 			'period'	=> $period,
-			'unit'		=> $this->read_choice('activity_unit', array_keys(counter::UNITS)),
+			'unit'		=> $unit,
 		);
 	}
 

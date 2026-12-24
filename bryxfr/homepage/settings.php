@@ -100,7 +100,7 @@ class settings
 
 	/**
 	 * Settings, completed with the defaults. They are kept in the cache of phpBB, so that the board index does not
-	 * query the database for the panel; the entry is renewed on save.
+	 * query the database for them; the entry is renewed on save.
 	 *
 	 * @return array
 	 */
@@ -112,9 +112,19 @@ class settings
 
 			if (!is_array($settings))
 			{
-				$stored = json_decode((string) $this->config_text->get(self::KEY), true);
-				$settings = self::merge(self::defaults(), is_array($stored) ? $stored : array());
-				$this->cache->put(self::CACHE_KEY, $settings);
+				$lock = $this->lock();
+
+				// Another page may have read them in the meantime
+				$settings = $this->cache->get(self::CACHE_KEY);
+
+				if (!is_array($settings))
+				{
+					$stored = json_decode((string) $this->config_text->get(self::KEY), true);
+					$settings = self::merge(self::defaults(), is_array($stored) ? $stored : array());
+					$this->cache->put(self::CACHE_KEY, $settings);
+				}
+
+				$lock->release();
 			}
 
 			$this->settings = $settings;
@@ -133,7 +143,29 @@ class settings
 	{
 		$this->settings = self::merge(self::defaults(), $settings);
 		$this->config_text->set(self::KEY, json_encode($this->settings));
+
+		$lock = $this->lock();
 		$this->cache->destroy(self::CACHE_KEY);
+		$lock->release();
+	}
+
+	/**
+	 * Lock of the cached settings: a page that read them just before a change does not put them back after it. It has
+	 * a file of its own, as the cache already locks the one of its entry to write it.
+	 *
+	 * @return \phpbb\lock\flock To release once the cache is up to date
+	 */
+	protected function lock()
+	{
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE_KEY);
+
+		// The dummy cache of phpBB has no folder
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
 	}
 
 	/**
@@ -147,7 +179,13 @@ class settings
 	{
 		$uid = $bitfield = '';
 		$flags = 0;
-		generate_text_for_storage($text, $uid, $bitfield, $flags, true, true, true);
+
+		// phpBB refuses an empty text, with a message that the administration does not load. The last argument keeps the
+		// limits of the messages of the members out: a shorter or longer text would be shown with its BBCodes.
+		if ($text !== '')
+		{
+			generate_text_for_storage($text, $uid, $bitfield, $flags, true, true, true, true, true, true, true, 'homepage');
+		}
 
 		return array_merge($block, array(
 			'text'		=> $text,

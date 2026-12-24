@@ -109,14 +109,24 @@ class counter
 	{
 		$unit = (string) $this->config[self::CONFIG_PREFIX . 'unit'];
 		$unit = isset(self::UNITS[$unit]) ? $unit : 'hours';
-		$value = max(1, (int) $this->config[self::CONFIG_PREFIX . 'period']);
-		$seconds = min($value * self::UNITS[$unit], self::MAX_PERIOD);
+		$value = min(max(1, (int) $this->config[self::CONFIG_PREFIX . 'period']), self::max_period($unit));
 
 		return array(
-			'value'		=> (int) ($seconds / self::UNITS[$unit]),
+			'value'		=> $value,
 			'unit'		=> $unit,
-			'seconds'	=> $seconds,
+			'seconds'	=> $value * self::UNITS[$unit],
 		);
+	}
+
+	/**
+	 * Longest period in a unit, within 31 days.
+	 *
+	 * @param string $unit Key of UNITS
+	 * @return int
+	 */
+	public static function max_period($unit)
+	{
+		return (int) (self::MAX_PERIOD / self::UNITS[$unit]);
 	}
 
 	/**

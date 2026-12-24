@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 1.0.19
+
+Suite des corrections (issue #99).
+
+- **Textes d’accueil** : un texte plus court ou plus long que la limite des messages du forum garde sa mise en forme, au lieu d’afficher ses BBCodes. Un texte déjà enregistré ainsi est réparé au prochain enregistrement de la page.
+- **Aperçu de l’activité** : une période de plus de 31 jours est refusée, au lieu d’être raccourcie sans le dire. Une période plus longue déjà enregistrée devient un nombre entier d’unités, par exemple 4 semaines au lieu de 5, et son record repart alors de zéro.
+- Enregistrer la page avec un texte vide n’affiche plus d’avertissements de PHP.
+- Les liens rapides écrits `./page` marchent aussi dans l’aperçu de l’administration.
+- L’administration dit quels blocs sont masqués quand ils sont vides.
+- Une page ouverte pendant un enregistrement ne peut plus remettre les anciennes valeurs en place.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- phpBB 3.3.2 au minimum : avec phpBB 3.3.0 et 3.3.1, l’activation s’arrêtait au milieu sur une erreur.
+- `README.md` : descriptions rendues conformes à ce que fait l’extension, et mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.18
 
 Corrections (issue #99).

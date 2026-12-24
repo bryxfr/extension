@@ -83,7 +83,7 @@ class v100 extends \phpbb\db\migration\migration
 			$text = $lang['BRYXFR_HOMEPAGE_SAMPLE_' . strtoupper($block)];
 			$uid = $bitfield = '';
 			$flags = 0;
-			generate_text_for_storage($text, $uid, $bitfield, $flags, true, true, true);
+			generate_text_for_storage($text, $uid, $bitfield, $flags, true, true, true, true, true, true, true, 'homepage');
 
 			$settings[$block] = array(
 				'title'		=> $lang['BRYXFR_HOMEPAGE_SAMPLE_' . strtoupper($block) . '_TITLE'],

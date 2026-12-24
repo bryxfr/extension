@@ -16,7 +16,7 @@ namespace bryxfr\homepage;
 class ext extends \phpbb\extension\base
 {
 	/**
-	 * Requires phpBB 3.3.0 or later and PHP 7.2 or later.
+	 * Requires phpBB 3.3.2 or later (role_exists in the migrations) and PHP 7.2 or later.
 	 *
 	 * @return bool
 	 */
@@ -24,7 +24,7 @@ class ext extends \phpbb\extension\base
 	{
 		$config = $this->container->get('config');
 
-		return phpbb_version_compare($config['version'], '3.3.0', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
+		return phpbb_version_compare($config['version'], '3.3.2', '>=') && phpbb_version_compare(PHP_VERSION, '7.2.0', '>=');
 	}
 
 	/**
@@ -37,7 +37,18 @@ class ext extends \phpbb\extension\base
 	{
 		$this->load_page_names();
 
-		return parent::enable_step($old_state);
+		return $this->purge_cache(parent::enable_step($old_state));
+	}
+
+	/**
+	 * Disable: the cache of the board purged at the end.
+	 *
+	 * @param mixed $old_state
+	 * @return mixed
+	 */
+	public function disable_step($old_state)
+	{
+		return $this->purge_cache(parent::disable_step($old_state));
 	}
 
 	/**
@@ -50,8 +61,18 @@ class ext extends \phpbb\extension\base
 	{
 		$this->load_page_names();
 
-		$state = parent::purge_step($old_state);
+		return $this->purge_cache(parent::purge_step($old_state));
+	}
 
+	/**
+	 * Purges the cache of the board after the last step: what the extension kept there goes, with its services and its
+	 * templates. On the command line phpBB leaves them, and the pages of the board would stop.
+	 *
+	 * @param mixed $state State given by phpBB, false after the last step
+	 * @return mixed The same state
+	 */
+	protected function purge_cache($state)
+	{
 		if ($state === false)
 		{
 			$this->container->get('cache')->purge();
