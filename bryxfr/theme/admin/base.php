@@ -442,8 +442,6 @@ abstract class base
 				'URL'	=> $url,
 			));
 		}
-
-		$this->template->assign_var('S_BRYXFR_THEME_LIVE', true);
 	}
 
 	/**

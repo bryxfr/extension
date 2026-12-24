@@ -23,6 +23,9 @@
 		/** Files opened since the page was loaded, by resource and name: some may wait to be saved. */
 		var files = {};
 
+		/** Number of the last file asked for: another one, or another section, may be opened before the answer. */
+		var asked = 0;
+
 		/** File in the editor, the field that holds its code and the editor in its place, once it is loaded. */
 		var current = null;
 		var field = null;
@@ -62,6 +65,7 @@
 		/** Opens a file in the editor. What still waits to be saved is not asked again. */
 		function open(resource, name) {
 			var key = keyOf(resource, name);
+			var number = ++asked;
 
 			if (files[key] && (files[key].dirty || files[key].busy)) {
 				show(files[key]);
@@ -73,9 +77,13 @@
 				if (!files[key] || !(files[key].dirty || files[key].busy)) {
 					files[key] = Object.assign({ resource: resource, name: name, dirty: false, busy: false }, answer.file);
 				}
-				show(files[key]);
+				if (number === asked) {
+					show(files[key]);
+				}
 			}, function (error) {
-				workshop.open(kindOf(resource));
+				if (number === asked) {
+					workshop.open(kindOf(resource));
+				}
 				workshop.refused(error, listOf(kindOf(resource)));
 			});
 		}
@@ -351,10 +359,16 @@
 			return element;
 		}
 
+		/** The row that has the focus keeps it: the list is made again after each answer and each page of the preview. */
 		function fill(list, rows) {
+			var name = list.contains(document.activeElement) ? document.activeElement.getAttribute('data-name') : '';
+
 			list.textContent = '';
 			rows.forEach(function (element) {
 				list.appendChild(element);
+				if (name && element.firstChild.getAttribute('data-name') === name) {
+					element.firstChild.focus({ preventScroll: true });
+				}
 			});
 		}
 
@@ -473,6 +487,7 @@
 
 		/** Another section takes the place of the editor. */
 		function leave() {
+			asked++;
 			if (current) {
 				current = null;
 				release();
@@ -486,10 +501,11 @@
 		 */
 		function refresh() {
 			var file = current;
+			var key = file && keyOf(file.resource, file.name);
 
-			Object.keys(files).forEach(function (key) {
-				if (files[key] !== file) {
-					delete files[key];
+			Object.keys(files).forEach(function (other) {
+				if (files[other] !== file) {
+					delete files[other];
 				}
 			});
 			if (!file) {
@@ -499,10 +515,15 @@
 			workshop.send('open', { resource: file.resource, name: file.name }).then(function (answer) {
 				var same = answer.file.code === file.code && JSON.stringify(answer.file.options) === JSON.stringify(file.options);
 
-				if (current !== file || file.dirty) {
+				if (files[key] !== file || file.dirty) {
 					return;
 				}
 				Object.assign(file, answer.file);
+				// The page of the preview may have been shown before this answer, with the code given up
+				overlay(file);
+				if (current !== file) {
+					return;
+				}
 				if (!same) {
 					showOptions();
 					edit(file);
@@ -510,9 +531,13 @@
 				drawFile();
 			}, function (error) {
 				// Deleted
-				if (error.refused && current === file) {
-					delete files[keyOf(file.resource, file.name)];
-					back();
+				if (error.refused && files[key] === file) {
+					file.code = '';
+					overlay(file);
+					delete files[key];
+					if (current === file) {
+						back();
+					}
 				}
 			});
 		}
@@ -520,8 +545,8 @@
 		/** Deletes the file, or takes the template of prosilver again. */
 		function remove() {
 			var file = current;
+			var putBack = drop(file.resource, file.name);
 
-			file.dirty = false;
 			workshop.save().then(function () {
 				return workshop.send('remove', { resource: file.resource, name: file.name, version: file.version });
 			}).then(function () {
@@ -535,17 +560,20 @@
 				}
 			}, function (error) {
 				workshop.refused(error, section);
+				putBack();
 			});
 		}
 
 		function giveUp() {
 			var file = current;
+			var putBack = drop(file.resource, file.name);
 
-			file.dirty = false;
 			workshop.act('discard', { resource: file.resource, name: file.name }, section).then(function (done) {
 				if (done) {
 					workshop.reload();
 					refresh();
+				} else {
+					putBack();
 				}
 			});
 		}
@@ -602,13 +630,22 @@
 			});
 		}
 
-		/** The draft of a file, or the whole draft, is given up: what still waits to be saved goes with it. */
+		/**
+		 * The draft of a file, or the whole draft, is given up: what still waits to be saved goes with it.
+		 * Returns what makes it wait again, when the board could not give the draft up.
+		 */
 		function drop(resource, name) {
-			Object.keys(files).forEach(function (key) {
-				if (!resource || key === keyOf(resource, name)) {
-					files[key].dirty = false;
-				}
+			var dropped = keep().filter(function (file) {
+				return !resource || (file.resource === resource && file.name === name);
 			});
+
+			dropped.forEach(function (file) {
+				file.dirty = false;
+			});
+
+			return function () {
+				dropped.forEach(changed);
+			};
 		}
 
 		/** Gives up what could not be saved, to open the page again. */

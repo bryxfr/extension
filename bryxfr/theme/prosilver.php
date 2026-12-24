@@ -307,7 +307,7 @@ class prosilver
 	}
 
 	/**
-	 * Parses a template without running it, and looks for the templates it includes.
+	 * Parses a template without running it, and looks for the templates it needs.
 	 *
 	 * @param string $name
 	 * @param string $code
@@ -317,36 +317,48 @@ class prosilver
 	{
 		try
 		{
-			return $this->missing_include($this->environment->parse($this->environment->tokenize(new \Twig\Source($code, $name))));
+			$tokens = $this->environment->tokenize(new \Twig\Source($code, $name));
+
+			return $this->missing_template($this->environment->parse($tokens));
 		}
 		catch (\Twig\Error\Error $e)
 		{
 			return array($e->getRawMessage(), (int) $e->getTemplateLine());
 		}
+		catch (\Throwable $e)
+		{
+			// An empty PHP block, for example, stops phpBB in the middle of the parsing: the last token read tells where
+			return array(phpbb_filter_root_path($e->getMessage()), isset($tokens) ? $tokens->look(-1)->getLine() : 1);
+		}
 	}
 
 	/**
-	 * First include of a template that no style has: the page would stop there. Those of the extensions, which
-	 * begin with @, and those whose name is only known when the page is shown are not looked for.
+	 * First template that the code needs and that no style has: the page would stop there. Those of the extensions,
+	 * which begin with @, and those whose name is only known when the page is shown are not looked for.
 	 *
 	 * @param \Twig\Node\Node $node
 	 * @return array|null	Message and line, or null
 	 */
-	protected function missing_include(\Twig\Node\Node $node)
+	protected function missing_template(\Twig\Node\Node $node)
 	{
-		if ($node instanceof \Twig\Node\IncludeNode && !$node->getAttribute('ignore_missing') && $node->getNode('expr') instanceof \Twig\Node\Expression\ConstantExpression)
+		$needed = $this->needed_template($node);
+
+		if ($needed !== null)
 		{
-			$name = (string) $node->getNode('expr')->getAttribute('value');
+			$name = (string) $needed->getAttribute('value');
 
 			if (strpos($name, '@') !== 0 && !isset($this->templates()[$name]) && !glob($this->root_path . 'styles/*/template/' . addcslashes($name, '*?[]{}\\')))
 			{
-				return array('Unable to find template "' . $name . '".', $node->getTemplateLine());
+				return array('Unable to find template "' . $name . '".', $needed->getTemplateLine());
 			}
 		}
 
-		foreach ($node as $child)
+		// Twig keeps the code of each embed apart from the rest of the template
+		$embeds = $node instanceof \Twig\Node\ModuleNode ? $node->getAttribute('embedded_templates') : array();
+
+		foreach (array_merge(iterator_to_array($node, false), $embeds) as $child)
 		{
-			$missing = $this->missing_include($child);
+			$missing = $this->missing_template($child);
 			if ($missing !== null)
 			{
 				return $missing;
@@ -354,6 +366,34 @@ class prosilver
 		}
 
 		return null;
+	}
+
+	/**
+	 * Name written in the code of the template that a node needs: include, import, extends (that of an embed too) or use.
+	 *
+	 * @param \Twig\Node\Node $node
+	 * @return \Twig\Node\Expression\ConstantExpression|null
+	 */
+	protected function needed_template(\Twig\Node\Node $node)
+	{
+		$child = 'template';
+
+		if ($node instanceof \Twig\Node\ModuleNode)
+		{
+			$child = 'parent';
+		}
+		else if ($node instanceof \Twig\Node\ImportNode || $node instanceof \Twig\Node\IncludeNode)
+		{
+			$child = 'expr';
+		}
+
+		if ($node instanceof \Twig\Node\EmbedNode || !$node->hasNode($child) || ($node->hasAttribute('ignore_missing') && $node->getAttribute('ignore_missing')))
+		{
+			return null;
+		}
+		$name = $node->getNode($child);
+
+		return $name instanceof \Twig\Node\Expression\ConstantExpression ? $name : null;
 	}
 
 	/**

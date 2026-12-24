@@ -43,7 +43,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_SOURCE_ASSISTANT'		=> 'Assistant (quelques questions)',
 	'ACP_BRYXFR_THEME_SOURCE_PROSILVER'		=> 'prosilver',
 	'ACP_BRYXFR_THEME_COPY_OF'				=> '%s (copie)',
-	'ACP_BRYXFR_THEME_NAME_INVALID'			=> 'Le nom doit contenir entre 1 et 100 caractères.',
+	'ACP_BRYXFR_THEME_NAME_INVALID'			=> 'Le nom doit contenir entre 1 et 100 caractères. Un guillemet droit, une esperluette ou un chevron en compte 4 à 6, un émoji 9.',
 	'ACP_BRYXFR_THEME_NAME_TAKEN'			=> 'Un autre thème porte déjà ce nom.',
 	'ACP_BRYXFR_THEME_DELETE_CONFIRM'		=> 'Voulez-vous vraiment supprimer le thème « %s », ses brouillons, ses versions, ses périodes programmées et les images qu’il est seul à utiliser ?',
 	'ACP_BRYXFR_THEME_DELETE_REFUSED'		=> 'Le thème principal, le thème actif et le thème habituel ne peuvent pas être supprimés.',
@@ -305,6 +305,7 @@ $lang = array_merge($lang, array(
 		'reload'			=> 'Rouvrir la page',
 		'login'				=> 'Se connecter',
 		'offline'			=> 'Vos dernières modifications ne sont pas enregistrées, car le forum ne répond pas.',
+		'blocked'			=> 'Vos dernières modifications ne sont pas enregistrées, car le serveur les a refusées (erreur %s). Son pare-feu bloque peut-être une partie du code.',
 		'expired'			=> 'Votre session d’administration est terminée. Connectez-vous de nouveau, puis rouvrez l’atelier : vos dernières modifications seront reprises.',
 	),
 

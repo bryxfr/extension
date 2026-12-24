@@ -853,33 +853,6 @@ class catalogue
 	}
 
 	/**
-	 * Texts whose colour is not readable enough on their background, for a set of settings.
-	 *
-	 * @param array $settings
-	 * @return array Text key => array(background key, ratio)
-	 */
-	public static function low_contrasts(array $settings)
-	{
-		$colours = self::colours();
-		$low = array();
-
-		foreach (self::contrasts() as $text => $background)
-		{
-			$ratio = self::contrast(
-				isset($settings[$text]) ? $settings[$text] : $colours[$text][1],
-				isset($settings[$background]) ? $settings[$background] : $colours[$background][1]
-			);
-
-			if ($ratio < self::CONTRAST_MIN)
-			{
-				$low[$text] = array($background, round($ratio, 1));
-			}
-		}
-
-		return $low;
-	}
-
-	/**
 	 * Red, green and blue of a #rrggbb colour.
 	 *
 	 * @param string $colour

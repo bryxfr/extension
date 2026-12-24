@@ -179,7 +179,8 @@ class workshop extends base
 		switch ($operation)
 		{
 			case 'write':
-				$version = $this->sources->write($theme_id, $key, $name, $version, (string) $this->request->raw_variable('code', '', \phpbb\request\request_interface::POST), array(
+				$code = $this->request->raw_variable('code', '', \phpbb\request\request_interface::POST);
+				$version = $this->sources->write($theme_id, $key, $name, $version, is_string($code) ? $code : '', array(
 					'title'		=> self::text($this->request->variable('title', '', true)),
 					'roles'		=> $this->request->variable('roles', array('')),
 					'pages'		=> $this->request->variable('pages', array('')),
@@ -283,7 +284,7 @@ class workshop extends base
 
 		// The images that have just stopped being used stay one more day, for "Undo"
 		$still_used = $this->used_images();
-		$this->files->release_images(array_diff($used, $still_used));
+		$this->files->release(array_diff($used, $still_used));
 
 		if ($operation !== 'save')
 		{

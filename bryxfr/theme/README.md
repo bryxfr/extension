@@ -1,17 +1,17 @@
 # Theme Editor (bryxfr/theme)
 
-Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plusieurs thèmes, un assistant qui donne un style en quatre questions, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Une publication peut attendre une date, et l’on revient d’un clic à une version antérieure. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
+Personnalise prosilver depuis l’administration sans modifier aucun fichier du style : plusieurs thèmes, un assistant qui donne un style en quatre questions, un atelier où le forum se modifie à côté des paramètres (24 modèles de couleurs, couleurs calculées à partir de deux couleurs, polices, tailles et formes), remplacement de toutes les images de prosilver avec un éditeur d’image, feuilles de style, scripts et templates. Tout s’essaie dans un aperçu en direct avant d’être publié. Une publication peut attendre une date, et l’on revient d’un clic à une version antérieure. Un thème entier s’exporte dans un fichier et s’importe. Un thème peut être programmé entre deux dates.
 
 ## Prérequis
 
-- phpBB 3.3.0 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extension PHP `json`.
+- phpBB 3.3.2 ou supérieur (3.3.x), PHP 7.2 ou supérieur, extension PHP `json`.
 - Le dossier `files/` du forum doit être accessible en écriture (comme pour les pièces jointes).
 
 ## Installation
 
 1. Copier l’extension dans `ext/bryxfr/theme/`.
-2. ACP › Personnalisation › Gérer les extensions : activer **Theme Editor**. Le thème principal « prosilver » est créé et actif ; il ne change rien tant qu’il n’est pas modifié.
-3. ACP › Extensions › Bryxfr › Éditeur de thèmes du forum.
+2. Dans le panneau de contrôle d’administration, Personnalisation › Gérer les extensions : activer **Theme Editor**. Le thème principal « prosilver » est créé et actif ; il ne change rien tant qu’il n’est pas modifié.
+3. Extensions › Bryxfr › Éditeur de thèmes du forum.
 
 ## Mes thèmes
 
@@ -24,9 +24,9 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 
 - Sous les cartes, une ligne montre les thèmes qui s’afficheront pendant les 12 prochains mois, et un drapeau chaque publication programmée. En dessous, les périodes et les publications programmées sont dans l’ordre des dates.
 - Le **thème habituel** est celui activé à la main. Entre deux dates, un **thème programmé** prend sa place ; ensuite, le thème habituel revient tout seul.
-- **Fondateurs seulement** : ajouter, modifier et supprimer une période, 50 au plus. Les autres administrateurs les voient.
+- **Fondateurs seulement** : ajouter, modifier et supprimer une période, 50 au maximum. Les autres administrateurs les voient.
 - **Début vide** : la période commence tout de suite. **Fin vide** : à la date de début, le thème devient le thème habituel et la période disparaît de la liste.
-- **Chaque année** : la période revient aux mêmes dates, à partir de l’année de début. Elle peut passer d’une année à l’autre et dure un an au plus. Le 29 février devient le 1er mars les autres années.
+- **Chaque année** : la période revient aux mêmes dates, à partir de l’année de début. Elle peut passer d’une année à l’autre et dure un an au maximum. Le 29 février devient le 1er mars les autres années.
 - **Périodes qui se croisent** : celle qui a commencé en dernier passe avant, puis l’autre reprend si elle n’est pas terminée. De deux périodes qui commencent ensemble, la plus courte passe avant.
 - **Activer un thème pendant une période** change le thème habituel : il s’affiche à la fin de la période.
 - Les dates sont à l’heure du forum (*Général › Paramètres du forum*), changements d’heure compris ; la page indique l’heure actuelle du forum.
@@ -40,7 +40,7 @@ Personnalise prosilver depuis l’ACP sans modifier aucun fichier du style : plu
 - Ce que le thème remplacé avait de publié reste dans ses versions, où l’on peut y revenir. Ses brouillons sont perdus : pour les garder, exporter le thème avant de le remplacer.
 - Le fichier est vérifié en entier avant d’écrire quoi que ce soit, avec les mêmes limites que l’éditeur (images, noms, taille et encodage du code, couleurs, options). Au premier contenu incorrect, il est refusé et l’élément est nommé.
 - Un élément inconnu de ce forum (image ou template absent de sa version de prosilver) ou une image sans contenu est laissé de côté et signalé. Un template publié qui contient une erreur est conservé en brouillon.
-- 20 Mio au plus, ou moins si PHP limite davantage les envois (`upload_max_filesize`, `post_max_size`) ; la page indique la limite.
+- 20 Mio au maximum, ou moins si PHP limite davantage les envois (`upload_max_filesize`, `post_max_size`) ; la page indique la limite.
 - N’importer que des fichiers de confiance : le CSS, le JavaScript et les templates s’exécutent sur le forum.
 
 ## Atelier
@@ -109,11 +109,11 @@ Le bouton « D’origine » rend la valeur de prosilver.
 ### Images
 
 - **À leur place dans les rubriques** : le logo dans l’en-tête, les icônes des forums et des sujets dans les listes, l’avatar par défaut et les icônes de contact dans les messages, le **fond de la page** et l’**icône de l’onglet** du navigateur dans Général, les autres dans Boutons et formulaires. Ce sont toutes les images que prosilver utilise dans ses feuilles de style et ses templates.
-- **Importer une image** : PNG, JPEG, GIF ou WebP (2 Mio au plus, 4000 pixels par côté, 512 pour l’icône de l’onglet). Une image trop lourde ou trop grande est réduite et un fichier SVG est converti en PNG par le navigateur avant l’envoi.
+- **Importer une image** : PNG, JPEG, GIF ou WebP (2 Mio au maximum, 4000 pixels par côté, 512 pour l’icône de l’onglet). Une image trop lourde ou trop grande est réduite et un fichier SVG est converti en PNG par le navigateur avant l’envoi.
 - **Retoucher l’image**, importée ou déjà en place : taille et cadrage, zoom, marge, coins arrondis, fond, couleur rendue transparente, teinte, saturation, luminosité, coloration.
 - **Recolorer toutes les icônes** d’un groupe : elles sont refaites depuis leur original avec les mêmes couleurs, en une seule modification.
 - « D’origine » ou « Revenir à l’original » rend l’image de prosilver.
-- Le logo garde au plus 150 pixels de haut. Une image réglée par son adresse `https` avant la version 1.0.6 reste affichée jusqu’à son remplacement.
+- Le logo garde au maximum 150 pixels de haut. Une image réglée par son adresse `https` avant la version 1.0.6 reste affichée jusqu’à son remplacement.
 
 ## CSS, JavaScript et templates
 
@@ -129,7 +129,7 @@ Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’
 
 ### Feuilles de style et scripts
 
-- Fichiers `.css` et `.js` nommés librement (minuscules, chiffres, points, tirets, tirets bas), 50 au plus par liste, 256 Kio au plus par fichier, chargés dans l’ordre alphabétique des noms.
+- Fichiers `.css` et `.js` nommés librement (minuscules, chiffres, points, tirets, tirets bas), 50 au maximum par liste, 256 Kio au maximum par fichier, chargés dans l’ordre alphabétique des noms.
 - **Options** de chaque fichier : titre, rôles qui le reçoivent (administrateurs, modérateurs, membres, invités), pages concernées (toutes, accueil, forums, sujets, autres), désactivé. Un fichier désactivé reste dans le thème sans être utilisé.
 - Éditeur avec coloration syntaxique et recherche (CodeMirror 6, intégré à l’extension, sans appel extérieur).
 - **Script qui bloque la page** : si une page de l’aperçu n’a pas fini de s’afficher, l’atelier s’ouvre la fois suivante sans la charger, pour que le script puisse être corrigé.
@@ -144,7 +144,7 @@ Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’
 
 ## Fonctionnement
 
-- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des réglages et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période, ou de la prochaine publication programmée : le thème à afficher est alors calculé à nouveau.
+- La version publiée du thème actif est construite en fichiers statiques nommés selon leur contenu dans `files/bryxfr_theme/` : une feuille de style des paramètres et images (propriétés CSS `--bryxfr-theme-*` et règles sur les sélecteurs de prosilver), un fichier par feuille de style et par script, un dossier de templates. Le résultat est gardé dans le cache de phpBB, avec l’heure du prochain début ou de la prochaine fin de période, ou de la prochaine publication programmée : le thème à afficher est alors calculé à nouveau.
 - `catalogue::recipes()` dit comment chaque couleur se calcule à partir de la couleur principale et de la couleur d’accent ; seules les couleurs choisies sont enregistrées, `catalogue::complete()` ajoute les autres. `adm/style/acp_theme_workshop.js` applique les mêmes recettes dans l’aperçu : une nouvelle façon de calculer se change aux deux endroits. `catalogue::linked()` lit les thèmes faits avant la version 1.0.23, sans en changer une couleur.
 - `catalogue::measures()` décrit les tailles et les formes : rubrique, limites, valeur de prosilver, unité et règle CSS.
 - `catalogue::questions()` décrit l’assistant : pour chaque question, la page du forum à montrer et les paramètres de chaque réponse. Une question ou une réponse s’ajoute là, avec ses textes `ACP_BRYXFR_THEME_ASK_…` et, sauf pour les couleurs, son dessin `.bryxfr-workshop-sample-…`.
@@ -152,12 +152,12 @@ Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’
 - Les images envoyées sont vérifiées par le serveur puis enregistrées dans `files/bryxfr_theme/`, avant d’entrer dans le brouillon. Celles que plus aucun thème, ni aucune de leurs versions, n’utilise sont gardées un jour, pour que « Annuler » puisse les rendre, puis supprimées à la modification suivante.
 - `drafts.php` réunit les brouillons d’un thème pour l’atelier. Chaque enregistrement porte la version qu’il remplace et chaque publication l’état du thème entier : si l’un des deux a changé, rien n’est écrit. La publication se fait en une seule transaction.
 - `sources.php` lit et enregistre le code dans les mêmes brouillons. Chaque fichier a sa propre version, pour que deux administrateurs puissent travailler sur deux fichiers. Dans un brouillon, un fichier à supprimer vaut `null` et un template à rendre à prosilver est vide.
-- Les templates d’un brouillon sont compilés pour la page de l’aperçu seulement (`preview_cache.php`), sans rien laisser dans le cache de phpBB. Les fichiers construits pour les aperçus sont supprimés une heure plus tard, à l’ouverture de l’atelier.
+- Les templates d’un brouillon sont compilés pour la page de l’aperçu seulement (`preview_cache.php`), sans rien laisser dans le cache de phpBB. Les fichiers construits pour les aperçus et ceux d’une publication remplacée, que des pages déjà ouvertes demandent encore, sont gardés une heure, puis supprimés à l’ouverture de l’atelier ou à la publication suivante.
 - `versions.php` garde les versions publiées et les publications programmées dans les mêmes tables. Une version contient tout ce qui était publié ; une publication programmée ne contient que ses modifications (`drafts::pending()`), appliquées à ce qui est publié le jour venu. `planner.php` publie ce qui est arrivé à sa date : une seule fois, même si plusieurs pages s’affichent en même temps.
 - `drafts::publish()` et `drafts::restore()` passent par la même fonction : quand la version publiée change, un brouillon garde ses propres modifications, et elles seulement.
 - `catalogue::colours()` relie chaque couleur à ses sélecteurs principaux, et `catalogue::rules()` au reste de prosilver qui a une couleur à lui. Une couleur s’y écrit `%clé%`. Les textes suivent les paires de `catalogue::contrasts()` et les traits sont d’un gris translucide, valable sur tous les fonds.
 - Ces fichiers sont servis par la route `/theme/file/{nom}` (le dossier `files/` reste fermé), et gardés un an par les navigateurs. Ils sont envoyés dès l’événement `core.common`, avant l’ouverture de la session : une page affichée à un visiteur refusé (forum désactivé, bannissement, mot de passe à changer) garde ainsi son thème.
-- Un fichier exporté porte un numéro de format (`package::VERSION`), différent de la version de l’extension : l’augmenter seulement si les anciens fichiers ne peuvent plus être lus de la même façon, et continuer à lire les anciens. Pendant la confirmation d’un remplacement, le fichier importé attend dans `files/bryxfr_theme/`, une heure au plus ; il n’est jamais servi aux visiteurs.
+- Un fichier exporté porte un numéro de format (`package::VERSION`), différent de la version de l’extension : l’augmenter seulement si les anciens fichiers ne peuvent plus être lus de la même façon, et continuer à lire les anciens. Pendant la confirmation d’un remplacement, le fichier importé attend dans `files/bryxfr_theme/`, une heure au maximum ; il n’est jamais servi aux visiteurs.
 - Ils sont ajoutés par les événements de template `overall_header_head_append`, `overall_header_stylesheets_after` et `overall_footer_body_after`, et par les événements `simple_…` du même nom dans les fenêtres simples (smileys, recherche d’un membre, whois). Les pages « Imprimer » n’en ont pas. Le dossier de templates est placé en tête du chemin des templates (événement `core.page_header_after`), seulement pour prosilver et ses styles enfants. Les balises `<img>` des templates qui pointent vers une image remplacée sont réécrites à l’affichage. Aucun fichier de phpBB ni du style n’est modifié.
 
 ## Permission
@@ -168,18 +168,18 @@ Trois rubriques de l’atelier, sous les paramètres. Ouvrir un fichier met l’
 
 ## Noms
 
-- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), `phpbb_bryxfr_theme_version` et `phpbb_bryxfr_theme_version_data` (versions publiées et publications programmées), réglages `bryxfr_theme_active` (thème habituel) et `bryxfr_theme_versions` (nombre de versions gardées par thème), entrée `bryxfr_theme_schedule` de la table `phpbb_config_text` (périodes), dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages ACP dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
+- Tables `phpbb_bryxfr_theme` (thèmes) et `phpbb_bryxfr_theme_data` (une ligne par ressource : publié, brouillon, options et révision), `phpbb_bryxfr_theme_version` et `phpbb_bryxfr_theme_version_data` (versions publiées et publications programmées), paramètres `bryxfr_theme_active` (thème habituel) et `bryxfr_theme_versions` (nombre de versions gardées par thème), entrée `bryxfr_theme_schedule` de la table `phpbb_config_text` (périodes), dossier `files/bryxfr_theme/`, entrée de cache `_bryxfr_theme_build`, route `/theme/file/{name}`, pages d’administration dans la catégorie `ACP_CAT_BRYXFR`, commune aux extensions bryxfr.
 - Chaque création, importation, renommage, duplication, activation, programmation, suppression et publication est inscrite dans le journal d’administration.
 
 ## Mise à jour depuis la 1.0.1
 
-- La migration `v102` convertit les réglages, images, feuilles de style, scripts et templates de chaque thème vers le stockage par ressource, brouillons compris. Les fichiers désactivés gardent l’option « désactivé » ; un template désactivé devient un brouillon. La taille du texte des pages de la 1.0.1 n’existe plus (remplacée par les tailles des listes, des messages et du titre).
-- La migration `v102_columns` retire ensuite les anciennes colonnes, et les réglages `bryxfr_theme_css`, `bryxfr_theme_js`, `bryxfr_theme_icon` et `bryxfr_theme_templates` sont supprimés.
+- La migration `v102` convertit les paramètres, images, feuilles de style, scripts et templates de chaque thème vers le stockage par ressource, brouillons compris. Les fichiers désactivés gardent l’option « désactivé » ; un template désactivé devient un brouillon. La taille du texte des pages de la 1.0.1 n’existe plus (remplacée par les tailles des listes, des messages et du titre).
+- La migration `v102_columns` retire ensuite les anciennes colonnes, et les paramètres `bryxfr_theme_css`, `bryxfr_theme_js`, `bryxfr_theme_icon` et `bryxfr_theme_templates` sont supprimés.
 
 ## Désactivation et suppression des données
 
-- La désactivation retire le thème des pages, la route et le module ACP ; les données et fichiers restent.
-- La suppression des données retire les quatre tables, les réglages, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
+- La désactivation retire le thème des pages, la route et le module d’administration ; les données et fichiers restent.
+- La suppression des données retire les quatre tables, les paramètres, le module, la permission, le dossier `files/bryxfr_theme/` et l’entrée de cache.
 
 ## Limites
 

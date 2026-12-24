@@ -172,11 +172,11 @@ class listener implements EventSubscriberInterface
 			}
 		}
 
-		$this->images = $build['images'];
+		$this->images = array_map(array($this->builder, 'image_url'), $build['images']);
 		$this->template->assign_vars(array(
 			'U_BRYXFR_THEME_COLOURS'		=> $build['colours'] !== '' ? $this->files->url($build['colours']) : '',
 			'U_BRYXFR_THEME_BACKGROUNDS'	=> $build['backgrounds'] !== '' ? $this->files->url($build['backgrounds']) : '',
-			'U_BRYXFR_THEME_ICON'			=> $build['icon'],
+			'U_BRYXFR_THEME_ICON'			=> $this->builder->image_url($build['icon']),
 		));
 
 		if ($preview !== null)

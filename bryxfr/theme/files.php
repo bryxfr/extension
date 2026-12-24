@@ -35,8 +35,8 @@ class files
 	/** @var int How long an image that no theme uses any more is kept, for the workshop to undo, in seconds */
 	const IMAGE_LIFETIME = 86400;
 
-	/** @var int How long the compiled files of a preview are kept, in seconds */
-	const PREVIEW_LIFETIME = 3600;
+	/** @var int How long the compiled files of a preview, or of a theme changed since, are kept, in seconds */
+	const BUILD_LIFETIME = 3600;
 
 	/** @var int How long an imported theme waits for its confirmation, in seconds */
 	const IMPORT_LIFETIME = 3600;
@@ -113,10 +113,7 @@ class files
 	 */
 	public function url($name)
 	{
-		$script_path = trim($this->config['script_path'], '/');
-		$prefix = '/' . ($script_path !== '' ? $script_path . '/' : '') . ($this->config['enable_mod_rewrite'] ? '' : 'app.php/');
-
-		return $prefix . 'theme/file/' . $name;
+		return parse_url(generate_board_url(), PHP_URL_PATH) . '/' . ($this->config['enable_mod_rewrite'] ? '' : 'app.php/') . 'theme/file/' . $name;
 	}
 
 	/**
@@ -305,16 +302,17 @@ class files
 	}
 
 	/**
-	 * Marks the images that a theme has just stopped using: clean_images() keeps them one more day.
+	 * Marks the files that a theme has just stopped using: clean_images() keeps the images one more day, and
+	 * clean_builds() the rest one more hour.
 	 *
-	 * @param array $names
+	 * @param array $names Images, compiled files and folders of templates
 	 * @return void
 	 */
-	public function release_images(array $names)
+	public function release(array $names)
 	{
-		foreach (preg_grep(self::IMAGE_PATTERN, $names) as $name)
+		foreach (array(self::IMAGE_PATTERN, self::BUILD_PATTERN, self::TEMPLATES_PATTERN) as $pattern)
 		{
-			if (is_file($this->root_path . self::FOLDER . $name))
+			foreach (array_intersect($this->names($pattern), $names) as $name)
 			{
 				@touch($this->root_path . self::FOLDER . $name);
 			}
@@ -354,37 +352,32 @@ class files
 	}
 
 	/**
-	 * Deletes the compiled files that are not kept.
-	 *
-	 * @param array $keep
-	 * @return void
-	 */
-	public function clean_builds(array $keep)
-	{
-		foreach ($this->names(self::BUILD_PATTERN) as $name)
-		{
-			if (!in_array($name, $keep, true))
-			{
-				@unlink($this->root_path . self::FOLDER . $name);
-			}
-		}
-	}
-
-	/**
-	 * Deletes the compiled files that the previews left, an hour after they were written.
+	 * Deletes the compiled files and the folders of templates that no page has needed for an hour: a page sent just
+	 * before a change still asks for its style sheets.
 	 *
 	 * @param array $keep Files and folder of the theme in use
 	 * @return void
 	 */
-	public function clean_previews(array $keep)
+	public function clean_builds(array $keep)
 	{
-		$recent = array_filter(array_merge($this->names(self::BUILD_PATTERN), $this->names(self::TEMPLATES_PATTERN)), function ($name)
+		foreach (array_merge($this->names(self::BUILD_PATTERN), $this->names(self::TEMPLATES_PATTERN)) as $name)
 		{
-			return @filemtime($this->root_path . self::FOLDER . $name) > time() - self::PREVIEW_LIFETIME;
-		});
+			$path = $this->root_path . self::FOLDER . $name;
 
-		$this->clean_builds(array_merge($keep, $recent));
-		$this->clean_templates(array_merge($keep, $recent));
+			if (in_array($name, $keep, true) || @filemtime($path) > time() - self::BUILD_LIFETIME)
+			{
+				continue;
+			}
+
+			if (is_dir($path))
+			{
+				$this->remove_folder($path);
+			}
+			else
+			{
+				@unlink($path);
+			}
+		}
 	}
 
 	/**
@@ -444,23 +437,6 @@ class files
 		$path = $this->root_path . self::FOLDER . $name;
 
 		return preg_match('#^templates-[a-f0-9]{16}$#', $name) && is_dir($path) ? $path . '/' : null;
-	}
-
-	/**
-	 * Deletes the folders of templates that are not kept.
-	 *
-	 * @param array $keep
-	 * @return void
-	 */
-	public function clean_templates(array $keep)
-	{
-		foreach ($this->names(self::TEMPLATES_PATTERN) as $name)
-		{
-			if (!in_array($name, $keep, true) && is_dir($this->root_path . self::FOLDER . $name))
-			{
-				$this->remove_folder($this->root_path . self::FOLDER . $name);
-			}
-		}
 	}
 
 	/**

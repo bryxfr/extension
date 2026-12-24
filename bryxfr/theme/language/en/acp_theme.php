@@ -43,7 +43,7 @@ $lang = array_merge($lang, array(
 	'ACP_BRYXFR_THEME_SOURCE_ASSISTANT'		=> 'Assistant (a few questions)',
 	'ACP_BRYXFR_THEME_SOURCE_PROSILVER'		=> 'prosilver',
 	'ACP_BRYXFR_THEME_COPY_OF'				=> '%s (copy)',
-	'ACP_BRYXFR_THEME_NAME_INVALID'			=> 'The name must have between 1 and 100 characters.',
+	'ACP_BRYXFR_THEME_NAME_INVALID'			=> 'The name must have between 1 and 100 characters. A straight quotation mark, an ampersand or an angle bracket takes 4 to 6 of them, an emoji 9.',
 	'ACP_BRYXFR_THEME_NAME_TAKEN'			=> 'Another theme already has this name.',
 	'ACP_BRYXFR_THEME_DELETE_CONFIRM'		=> 'Are you sure you want to delete the theme “%s”, its drafts, its versions, its scheduled periods and the images only it uses?',
 	'ACP_BRYXFR_THEME_DELETE_REFUSED'		=> 'The main theme, the theme in use and the usual theme cannot be deleted.',
@@ -305,6 +305,7 @@ $lang = array_merge($lang, array(
 		'reload'			=> 'Open the page again',
 		'login'				=> 'Log in',
 		'offline'			=> 'Your last changes are not saved, because the board does not answer.',
+		'blocked'			=> 'Your last changes are not saved, because the server refused them (error %s). Its firewall may be blocking a part of the code.',
 		'expired'			=> 'Your administration session has ended. Log in again, then open the workshop: your last changes will be taken up again.',
 	),
 

@@ -16,6 +16,9 @@
 		var versions = [];
 		var chosen = 0;
 
+		/** Number of the last request: the list may be opened again before the first answer */
+		var asked = 0;
+
 		/** Names of the changes: the first ones, and how many others there are. */
 		function names(changes) {
 			var list = changes.slice(0, NAMES_MAX).map(workshop.label).join(', ');
@@ -27,6 +30,7 @@
 		/** Asks for the versions each time the list is opened: another administrator may have published. */
 		function load() {
 			var list = one('[data-versions]');
+			var number = ++asked;
 
 			chosen = 0;
 			versions = [];
@@ -34,6 +38,9 @@
 			refuse('');
 
 			workshop.send('versions', {}).then(function (answer) {
+				if (number !== asked) {
+					return;
+				}
 				workshop.learn(answer.pictures);
 				versions = answer.versions;
 				versions.forEach(function (version, i) {

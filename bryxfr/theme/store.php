@@ -88,6 +88,23 @@ class store
 	}
 
 	/**
+	 * ID of the usual theme, read again: another page may have changed it since this one read the settings.
+	 *
+	 * @return int
+	 */
+	public function usual_theme()
+	{
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = 'bryxfr_theme_active'";
+		$result = $this->db->sql_query($sql);
+		$theme_id = (int) $this->db->sql_fetchfield('config_value');
+		$this->db->sql_freeresult($result);
+
+		return $theme_id;
+	}
+
+	/**
 	 * Whether another theme already has this name.
 	 *
 	 * @param string	$name

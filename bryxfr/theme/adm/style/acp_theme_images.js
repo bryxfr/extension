@@ -193,6 +193,9 @@
 		var file = null;
 		var retouched = false;
 
+		/** Number of the last image asked for */
+		var asked = 0;
+
 		function draw() {
 			var values = controls.values();
 			var width = Math.max(1, Math.min(4000, Math.round(values.width)));
@@ -283,12 +286,19 @@
 			draw();
 		}
 
+		/** Only the last image asked for counts: the present one may arrive after a file was chosen. */
 		function load(url, chosen) {
+			var number = ++asked;
+
 			show(error, '');
 			return loadImage(url).then(function (image) {
-				start(image, chosen);
+				if (number === asked) {
+					start(image, chosen);
+				}
 			}, function () {
-				show(error, chosen ? error.getAttribute('data-unreadable') : '');
+				if (number === asked) {
+					show(error, chosen ? error.getAttribute('data-unreadable') : '');
+				}
 			});
 		}
 
@@ -355,6 +365,7 @@
 			options = opened;
 			source = null;
 			file = null;
+			asked++;
 			input.value = '';
 			dialog.querySelector('[data-title]').textContent = options.label;
 			dialog.querySelector('[data-controls]').open = false;
@@ -423,6 +434,7 @@
 			controls.all.tint_colour.value = options.colour;
 			show(error, '');
 			samples.textContent = '';
+			use.disabled = true;
 			dialog.showModal();
 
 			Promise.all(options.icons.map(function (icon) {
@@ -430,8 +442,12 @@
 					return { name: icon.name, image: image };
 				});
 			})).then(function (loaded) {
-				icons = loaded;
-				draw();
+				// The dialog may have been opened again for another group
+				if (options === opened) {
+					icons = loaded;
+					use.disabled = false;
+					draw();
+				}
 			});
 		};
 	}

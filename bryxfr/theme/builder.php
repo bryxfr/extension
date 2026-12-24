@@ -103,35 +103,105 @@ class builder
 	{
 		$build = $this->cache->get(self::CACHE);
 
-		if (!is_array($build) || !isset($build['colours'], $build['backgrounds'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']) || (!empty($build['next']) && $build['next'] <= time()) || !$this->exists($build))
+		if (!$this->is_current($build))
 		{
-			$build = $this->refresh();
+			$lock = $this->lock();
+
+			// Another page may have made it in the meantime
+			$build = $this->cache->get(self::CACHE);
+
+			if (!$this->is_current($build))
+			{
+				$build = $this->make();
+			}
+
+			$lock->release();
 		}
 
 		return $build;
 	}
 
 	/**
-	 * Builds the theme in use again, caches it and deletes the compiled files of older versions.
-	 * Called after each publication, each change of the theme in use, of its periods or of a planned publication,
-	 * when one of their dates comes, and on a cold cache.
+	 * Builds the theme in use again. Called after each publication, each change of the theme in use, of its periods or
+	 * of a planned publication.
 	 *
 	 * @return array
 	 */
 	public function refresh()
 	{
+		$lock = $this->lock();
+		$build = $this->make();
+		$lock->release();
+
+		return $build;
+	}
+
+	/**
+	 * Builds the theme in use, caches it and deletes the compiled files that no page needs any more.
+	 *
+	 * @return array
+	 */
+	protected function make()
+	{
+		$this->config['bryxfr_theme_active'] = $this->store->usual_theme();
 		$planned = $this->planner ? $this->planner->settle() : 0;
 		$in_use = $this->in_use();
 		$dates = array_filter(array($in_use['next'], $planned));
+		$former = $this->cache->get(self::CACHE);
 
 		$build = $this->build($in_use['theme'], false);
 		$build['next'] = $dates ? min($dates) : 0;
 		$this->cache->put(self::CACHE, $build);
 
+		if (self::is_build($former))
+		{
+			$this->files->release(self::names($former));
+		}
 		$this->files->clean_builds(self::names($build));
-		$this->files->clean_templates(self::names($build));
 
 		return $build;
+	}
+
+	/**
+	 * Lock of the cached build: a page that read a theme just before its publication does not put it back after it, and
+	 * the pages of the same moment make it once. It has a file of its own, as the cache already locks the one of its
+	 * entry to write it.
+	 *
+	 * @return \phpbb\lock\flock To release once the build is in the cache
+	 */
+	protected function lock()
+	{
+		$lock = new \phpbb\lock\flock($this->cache->cache_dir . 'data' . self::CACHE);
+
+		// The dummy cache of phpBB has no folder
+		if ($this->cache->cache_dir !== '')
+		{
+			$lock->acquire();
+		}
+
+		return $lock;
+	}
+
+	/**
+	 * Whether a value from the cache is a build that can still be shown.
+	 *
+	 * @param mixed $build
+	 * @return bool
+	 */
+	protected function is_current($build)
+	{
+		return self::is_build($build) && (empty($build['next']) || $build['next'] > time()) && $this->exists($build);
+	}
+
+	/**
+	 * Whether a value from the cache is a build as this version makes them.
+	 *
+	 * @param mixed $build
+	 * @return bool
+	 */
+	protected static function is_build($build)
+	{
+		return is_array($build) && isset($build['colours'], $build['backgrounds'], $build['stylesheets'], $build['scripts'], $build['images'], $build['templates']);
 	}
 
 	/**
@@ -141,7 +211,7 @@ class builder
 	 */
 	public function clean_previews()
 	{
-		$this->files->clean_previews(self::names($this->published()));
+		$this->files->clean_builds(self::names($this->published()));
 	}
 
 	/**
@@ -186,7 +256,7 @@ class builder
 			'backgrounds'	=> $this->look_file($this->images_css($images)),
 			'stylesheets'	=> array(),
 			'scripts'		=> array(),
-			'icon'			=> isset($images[self::ICON]) ? $this->image_url($images[self::ICON]) : '',
+			'icon'			=> isset($images[self::ICON]) ? $images[self::ICON] : array(),
 			'images'		=> array(),
 			'templates'		=> '',
 		);
@@ -195,7 +265,7 @@ class builder
 		{
 			if ($name[0] !== '@')
 			{
-				$build['images'][$name] = $this->image_url($image);
+				$build['images'][$name] = $image;
 			}
 		}
 
@@ -350,7 +420,9 @@ class builder
 
 		foreach (array_intersect_key($this->image_rules(), $images) as $name => $rules)
 		{
-			$css .= str_replace('%url%', self::css_url($this->image_url($images[$name])), $rules);
+			// The style sheet has the same folder as the files sent to the board
+			$url = isset($images[$name]['file']) ? $images[$name]['file'] : $this->image_url($images[$name]);
+			$css .= str_replace('%url%', self::css_url($url), $rules);
 		}
 
 		if (isset($images[self::LOGO]['width'], $images[self::LOGO]['height']))
@@ -414,11 +486,16 @@ class builder
 	/**
 	 * Address of an image: a file sent to the board, or an https address saved before version 1.0.6.
 	 *
-	 * @param array $image
+	 * @param array|string $image Already an address in the builds cached before version 1.0.30
 	 * @return string
 	 */
-	public function image_url(array $image)
+	public function image_url($image)
 	{
+		if (is_string($image))
+		{
+			return $image;
+		}
+
 		return isset($image['file']) ? $this->files->url($image['file']) : (isset($image['url']) ? $image['url'] : '');
 	}
 

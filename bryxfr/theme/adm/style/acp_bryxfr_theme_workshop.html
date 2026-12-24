@@ -45,7 +45,7 @@
 	<header class="bryxfr-workshop-bar">
 		<a class="bryxfr-workshop-back" href="{{ U_BRYXFR_THEME_LIST }}"><i class="icon fa fa-chevron-left fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_LIST') }}</span></a>
 		<h1>{{ lang('ACP_BRYXFR_THEME_EDITING', BRYXFR_THEME_NAME) }}{% if S_BRYXFR_THEME_IN_USE %} <span class="bryxfr-workshop-badge">{{ lang('ACP_BRYXFR_THEME_IN_USE') }}</span>{% endif %}</h1>
-		<p class="bryxfr-workshop-status" role="status" data-status></p>
+		<p class="bryxfr-workshop-status" role="status" tabindex="-1" data-status></p>
 
 		<div class="bryxfr-workshop-devices" role="group" aria-label="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_WIDTH') }}">
 			<button type="button" data-device="desktop" title="{{ lang('ACP_BRYXFR_THEME_WORKSHOP_DESKTOP') }}"><i class="icon fa fa-desktop fa-fw" aria-hidden="true"></i> <span>{{ lang('ACP_BRYXFR_THEME_WORKSHOP_DESKTOP') }}</span></button>

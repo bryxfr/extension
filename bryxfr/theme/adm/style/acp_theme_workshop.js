@@ -11,6 +11,7 @@
 	var AROUND_MAX = 4;
 	var KEEPALIVE_MAX = 60000;
 	var FROZEN_AFTER = 1500;
+	var DOUBLE_PRESS = 600;
 	var WIDTHS = { desktop: 1000, tablet: 820, phone: 390 };
 
 	var root = document.getElementById('bryxfr-theme-workshop');
@@ -51,7 +52,9 @@
 	/** Style sheets, scripts and templates; nothing to do without them, until the cache is purged after an update. */
 	var code = {
 		draw: function () {},
-		drop: function () {},
+		drop: function () {
+			return function () {};
+		},
 		follow: function () {},
 		forget: function () {},
 		isOpen: function () {
@@ -400,9 +403,8 @@
 			// So that the last changes are saved while the page is left; browsers refuse it for much text
 			keepalive: (operation === 'save' || operation === 'write') && size < KEEPALIVE_MAX
 		}).then(function (response) {
-			return response.json().catch(function () {
-				// A page instead of an answer: the login form of the administration
-				throw { message: phrases.expired, expired: true };
+			return response.text().then(function (text) {
+				return readAnswer(text, response.status);
 			});
 		}, function () {
 			throw { message: phrases.offline, lost: true };
@@ -417,6 +419,22 @@
 			}
 			return answer;
 		});
+	}
+
+	/** Answer of the workshop. A page instead of it tells what stopped the request. */
+	function readAnswer(text, status) {
+		try {
+			return JSON.parse(text);
+		} catch (e) {
+			if (status >= 500) {
+				throw { message: phrases.offline, lost: true };
+			}
+			// The firewall of a host can refuse some code; the pages of phpBB are those of an ended session
+			if (status >= 400 && text.indexOf('id="phpbb"') === -1) {
+				throw { message: phrase('blocked', status) };
+			}
+			throw { message: phrases.expired, expired: true };
+		}
 	}
 
 	/** Exchange about the code: the settings on the screen must still be those of the server. */
@@ -731,6 +749,9 @@
 		var before = complete(work.published);
 		var hard = keys.length ? unreadable(now) : [];
 
+		// The list is made again: the button that had the focus gives it to the one that takes its place
+		var place = Array.prototype.indexOf.call(list.querySelectorAll('button'), document.activeElement);
+
 		list.textContent = '';
 		keys.forEach(function (key) {
 			list.appendChild(settingChange(key, before, now));
@@ -738,6 +759,9 @@
 		work.waiting.forEach(function (element) {
 			list.appendChild(elementChange(element));
 		});
+		if (place !== -1) {
+			(list.querySelectorAll('button')[place] || one('[data-dialog-close]')).focus();
+		}
 
 		one('[data-count]').textContent = count ? phrase(count > 1 ? 'changes_many' : 'changes_one', count) : phrases.changes_none;
 		one('[data-publish-note]').hidden = !count;
@@ -841,12 +865,15 @@
 			cancel = make('button', 'bryxfr-workshop-link', phrases.cancel);
 			cancel.type = 'button';
 			confirmed(cancel, phrases.cancel_confirm, function () {
-				code.drop(element.resource, element.name);
+				var putBack = code.drop(element.resource, element.name);
+
 				act('discard', { resource: element.resource, name: element.name }).then(function (done) {
 					if (done) {
 						reload();
 						code.refresh();
 						afterCancel();
+					} else {
+						putBack();
 					}
 				});
 			});
@@ -864,16 +891,20 @@
 		}
 	}
 
-	/** Button that asks for a second press. */
+	/** Button that asks for a second press. The one of a double click, or of a key held down, does not answer. */
 	function confirmed(button, question, action) {
 		var text = button.textContent;
+		var pressed = 0;
 
 		button.addEventListener('click', function () {
-			if (button.textContent === question) {
+			var soon = Date.now() - pressed < DOUBLE_PRESS;
+
+			pressed = Date.now();
+			if (button.textContent !== question) {
+				button.textContent = question;
+			} else if (!soon) {
 				button.textContent = text;
 				action();
-			} else {
-				button.textContent = question;
 			}
 		});
 		button.addEventListener('blur', function () {
@@ -929,6 +960,8 @@
 				saving.done = true;
 				one('[data-dialog]').close();
 				draw();
+				// The button that opened the dialog can no longer be used: the focus goes to the result
+				one('[data-status]').focus();
 				if (others) {
 					reload();
 					code.refresh();
@@ -938,11 +971,14 @@
 	}
 
 	function discard() {
-		code.drop();
+		var putBack = code.drop();
+
 		act('discard', {}).then(function (done) {
 			if (done) {
 				renew();
 				one('[data-dialog]').close();
+			} else {
+				putBack();
 			}
 		});
 	}
@@ -1159,7 +1195,9 @@
 
 		return link.origin === window.location.origin
 			&& link.pathname.indexOf(administration) !== 0
-			&& !/[?&](hash|logout|mode=(logout|delete_cookies))\b/.test(link.search);
+			// phpBB does these actions without leaving the page: moderation of a topic, friends, cookies
+			&& !link.hasAttribute('data-ajax')
+			&& !/[?&](hash|token|logout|mode=(logout|delete_cookies))\b/.test(link.search);
 	}
 
 	/** A click in the preview opens the settings of the part of the board, or follows the links. */

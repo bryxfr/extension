@@ -105,6 +105,13 @@
 	font-weight: bold;
 }
 
+@media (forced-colors: active) {
+	.bryxfr-workshop button[aria-pressed="true"] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+
 .bryxfr-workshop .bryxfr-workshop-main {
 	border-color: #115098;
 	background-color: #115098;
@@ -181,7 +188,6 @@
 	flex: 1 1 0;
 	min-width: 90px;
 	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 .bryxfr-workshop-status::before {
@@ -1440,6 +1446,11 @@
 	.bryxfr-workshop-folded .bryxfr-workshop-panel {
 		overflow: hidden;
 		height: 44px;
+	}
+
+	/* Neither the Tab key nor a screen reader goes into the folded sheet */
+	.bryxfr-workshop-folded .bryxfr-workshop-panel > :not(.bryxfr-workshop-handle) {
+		visibility: hidden;
 	}
 
 	.bryxfr-workshop .bryxfr-workshop-handle {

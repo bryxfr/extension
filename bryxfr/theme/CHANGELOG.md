@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## 1.0.30
+
+Suite des corrections (issue #99).
+
+- **Périodes** : le thème d’une période sans fin s’affiche dès sa date, dans tous les cas.
+- **Publication** : les pages ouvertes juste avant gardent leur feuille de style, conservée une heure.
+- **Aperçu de l’atelier** : « Tout marquer comme lu », la modération rapide, les amis, les abonnements et « Supprimer les cookies » n’y sont plus exécutés. L’aperçu montre le code publié après l’abandon d’un brouillon.
+- **Atelier** : quand le forum ne répond pas, abandonner un brouillon ne fait plus perdre le code et n’annonce plus un enregistrement qui n’a pas eu lieu.
+- **Confirmations de l’atelier** : un double-clic, ou la touche Entrée gardée enfoncée, ne valide plus une question avant qu’elle puisse être lue.
+- **Atelier au clavier et sur téléphone** : la place du curseur est gardée après une réponse du forum ou une publication, les boutons du volet replié ne sont plus atteints, et l’état du brouillon s’affiche en entier.
+- **Atelier sur un réseau lent** : un fichier, une image ou une liste de versions qui arrive tard ne remplace plus ce qui a été choisi entre-temps.
+- **Templates** : un bloc PHP vide est refusé avec un message, au lieu de fermer l’atelier de ce thème. De même pour un `extends`, un `import`, un `from` ou un `use` d’un template introuvable, qui arrêtait les pages une fois publié. Un `embed` est accepté.
+- Quand le forum répond par une page d’erreur, l’atelier le dit et enregistre plus tard. Quand le pare-feu du serveur refuse un code, il donne le numéro de l’erreur. Dans les deux cas, il annonçait la fin de la session.
+- Les fichiers du thème sont trouvés même quand le « Chemin du script » de phpBB n’est pas le bon.
+- Le nom d’un thème est compté comme le fait phpBB, et le message de la limite le dit.
+- **Contrastes élevés de Windows** : les états qui n’étaient montrés que par une couleur de fond restent visibles.
+- **Administration** : un double-clic sur un bouton n’envoie plus deux fois le même formulaire, et un texte collé à la souris ne fait plus perdre le premier clic sur « Envoyer ». Les pages s’affichent bien dans les langues écrites de droite à gauche.
+- phpBB 3.3.2 au minimum : avec phpBB 3.3.0 et 3.3.1, l’activation s’arrêtait au milieu sur une erreur.
+- **Ligne de commande** : l’activation, la désactivation et la suppression des données vident le cache de phpBB, ce que phpBB ne fait pas. Le forum pouvait afficher une erreur jusque-là.
+- `README.md` : mots du pack français de phpBB.
+- Pas de migration. À faire après la mise à jour : vider le cache de phpBB.
+
 ## 1.0.29
 
 Corrections (issue #99).
